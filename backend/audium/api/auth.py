@@ -18,6 +18,7 @@ from audium.api.models import (
     AppPasswordCreate,
     AppPasswordCreated,
     AppPasswordOut,
+    DemoLogin,
     InviteCheck,
     LoginIn,
     MediaTokenOut,
@@ -59,7 +60,7 @@ def _setup_window_open(request: Request) -> bool:
 
 
 @router.get("/setup", response_model=SetupStatus)
-def setup_status(request: Request, db: Database = Depends(get_db)):
+def setup_status(request: Request, db: Database = Depends(get_db), settings: Settings = Depends(get_settings)):
     with db.read() as conn:
         needs = auth_service.needs_setup(conn)
         return SetupStatus(
@@ -67,6 +68,7 @@ def setup_status(request: Request, db: Database = Depends(get_db)):
             window_open=needs and _setup_window_open(request),
             dialog_pending=auth_service.setup_pending(conn),
             language=language_chosen(conn),
+            demo=DemoLogin(username=settings.demo_user, password=settings.demo_password) if settings.demo else None,
         )
 
 
@@ -283,8 +285,9 @@ def register(
     return _user_out(user)
 
 
-def _settings_out(conn, settings: dict) -> dict:
+def _settings_out(conn, settings: dict, demo: bool) -> dict:
     return {
+        "demo": demo,
         **settings,
         "language_default": server_setting(conn, "language"),
         "artist_images_default": server_setting(conn, "artist_album_covers"),
@@ -293,12 +296,18 @@ def _settings_out(conn, settings: dict) -> dict:
 
 
 @router.get("/auth/me/settings", response_model=UserSettings)
-def my_settings(user: User = Depends(current_user), db: Database = Depends(get_db)):
+def my_settings(request: Request, user: User = Depends(current_user), db: Database = Depends(get_db)):
     with db.read() as conn:
-        return _settings_out(conn, settings_service.get_settings(conn, user.id))
+        return _settings_out(conn, settings_service.get_settings(conn, user.id), request.app.state.settings.demo)
 
 
 @router.patch("/auth/me/settings", response_model=UserSettings)
-def update_my_settings(body: UserSettingsUpdate, user: User = Depends(current_user), db: Database = Depends(get_db)):
+def update_my_settings(
+    body: UserSettingsUpdate, request: Request, user: User = Depends(current_user), db: Database = Depends(get_db)
+):
     with db.write() as conn:
-        return _settings_out(conn, settings_service.update_settings(conn, user.id, body.model_dump(exclude_none=True)))
+        return _settings_out(
+            conn,
+            settings_service.update_settings(conn, user.id, body.model_dump(exclude_none=True)),
+            request.app.state.settings.demo,
+        )

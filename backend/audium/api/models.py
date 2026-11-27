@@ -61,11 +61,17 @@ class MediaTokenOut(BaseModel):
     expires_at: int
 
 
+class DemoLogin(BaseModel):
+    username: str
+    password: str
+
+
 class SetupStatus(BaseModel):
     needs_setup: bool = Field(description="No user exists yet")
     window_open: bool = Field(description="The first admin can be created right now")
     dialog_pending: bool = Field(description="The first-run dialog is not finished")
     language: Literal["de", "en"] | None = Field(description="The server language; null: not chosen yet")
+    demo: DemoLogin | None = Field(None, description="Demo mode: the shared account, shown on the login page")
 
 
 class SetupIn(BaseModel):
@@ -189,6 +195,7 @@ class UserSettings(BaseModel):
     artist_images: Literal["server", "on", "off"]
     artist_images_default: Literal["on", "off"] = Field(description="What artist_images 'server' means (read-only)")
     subsonic_api: Literal["on", "off"] = Field("on", description="The Subsonic API is on (read-only)")
+    demo: bool = Field(False, description="Demo mode: nothing can be changed (read-only)")
 
 
 class UserSettingsUpdate(BaseModel):

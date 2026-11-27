@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 from audium import __version__
 from audium.analysis.similarity import VectorIndex
@@ -38,6 +38,7 @@ from audium.errors import AudiumError, Forbidden
 from audium.logging import get_logger
 from audium.media.transcode import Transcoder
 from audium.services import auth as auth_service
+from audium.services import demo
 from audium.services.devices import DeviceStore
 from audium.services.nowplaying import NowPlaying
 from audium.services.radio_suggestions import SuggestionCache
@@ -56,7 +57,11 @@ def create_app(settings: Settings, db: Database | None = None) -> FastAPI:
     async def lifespan(_app):
         bus.bind(asyncio.get_running_loop())
         with db.write() as conn:
+            if settings.demo:
+                demo.ensure_account(conn, settings, api.state.secrets)
             open_setup = auth_service.bootstrap(conn, settings)
+        if settings.demo:
+            log.warning("demo.mode", username=settings.demo_user, hint="Read-only demo: nothing can be changed.")
         if open_setup:
             log.warning(
                 "setup.required",
@@ -81,7 +86,8 @@ def create_app(settings: Settings, db: Database | None = None) -> FastAPI:
     api.state.counts = CountCache()
     api.state.transcoder = Transcoder(settings.max_transcodes)
     api.state.bus = bus
-    api.state.devices = DeviceRegistry(bus, DeviceStore(db))
+    # Demo: everyone shares one account, so visitors' players are neither stored nor listed.
+    api.state.devices = DeviceRegistry(bus, None if settings.demo else DeviceStore(db))
     api.state.vectors = VectorIndex(db, directory=settings.vectors_dir)
     secret = load_key(settings)
     api.state.secrets = SecretBox(secret)
@@ -111,6 +117,8 @@ def create_app(settings: Settings, db: Database | None = None) -> FastAPI:
         api.include_router(subsonic.make_router())
     api.include_router(web.make_router(settings.web_dir, settings.base_path))  # last: catch-all
     api.add_middleware(CsrfGuard, base_path=settings.base_path)
+    if settings.demo:
+        api.add_middleware(DemoGuard, base_path=settings.base_path)
     api.add_middleware(CoverShortcut, settings=settings, db=db)
     api.add_middleware(Compress)
     if settings.app_origin_list:
@@ -159,6 +167,33 @@ class CsrfGuard:
             response = _error_response(Forbidden(f"send JSON or a {CSRF_HEADER} header"))
             await response(scope, receive, send)
             return
+        await self.app(scope, receive, send)
+
+
+class DemoGuard:
+    """Demo mode: lets through only what services/demo.py allows on /api/v1 (reads, login,
+    logout, rule previews) and answers the player's reports without storing them. Everything
+    else gets a 403 before it reaches an endpoint, so no write path can be missed."""
+
+    PREFIX = "/api/v1"
+
+    def __init__(self, app, base_path: str) -> None:
+        self.app = app
+        self.base_path = base_path
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope["path"].removeprefix(self.base_path)
+            if path.startswith(self.PREFIX + "/"):
+                decision = demo.web_decision(scope["method"], path[len(self.PREFIX) :])
+                if decision is None:
+                    await _error_response(demo.DemoRefused())(scope, receive, send)
+                    return
+                if decision is not True:
+                    status, body = decision
+                    media = "application/json" if body else None
+                    await Response(body, status_code=status, media_type=media)(scope, receive, send)
+                    return
         await self.app(scope, receive, send)
 
 

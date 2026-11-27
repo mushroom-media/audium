@@ -11,6 +11,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Auto-playlists: the admin can take a track out that doesn't fit (×). It stays out when the playlist is made again, and so do the few tracks that sound most like it; "Removed tracks" lets them back in.
 - Search finds playlists too: your own, shared ones and the Discover playlists.
 - Settings > Devices lists all your browsers and apps: online ones with what they play and a button to control them, offline ones with when they were last online. Offline devices can be removed; devices not online for 90 days disappear by themselves. Each user sees only their own devices.
+- Demo mode (`AUDIUM_DEMO=true`, off by default): a read-only public instance with one shared account; see [docs/demo.md](docs/demo.md).
 - Desktop app: after it updated itself, a notice says to which version, with a link to what's new.
 
 ### Fixed

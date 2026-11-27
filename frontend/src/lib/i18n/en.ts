@@ -1063,4 +1063,10 @@ export const en: Record<string, string> = {
   "Neu füllen mit {n}": "Fill anew with {n}",
   "Die Playlist behält ihre {n}. Ändere die Filter oder wähle andere, um sie neu zu füllen.": "The playlist keeps its {n}. Change the filters or pick others to fill it anew.",
   "Erstellen": "Create",
+  "In der Demo ist das nicht möglich.": "Not possible in the demo.",
+  "Das ist eine Demo von audium mit frei lizenzierter Musik. Hören und stöbern geht, ändern lässt sich nichts.": "This is a demo of audium with freely licensed music. You can listen and browse, but not change anything.",
+  "Demo ausprobieren": "Try the demo",
+  "Oder melde dich an mit Benutzername {user} und Passwort {password}.": "Or log in with the username {user} and the password {password}.",
+  "Demo: Hören und stöbern geht, ändern lässt sich nichts.": "Demo: you can listen and browse, but not change anything.",
+  "Demo": "Demo",
 };

@@ -75,7 +75,7 @@ Any x86_64 or arm64 machine with Docker. In testing, the first scan of 100,000 f
 
 ## Configuration
 
-Environment variables, all optional: see [docs/configuration.md](docs/configuration.md). HTTPS, sub-paths and examples for Caddy, nginx and Traefik: [docs/reverse-proxy.md](docs/reverse-proxy.md).
+Environment variables, all optional: see [docs/configuration.md](docs/configuration.md). HTTPS, sub-paths and examples for Caddy, nginx and Traefik: [docs/reverse-proxy.md](docs/reverse-proxy.md). A public read-only demo for your website: [docs/demo.md](docs/demo.md).
 
 Health check: `GET /api/health` (used by the Docker `HEALTHCHECK`). Logs are JSON lines on stdout.
 

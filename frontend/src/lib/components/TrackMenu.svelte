@@ -5,6 +5,7 @@
   import { cubicOut } from "svelte/easing";
   import { fade } from "svelte/transition";
   import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite } from "../mine.svelte";
+  import { isDemo } from "../session.svelte";
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
   import { navigate } from "../router.svelte";
@@ -190,9 +191,11 @@
     <button role="menuitem" onclick={() => (player.enqueue(m.tracks), done(t("Zur Warteschlange hinzugefügt")))}>
       <Icon name="queue" {size} /> {t("Zur Warteschlange")}
     </button>
-    <button role="menuitem" onclick={() => (sub = true)}>
+    {#if !isDemo()}
+      <button role="menuitem" onclick={() => (sub = true)}>
       <Icon name="plus" {size} /> {t("Zu Playlist hinzufügen")} <span class="chev">›</span>
     </button>
+    {/if}
     {#if m.dislike}
       {@const dislike = m.dislike}
       <button role="menuitem" onclick={() => { dislike(); done(); }}>
@@ -223,9 +226,11 @@
       <button role="menuitem" onclick={async () => { const id = single.id; await done(); ui.info = { trackId: id }; }}>
         <Icon name="info" {size} /> {t("Info")}
       </button>
-      <button role="menuitem" onclick={() => { toggleFavorite(single); done(); }}>
+      {#if !isDemo()}
+        <button role="menuitem" onclick={() => { toggleFavorite(single); done(); }}>
         <Icon name="heart" {size} /> {mine.favoriteTracks.has(single.id) ? t("Aus Lieblingssongs entfernen") : t("Zu Lieblingssongs")}
       </button>
+      {/if}
     {/if}
   {:else}
     <button role="menuitem" onclick={() => (sub = false)}><Icon name="back" {size} /> {t("Zurück")}</button>

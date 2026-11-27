@@ -21,6 +21,7 @@ def test_setup_creates_admin_once(client):
         "window_open": True,
         "dialog_pending": True,
         "language": None,
+        "demo": None,
     }
     body = {"username": "boss", "password": "long-password"}
 
@@ -35,6 +36,7 @@ def test_setup_creates_admin_once(client):
         "window_open": False,
         "dialog_pending": True,
         "language": None,
+        "demo": None,
     }
     assert client.post("/api/v1/setup", json=body).status_code == 409
 
@@ -369,6 +371,7 @@ def test_user_settings_are_per_user(make_client, admin, db):
         "artist_images": "server",
         "artist_images_default": "on",
         "subsonic_api": "on",
+        "demo": False,
     }
     assert a.get("/api/v1/auth/me/settings").json() == defaults
     r = a.patch("/api/v1/auth/me/settings", json={"theme": "light"})

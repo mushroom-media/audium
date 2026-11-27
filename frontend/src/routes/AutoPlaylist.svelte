@@ -15,7 +15,7 @@
   import { loadPlaylists } from "../lib/mine.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { session } from "../lib/session.svelte";
+  import { isDemo, session } from "../lib/session.svelte";
   import { promptText, toast } from "../lib/ui.svelte";
   import { msg, t } from "../lib/i18n.svelte";
 
@@ -162,7 +162,7 @@
           <div class="actions">
             <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play(0)} />
             <button class="btn square" disabled={!playable.length} onclick={() => play(null, true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
-            <button class="btn ghost" disabled={!playable.length} onclick={freeze}><Icon name="plus" size={18} /> {t("Als Playlist speichern")}</button>
+            {#if !isDemo()}<button class="btn ghost" disabled={!playable.length} onclick={freeze}><Icon name="plus" size={18} /> {t("Als Playlist speichern")}</button>{/if}
           </div>
           {#if isAdmin}
             <div class="actions admin">

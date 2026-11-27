@@ -114,6 +114,8 @@ EN: dict[str, str] = {
     "Genres werden vereinheitlicht": "Unifying genres",
     "Auto-Playlists werden erzeugt": "Generating auto playlists",
     "Ähnliche Künstler werden abgefragt": "Fetching similar artists",
+    # demo mode (services/demo.py), for Subsonic apps
+    "In der Demo ist das nicht möglich.": "Not possible in the demo.",
     # devices (api/devices.py)
     "Unbekanntes Gerät": "Unknown device",
 }

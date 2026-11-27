@@ -23,6 +23,8 @@ interface SetupStatus {
   dialog_pending: boolean;
   /** null: no admin has chosen one yet. */
   language: Lang | null;
+  /** Demo mode: the shared account, shown on the login page. */
+  demo: { username: string; password: string } | null;
 }
 
 export const session = $state({
@@ -37,6 +39,8 @@ export const session = $state({
   setupWindowOpen: false,
   /** An admin has not finished the first-run dialog yet. Browser only: the apps have no dialog. */
   setupPending: false,
+  /** Demo mode: the shared account for the login page (from /setup). */
+  demoLogin: null as { username: string; password: string } | null,
   user: null as User | null,
   settings: {
     language: "server",
@@ -101,6 +105,7 @@ export async function loadSession() {
       const setup = await get<SetupStatus>("/setup");
       session.needsSetup = setup.needs_setup;
       session.setupWindowOpen = setup.window_open;
+      session.demoLogin = setup.demo ?? null;
       setLanguage(setup.language ?? browserLanguage());
     }
   }
@@ -202,12 +207,18 @@ function deviceName(): string {
   return os ? `audium (${os})` : "audium";
 }
 
+/** Demo mode (AUDIUM_DEMO): one shared account, nothing can be changed on the server. */
+export function isDemo(): boolean {
+  return session.settings.demo === true;
+}
+
 /** Shows the change at once and takes it back if the server refuses. */
 export async function saveSettings(changes: Partial<UserSettings>) {
   const before = session.settings;
   session.settings = { ...before, ...changes };
   applyTheme(session.settings.theme);
   applyLanguage(session.settings);
+  if (isDemo()) return; // the shared demo account stores nothing: the change lasts for this tab
   try {
     session.settings = await patch<UserSettings>("/auth/me/settings", changes);
     applyLanguage(session.settings);

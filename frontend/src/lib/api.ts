@@ -320,6 +320,8 @@ export interface UserSettings {
   artist_images_default: "on" | "off";
   /** The admin left the Subsonic API on (read-only). */
   subsonic_api: "on" | "off";
+  /** Demo mode: nothing can be changed; settings stay in this browser tab. */
+  demo?: boolean;
 }
 
 export class ApiError extends Error {

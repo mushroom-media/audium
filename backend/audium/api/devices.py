@@ -257,14 +257,22 @@ class ControlIn(BaseModel):
 
 
 @router.get("/devices", summary="Your players that are open right now")
-async def list_devices(user: User = Depends(current_user), reg: DeviceRegistry = Depends(registry)):
+async def list_devices(request: Request, user: User = Depends(current_user), reg: DeviceRegistry = Depends(registry)):
+    if request.app.state.settings.demo:
+        return []  # everyone shares the demo account: no remote control of other visitors
     return [d.public(with_queue=True) for d in reg.list(user.id)]
 
 
 @router.get("/devices/known", summary="All your players: online ones and those seen in the last 90 days")
 async def known_devices(
-    user: User = Depends(current_user), reg: DeviceRegistry = Depends(registry), db: Database = Depends(get_db)
+    request: Request,
+    user: User = Depends(current_user),
+    reg: DeviceRegistry = Depends(registry),
+    db: Database = Depends(get_db),
 ):
+    if request.app.state.settings.demo:
+        return []  # see list_devices
+
     def load():
         with db.write(busy_timeout_ms=5000) as conn:  # also forgets old ones
             return device_service.known(conn, user.id, now_ms())
