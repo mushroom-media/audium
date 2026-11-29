@@ -15,8 +15,6 @@ export interface PerfMetric {
   requests: number;
   /** Cover images it loaded. */
   covers: number;
-  /** Received from the API (JSON and covers), in bytes. */
-  api_bytes: number;
   /** Elements in the page afterwards (long lists must stay virtual). */
   dom_nodes: number;
 }

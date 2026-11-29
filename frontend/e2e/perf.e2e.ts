@@ -62,7 +62,6 @@ async function measure(page: Page, name: string, step: Step) {
     budget_ms: step.budget_ms,
     requests,
     covers,
-    api_bytes: bytes,
     dom_nodes: await domNodes(page),
   };
   save(`perf-${name}`, metric);
