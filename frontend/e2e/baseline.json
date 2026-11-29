@@ -406,9 +406,9 @@
   "kind": "perf",
   "ms": 369,
   "budget_ms": 1000,
-  "requests": 2,
+  "requests": 3,
   "covers": 17,
-  "api_bytes": 1506,
+  "api_bytes": 4041,
   "dom_nodes": 831
  }
 }
