@@ -1,11 +1,13 @@
 // Builds the static website into website/dist: one page per language plus the files in public/.
 // No dependencies, just Node: `node website/build.mjs`. SITE_URL (e.g. https://audium.example)
 // adds canonical and absolute hreflang links; without it the links stay relative.
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import de from "./src/i18n/de.mjs";
 import en from "./src/i18n/en.mjs";
+import { dropMissingFonts } from "./src/fonts.mjs";
 import { REPO, render } from "./src/page.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -60,6 +62,20 @@ const alternates = pages.map(({ lang, path, label }) => ({ lang, path, label }))
 
 await rm(dist, { recursive: true, force: true });
 await cp(join(root, "public"), dist, { recursive: true });
+
+const cssPath = join(dist, "assets", "style.css");
+const css = await readFile(cssPath, "utf8");
+const assets = dirname(cssPath);
+const fontsLeftOut = [];
+const cssOut = dropMissingFonts(css, (url) => {
+  if (existsSync(join(assets, url))) return true;
+  fontsLeftOut.push(url);
+  return false;
+});
+if (fontsLeftOut.length) {
+  await writeFile(cssPath, cssOut);
+  console.warn(`fonts missing, left out (system fonts are used): ${fontsLeftOut.join(", ")}`);
+}
 
 for (const page of pages) {
   const html = render(page.texts, { lang: page.lang, path: page.path, alternates, siteUrl, downloads });

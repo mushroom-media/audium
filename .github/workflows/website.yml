@@ -47,6 +47,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: node --test "website/**/*.test.mjs"
       - run: node website/build.mjs
         env:
           SITE_URL: ${{ vars.WEBSITE_URL }}
