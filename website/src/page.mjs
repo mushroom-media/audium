@@ -258,7 +258,7 @@ ${downloadSection(t, downloads)}
       <code>~/audium</code>
       <button type="button" class="copy" data-copy="${esc(INSTALL)}" data-done="${t.install.copied}">${t.install.copy}</button>
     </div>
-<pre><span class="c"># 1 · ${t.install.step1}</span>
+<pre tabindex="0" aria-label="${esc(t.install.codeLabel)}"><span class="c"># 1 · ${t.install.step1}</span>
 <span class="k">mkdir</span> audium &amp;&amp; <span class="k">cd</span> audium
 <span class="k">curl</span> -fLO https://raw.githubusercontent.com/mushroom-media/audium/main/docker-compose.yml
 <span class="k">curl</span> -fL -o .env https://raw.githubusercontent.com/mushroom-media/audium/main/.env.example

@@ -14,6 +14,8 @@
   a {
     color: inherit;
     text-decoration: none;
+    /* a hit area of 24 px in height (WCAG 2.5.8) without changing the line */
+    padding-block: 5px;
   }
   a:hover {
     color: var(--text);

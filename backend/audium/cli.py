@@ -178,7 +178,7 @@ def cmd_gen_testlib(args) -> int:
     if args.mode == "files":
         generate_files(args.out, args.tracks, seed=args.seed)
     else:
-        generate_db(settings, args.tracks, seed=args.seed)
+        generate_db(settings, args.tracks, seed=args.seed, heavy=args.heavy)
     return 0
 
 
@@ -219,6 +219,11 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--tracks", type=int, default=100_000)
     p.add_argument("--out", default="/music/testlib", help="target folder (files mode)")
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument(
+        "--heavy",
+        action="store_true",
+        help="db mode: add the worst cases of the UI (an artist with hundreds of albums, long playlists, user perf)",
+    )
     p.set_defaults(func=cmd_gen_testlib)
 
     p = sub.add_parser("loadtest", help="measure API latency against a running instance")

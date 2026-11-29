@@ -10,9 +10,13 @@
     "dev:app": "vite --mode app",
     "build:app": "vite build --mode app --outDir dist-app",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "gate": "node e2e/gate.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tauri-apps/api": "^2.12.5",
     "@tsconfig/svelte": "^5.0.8",

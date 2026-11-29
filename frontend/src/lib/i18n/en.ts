@@ -95,6 +95,7 @@ export const en: Record<string, string> = {
   "Läuft gerade": "Playing now",
   "Als Nächstes": "Up next",
   "{title} abspielen": "Play {title}",
+  "{title} pausieren": "Pause {title}",
   "Entfernen": "Remove",
   "Danach ist Schluss. Füge Titel mit": "That is the end. Add tracks with",
   "hinzu.": ".",
