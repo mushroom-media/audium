@@ -43,7 +43,8 @@
       if (tracks.length) player.playTracks(tracks, 0, undefined, source);
     } else if (type === "auto") {
       const page = await get<{ items: AutoItem[] }>(`/autoplaylists/${id}/items`, { limit: 1000 });
-      if (page.items.length) player.playTracks(page.items.map((i) => i.track), 0, undefined, source);
+      const tracks = page.items.flatMap((i) => (i.track ? [i.track] : []));
+      if (tracks.length) player.playTracks(tracks, 0, undefined, source);
     } else if (type === "favorites") {
       const page = await get<Page<Track>>("/favorites/track", { limit: 500 });
       if (page.items.length) player.playTracks(page.items, 0, undefined, source);

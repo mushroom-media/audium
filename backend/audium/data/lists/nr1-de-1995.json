@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-1995",
+ "name": "Nummer-eins-Hits Deutschland 1995",
+ "name_en": "Number-one hits Germany 1995",
+ "description": "Alle Singles, die 1995 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1995. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1995)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Rednex",
+   "title": "Cotton Eye Joe",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Mark ’Oh",
+   "title": "Tears Don’t Lie",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "The Cranberries",
+   "title": "Zombie",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Vangelis",
+   "title": "Conquest of Paradise",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Take That",
+   "title": "Back for Good",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "La Bouche",
+   "title": "Be My Lover",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Die Doofen",
+   "title": "Mief! (Nimm mich jetzt, auch wenn ich stinke!)",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Rednex",
+   "title": "Wish You Were Here",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Scatman John",
+   "title": "Scatman’s World",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Outhere Brothers",
+   "title": "Boom Boom Boom",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Technohead",
+   "title": "I Wanna Be a Hippy (Flamman & Abraxas Radio Mix)",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Die Fantastischen Vier",
+   "title": "Sie ist weg",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Coolio feat. L. V.",
+   "title": "Gangsta’s Paradise",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Earth Song",
+   "mbid": null,
+   "note": "1995"
+  }
+ ]
+}

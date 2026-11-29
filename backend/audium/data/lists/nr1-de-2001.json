@@ -1,0 +1,115 @@
+{
+ "id": "nr1-de-2001",
+ "name": "Nummer-eins-Hits Deutschland 2001",
+ "name_en": "Number-one hits Germany 2001",
+ "description": "Alle Singles, die 2001 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2001. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2001)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Christian",
+   "title": "Es ist geil ein Arschloch zu sein",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Eminem feat. Dido",
+   "title": "Stan",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "OutKast",
+   "title": "Ms. Jackson",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "No Angels",
+   "title": "Daylight in Your Eyes",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Crazy Town",
+   "title": "Butterfly",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Dream On",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Atomic Kitten",
+   "title": "Whole Again",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Dante Thomas feat. Pras Michel",
+   "title": "Miss California",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Christina Aguilera, Lil’ Kim, Mýa, Pink & Missy Elliott",
+   "title": "Lady Marmalade",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Shaggy feat. Rayvon",
+   "title": "Angel",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Uncle Kracker",
+   "title": "Follow Me",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "No Angels",
+   "title": "There Must Be an Angel (Playing with My Heart)",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Enya",
+   "title": "Only Time",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Kylie Minogue",
+   "title": "Can’t Get You Out of My Head",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Afroman",
+   "title": "Because I Got High",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Sarah Connor",
+   "title": "From Sarah with Love",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Bro’Sis",
+   "title": "I Believe",
+   "mbid": null,
+   "note": "2001"
+  }
+ ]
+}

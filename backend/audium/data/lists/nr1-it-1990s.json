@@ -1,0 +1,834 @@
+{
+ "id": "nr1-it-1990s",
+ "name": "Nummer-eins-Hits Italien: 90er",
+ "name_en": "Number-one hits Italy: 1990s",
+ "description": "Alle Singles, die in den 90ern in Italien auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Italy in the 1990s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1990_(Italy)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1990_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1991_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1992_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1993_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1994_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1995_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1996_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1997_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1998_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1999_(Italy)"
+ ],
+ "entries": [
+  {
+   "artist": "Kaoma",
+   "title": "Lambada",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Edoardo Bennato, Gianna Nannini",
+   "title": "Un'estate italiana",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Sinéad O'Connor",
+   "title": "Nothing Compares 2 U",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Amedeo Minghi, Mietta",
+   "title": "Vattene amore",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Vogue",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Francesco Baccini, Ladri di Biciclette",
+   "title": "Sotto questo sole",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Gianna Nannini",
+   "title": "Scandalo",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "I'm Your Baby Tonight",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Londonbeat",
+   "title": "I've Been Thinking About You",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Lucio Dalla",
+   "title": "Attenti al lupo",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Enigma",
+   "title": "Sadeness (Part I)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Riccardo Cocciante",
+   "title": "Se stiamo insieme",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Simple Minds",
+   "title": "Let There Be Love",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Crystal Waters",
+   "title": "Gypsy Woman (She's Homeless)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Claudio Bisio, Rocco Tanica",
+   "title": "Rapput (senza fiato)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "U2",
+   "title": "The Fly",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Black or White",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "U2",
+   "title": "Mysterious Ways",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "George Michael and Elton John",
+   "title": "Don't Let the Sun Go Down on Me",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Bruce Springsteen",
+   "title": "Human Touch",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Annie Lennox",
+   "title": "Why",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Snap!",
+   "title": "Rhythm Is a Dancer",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "883",
+   "title": "Hanno ucciso l'Uomo Ragno",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Madonna",
+   "title": "This Used to Be My Playground",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Erotica",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Felix",
+   "title": "Don't You Want Me",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Deeper and Deeper",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Jordy",
+   "title": "Dur dur d'être bébé!",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Vasco Rossi",
+   "title": "Gli spari sopra",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Sting",
+   "title": "If I Ever Lose My Faith in You",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Enrico Ruggeri",
+   "title": "Mistero",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Laura Pausini",
+   "title": "La solitudine",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "883",
+   "title": "Sei un mito",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Ace of Base",
+   "title": "All That She Wants",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Haddaway",
+   "title": "What Is Love",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Culture Beat",
+   "title": "Mr. Vain",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Freddie Mercury",
+   "title": "Living on My Own",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "883 & Fiorello",
+   "title": "Come mai",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Jovanotti",
+   "title": "Penso positivo",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Bryan Adams & Sting & Rod Stewart",
+   "title": "All for Love",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Corona",
+   "title": "The Rhythm of the Night",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Jovanotti",
+   "title": "Serenata rap",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Bruce Springsteen",
+   "title": "Streets of Philadelphia",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Madonna",
+   "title": "I'll Remember",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Mo-Do",
+   "title": "Eins, Zwei, Polizei",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Molella",
+   "title": "Change",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Fiorello & Caterina",
+   "title": "Il cielo",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "La Bouche",
+   "title": "Sweet Dreams",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Marie-Claire D'Ubaldo",
+   "title": "The Rhythm Is Magic",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Youssou N'Dour & Neneh Cherry",
+   "title": "7 Seconds",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Whigfield",
+   "title": "Saturday Night",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "20 Fingers",
+   "title": "Short Dick Man",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Digital Boy & Asia",
+   "title": "The Mountain of King",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Ice MC",
+   "title": "It's a Rainy Day",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Da Blitz",
+   "title": "Stay With Me",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Kina",
+   "title": "Strange Love",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Radio Dee Jay for Christmas",
+   "title": "Song for You",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Indiana",
+   "title": "All I Need Is Love",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Ti.Pi.Cal.",
+   "title": "Round and Around",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "20 Fingers",
+   "title": "Lick It",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Annie Lennox",
+   "title": "No More I Love You's",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Believe",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Billy Ray Martin",
+   "title": "Your Loving Arms",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Corona",
+   "title": "Baby Baby",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Everything but the Girl",
+   "title": "Missing",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Michael Jackson & Janet Jackson",
+   "title": "Scream",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Ti.Pi.Cal.",
+   "title": "The Colour Inside",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Alex Party",
+   "title": "Wrap Me Up",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "De'Lacy",
+   "title": "Hideaway",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Alexia & Double You",
+   "title": "Me and You",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Simply Red",
+   "title": "Fairground",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Shaggy",
+   "title": "Boombastic",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Coolio feat. L.V.",
+   "title": "Gangsta's Paradise",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Corona",
+   "title": "I Don't Wanna Be a Star",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Robert Miles",
+   "title": "Children",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Elio e le Storie Tese",
+   "title": "La terra dei cachi",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "They Don't Care About Us",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "2pac",
+   "title": "California Love",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Eros Ramazzotti",
+   "title": "Più bella cosa",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "George Michael",
+   "title": "Fastlove",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Livin' Joy",
+   "title": "Don't Stop Movin",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Robert Miles",
+   "title": "Fable",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Alexia",
+   "title": "Summer Is Crazy",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Fugees",
+   "title": "Killing Me Softly",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Bob Marley",
+   "title": "What Goes Around Comes Around",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Regina",
+   "title": "Killing Me Softly",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Stranger in Moscow",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Underworld",
+   "title": "Born Slippy",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Robert Miles and Maria Nayler",
+   "title": "One and One",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Gala",
+   "title": "Let a Boy Cry",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Barrel of a Gun",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "U2",
+   "title": "Discothèque",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Nek",
+   "title": "Laura non c'è",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "La Fuertezza",
+   "title": "2 the Night",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "It's No Good",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "White Town",
+   "title": "Your Woman",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Blood on the Dance Floor",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "883",
+   "title": "Un giorno così",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Simone Jay",
+   "title": "Wanna B Like a Man",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Jon Bon Jovi",
+   "title": "Midnight in Chelsea",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Daft Punk",
+   "title": "Around the World",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Home",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Oasis",
+   "title": "D'You Know What I Mean?",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Puff Daddy and Faith Evans featuring 112",
+   "title": "I'll Be Missing You",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "The Verve",
+   "title": "Bitter Sweet Symphony",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Something About the Way You Look Tonight",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Midge Ure",
+   "title": "Breathe",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Oasis",
+   "title": "All Around the World",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Celine Dion",
+   "title": "My Heart Will Go On",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Frozen",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Renato Zero",
+   "title": "L'impossibile vivere",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Ricky Martin",
+   "title": "La copa de la vida",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Lighthouse Family",
+   "title": "High",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Savage Garden",
+   "title": "Truly Madly Deeply",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Claudio Baglioni",
+   "title": "Da me a te",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Des'ree",
+   "title": "Life",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Aerosmith",
+   "title": "I Don't Want to Miss a Thing",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "U2",
+   "title": "Sweetest Thing",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Goo Goo Dolls",
+   "title": "Iris",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Spice Girls",
+   "title": "Goodbye",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Cher",
+   "title": "Believe",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "The Offspring",
+   "title": "Pretty Fly (For a White Guy)",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Alex Britti",
+   "title": "Oggi sono io",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "...Baby One More Time",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Anggun",
+   "title": "Snow on the Sahara",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Mr. Oizo",
+   "title": "Flat Beat",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Jovanotti",
+   "title": "Per te",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "I Want It That Way",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Beautiful Stranger",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Lene Marlin",
+   "title": "Unforgivable Sinner",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Liga-Jova-Pelù",
+   "title": "Il mio nome è mai più",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Wyclef Jean featuring Bono",
+   "title": "New Day",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Lùnapop",
+   "title": "50 special",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Five",
+   "title": "Keep On Movin",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Vasco Rossi",
+   "title": "La fine del millennio",
+   "mbid": null,
+   "note": "1999"
+  }
+ ]
+}

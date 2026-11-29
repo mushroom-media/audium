@@ -1,0 +1,49 @@
+{
+ "id": "nr1-de-1954",
+ "name": "Nummer-eins-Hits Deutschland 1954",
+ "name_en": "Number-one hits Germany 1954",
+ "description": "Alle Singles, die 1954 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1954. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1954)",
+ "min_found": 5,
+ "entries": [
+  {
+   "artist": "Zehn Whiskys und ein Soda",
+   "title": "Wir, wir, wir haben ein Klavier",
+   "mbid": null,
+   "note": "1954"
+  },
+  {
+   "artist": "Lys Assia mit Fred Weyrich & den Peheiros",
+   "title": "Schweden-Mädel",
+   "mbid": null,
+   "note": "1954"
+  },
+  {
+   "artist": "Friedel Hensch und die Cyprys",
+   "title": "Heideröslein",
+   "mbid": null,
+   "note": "1954"
+  },
+  {
+   "artist": "Hans-Arno Simon",
+   "title": "Wodka-Fox (Gib mir den Wodka, Anuschka)",
+   "mbid": null,
+   "note": "1954"
+  },
+  {
+   "artist": "Werner Dies mit Willy Berking & seinem Orchester",
+   "title": "Schuster, bleib’ bei deinen Leisten",
+   "mbid": null,
+   "note": "1954"
+  },
+  {
+   "artist": "Kurt-Adolf Thelen, Sunshine-Quartett, Golgowsky-Quartett, Will Glahé und sein großes Blas-Orchester",
+   "title": "Am 30. Mai ist der Weltuntergang",
+   "mbid": null,
+   "note": "1954"
+  }
+ ]
+}

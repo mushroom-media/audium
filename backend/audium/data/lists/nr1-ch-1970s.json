@@ -1,0 +1,588 @@
+{
+ "id": "nr1-ch-1970s",
+ "name": "Nummer-eins-Hits Schweiz: 70er",
+ "name_en": "Number-one hits Switzerland: 1970s",
+ "description": "Alle Singles, die in den 70ern in der Schweiz auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Switzerland in the 1970s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1970)",
+ "pages": [
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1970)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1971)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1972)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1973)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1974)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1975)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1976)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1977)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1978)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_der_Schweiz_(1979)"
+ ],
+ "entries": [
+  {
+   "artist": "Minstrels",
+   "title": "Grüezi wohl Frau Stirnimaa",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Shocking Blue",
+   "title": "Venus",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Steam",
+   "title": "Na Na Hey Hey Kiss Him Goodbye",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Let It Be",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Soulful Dynamics",
+   "title": "Mademoiselle Ninette",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "El Condor Pasa (If I Could)",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Mungo Jerry",
+   "title": "In the Summertime",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Miguel Ríos",
+   "title": "A Song of Joy",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Deep Purple",
+   "title": "Black Night",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Christie",
+   "title": "San Bernadino",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "George Harrison",
+   "title": "My Sweet Lord",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Danyel Gérard",
+   "title": "Butterfly",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "George Harrison",
+   "title": "What Is Life",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Lynn Anderson",
+   "title": "Rose Garden",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "Brown Sugar",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Middle of the Road",
+   "title": "Chirpy Chirpy Cheep Cheep",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Creedence Clearwater Revival",
+   "title": "Sweet Hitchhiker",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Co-Co",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Los Pop Tops",
+   "title": "Mamy Blue",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Mireille Mathieu",
+   "title": "Akropolis adieu",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Middle of the Road",
+   "title": "Soley Soley",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Springwater",
+   "title": "I Will Return",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Middle of the Road",
+   "title": "Sacramento",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mouth & MacNeal",
+   "title": "How Do You Do",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Vicky Leandros",
+   "title": "Après toi",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "The Cats",
+   "title": "One Way Wind",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Neil Diamond",
+   "title": "Song Sung Blue",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Hot Butter",
+   "title": "Popcorn",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Hawkwind",
+   "title": "Silver Machine",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "The Les Humphries Singers",
+   "title": "Mexico",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Monica Morell",
+   "title": "Ich fange nie mehr was an einem Sonntag an",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Crocodile Rock",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Les Humphries Singers",
+   "title": "Mama Loo",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Bernd Clüver",
+   "title": "Der Junge mit der Mundharmonika",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Demis Roussos",
+   "title": "Goodbye, My Love, Goodbye",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Suzi Quatro",
+   "title": "Can the Can",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "Angie",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Lobo",
+   "title": "I’d Love You to Want Me",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Les Humphries Singers",
+   "title": "Kansas City",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Cash and Carry",
+   "title": "Tchip Tchip",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Waterloo",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Terry Jacks",
+   "title": "Seasons in the Sun",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "The Rubettes",
+   "title": "Sugar Baby Love",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "George McCrae",
+   "title": "Rock Your Baby",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Dalida",
+   "title": "Gigi l’amoroso",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Donny & Marie Osmond",
+   "title": "I’m Leaving It All Up to You",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Billy Swan",
+   "title": "I Can Help",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Neil Diamond",
+   "title": "Longfellow Serenade",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Udo Jürgens",
+   "title": "Griechischer Wein",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Teach-In",
+   "title": "Ding-a-dong",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "ABBA",
+   "title": "I Do, I Do, I Do, I Do, I Do",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Fox",
+   "title": "Only You Can",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "George Baker Selection",
+   "title": "Paloma Blanca",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "I Santo California",
+   "title": "Torneró",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Jean-Claude Borelly",
+   "title": "Dolannes Melodie",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Mamma Mia",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Harpo",
+   "title": "Moviestar",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Pussycat",
+   "title": "Mississippi",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Fernando",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Bellamy Brothers",
+   "title": "Let Your Love Flow",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Peter Alexander",
+   "title": "Die kleine Kneipe",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Ricky King",
+   "title": "Verde",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Daddy Cool",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Costa Cordalis",
+   "title": "Anita",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Smokie",
+   "title": "Living Next Door to Alice",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Pepe Lienhard Band",
+   "title": "Swiss Lady",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Lynsey de Paul & Mike Moran",
+   "title": "Rock Bottom",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Ma Baker",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Baccara",
+   "title": "Yes Sir, I Can Boogie",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Space",
+   "title": "Magic Fly",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Ti amo",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Richard Clayderman",
+   "title": "Ballade pour Adeline",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Belfast",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Wings",
+   "title": "Mull of Kintyre",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Rivers of Babylon / Brown Girl in the Ring",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Tu",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Plastic Bertrand",
+   "title": "Ça plane pour moi",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "John Travolta & Olivia Newton-John",
+   "title": "You’re the One That I Want",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bino",
+   "title": "Mama Leone",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Luv’",
+   "title": "You’re the Greatest Lover",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Boney M",
+   "title": "Mary’s Boy Child / Oh My Lord",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Village People",
+   "title": "Y.M.C.A.",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Chiquitita",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Blondie",
+   "title": "Heart of Glass",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Eruption",
+   "title": "One Way Ticket",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Frank Mills",
+   "title": "Music Box Dancer",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Donna Summer",
+   "title": "Hot Stuff",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "M",
+   "title": "Pop Muzik",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Gloria",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Alan Sorrenti",
+   "title": "Tu sei l’unica donna per me",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "We Don’t Talk Anymore",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "The Buggles",
+   "title": "Video Killed the Radio Star",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Frank Duval & Orchestra",
+   "title": "Todesengel",
+   "mbid": null,
+   "note": "1979"
+  }
+ ]
+}

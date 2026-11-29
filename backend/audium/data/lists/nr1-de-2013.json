@@ -1,0 +1,115 @@
+{
+ "id": "nr1-de-2013",
+ "name": "Nummer-eins-Hits Deutschland 2013",
+ "name_en": "Number-one hits Germany 2013",
+ "description": "Alle Singles, die 2013 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2013. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2013)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Rihanna",
+   "title": "Diamonds",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Psy",
+   "title": "Gangnam Style",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Will.i.am & Britney Spears",
+   "title": "Scream & Shout",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Passenger",
+   "title": "Let Her Go",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Pink feat. Nate Ruess",
+   "title": "Just Give Me a Reason",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Capital Cities",
+   "title": "Safe and Sound",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Beatrice Egli",
+   "title": "Mein Herz",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Daft Punk feat. Pharrell Williams",
+   "title": "Get Lucky",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Robin Thicke feat. T.I. & Pharrell",
+   "title": "Blurred Lines",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Cro",
+   "title": "Whatever",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Avicii",
+   "title": "Wake Me Up",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Jason Derulo feat. 2 Chainz",
+   "title": "Talk Dirty",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "James Blunt",
+   "title": "Bonfire Heart",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Klingande",
+   "title": "Jubel",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Avicii",
+   "title": "Hey Brother",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Faul & Wad Ad vs. Pnau",
+   "title": "Changes",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Pitbull feat. Kesha",
+   "title": "Timber",
+   "mbid": null,
+   "note": "2013"
+  }
+ ]
+}

@@ -1,0 +1,456 @@
+{
+ "id": "eurovision-winners",
+ "name": "Eurovision: alle Siegertitel",
+ "name_en": "Eurovision: every winning song",
+ "description": "Die Gewinner des Eurovision Song Contest seit 1956. Quelle: Wikipedia.",
+ "description_en": "The winners of the Eurovision Song Contest since 1956. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_Eurovision_Song_Contest_winners",
+ "entries": [
+  {
+   "artist": "Lys Assia",
+   "title": "Refrain",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Corry Brokken",
+   "title": "Net als toen",
+   "mbid": null,
+   "note": "1957"
+  },
+  {
+   "artist": "André Claveau",
+   "title": "Dors, mon amour",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "Teddy Scholten",
+   "title": "Een beetje",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Jacqueline Boyer",
+   "title": "Tom Pillibi",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Jean-Claude Pascal",
+   "title": "Nous les amoureux",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Isabelle Aubret",
+   "title": "Un premier amour",
+   "mbid": null,
+   "note": "1962"
+  },
+  {
+   "artist": "Grethe and Jørgen Ingmann",
+   "title": "Dansevise",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Gigliola Cinquetti",
+   "title": "Non ho l'età",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "France Gall",
+   "title": "Poupée de cire, poupée de son",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Udo Jürgens",
+   "title": "Merci, Chérie",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Sandie Shaw",
+   "title": "Puppet on a String",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "Massiel",
+   "title": "La La La",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Salomé",
+   "title": "Vivo cantando",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Lulu",
+   "title": "Boom Bang-a-Bang",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Lenny Kuhr",
+   "title": "De troubadour",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Frida Boccara",
+   "title": "Un jour, un enfant",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Dana",
+   "title": "All Kinds of Everything",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Séverine",
+   "title": "Un banc, un arbre, une rue",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Vicky Leandros",
+   "title": "Après toi",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Anne-Marie David",
+   "title": "Tu te reconnaîtras",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Waterloo",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Teach-In",
+   "title": "Ding-a-dong",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Brotherhood of Man",
+   "title": "Save Your Kisses for Me",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Marie Myriam",
+   "title": "L'Oiseau et l'Enfant",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Izhar Cohen and the Alphabeta",
+   "title": "A-Ba-Ni-Bi",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Milk and Honey",
+   "title": "Hallelujah",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Johnny Logan",
+   "title": "What's Another Year",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Bucks Fizz",
+   "title": "Making Your Mind Up",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Nicole",
+   "title": "Ein bißchen Frieden",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Corinne Hermès",
+   "title": "Si la vie est cadeau",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Herreys",
+   "title": "Diggi-Loo Diggi-Ley",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Bobbysocks!",
+   "title": "La det swinge",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Sandra Kim",
+   "title": "J'aime la vie",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Johnny Logan",
+   "title": "Hold Me Now",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Céline Dion",
+   "title": "Ne partez pas sans moi",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Riva",
+   "title": "Rock Me",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Toto Cutugno",
+   "title": "Insieme: 1992",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Carola",
+   "title": "Fångad av en stormvind",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Linda Martin",
+   "title": "Why Me?",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Niamh Kavanagh",
+   "title": "In Your Eyes",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Paul Harrington and Charlie McGettigan",
+   "title": "Rock 'n' Roll Kids",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Secret Garden",
+   "title": "Nocturne",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Eimear Quinn",
+   "title": "The Voice",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Katrina and the Waves",
+   "title": "Love Shine a Light",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Dana International",
+   "title": "Diva",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Charlotte Nilsson",
+   "title": "Take Me to Your Heaven",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Olsen Brothers",
+   "title": "Fly on the Wings of Love",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Tanel Padar, Dave Benton and 2XL",
+   "title": "Everybody",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Marie N",
+   "title": "I Wanna",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Sertab Erener",
+   "title": "Everyway That I Can",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Ruslana",
+   "title": "Wild Dances",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Helena Paparizou",
+   "title": "My Number One",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Lordi",
+   "title": "Hard Rock Hallelujah",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Marija Šerifović",
+   "title": "Molitva",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Dima Bilan",
+   "title": "Believe",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Alexander Rybak",
+   "title": "Fairytale",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Lena",
+   "title": "Satellite",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Ell and Nikki",
+   "title": "Running Scared",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Loreen",
+   "title": "Euphoria",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Emmelie de Forest",
+   "title": "Only Teardrops",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Conchita Wurst",
+   "title": "Rise Like a Phoenix",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Måns Zelmerlöw",
+   "title": "Heroes",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Jamala",
+   "title": "1944",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Salvador Sobral",
+   "title": "Amar pelos dois",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Netta",
+   "title": "Toy",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Duncan Laurence",
+   "title": "Arcade",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Contest cancelled due to the COVID-19 pandemic",
+   "title": "Contest cancelled due to the COVID-19 pandemic",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Måneskin",
+   "title": "Zitti e buoni",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Kalush Orchestra",
+   "title": "Stefania",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Loreen",
+   "title": "Tattoo",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Nemo",
+   "title": "The Code",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "JJ",
+   "title": "Wasted Love",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Dara",
+   "title": "Bangaranga",
+   "mbid": null,
+   "note": "2026"
+  }
+ ]
+}

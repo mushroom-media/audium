@@ -1,0 +1,85 @@
+{
+ "id": "nr1-de-1980",
+ "name": "Nummer-eins-Hits Deutschland 1980",
+ "name_en": "Number-one hits Germany 1980",
+ "description": "Alle Singles, die 1980 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1980. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1980)",
+ "min_found": 9,
+ "entries": [
+  {
+   "artist": "Thom Pace",
+   "title": "Maybe",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Goombay Dance Band",
+   "title": "Sun of Jamaica",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Pink Floyd",
+   "title": "Another Brick in the Wall, Pt. 2",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Peter Kent",
+   "title": "It’s a Real Good Feeling",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Earth & Fire",
+   "title": "Weekend",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Mike Krüger",
+   "title": "Der Nippel",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Lipps, Inc.",
+   "title": "Funkytown",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Olivia Newton-John & ELO",
+   "title": "Xanadu",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Oliver Onions",
+   "title": "Santa Maria",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Roland Kaiser",
+   "title": "Santa Maria",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Barbra Streisand",
+   "title": "Woman in Love",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Super Trouper",
+   "mbid": null,
+   "note": "1980"
+  }
+ ]
+}

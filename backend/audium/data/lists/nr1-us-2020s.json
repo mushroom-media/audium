@@ -1,0 +1,633 @@
+{
+ "id": "nr1-us-2020s",
+ "name": "Nummer-eins-Hits USA: 2020er",
+ "name_en": "Number-one hits US: 2020s",
+ "description": "Alle Singles, die in den 2020ern in den USA auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in the US in the 2020s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2020",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2020",
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2021",
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2022",
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2023",
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2024",
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2025",
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_2026"
+ ],
+ "entries": [
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Post Malone",
+   "title": "Circles",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Roddy Ricch",
+   "title": "The Box",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "The Weeknd",
+   "title": "Blinding Lights",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Drake",
+   "title": "Toosie Slide",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "The Scotts, Travis Scott and Kid Cudi",
+   "title": "The Scotts",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Doja Cat featuring Nicki Minaj",
+   "title": "Say So",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Ariana Grande and Justin Bieber",
+   "title": "Stuck with U",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Megan Thee Stallion featuring Beyoncé",
+   "title": "Savage",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Lady Gaga and Ariana Grande",
+   "title": "Rain on Me",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "DaBaby featuring Roddy Ricch",
+   "title": "Rockstar",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "6ix9ine and Nicki Minaj",
+   "title": "Trollz",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Cardigan",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Harry Styles",
+   "title": "Watermelon Sugar",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Cardi B featuring Megan Thee Stallion",
+   "title": "WAP",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "BTS",
+   "title": "Dynamite",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Travis Scott featuring Young Thug and M.I.A.",
+   "title": "Franchise",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Jawsh 685, Jason Derulo and BTS",
+   "title": "Savage Love",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "24kGoldn featuring Iann Dior",
+   "title": "Mood",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Ariana Grande",
+   "title": "Positions",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "BTS",
+   "title": "Life Goes On",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Willow",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Olivia Rodrigo",
+   "title": "Drivers License",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Drake",
+   "title": "What's Next",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Cardi B",
+   "title": "Up",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Justin Bieber featuring Daniel Caesar and Giveon",
+   "title": "Peaches",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Lil Nas X",
+   "title": "Montero (Call Me by Your Name)",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Silk Sonic (Bruno Mars and Anderson .Paak)",
+   "title": "Leave the Door Open",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Polo G",
+   "title": "Rapstar",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "The Weeknd and Ariana Grande",
+   "title": "Save Your Tears",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Olivia Rodrigo",
+   "title": "Good 4 U",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "BTS",
+   "title": "Butter",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "BTS",
+   "title": "Permission to Dance",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "The Kid Laroi and Justin Bieber",
+   "title": "Stay",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Drake featuring Future and Young Thug",
+   "title": "Way 2 Sexy",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Coldplay and BTS",
+   "title": "My Universe",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Lil Nas X and Jack Harlow",
+   "title": "Industry Baby",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Adele",
+   "title": "Easy on Me",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "All Too Well (Taylor's Version)",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Carolina Gaitán, Mauro Castillo, Adassa",
+   "title": "We Don't Talk About Bruno",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Glass Animals",
+   "title": "Heat Waves",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Harry Styles",
+   "title": "As It Was",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Jack Harlow",
+   "title": "First Class",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Future featuring Drake and Tems",
+   "title": "Wait for U",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Drake featuring 21 Savage",
+   "title": "Jimmy Cooks",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Lizzo",
+   "title": "About Damn Time",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Beyoncé",
+   "title": "Break My Soul",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Nicki Minaj",
+   "title": "Super Freaky Girl",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Steve Lacy",
+   "title": "Bad Habit",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Sam Smith and Kim Petras",
+   "title": "Unholy",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Anti-Hero",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Miley Cyrus",
+   "title": "Flowers",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "The Weeknd and Ariana Grande",
+   "title": "Die for You",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Morgan Wallen",
+   "title": "Last Night",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Jimin",
+   "title": "Like Crazy",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "SZA",
+   "title": "Kill Bill",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Olivia Rodrigo",
+   "title": "Vampire",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Jung Kook featuring Latto",
+   "title": "Seven",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Jason Aldean",
+   "title": "Try That in a Small Town",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Oliver Anthony Music",
+   "title": "Rich Men North of Richmond",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Zach Bryan featuring Kacey Musgraves",
+   "title": "I Remember Everything",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Doja Cat",
+   "title": "Paint the Town Red",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Drake featuring SZA",
+   "title": "Slime You Out",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Drake featuring J. Cole",
+   "title": "First Person Shooter",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Cruel Summer",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Is It Over Now?",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Jack Harlow",
+   "title": "Lovin on Me",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Brenda Lee",
+   "title": "Rockin' Around the Christmas Tree",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Ariana Grande",
+   "title": "Yes, And?",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Megan Thee Stallion",
+   "title": "Hiss",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Beyoncé",
+   "title": "Texas Hold 'Em",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "¥$: Ye and Ty Dolla Sign",
+   "title": "Carnival",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Ariana Grande",
+   "title": "We Can't Be Friends (Wait for Your Love)",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Teddy Swims",
+   "title": "Lose Control",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Future, Metro Boomin and Kendrick Lamar",
+   "title": "Like That",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Hozier",
+   "title": "Too Sweet",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Taylor Swift featuring Post Malone",
+   "title": "Fortnight",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Not Like Us",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Post Malone featuring Morgan Wallen",
+   "title": "I Had Some Help",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Sabrina Carpenter",
+   "title": "Please Please Please",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Shaboozey",
+   "title": "A Bar Song (Tipsy)",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Morgan Wallen",
+   "title": "Love Somebody",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Squabble Up",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Lady Gaga and Bruno Mars",
+   "title": "Die with a Smile",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "4x4",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Kendrick Lamar and SZA",
+   "title": "Luther",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Morgan Wallen featuring Tate McRae",
+   "title": "What I Want",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Alex Warren",
+   "title": "Ordinary",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Sabrina Carpenter",
+   "title": "Manchild",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Huntrix: Ejae, Audrey Nuna and Rei Ami",
+   "title": "Golden",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "The Fate of Ophelia",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Bruno Mars",
+   "title": "I Just Might",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Harry Styles",
+   "title": "Aperture",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Ella Langley",
+   "title": "Choosin' Texas",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Bad Bunny",
+   "title": "DTMF",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Opalite",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "BTS",
+   "title": "Swim",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Olivia Rodrigo",
+   "title": "Drop Dead",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Drake",
+   "title": "Janice STFU",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Ariana Grande",
+   "title": "Hate That I Made You Love Me",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "I Knew It, I Knew You",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Patient Zero",
+   "mbid": null,
+   "note": "2026"
+  }
+ ]
+}

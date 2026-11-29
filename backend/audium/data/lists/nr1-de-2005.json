@@ -1,0 +1,103 @@
+{
+ "id": "nr1-de-2005",
+ "name": "Nummer-eins-Hits Deutschland 2005",
+ "name_en": "Number-one hits Germany 2005",
+ "description": "Alle Singles, die 2005 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2005. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2005)",
+ "min_found": 11,
+ "entries": [
+  {
+   "artist": "Nu Pagadi",
+   "title": "Sweetest Poison",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Schnappi, das kleine Krokodil",
+   "title": "Schnappi",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Nena",
+   "title": "Liebe ist",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Sarah Connor",
+   "title": "From Zero to Hero",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Mario",
+   "title": "Let Me Love You",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "50 Cent feat. Olivia",
+   "title": "Candy Shop",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Ch!pz",
+   "title": "Cowboy",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Akon",
+   "title": "Lonely",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "US5",
+   "title": "Maria",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Juanes",
+   "title": "La camisa negra",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Durch den Monsun",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Pussycat Dolls feat. Busta Rhymes",
+   "title": "Don’t Cha",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Tripping",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Melanie C",
+   "title": "First Day of My Life",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Hung Up",
+   "mbid": null,
+   "note": "2005"
+  }
+ ]
+}

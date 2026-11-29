@@ -1,0 +1,79 @@
+{
+ "id": "nr1-de-1973",
+ "name": "Nummer-eins-Hits Deutschland 1973",
+ "name_en": "Number-one hits Germany 1973",
+ "description": "Alle Singles, die 1973 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1973. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1973)",
+ "min_found": 8,
+ "entries": [
+  {
+   "artist": "Wums Gesang",
+   "title": "Ich wünsch’ mir ’ne kleine Miezekatze",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Block Buster!",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Les Humphries Singers",
+   "title": "Mama Loo",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Bernd Clüver",
+   "title": "Der Junge mit der Mundharmonika",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Gilbert O’Sullivan",
+   "title": "Get Down",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Hell Raiser",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Demis Roussos",
+   "title": "Goodbye, My Love, Goodbye",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Suzi Quatro",
+   "title": "Can the Can",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Bernd Clüver",
+   "title": "Der kleine Prinz (Ein Engel, der Sehnsucht heißt)",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "The Ballroom Blitz",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Lobo",
+   "title": "I’d Love You to Want Me",
+   "mbid": null,
+   "note": "1973"
+  }
+ ]
+}

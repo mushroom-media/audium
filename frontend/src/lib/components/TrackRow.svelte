@@ -19,6 +19,7 @@
     linkArtist = true,
     onplay,
     onremove,
+    removeLabel,
     ondislike,
     unavailable = false,
     note,
@@ -33,6 +34,8 @@
     linkArtist?: boolean;
     onplay: () => void;
     onremove?: () => void;
+    /** Tooltip of the remove button; default "Aus Playlist entfernen". */
+    removeLabel?: string;
     /** Radio stations: the track doesn't fit, take it out. */
     ondislike?: () => void;
     unavailable?: boolean;
@@ -144,7 +147,7 @@
       {/if}
       <Heart {track} size={17} />
       {#if onremove}
-        <button class="icon-btn" title={t("Aus Playlist entfernen")} aria-label={t("Aus Playlist entfernen")} onclick={(e) => (e.stopPropagation(), onremove())}>
+        <button class="icon-btn" title={removeLabel ?? t("Aus Playlist entfernen")} aria-label={removeLabel ?? t("Aus Playlist entfernen")} onclick={(e) => (e.stopPropagation(), onremove())}>
           <Icon name="close" size={16} />
         </button>
       {/if}

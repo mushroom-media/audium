@@ -1,0 +1,133 @@
+{
+ "id": "nr1-de-2006",
+ "name": "Nummer-eins-Hits Deutschland 2006",
+ "name_en": "Number-one hits Germany 2006",
+ "description": "Alle Singles, die 2006 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2006. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2006)",
+ "min_found": 14,
+ "entries": [
+  {
+   "artist": "Madonna",
+   "title": "Hung Up",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Mattafix",
+   "title": "Big City Life",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Eros Ramazzotti & Anastacia",
+   "title": "I Belong to You (Il ritmo della passione)",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Bob Sinclar presents Goleo VI feat. Gary „Nesta“ Pine",
+   "title": "Love Generation",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Rette mich",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tobias Regner",
+   "title": "I Still Burn",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Mike Leon Grosch",
+   "title": "Don’t Let It Get You Down",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Texas Lightning",
+   "title": "No No Never",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Shakira feat. Wyclef Jean",
+   "title": "Hips Don’t Lie",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Herbert Grönemeyer feat. Amadou & Mariam",
+   "title": "Zeit, dass sich was dreht",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Sportfreunde Stiller",
+   "title": "’54, ’74, ’90, 2006",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Xavier Naidoo",
+   "title": "Danke",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Der letzte Tag",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Rudebox",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Justin Timberlake",
+   "title": "SexyBack",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Scissor Sisters",
+   "title": "I Don’t Feel Like Dancin’",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Silbermond",
+   "title": "Das Beste",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Take That",
+   "title": "Patience",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Monrose",
+   "title": "Shame",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Nelly Furtado",
+   "title": "All Good Things (Come to an End)",
+   "mbid": null,
+   "note": "2006"
+  }
+ ]
+}

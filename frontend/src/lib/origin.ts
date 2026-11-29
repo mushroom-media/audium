@@ -9,6 +9,7 @@ export const ORIGINS: Record<AutoPlaylist["origin"], { label: string; icon: Icon
   tags: { label: msg("Tags"), icon: "tag", hint: msg("Aus den Genre- und Jahres-Tags deiner Dateien") },
   features: { label: msg("Audio-Merkmale"), icon: "spark", hint: msg("Gemessen: Tempo, Energie, Tanzbarkeit, Tonart …") },
   styles: { label: msg("Klangerkennung"), icon: "wave", hint: msg("Vom KI-Modell am Klang erkannter Stil") },
+  lists: { label: msg("Liste"), icon: "list", hint: msg("Aus einer veröffentlichten Liste (Charts, Auszeichnungen …), abgeglichen mit deiner Bibliothek") },
   custom: { label: msg("Eigene Regel"), icon: "edit", hint: msg("Nach einer Regel, die der Admin angelegt hat") },
 };
 

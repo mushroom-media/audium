@@ -1,0 +1,109 @@
+{
+ "id": "nr1-de-2011",
+ "name": "Nummer-eins-Hits Deutschland 2011",
+ "name_en": "Number-one hits Germany 2011",
+ "description": "Alle Singles, die 2011 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2011. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2011)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Israel Kamakawiwoʻole",
+   "title": "Somewhere over the Rainbow / What a Wonderful World",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "The Time (Dirty Bit)",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Adele",
+   "title": "Rolling in the Deep",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Bruno Mars",
+   "title": "Grenade",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Born This Way",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Jennifer Lopez feat. Pitbull",
+   "title": "On the Floor",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Pietro Lombardi",
+   "title": "Call My Name",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "LMFAO feat. Lauren Bennett & GoonRock",
+   "title": "Party Rock Anthem",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Alexandra Stan",
+   "title": "Mr. Saxobeat",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Lucenzo feat. Don Omar",
+   "title": "Danza Kuduro",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Marlon Roudette",
+   "title": "New Age",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Rihanna feat. Calvin Harris",
+   "title": "We Found Love",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Aura Dione",
+   "title": "Geronimo",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Flo Rida",
+   "title": "Good Feeling",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Lana Del Rey",
+   "title": "Video Games",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Gotye feat. Kimbra",
+   "title": "Somebody That I Used to Know",
+   "mbid": null,
+   "note": "2011"
+  }
+ ]
+}

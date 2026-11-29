@@ -1,0 +1,79 @@
+{
+ "id": "nr1-de-2025",
+ "name": "Nummer-eins-Hits Deutschland 2025",
+ "name_en": "Number-one hits Germany 2025",
+ "description": "Alle Singles, die 2025 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2025. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2025)",
+ "min_found": 8,
+ "entries": [
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Rosé & Bruno Mars",
+   "title": "Apt.",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Zartmann",
+   "title": "Tau mich auf",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Oimara",
+   "title": "Wackelkontakt",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Jazeek",
+   "title": "Akon",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Pashanim feat. Ceren",
+   "title": "Shabab(e)s im VIP",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Alex Warren",
+   "title": "Ordinary",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Aymen feat. Sira",
+   "title": "30 Mal am Tag",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Huntr/x feat. Ejae, Audrey Nuna & Rei Ami",
+   "title": "Golden",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "The Fate of Ophelia",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Wham!",
+   "title": "Last Christmas",
+   "mbid": null,
+   "note": "2025"
+  }
+ ]
+}

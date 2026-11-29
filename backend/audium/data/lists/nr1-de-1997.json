@@ -1,0 +1,79 @@
+{
+ "id": "nr1-de-1997",
+ "name": "Nummer-eins-Hits Deutschland 1997",
+ "name_en": "Number-one hits Germany 1997",
+ "description": "Alle Singles, die 1997 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1997. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1997)",
+ "min_found": 8,
+ "entries": [
+  {
+   "artist": "Sarah Brightman & Andrea Bocelli",
+   "title": "Time to Say Goodbye (Con te partiró)",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Tic Tac Toe",
+   "title": "Warum?",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Sabrina Setlur",
+   "title": "Du liebst mich nicht",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Nana",
+   "title": "Lonely",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Members of Mayday",
+   "title": "Sonic Empire",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Hanson",
+   "title": "MMMBop",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Puff Daddy feat. Faith Evans und 112",
+   "title": "I’ll Be Missing You",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Will Smith",
+   "title": "Men in Black",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Something About the Way You Look Tonight / Candle in the Wind ’97",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Aqua",
+   "title": "Barbie Girl",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Run-D.M.C. vs. Jason Nevins",
+   "title": "It’s Like That",
+   "mbid": null,
+   "note": "1997"
+  }
+ ]
+}

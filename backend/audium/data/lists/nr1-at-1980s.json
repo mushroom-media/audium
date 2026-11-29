@@ -1,0 +1,726 @@
+{
+ "id": "nr1-at-1980s",
+ "name": "Nummer-eins-Hits Österreich: 80er",
+ "name_en": "Number-one hits Austria: 1980s",
+ "description": "Alle Singles, die in den 80ern in Österreich auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Austria in the 1980s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1980)",
+ "pages": [
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1980)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1981)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1982)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1983)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1984)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1985)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1986)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1987)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1988)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1989)"
+ ],
+ "entries": [
+  {
+   "artist": "The Buggles",
+   "title": "Video Killed the Radio Star",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "ABBA",
+   "title": "I Have a Dream",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Pink Floyd",
+   "title": "Another Brick in the Wall",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Goombay Dance Band",
+   "title": "Sun of Jamaica",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Mike Krüger",
+   "title": "Der Nippel",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Goombay Dance Band",
+   "title": "Aloha-oe, Until We Meet Again",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Lipps, Inc.",
+   "title": "Funkytown",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Olivia Newton-John & Electric Light Orchestra",
+   "title": "Xanadu",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Oliver Onions",
+   "title": "Santa Maria",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Stevie Wonder",
+   "title": "Master Blaster",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Barbra Streisand",
+   "title": "Woman in Love",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "John Lennon",
+   "title": "(Just Like) Starting Over",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Frank Duval & Orchestra",
+   "title": "Angel of Mine",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Jona Lewie",
+   "title": "Stop the Cavalry",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Queen",
+   "title": "Flash",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Phil Collins",
+   "title": "In the Air Tonight",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Joe Dolce Music Theatre",
+   "title": "Shaddap You Face",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Bucks Fizz",
+   "title": "Making Your Mind Up",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Stars on 45",
+   "title": "Stars on 45",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Rainhard Fendrich",
+   "title": "Strada del sole",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Peter Cornelius",
+   "title": "Du entschuldige – i kenn’ di",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Fred Sonnenschein und seine Freunde",
+   "title": "Ja, wenn wir alle Englein wären",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Rainhard Fendrich",
+   "title": "Schickeria",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Falco",
+   "title": "Der Kommissar",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Richard Sanderson",
+   "title": "Reality",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Shakin’ Stevens",
+   "title": "Oh Julie",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Spider Murphy Gang",
+   "title": "Skandal im Sperrbezirk",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Mess",
+   "title": "Sonntag",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Nicole",
+   "title": "Ein bißchen Frieden",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Trio",
+   "title": "Da Da Da ich lieb dich nicht du liebst mich nicht aha aha aha",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Rainhard Fendrich",
+   "title": "Oben ohne",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Steve Miller Band",
+   "title": "Abracadabra",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Andy Borg",
+   "title": "Adios Amor",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "F. R. David",
+   "title": "Words",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Relax",
+   "title": "Weil i di mog",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Culture Club",
+   "title": "Do You Really Want to Hurt Me",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Peter Schilling",
+   "title": "Major Tom (völlig losgelöst)",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Nena",
+   "title": "99 Luftballons",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Ludwig Hirsch",
+   "title": "Gel’, du magst mi",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Geier Sturzflug",
+   "title": "Bruttosozialprodukt",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Tauchen – Prokopetz (DÖF)",
+   "title": "Codo",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Mike Oldfield",
+   "title": "Moonlight Shadow",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Rose Laurens",
+   "title": "Africa",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Laid Back",
+   "title": "Sunshine Reggae",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Gazebo",
+   "title": "I Like Chopin",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Mike Oldfield",
+   "title": "Shadow on the Wall",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Kenny Rogers & Dolly Parton",
+   "title": "Islands in the Stream",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Nino de Angelo",
+   "title": "Jenseits von Eden",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Masquerade",
+   "title": "Guardian Angel",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Stefan Waggershausen & Alice",
+   "title": "Zu nah am Feuer",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Anita",
+   "title": "Einfach weg",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Queen",
+   "title": "I Want to Break Free",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Laura Branigan",
+   "title": "Self Control",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "S.T.S.",
+   "title": "Fürstenfeld",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "KGB",
+   "title": "Motorboot",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Stevie Wonder",
+   "title": "I Just Called to Say I Love You",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Scotch",
+   "title": "Disco Band",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Band Aid",
+   "title": "Do They Know It’s Christmas?",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Opus",
+   "title": "Live Is Life",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "You’re My Heart, You’re My Soul",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Peter Cornelius",
+   "title": "Segel im Wind",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Austria für Afrika",
+   "title": "Warum?",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Falco",
+   "title": "Rock Me Amadeus",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "You Can Win If You Want",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Paul Hardcastle",
+   "title": "19",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Frank Duval",
+   "title": "Give Me Your Love",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Bad Boys Blue",
+   "title": "You’re a Woman",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Sandra",
+   "title": "(I’ll Never Be) Maria Magdalena",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "Cheri, Cheri Lady",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "A-ha",
+   "title": "Take On Me",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Joy",
+   "title": "Touch by Touch",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Jennifer Rush",
+   "title": "The Power of Love",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Falco",
+   "title": "Jeanny, Part I",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Hans Orsolics",
+   "title": "Mei potschertes Leb’n",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Erste Allgemeine Verunsicherung",
+   "title": "Märchenprinz",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Münchener Freiheit",
+   "title": "Ohne dich (schlaf ich heut Nacht nicht ein)",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Bruce & Bongo",
+   "title": "Geil",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Chris Norman",
+   "title": "Midnight Lady",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Joesi Prokopetz",
+   "title": "Sind Sie Single?",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Doctor & the Medics",
+   "title": "Spirit in the Sky",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Peter Kent & Luisa Fernandez",
+   "title": "Solo por tí",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Eros Ramazzotti",
+   "title": "Adesso tu",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Tony Esposito",
+   "title": "Papa Chico",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Europe",
+   "title": "The Final Countdown",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Mixed Emotions",
+   "title": "You Want Love (Maria, Maria...)",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Status Quo",
+   "title": "In the Army Now",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Bilgeri",
+   "title": "Some Girls Are Ladies",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Madonna",
+   "title": "La Isla Bonita",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Ecco",
+   "title": "Hexen",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Pet Shop Boys",
+   "title": "It’s a Sin",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Desireless",
+   "title": "Voyage, voyage",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Francesco Napoli",
+   "title": "Balla … Balla!",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "You Win Again",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Erste Allgemeine Verunsicherung",
+   "title": "Küss’ die Hand, schöne Frau",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Black",
+   "title": "Wonderful Life",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Men Without Hats",
+   "title": "Pop Goes the World",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Guillermo Marchena",
+   "title": "My Love Is a Tango",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "José Feliciano & VSOP",
+   "title": "The Sound of Vienna",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Curacao",
+   "title": "Yiasou",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Taylor Dayne",
+   "title": "Tell It to My Heart",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "O. K.",
+   "title": "Okay!",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "France Gall",
+   "title": "Ella, elle l’a",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Dew Mitch",
+   "title": "Don’t Say No",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Etta Scollo",
+   "title": "Oh! Darling!",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Rainhard Fendrich",
+   "title": "Macho, Macho",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Milli Vanilli",
+   "title": "Girl You Know It’s True",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Edelweiss",
+   "title": "Bring Me Edelweiss",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Bobby McFerrin",
+   "title": "Don’t Worry, Be Happy",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Robin Beck",
+   "title": "First Time",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Fine Young Cannibals",
+   "title": "She Drives Me Crazy",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "David Hasselhoff",
+   "title": "Looking for Freedom",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Thomas Forstner",
+   "title": "Nur ein Lied",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Holly Johnson",
+   "title": "Americanos",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Bonnie Bianco",
+   "title": "A Cry in the Night",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Jive Bunny & the Mastermixers",
+   "title": "Swing the Mood",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Kaoma",
+   "title": "Lambada",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Milli Vanilli",
+   "title": "Girl I’m Gonna Miss You",
+   "mbid": null,
+   "note": "1989"
+  }
+ ]
+}

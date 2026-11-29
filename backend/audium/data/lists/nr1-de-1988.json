@@ -1,0 +1,91 @@
+{
+ "id": "nr1-de-1988",
+ "name": "Nummer-eins-Hits Deutschland 1988",
+ "name_en": "Number-one hits Germany 1988",
+ "description": "Alle Singles, die 1988 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1988. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1988)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Rick Astley",
+   "title": "Whenever You Need Somebody",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Pet Shop Boys",
+   "title": "Always on My Mind",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Guillermo Marchena",
+   "title": "My Love Is a Tango",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Taylor Dayne",
+   "title": "Tell It to My Heart",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Kylie Minogue",
+   "title": "I Should Be So Lucky",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Pet Shop Boys",
+   "title": "Heart",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "France Gall",
+   "title": "Ella, elle l’a",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Ofra Haza",
+   "title": "Im Nin’alu",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "The Fat Boys & Chubby Checker",
+   "title": "The Twist",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Milli Vanilli",
+   "title": "Girl You Know It’s True",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Koreana",
+   "title": "Hand in Hand",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "One Moment in Time",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Bobby McFerrin",
+   "title": "Don’t Worry, Be Happy",
+   "mbid": null,
+   "note": "1988"
+  }
+ ]
+}

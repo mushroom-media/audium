@@ -1,0 +1,79 @@
+{
+ "id": "nr1-de-1983",
+ "name": "Nummer-eins-Hits Deutschland 1983",
+ "name_en": "Number-one hits Germany 1983",
+ "description": "Alle Singles, die 1983 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1983. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1983)",
+ "min_found": 8,
+ "entries": [
+  {
+   "artist": "Culture Club",
+   "title": "Do You Really Want to Hurt Me",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Peter Schilling",
+   "title": "Major Tom (völlig losgelöst)",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Nena",
+   "title": "99 Luftballons",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Kajagoogoo",
+   "title": "Too Shy",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Geier Sturzflug",
+   "title": "Bruttosozialprodukt",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Robin Gibb",
+   "title": "Juliet",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Rod Stewart",
+   "title": "Baby Jane",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Tauchen-Prokopetz (DÖF)",
+   "title": "Codo … düse im Sauseschritt",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Laid Back",
+   "title": "Sunshine Reggae",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Gazebo",
+   "title": "I Like Chopin",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Paul Young",
+   "title": "Come Back and Stay",
+   "mbid": null,
+   "note": "1983"
+  }
+ ]
+}

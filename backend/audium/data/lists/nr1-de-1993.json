@@ -1,0 +1,67 @@
+{
+ "id": "nr1-de-1993",
+ "name": "Nummer-eins-Hits Deutschland 1993",
+ "name_en": "Number-one hits Germany 1993",
+ "description": "Alle Singles, die 1993 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1993. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1993)",
+ "min_found": 7,
+ "entries": [
+  {
+   "artist": "Captain Hollywood Project",
+   "title": "More and More",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Charles & Eddie",
+   "title": "Would I Lie to You?",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "I Will Always Love You",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Ace of Base",
+   "title": "All That She Wants",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Snow",
+   "title": "Informer",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Culture Beat",
+   "title": "Mr. Vain",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "4 Non Blondes",
+   "title": "What’s Up?",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Pet Shop Boys",
+   "title": "Go West",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Meat Loaf",
+   "title": "I’d Do Anything for Love",
+   "mbid": null,
+   "note": "1993"
+  }
+ ]
+}

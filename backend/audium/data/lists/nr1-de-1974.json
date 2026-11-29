@@ -1,0 +1,85 @@
+{
+ "id": "nr1-de-1974",
+ "name": "Nummer-eins-Hits Deutschland 1974",
+ "name_en": "Number-one hits Germany 1974",
+ "description": "Alle Singles, die 1974 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1974. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1974)",
+ "min_found": 9,
+ "entries": [
+  {
+   "artist": "Lobo",
+   "title": "I’d Love You to Want Me",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Mireille Mathieu",
+   "title": "La Paloma ade",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Teenage Rampage",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Dan the Banjo Man",
+   "title": "Dan the Banjo Man",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Nazareth",
+   "title": "This Flight Tonight",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Terry Jacks",
+   "title": "Seasons in the Sun",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Waterloo",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "The Rubettes",
+   "title": "Sugar Baby Love",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Vicky Leandros",
+   "title": "Theo, wir fahr’n nach Lodz",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "George McCrae",
+   "title": "Rock Your Baby",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Carl Douglas",
+   "title": "Kung Fu Fighting",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Michael Holm",
+   "title": "Tränen lügen nicht",
+   "mbid": null,
+   "note": "1974"
+  }
+ ]
+}

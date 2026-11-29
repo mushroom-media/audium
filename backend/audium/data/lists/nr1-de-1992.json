@@ -1,0 +1,55 @@
+{
+ "id": "nr1-de-1992",
+ "name": "Nummer-eins-Hits Deutschland 1992",
+ "name_en": "Number-one hits Germany 1992",
+ "description": "Alle Singles, die 1992 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1992. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1992)",
+ "min_found": 5,
+ "entries": [
+  {
+   "artist": "Salt ’n’ Pepa",
+   "title": "Let’s Talk About Sex",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "U 96",
+   "title": "Das Boot",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Mr. Big",
+   "title": "To Be with You",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Snap!",
+   "title": "Rhythm Is a Dancer",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Dr. Alban",
+   "title": "It’s My Life",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Inner Circle",
+   "title": "Sweat (A La La La La Long)",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Captain Hollywood Project",
+   "title": "More and More",
+   "mbid": null,
+   "note": "1992"
+  }
+ ]
+}

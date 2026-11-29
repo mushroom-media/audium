@@ -17,7 +17,12 @@ Names and descriptions are written in German and English (name/name_en; audium/i
 user sees them in their language. Item reasons ("128 BPM · hohe Energie") follow the server language.
 
 New playlists start as "suggested" (only the admin sees them) until the admin publishes them;
-genre and family playlists are published at once (Discover lists them under "Alle Genres").
+genre, family, decade and genre x decade playlists are published at once (they come and go with
+the library, like the genres themselves).
+
+The admin can take a track out of a generated playlist (auto_playlist_exclusions, by key): it
+stays out, and so do the few tracks that sound most like it (_excluded). Generators pick
+HEADROOM more tracks than they keep, so the playlist stays full.
 Existing ones keep status, access and an admin-given name; only their tracks are refreshed.
 A "dismissed" playlist is never recreated.
 """
@@ -29,15 +34,17 @@ import zlib
 from collections import Counter
 
 import numpy as np
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
-from audium.analysis import explain, genre_covers, rules, sources
+from audium.analysis import charts, explain, genre_covers, rules, sources
 from audium.analysis import genres as genre_norm
-from audium.analysis.similarity import embedding_matrix, feature_matrix
+from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerprints_of
 from audium.analysis.styles import MIN_STYLE_PROB
 from audium.db.engine import Database
 from audium.db.schema import (
+    auto_playlist_exclusions,
     auto_playlist_items,
+    auto_playlist_missing,
     auto_playlists,
     covers,
     genres,
@@ -58,6 +65,11 @@ from audium.util import now_ms
 log = get_logger(__name__)
 
 MAX_ITEMS = 300
+# Generators pick this many more, so a playlist stays full when the admin took tracks out (and
+# tracks that sound like them are left out too, see _excluded).
+HEADROOM = 100
+MAX_CANDIDATES = MAX_ITEMS + HEADROOM
+SIMILAR_PER_EXCLUSION = 5  # at most this many tracks go with each track the admin took out
 STORE_BATCH = 20  # playlists per write transaction in generate_in
 MIN_GENRE_TRACKS = 30
 MIN_DECADE_TRACKS = 30
@@ -69,6 +81,8 @@ MIN_ANALYZED_FOR_RULES = 50
 MIN_ANALYZED_FOR_CLUSTERS = 200
 MIN_RULE_TRACKS = 15
 MIX_SIZE = 200
+# Published at once and gone again when they no longer qualify (_remove_gone).
+AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:")
 SOURCE_STATE = "autoplaylists.source"
 SOURCES = ("all", "sound")  # the first one is the default
 # A genre gets a playlist of its own only with variety: at least `min_artists` artists, and the
@@ -193,7 +207,7 @@ def _present():
 
 
 def _shuffled(stmt, key: str):
-    return stmt.order_by(rules.shuffle_key(seed_of(key))).limit(MAX_ITEMS)
+    return stmt.order_by(rules.shuffle_key(seed_of(key))).limit(MAX_CANDIDATES)
 
 
 def _with_reasons(conn: Connection, ids: list[int], fields: tuple[str, ...] | None, fixed: str | None = None):
@@ -213,7 +227,7 @@ def _artist_cap(total: int) -> int:
 
 
 def _capped(rows, total: int) -> list[tuple[int, str]]:
-    """(track, artist, reason) rows in playing order -> up to MAX_ITEMS (track, reason), each
+    """(track, artist, reason) rows in playing order -> up to MAX_CANDIDATES (track, reason), each
     artist at most _artist_cap(total) times and each track once."""
     cap = _artist_cap(total)
     per_artist: Counter[int] = Counter()
@@ -223,7 +237,7 @@ def _capped(rows, total: int) -> list[tuple[int, str]]:
             continue
         per_artist[artist_id] += 1
         picked[track_id] = reason
-        if len(picked) >= MAX_ITEMS:
+        if len(picked) >= MAX_CANDIDATES:
             break
     return list(picked.items())
 
@@ -380,7 +394,7 @@ def _tag_specs(conn: Connection) -> list[dict]:
     for d, _n in decade_rows:
         key = f"decade:{d}"
         stmt = select(tracks.c.id, tracks.c.year).where(_present(), tracks.c.year.between(d, d + 9))
-        rows = conn.execute(stmt.order_by(rules.shuffle_key(seed_of(key))).limit(MAX_ITEMS)).all()
+        rows = conn.execute(stmt.order_by(rules.shuffle_key(seed_of(key))).limit(MAX_CANDIDATES)).all()
         name, name_en = _both("Die {d}er", d=_short(d))
         description, description_en = _both("Musik aus den Jahren {start} bis {end}.", start=d, end=d + 9)
         specs.append(
@@ -392,6 +406,7 @@ def _tag_specs(conn: Connection) -> list[dict]:
                 "description": description,
                 "description_en": description_en,
                 "items": [(r.id, str(r.year)) for r in rows],
+                "status": "published",
             }
         )
 
@@ -423,6 +438,7 @@ def _tag_specs(conn: Connection) -> list[dict]:
                 "description": description,
                 "description_en": description_en,
                 "items": rows,
+                "status": "published",
             }
         )
     return specs
@@ -475,7 +491,7 @@ def _rule_specs(conn: Connection, analyzed: int, mood_columns: bool) -> list[dic
             continue
         full_key = f"rule:{key}"
         rule = rules.validate({**rule, "limit": MAX_ITEMS, "order": "random"})
-        ids = [r[0] for r in conn.execute(rules.query(rule, seed_of(full_key)))]
+        ids = [r[0] for r in conn.execute(rules.query({**rule, "limit": MAX_CANDIDATES}, seed_of(full_key)))]
         if len(ids) < MIN_RULE_TRACKS:
             continue
         specs.append(
@@ -561,7 +577,7 @@ def _cluster_specs(conn: Connection, analyzed: int) -> list[dict]:
         members = np.flatnonzero(labels == j)
         if len(members) < MIN_RULE_TRACKS:
             continue
-        nearest = members[np.argsort(all_dist[members, j])][:MIX_SIZE]
+        nearest = members[np.argsort(all_dist[members, j])][: MIX_SIZE + HEADROOM]
         name, name_en = _cluster_name(centroids[j], names, "de"), _cluster_name(centroids[j], names, "en")
         while name in used_names:
             name += " +"
@@ -578,6 +594,7 @@ def _cluster_specs(conn: Connection, analyzed: int) -> list[dict]:
                 "description": description,
                 "description_en": description_en,
                 "items": _with_reasons(conn, track_ids, ("bpm", "energy", "danceability")),
+                "size": MIX_SIZE,
             }
         )
     return specs
@@ -622,7 +639,7 @@ def _sound_cluster_specs(conn: Connection) -> list[dict]:
     specs, used_keys = [], set()
     # Biggest first, so the plain key (and name) goes to the main mix of a style.
     for _size, j, members, named in sorted(clusters, key=lambda c: (-c[0], c[1])):
-        nearest = members[np.argsort(all_dist[members, j])][:MIX_SIZE]
+        nearest = members[np.argsort(all_dist[members, j])][: MIX_SIZE + HEADROOM]
         base = "sound:" + ("+".join(slug for _name, slug in named) or "mixed")
         key, n = base, 1
         while key in used_keys:
@@ -645,6 +662,7 @@ def _sound_cluster_specs(conn: Connection) -> list[dict]:
                 "description": description,
                 "description_en": description_en,
                 "items": [(t, top[t][0] if t in top else None) for t in track_ids],
+                "size": MIX_SIZE,
             }
         )
     return specs
@@ -677,7 +695,106 @@ def refresh_custom(conn: Connection, auto_id: int) -> None:
     row = conn.execute(select(auto_playlists).where(auto_playlists.c.id == auto_id)).first()
     spec = _custom_spec(conn, row) if row is not None else None
     if spec:
+        _apply_exclusions(conn, [spec])
         _store(conn, spec, now_ms())
+
+
+# --- tracks the admin took out ---------------------------------------------------------------
+
+
+def excluded_ids(conn: Connection, key: str) -> set[int]:
+    return set(
+        conn.execute(select(auto_playlist_exclusions.c.track_id).where(auto_playlist_exclusions.c.key == key)).scalars()
+    )
+
+
+def _excluded(conn: Connection, key: str, taken_out: set[int], candidates: list[int]) -> set[int]:
+    """What to leave out of a playlist: the tracks the admin took out, and per one of them up to
+    SIMILAR_PER_EXCLUSION candidates that sound more like it than like the playlist as a whole
+    (cosine to the track > cosine to the playlist's mean fingerprint). Needs the sound
+    fingerprints; without them only the tracks themselves are left out. Likewise in playlists
+    from a list (charts): what is on the list does not depend on the sound."""
+    drop = set(taken_out)
+    if key.startswith("chart:"):
+        return drop
+    vectors = fingerprints_of(conn, taken_out | set(candidates))
+    keep = [t for t in candidates if t not in drop and t in vectors]
+    if len(keep) < 2:
+        return drop
+    m = np.stack([vectors[t] for t in keep])
+    mean = m.mean(axis=0)
+    to_playlist = m @ (mean / (np.linalg.norm(mean) or 1.0))
+    for t in taken_out:
+        if t not in vectors:
+            continue
+        sim = m @ vectors[t]
+        closer = np.flatnonzero(sim > to_playlist)
+        drop |= {keep[i] for i in closer[np.argsort(-sim[closer])][:SIMILAR_PER_EXCLUSION]}
+    return drop
+
+
+def _apply_exclusions(conn: Connection, specs: list[dict]) -> None:
+    by_key: dict[str, set[int]] = {}
+    for key, track_id in conn.execute(select(auto_playlist_exclusions.c.key, auto_playlist_exclusions.c.track_id)):
+        by_key.setdefault(key, set()).add(track_id)
+    for spec in specs:
+        if taken_out := by_key.get(spec["key"]):
+            drop = _excluded(conn, spec["key"], taken_out, [t for t, _ in spec["items"]])
+            spec["items"] = [(t, reason) for t, reason in spec["items"] if t not in drop]
+
+
+def exclude(conn: Connection, auto_id: int, track_id: int) -> int:
+    """Take a track out of a playlist for good, with the tracks that sound most like it. Applies
+    to the current tracks at once; the next generation fills up again. Returns how many tracks
+    went (the track itself included)."""
+    row = conn.execute(select(auto_playlists).where(auto_playlists.c.id == auto_id)).first()
+    if row is None:
+        return 0
+    if track_id not in excluded_ids(conn, row.key):
+        conn.execute(insert(auto_playlist_exclusions).values(key=row.key, track_id=track_id, created_at=now_ms()))
+    items = conn.execute(
+        select(auto_playlist_items.c.track_id, auto_playlist_items.c.reason)
+        .where(auto_playlist_items.c.auto_playlist_id == auto_id)
+        .order_by(auto_playlist_items.c.rank)
+    ).all()
+    drop = _excluded(conn, row.key, excluded_ids(conn, row.key), [r.track_id for r in items])
+    kept = [(r.track_id, r.reason) for r in items if r.track_id not in drop]
+    if len(kept) == len(items):
+        return 0
+    # The others keep their rank: in a playlist from a list it is the place in the list.
+    conn.execute(
+        delete(auto_playlist_items).where(
+            auto_playlist_items.c.auto_playlist_id == auto_id, auto_playlist_items.c.track_id.in_(drop)
+        )
+    )
+    ids = [t for t, _ in kept]
+    duration = conn.execute(select(func.sum(tracks.c.duration_ms)).where(tracks.c.id.in_(ids))).scalar() if ids else 0
+    values = {"track_count": len(kept), "duration_ms": duration or 0, "updated_at": now_ms()}
+    if not genre_covers.is_genre_key(row.key):
+        values["cover_hash"] = (
+            conn.execute(
+                select(covers.c.hash).join(tracks, tracks.c.cover_id == covers.c.id).where(tracks.c.id == ids[0])
+            ).scalar()
+            if ids
+            else None
+        )
+    conn.execute(update(auto_playlists).where(auto_playlists.c.id == auto_id).values(**values))
+    return len(items) - len(kept)
+
+
+def include_again(conn: Connection, auto_id: int, track_id: int) -> bool:
+    """Undo `exclude` for one track; it (and the similar ones) come back with the next generation."""
+    row = conn.execute(select(auto_playlists).where(auto_playlists.c.id == auto_id)).first()
+    if row is None:
+        return False
+    done = conn.execute(
+        delete(auto_playlist_exclusions).where(
+            auto_playlist_exclusions.c.key == row.key, auto_playlist_exclusions.c.track_id == track_id
+        )
+    ).rowcount
+    if done and row.generator == "custom":
+        refresh_custom(conn, auto_id)
+    return bool(done)
 
 
 # --- writing -------------------------------------------------------------------------------
@@ -688,7 +805,7 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
     if existing is not None and existing.status == "dismissed":
         return "skipped"
     status = spec.get("status", "suggested")
-    items = spec["items"][:MAX_ITEMS]
+    items = spec["items"][: spec.get("size", MAX_ITEMS)]
     durations = {
         r.id: r.duration_ms
         for r in conn.execute(select(tracks.c.id, tracks.c.duration_ms).where(tracks.c.id.in_([t for t, _ in items])))
@@ -716,6 +833,7 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
     values = {
         "generator": spec["generator"],
         "detected_tracks": detected,
+        "list_size": spec.get("list_size"),
         "description": spec.get("description"),
         "description_en": spec.get("description_en"),
         "rule_json": json.dumps(spec["rule"]) if spec.get("rule") else None,
@@ -747,13 +865,25 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
             values["status"] = "published"  # genre playlists from before they were published at once
         conn.execute(update(auto_playlists).where(auto_playlists.c.id == playlist_id).values(**values))
         conn.execute(delete(auto_playlist_items).where(auto_playlist_items.c.auto_playlist_id == playlist_id))
+        conn.execute(delete(auto_playlist_missing).where(auto_playlist_missing.c.auto_playlist_id == playlist_id))
         outcome = "updated"
+    # Playlists from a list rank by the place in the list (spec["positions"]), with gaps where
+    # the library lacks an entry (spec["missing"], shown greyed out there).
+    positions = spec.get("positions") or {}
     if items:
         conn.execute(
             insert(auto_playlist_items),
             [
-                {"auto_playlist_id": playlist_id, "rank": i, "track_id": t, "reason": reason}
+                {"auto_playlist_id": playlist_id, "rank": positions.get(t, i), "track_id": t, "reason": reason}
                 for i, (t, reason) in enumerate(items)
+            ],
+        )
+    if spec.get("missing"):
+        conn.execute(
+            insert(auto_playlist_missing),
+            [
+                {"auto_playlist_id": playlist_id, "rank": pos, "artist": artist, "title": title, "note": note}
+                for pos, artist, title, note in spec["missing"]
             ],
         )
     return outcome
@@ -780,6 +910,7 @@ def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
             *_family_specs(conn, detected_only=True),
             *_style_specs(conn, set()),
             *(_sound_cluster_specs(conn) if radio_sources["sound"].on else []),
+            *charts.specs(conn),
             *_custom_specs(conn),
         ]
     else:
@@ -788,15 +919,17 @@ def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
             *_tag_specs(conn),
             *_rule_specs(conn, analyzed, mood_columns),
             *_cluster_specs(conn, analyzed_for_mixes),
+            *charts.specs(conn),
             *_custom_specs(conn),
         ]
+    _apply_exclusions(conn, specs)
     return src, analyzed, specs
 
 
 def _remove_gone(conn: Connection, produced: set[str]) -> int:
     """Suggestions that no longer qualify disappear; published ones stay (with their last tracks),
     except genre playlists: nobody chose to publish them, so they come and go with their genre."""
-    automatic = auto_playlists.c.key.startswith("genre:") | auto_playlists.c.key.startswith("family:")
+    automatic = or_(*(auto_playlists.c.key.startswith(prefix) for prefix in AUTOMATIC_PREFIXES))
     gone = conn.execute(
         select(auto_playlists.c.id, auto_playlists.c.key).where(
             (auto_playlists.c.status == "suggested") | ((auto_playlists.c.status == "published") & automatic),

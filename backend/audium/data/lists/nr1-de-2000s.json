@@ -1,0 +1,930 @@
+{
+ "id": "nr1-de-2000s",
+ "name": "Nummer-eins-Hits Deutschland: 2000er",
+ "name_en": "Number-one hits Germany: 2000s",
+ "description": "Alle Singles, die in den 2000ern in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in the 2000s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2000)",
+ "pages": [
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2000)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2001)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2002)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2003)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2004)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2005)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2006)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2007)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2008)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2009)"
+ ],
+ "entries": [
+  {
+   "artist": "Stefan Raab & Truck Stop",
+   "title": "Maschen-Draht-Zaun",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "HIM",
+   "title": "Join Me (in Death)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "French Affair",
+   "title": "My Heart Goes Boom (La Di Da Da)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Madonna",
+   "title": "American Pie",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Santana feat. The Product G&B",
+   "title": "Maria Maria",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Anton feat. DJ Ötzi",
+   "title": "Anton aus Tirol",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Die 3. Generation",
+   "title": "Leb!",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Zlatko",
+   "title": "Ich vermiss Dich … (wie die Hölle)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Bomfunk MC’s",
+   "title": "Freestyler",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Zlatko & Jürgen",
+   "title": "Großer Bruder",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "ATC",
+   "title": "Around the World (La La La La La)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "Lucky",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Rednex",
+   "title": "The Spirit of the Hawk",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Christian",
+   "title": "Es ist geil ein Arschloch zu sein",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Eminem feat. Dido",
+   "title": "Stan",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "OutKast",
+   "title": "Ms. Jackson",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "No Angels",
+   "title": "Daylight in Your Eyes",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Crazy Town",
+   "title": "Butterfly",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Dream On",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Atomic Kitten",
+   "title": "Whole Again",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Dante Thomas feat. Pras Michel",
+   "title": "Miss California",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Christina Aguilera, Lil’ Kim, Mýa, Pink & Missy Elliott",
+   "title": "Lady Marmalade",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Shaggy feat. Rayvon",
+   "title": "Angel",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Uncle Kracker",
+   "title": "Follow Me",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "No Angels",
+   "title": "There Must Be an Angel (Playing with My Heart)",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Enya",
+   "title": "Only Time",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Kylie Minogue",
+   "title": "Can’t Get You Out of My Head",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Afroman",
+   "title": "Because I Got High",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Sarah Connor",
+   "title": "From Sarah with Love",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Bro’Sis",
+   "title": "I Believe",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Enya",
+   "title": "May It Be",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Shakira",
+   "title": "Whenever, Wherever",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Scooter",
+   "title": "Nessaja",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Mad’House",
+   "title": "Like a Prayer",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "No Angels",
+   "title": "Something About Us / Like Ice in the Sunshine",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Eminem",
+   "title": "Without Me",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Herbert Grönemeyer",
+   "title": "Mensch",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Las Ketchup",
+   "title": "The Ketchup Song (Aserejé)",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Nelly feat. Kelly Rowland",
+   "title": "Dilemma",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Die Gerd Show",
+   "title": "Der Steuersong (Las Kanzlern)",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Deutschland sucht den Superstar",
+   "title": "We Have a Dream",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "t.A.T.u.",
+   "title": "All the Things She Said",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Alexander",
+   "title": "Take Me Tonight",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Daniel K.",
+   "title": "You Drive Me Crazy",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "No Angels",
+   "title": "No Angel (It’s All in Your Mind) / Venus",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "50 Cent",
+   "title": "In da Club",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Yvonne Catterfeld",
+   "title": "Für dich (GZSZ-Lovesong)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "RZA feat. Xavier Naidoo",
+   "title": "Ich kenne nichts (das so schön ist wie du)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Outlandish",
+   "title": "Aïcha",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "The Rasmus",
+   "title": "In the Shadows",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Pur",
+   "title": "Ich denk an dich",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "DJ Ötzi feat. Eric Dikeb",
+   "title": "Burger Dance",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Lumidee feat. Busta Rhymes & Fabolous",
+   "title": "Never Leave You (Uh Oooh, Uh Oooh)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Martin Kesici",
+   "title": "Angel of Berlin",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Unrockbar",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Dido",
+   "title": "White Flag",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Where Is the Love?",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Alexander",
+   "title": "Free Like the Wind",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Overground",
+   "title": "Schick mir ’nen Engel",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Preluders",
+   "title": "Everyday Girl",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Sarah Connor feat. Naturally 7",
+   "title": "Music Is the Key",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Shut Up",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Yvonne Catterfeld",
+   "title": "Du hast mein Herz gebrochen",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Oomph!",
+   "title": "Augen auf!",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Sarah Connor feat. Natural",
+   "title": "Just One Last Dance",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Max",
+   "title": "Can’t Wait Until Tonight",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Usher feat. Ludacris & Lil Jon",
+   "title": "Yeah!",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Mario Winans feat. Enya und P. Diddy",
+   "title": "I Don’t Wanna Know",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Eamon",
+   "title": "Fk It",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "O-Zone",
+   "title": "Dragostea din tei",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Aventura",
+   "title": "Obsesión",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Eric Prydz",
+   "title": "Call on Me",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Sarah Connor",
+   "title": "Living to Love You",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Nu Pagadi",
+   "title": "Sweetest Poison",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Schnappi, das kleine Krokodil",
+   "title": "Schnappi",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Nena",
+   "title": "Liebe ist",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Sarah Connor",
+   "title": "From Zero to Hero",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Mario",
+   "title": "Let Me Love You",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "50 Cent feat. Olivia",
+   "title": "Candy Shop",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Ch!pz",
+   "title": "Cowboy",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Akon",
+   "title": "Lonely",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "US5",
+   "title": "Maria",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Juanes",
+   "title": "La camisa negra",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Durch den Monsun",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Pussycat Dolls feat. Busta Rhymes",
+   "title": "Don’t Cha",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Tripping",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Melanie C",
+   "title": "First Day of My Life",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Hung Up",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Mattafix",
+   "title": "Big City Life",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Eros Ramazzotti & Anastacia",
+   "title": "I Belong to You (Il ritmo della passione)",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Bob Sinclar presents Goleo VI feat. Gary „Nesta“ Pine",
+   "title": "Love Generation",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Rette mich",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tobias Regner",
+   "title": "I Still Burn",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Mike Leon Grosch",
+   "title": "Don’t Let It Get You Down",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Texas Lightning",
+   "title": "No No Never",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Shakira feat. Wyclef Jean",
+   "title": "Hips Don’t Lie",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Herbert Grönemeyer feat. Amadou & Mariam",
+   "title": "Zeit, dass sich was dreht",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Sportfreunde Stiller",
+   "title": "’54, ’74, ’90, 2006",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Xavier Naidoo",
+   "title": "Danke",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Der letzte Tag",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Rudebox",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Justin Timberlake",
+   "title": "SexyBack",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Scissor Sisters",
+   "title": "I Don’t Feel Like Dancin’",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Silbermond",
+   "title": "Das Beste",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Take That",
+   "title": "Patience",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Monrose",
+   "title": "Shame",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Nelly Furtado",
+   "title": "All Good Things (Come to an End)",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Übers Ende der Welt",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Herbert Grönemeyer",
+   "title": "Lied 1 – Stück vom Himmel",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Höhner",
+   "title": "Wenn nicht jetzt, wann dann?",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "DJ Ötzi & Nik P.",
+   "title": "Ein Stern",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Beyoncé & Shakira",
+   "title": "Beautiful Liar",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Mark Medlock",
+   "title": "Now or Never",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Rihanna feat. Jay-Z",
+   "title": "Umbrella",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Mark Medlock & Dieter Bohlen",
+   "title": "You Can Get It",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Monrose",
+   "title": "Hot Summer",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Azad feat. Adel Tawil",
+   "title": "Prison Break Anthem",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Culcha Candela",
+   "title": "Hamma!",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Rihanna",
+   "title": "Don’t Stop the Music",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Junge",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Plain White T’s",
+   "title": "Hey There Delilah",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Alex C. feat. Y-ass",
+   "title": "Du hast den schönsten Arsch der Welt",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Timbaland presents OneRepublic",
+   "title": "Apologize",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Leona Lewis",
+   "title": "Bleeding Love",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Schnuffel",
+   "title": "Kuschel Song",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Duffy",
+   "title": "Mercy",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Madonna feat. Justin Timberlake & Timbaland",
+   "title": "4 Minutes",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Mark Medlock",
+   "title": "Summer Love",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Thomas Godoj",
+   "title": "Love Is You",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Shaggy feat. Trix & Flix",
+   "title": "Feel the Rush (Mascots Song)",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Kid Rock",
+   "title": "All Summer Long",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Söhne Mannheims",
+   "title": "Das hat die Welt noch nicht gesehen",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Katy Perry",
+   "title": "I Kissed a Girl",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Rosenstolz",
+   "title": "Gib mir Sonne",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "P!nk",
+   "title": "So What",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Polarkreis 18",
+   "title": "Allein Allein",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Katy Perry",
+   "title": "Hot n Cold",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "James Morrison feat. Nelly Furtado",
+   "title": "Broken Strings",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Silbermond",
+   "title": "Irgendwas bleibt",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Poker Face",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Daniel Schuhmacher",
+   "title": "Anything but Love",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Emilíana Torrini",
+   "title": "Jungle Drum",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Marit Larsen",
+   "title": "If a Song Could Get Me You",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Pussy",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "David Guetta feat. Akon",
+   "title": "Sexy Bitch",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Paparazzi",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Bodies",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Ich + Ich",
+   "title": "Pflaster",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Meet Me Halfway",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Aura Dione",
+   "title": "I Will Love You Monday (365)",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Keri Hilson",
+   "title": "I Like",
+   "mbid": null,
+   "note": "2009"
+  }
+ ]
+}

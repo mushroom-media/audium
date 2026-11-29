@@ -1,0 +1,149 @@
+{
+ "id": "nr1-jp-1960s",
+ "name": "Nummer-eins-Hits Japan: 60er",
+ "name_en": "Number-one hits Japan: 1960s",
+ "description": "Alle Singles, die in den 60ern in Japan auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Japan in the 1960s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1967",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1967",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1968",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1969"
+ ],
+ "entries": [
+  {
+   "artist": "Jackey Yoshikawa and His Blue Comets",
+   "title": "Kitaguni no Futari (In a Lonesome City)",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "Los Primos",
+   "title": "Love You Tokyo",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "The Folk Crusaders",
+   "title": "Kaette Kita Yopparai",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Yukari Itō",
+   "title": "Koi no Shizuku",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Tomoko Ogawa",
+   "title": "Yūbe no Himitsu",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Massachusetts",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "The Tigers",
+   "title": "Hana no Kubikazari / Ginga no Romance",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Masao Sen",
+   "title": "Hoshikage no Waltz",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "The Tempters",
+   "title": "Emerald no Densetsu",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "The Tigers",
+   "title": "C C C",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "The Sound of Silence",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Pinky & Killers",
+   "title": "Koi no Kisetsu",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Mitsuo Sagawa",
+   "title": "Ima wa Shiawasekai",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Mary Hopkin",
+   "title": "Those Were the Days",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Pinky & Killers",
+   "title": "Namida no Kisetsu",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Ayumi Ishida",
+   "title": "Blue Light Yokohama",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Saori Yuki",
+   "title": "Yoake no Scat",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Shinichi Mori",
+   "title": "Minatomachi Blues",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Ryoko Moriyama",
+   "title": "Kinjirareta Koi",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Mina Aoe",
+   "title": "Ikebukuro no Yoru",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Mieko Hirota",
+   "title": "Ningyō no Ie",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Osamu Minagawa",
+   "title": "Kuroneko no Tango",
+   "mbid": null,
+   "note": "1969"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-1985",
+ "name": "Nummer-eins-Hits Deutschland 1985",
+ "name_en": "Number-one hits Germany 1985",
+ "description": "Alle Singles, die 1985 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1985. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1985)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Duran Duran",
+   "title": "The Wild Boys",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Band Aid",
+   "title": "Do They Know It’s Christmas?",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Murray Head",
+   "title": "One Night in Bangkok",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Tears for Fears",
+   "title": "Shout",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "You’re My Heart, You’re My Soul",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Opus",
+   "title": "Live Is Life",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "You Can Win If You Want",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Paul Hardcastle",
+   "title": "19",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Falco",
+   "title": "Rock Me Amadeus",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Tina Turner",
+   "title": "We Don’t Need Another Hero",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Sandra",
+   "title": "(I’ll Never Be) Maria Magdalena",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "Cheri, Cheri Lady",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "a-ha",
+   "title": "Take on Me",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Nikita",
+   "mbid": null,
+   "note": "1985"
+  }
+ ]
+}

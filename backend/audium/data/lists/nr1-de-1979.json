@@ -1,0 +1,73 @@
+{
+ "id": "nr1-de-1979",
+ "name": "Nummer-eins-Hits Deutschland 1979",
+ "name_en": "Number-one hits Germany 1979",
+ "description": "Alle Singles, die 1979 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1979. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1979)",
+ "min_found": 7,
+ "entries": [
+  {
+   "artist": "Village People",
+   "title": "Y.M.C.A.",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Mary’s Boy Child / Oh My Lord",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Blondie",
+   "title": "Heart of Glass",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Dschinghis Khan",
+   "title": "Dschinghis Khan",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Patrick Hernandez",
+   "title": "Born to Be Alive",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "M",
+   "title": "Pop Muzik",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Peter Maffay",
+   "title": "So bist du",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "El Lute / Gotta Go Home",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "We Don’t Talk Anymore",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Thom Pace",
+   "title": "Maybe",
+   "mbid": null,
+   "note": "1979"
+  }
+ ]
+}

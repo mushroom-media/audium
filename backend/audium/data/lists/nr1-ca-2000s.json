@@ -1,0 +1,702 @@
+{
+ "id": "nr1-ca-2000s",
+ "name": "Nummer-eins-Hits Kanada: 2000er",
+ "name_en": "Number-one hits Canada: 2000s",
+ "description": "Alle Singles, die in den 2000ern in Kanada auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Canada in the 2000s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2000_(Canada)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2000_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2001_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2002_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2003_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2004_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2005_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2006_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_2007_(Canada)",
+  "https://en.wikipedia.org/wiki/List_of_Canadian_Hot_100_number-one_singles_of_2008",
+  "https://en.wikipedia.org/wiki/List_of_Canadian_Hot_100_number-one_singles_of_2009"
+ ],
+ "entries": [
+  {
+   "artist": "Eiffel 65",
+   "title": "Blue (Da Ba Dee)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Savage Garden",
+   "title": "I Knew I Loved You",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Christina Aguilera",
+   "title": "What a Girl Wants",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "Show Me the Meaning of Being Lonely",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "soulDecision featuring Thrust",
+   "title": "Faded",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "NSYNC",
+   "title": "Bye Bye Bye",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Third Eye Blind",
+   "title": "Never Let You Go",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Santana featuring The Product G&B",
+   "title": "Maria Maria",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Sonique",
+   "title": "It Feels So Good",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "Oops!... I Did It Again",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "NSYNC",
+   "title": "It's Gonna Be Me",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Matchbox Twenty",
+   "title": "Bent",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "The Moffatts",
+   "title": "Bang Bang Boom",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Music",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "O-Town",
+   "title": "Liquid Dreams",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Darude",
+   "title": "Sandstorm",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Daft Punk",
+   "title": "One More Time",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Jennifer Lopez",
+   "title": "Love Don't Cost a Thing",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Don't Tell Me",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "U2",
+   "title": "Walk On",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Janet Jackson",
+   "title": "All for You",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Eden's Crush",
+   "title": "Get Over Yourself",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Sugar Jones",
+   "title": "Days Like That",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "NSYNC",
+   "title": "Pop",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "U2",
+   "title": "Elevation",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Faith Hill",
+   "title": "There You'll Be",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Radiohead",
+   "title": "Knives Out",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Serial Joe",
+   "title": "Completely",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Enrique Iglesias",
+   "title": "Hero",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "U2",
+   "title": "Stuck in a Moment You Can't Get Out Of",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Blink-182",
+   "title": "I Won't Be Home for Christmas",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Enya",
+   "title": "Only Time",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Candle in the Wind 1997\" /",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "George Harrison",
+   "title": "My Sweet Lord",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Alanis Morissette",
+   "title": "Hands Clean",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Paul Brandt",
+   "title": "Canadian Man: Hockey",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Boomtang",
+   "title": "Movin' On",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "'N Sync featuring Nelly",
+   "title": "Girlfriend",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Oasis",
+   "title": "The Hindu Times",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Chad Kroeger featuring Josey Scott",
+   "title": "Hero",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Nelly",
+   "title": "Hot in Herre",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Elvis Presley vs. JXL",
+   "title": "A Little Less Conversation",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Bon Jovi",
+   "title": "Everyday",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Shawn Desman",
+   "title": "Get Ready",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Kelly Clarkson",
+   "title": "A Moment Like This",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "U2",
+   "title": "Electrical Storm",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Die Another Day",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Shania Twain",
+   "title": "I'm Gonna Getcha Good!",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Jennifer Lopez featuring Jadakiss and Styles",
+   "title": "Jenny from the Block",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Las Ketchup",
+   "title": "The Ketchup Song",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Christina Aguilera",
+   "title": "Beautiful",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Celine Dion",
+   "title": "I Drove All Night",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Madonna",
+   "title": "American Life",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "50 Cent",
+   "title": "In da Club",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Radiohead",
+   "title": "There There",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Clay Aiken",
+   "title": "Bridge over Troubled Water",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Nickelback",
+   "title": "Someday",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Ryan Malcolm",
+   "title": "Something More",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "OutKast",
+   "title": "Hey Ya!",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Evanescence",
+   "title": "My Immortal",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "Toxic",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Clay Aiken",
+   "title": "The Way",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Usher featuring Lil Jon & Ludacris",
+   "title": "Yeah!",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Ch-Check It Out",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Fantasia",
+   "title": "I Believe",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Green Day",
+   "title": "American Idiot",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Kalan Porter",
+   "title": "Awake in a Dream",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Band Aid 20",
+   "title": "Do They Know It's Christmas?",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Usher & Alicia Keys",
+   "title": "My Boo",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "U2",
+   "title": "All Because of You",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Amanda Stott",
+   "title": "Paper Rain",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Peppers Ghost",
+   "title": "You're in My Heart (Little Pretty)",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "U2",
+   "title": "Sometimes You Can't Make It on Your Own",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "American Idol Season 4 Finalists",
+   "title": "When You Tell Me That You Love Me",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "The White Stripes",
+   "title": "Blue Orchid",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Carrie Underwood",
+   "title": "Inside Your Heaven",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Hedley",
+   "title": "On My Own",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "The Pussycat Dolls featuring Busta Rhymes",
+   "title": "Don't Cha",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Melissa O'Neil",
+   "title": "Alive",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Hung Up",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Melissa O'Neill",
+   "title": "Alive",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Nine Inch Nails",
+   "title": "Every Day Is Exactly the Same",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Rihanna",
+   "title": "SOS",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Nelly Furtado featuring Timbaland",
+   "title": "Promiscuous",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Taylor Hicks",
+   "title": "Do I Make You Proud",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Eva Avila",
+   "title": "Meant to Fly",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "U2 and Green Day",
+   "title": "The Saints Are Coming",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "U2",
+   "title": "Window in the Skies",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Thirty Seconds to Mars",
+   "title": "The Kill",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Akon",
+   "title": "Don't Matter",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Arctic Monkeys",
+   "title": "Brianstorm",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Nine Inch Nails",
+   "title": "Survivalism",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Timbaland featuring OneRepublic",
+   "title": "Apologize",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Flo Rida featuring T-Pain",
+   "title": "Low",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Sara Bareilles",
+   "title": "Love Song",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Leona Lewis",
+   "title": "Bleeding Love",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Madonna featuring Justin Timberlake",
+   "title": "4 Minutes",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Rihanna",
+   "title": "Take a Bow",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Katy Perry",
+   "title": "I Kissed a Girl",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Lady Gaga featuring Colby O'Donis",
+   "title": "Just Dance",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Pink",
+   "title": "So What",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "Womanizer",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Katy Perry",
+   "title": "Hot n Cold",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Poker Face",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Kelly Clarkson",
+   "title": "My Life Would Suck Without You",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Eminem, Dr. Dre and 50 Cent",
+   "title": "Crack a Bottle",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Flo Rida",
+   "title": "Right Round",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Boom Boom Pow",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "I Gotta Feeling",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "3",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "David Guetta featuring Akon",
+   "title": "Sexy Chick",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Bad Romance",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Kesha",
+   "title": "Tik Tok",
+   "mbid": null,
+   "note": "2009"
+  }
+ ]
+}

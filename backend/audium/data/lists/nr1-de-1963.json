@@ -1,0 +1,61 @@
+{
+ "id": "nr1-de-1963",
+ "name": "Nummer-eins-Hits Deutschland 1963",
+ "name_en": "Number-one hits Germany 1963",
+ "description": "Alle Singles, die 1963 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1963. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1963)",
+ "min_found": 6,
+ "entries": [
+  {
+   "artist": "Freddy Quinn",
+   "title": "Junge, komm bald wieder",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Billy Mo",
+   "title": "Ich kauf’ mir lieber einen Tirolerhut",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Tahiti-Tamourés",
+   "title": "Wini-Wini",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Manuela / Eydie Gormé",
+   "title": "Schuld war nur der Bossa Nova",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Connie Francis",
+   "title": "Barcarole in der Nacht",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Gitte / Lil Malmkvist",
+   "title": "Ich will ’nen Cowboy als Mann",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Gitte und Rex Gildo",
+   "title": "Vom Stadtpark die Laternen",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "Rote Lippen soll man küssen (Lucky Lips)",
+   "mbid": null,
+   "note": "1963"
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "id": "nr1-de-1966",
+ "name": "Nummer-eins-Hits Deutschland 1966",
+ "name_en": "Number-one hits Germany 1966",
+ "description": "Alle Singles, die 1966 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1966. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1966)",
+ "min_found": 9,
+ "entries": [
+  {
+   "artist": "The Rolling Stones",
+   "title": "Get off of My Cloud",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Drafi Deutscher",
+   "title": "Marmor, Stein und Eisen bricht",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Chris Andrews",
+   "title": "Yesterday Man",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Roy Black",
+   "title": "Ganz in Weiß",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "19th Nervous Breakdown",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Nancy Sinatra",
+   "title": "These Boots Are Made for Walkin’",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Freddy Quinn",
+   "title": "Hundert Mann und ein Befehl",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "The Beach Boys",
+   "title": "Sloop John B",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Paperback Writer",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Strangers in the Night",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Yellow Submarine",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Dave Dee, Dozy, Beaky, Mick & Tich",
+   "title": "Bend It",
+   "mbid": null,
+   "note": "1966"
+  }
+ ]
+}

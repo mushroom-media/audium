@@ -1,0 +1,154 @@
+{
+ "id": "nr1-us-1950s",
+ "name": "Nummer-eins-Hits USA: 50er",
+ "name_en": "Number-one hits US: 1950s",
+ "description": "Alle Singles, die in den 50ern in den USA auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in the US in the 1950s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_Billboard_number-one_singles_of_1958",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_Billboard_number-one_singles_of_1958",
+  "https://en.wikipedia.org/wiki/List_of_Billboard_Hot_100_number_ones_of_1959"
+ ],
+ "entries": [
+  {
+   "artist": "Ricky Nelson",
+   "title": "Poor Little Fool",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "Domenico Modugno",
+   "title": "Volare (Nel blu dipinto di blu)",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "The Elegants",
+   "title": "Little Star",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "Tommy Edwards",
+   "title": "It's All in the Game",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "Conway Twitty",
+   "title": "It's Only Make Believe",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "The Kingston Trio",
+   "title": "Tom Dooley",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "The Teddy Bears",
+   "title": "To Know Him Is to Love Him",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "The Chipmunks with David Seville",
+   "title": "The Chipmunk Song (Christmas Don't Be Late)",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "The Platters",
+   "title": "Smoke Gets in Your Eyes",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Lloyd Price",
+   "title": "Stagger Lee",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Frankie Avalon",
+   "title": "Venus",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "The Fleetwoods",
+   "title": "Come Softly to Me",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Dave \"Baby\" Cortez",
+   "title": "The Happy Organ",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Wilbert Harrison",
+   "title": "Kansas City",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Johnny Horton",
+   "title": "The Battle of New Orleans",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Paul Anka",
+   "title": "Lonely Boy",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "A Big Hunk o' Love",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "The Browns",
+   "title": "The Three Bells",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Santo & Johnny",
+   "title": "Sleep Walk",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Bobby Darin",
+   "title": "Mack the Knife",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "The Fleetwoods",
+   "title": "Mr. Blue",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Guy Mitchell",
+   "title": "Heartaches by the Number",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Frankie Avalon",
+   "title": "Why",
+   "mbid": null,
+   "note": "1959"
+  }
+ ]
+}

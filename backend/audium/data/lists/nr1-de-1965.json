@@ -1,0 +1,133 @@
+{
+ "id": "nr1-de-1965",
+ "name": "Nummer-eins-Hits Deutschland 1965",
+ "name_en": "Number-one hits Germany 1965",
+ "description": "Alle Singles, die 1965 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1965. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1965)",
+ "min_found": 14,
+ "entries": [
+  {
+   "artist": "Roy Orbison",
+   "title": "Oh, Pretty Woman",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Ronny",
+   "title": "Kenn ein Land",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "Das ist die Frage aller Fragen (Spanish Harlem)",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Petula Clark",
+   "title": "Downtown",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "The Last Time",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Nini Rosso",
+   "title": "Il Silenzio (Abschiedsmelodie)",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "(I Can't Get No) Satisfaction",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Drafi Deutscher",
+   "title": "Marmor, Stein und Eisen bricht",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Soundtrack",
+   "title": "My Fair Lady – Deutsche Originalaufnahme",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "The Beatles – Beatles for Sale 3 Monate (15. Februar – 14. Mai) Soundtrack",
+   "title": "My Fair Lady – Deutsche Originalaufnahme",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "The Rolling Stones – The Rolling Stones No. 2 1 Monat (15. Juli – 14. August) Soundtrack",
+   "title": "My Fair Lady – Deutsche Originalaufnahme",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "The Beatles – Help! 2 Monate (15. September – 14. November) Esther & Abi Ofarim – Neue Songs der Welt 2 Monate (15. November 1965 – 14. Januar 1966, insgesamt 3 Monate) Jahreshitparade[Bearbeiten | Quelltext bearbeiten] Nini Rosso",
+   "title": "Il Silenzio",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Bernd Spier",
+   "title": "Das war mein schönster Tanz",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Sam the Sham & the Pharaohs",
+   "title": "Wooly Bully",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Wanda Jackson",
+   "title": "Santo Domingo",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Die Five Tops",
+   "title": "Rag Doll",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "France Gall",
+   "title": "Poupée de cire, poupée de son",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Roy Black",
+   "title": "Du bist nicht allein",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Casey Jones & the Governors",
+   "title": "Don’t Ha Ha",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Peggy March",
+   "title": "Mit 17 hat man noch Träume",
+   "mbid": null,
+   "note": "1965"
+  }
+ ]
+}

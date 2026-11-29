@@ -1,0 +1,91 @@
+{
+ "id": "nr1-de-1976",
+ "name": "Nummer-eins-Hits Deutschland 1976",
+ "name_en": "Number-one hits Germany 1976",
+ "description": "Alle Singles, die 1976 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1976. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1976)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Jean-Claude Borelly",
+   "title": "Dolannes-Melodie",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Penny McLean",
+   "title": "Lady Bump",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Harpo",
+   "title": "Moviestar",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Mamma Mia",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Pussycat",
+   "title": "Mississippi",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Frank Farian",
+   "title": "Rocky",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Fernando",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Bellamy Brothers",
+   "title": "Let Your Love Flow",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Jürgen Drews",
+   "title": "Ein Bett im Kornfeld",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Daddy Cool",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Dancing Queen",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "David Dundas",
+   "title": "Jeans On",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Money, Money, Money",
+   "mbid": null,
+   "note": "1976"
+  }
+ ]
+}

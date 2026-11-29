@@ -1,0 +1,91 @@
+{
+ "id": "nr1-de-2004",
+ "name": "Nummer-eins-Hits Deutschland 2004",
+ "name_en": "Number-one hits Germany 2004",
+ "description": "Alle Singles, die 2004 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2004. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2004)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Shut Up",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Yvonne Catterfeld",
+   "title": "Du hast mein Herz gebrochen",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Oomph!",
+   "title": "Augen auf!",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Sarah Connor feat. Natural",
+   "title": "Just One Last Dance",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Max",
+   "title": "Can’t Wait Until Tonight",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Usher feat. Ludacris & Lil Jon",
+   "title": "Yeah!",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Mario Winans feat. Enya und P. Diddy",
+   "title": "I Don’t Wanna Know",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Eamon",
+   "title": "Fk It",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "O-Zone",
+   "title": "Dragostea din tei",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Aventura",
+   "title": "Obsesión",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Eric Prydz",
+   "title": "Call on Me",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Sarah Connor",
+   "title": "Living to Love You",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Nu Pagadi",
+   "title": "Sweetest Poison",
+   "mbid": null,
+   "note": "2004"
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "id": "nr1-de-1996",
+ "name": "Nummer-eins-Hits Deutschland 1996",
+ "name_en": "Number-one hits Germany 1996",
+ "description": "Alle Singles, die 1996 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1996. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1996)",
+ "min_found": 11,
+ "entries": [
+  {
+   "artist": "Michael Jackson",
+   "title": "Earth Song",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Coolio feat. L. V.",
+   "title": "Gangsta’s Paradise",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Everything but the Girl",
+   "title": "Missing (Todd Terry Remix)",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Babylon Zoo",
+   "title": "Spaceman",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Fools Garden",
+   "title": "Lemon Tree",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Robert Miles",
+   "title": "Children",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "They Don’t Care About Us",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Los del Río",
+   "title": "Macarena (Bayside Boys Remix)",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "The Fugees",
+   "title": "Killing Me Softly",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "The Kelly Family",
+   "title": "I Can’t Help Myself (I Love You, I Want You)",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Spice Girls",
+   "title": "Wannabe",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Die Toten Hosen",
+   "title": "Zehn kleine Jägermeister",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "Quit Playing Games (with My Heart)",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Tic Tac Toe",
+   "title": "Verpiss’ dich",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Sarah Brightman & Andrea Bocelli",
+   "title": "Time to Say Goodbye (Con te partiró)",
+   "mbid": null,
+   "note": "1996"
+  }
+ ]
+}

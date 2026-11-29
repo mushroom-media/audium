@@ -1,0 +1,91 @@
+{
+ "id": "nr1-de-2010",
+ "name": "Nummer-eins-Hits Deutschland 2010",
+ "name_en": "Number-one hits Germany 2010",
+ "description": "Alle Singles, die 2010 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2010. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2010)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Aura Dione",
+   "title": "I Will Love You Monday (365)",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Keri Hilson",
+   "title": "I Like",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Bad Romance",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Kesha",
+   "title": "Tik Tok",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Stromae",
+   "title": "Alors on danse",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Lena Meyer-Landrut",
+   "title": "Satellite",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Mehrzad Marashi",
+   "title": "Don’t Believe",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "K’naan",
+   "title": "Wavin’ Flag",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Shakira feat. Freshlyground",
+   "title": "Waka Waka (This Time for Africa)",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Yolanda Be Cool & DCUP",
+   "title": "We No Speak Americano",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Eminem feat. Rihanna",
+   "title": "Love the Way You Lie",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Israel Kamakawiwoʻole",
+   "title": "Somewhere over the Rainbow / What a Wonderful World",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Empire of the Sun",
+   "title": "We Are the People",
+   "mbid": null,
+   "note": "2010"
+  }
+ ]
+}

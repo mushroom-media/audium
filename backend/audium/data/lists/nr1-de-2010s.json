@@ -1,0 +1,942 @@
+{
+ "id": "nr1-de-2010s",
+ "name": "Nummer-eins-Hits Deutschland: 2010er",
+ "name_en": "Number-one hits Germany: 2010s",
+ "description": "Alle Singles, die in den 2010ern in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in the 2010s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2010)",
+ "pages": [
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2010)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2011)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2012)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2013)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2014)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2015)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2016)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2017)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2018)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2019)"
+ ],
+ "entries": [
+  {
+   "artist": "Aura Dione",
+   "title": "I Will Love You Monday (365)",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Keri Hilson",
+   "title": "I Like",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Bad Romance",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Kesha",
+   "title": "Tik Tok",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Stromae",
+   "title": "Alors on danse",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Lena Meyer-Landrut",
+   "title": "Satellite",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Mehrzad Marashi",
+   "title": "Don’t Believe",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "K’naan",
+   "title": "Wavin’ Flag",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Shakira feat. Freshlyground",
+   "title": "Waka Waka (This Time for Africa)",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Yolanda Be Cool & DCUP",
+   "title": "We No Speak Americano",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Eminem feat. Rihanna",
+   "title": "Love the Way You Lie",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Israel Kamakawiwoʻole",
+   "title": "Somewhere over the Rainbow / What a Wonderful World",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Empire of the Sun",
+   "title": "We Are the People",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "The Time (Dirty Bit)",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Adele",
+   "title": "Rolling in the Deep",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Bruno Mars",
+   "title": "Grenade",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Born This Way",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Jennifer Lopez feat. Pitbull",
+   "title": "On the Floor",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Pietro Lombardi",
+   "title": "Call My Name",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "LMFAO feat. Lauren Bennett & GoonRock",
+   "title": "Party Rock Anthem",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Alexandra Stan",
+   "title": "Mr. Saxobeat",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Lucenzo feat. Don Omar",
+   "title": "Danza Kuduro",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Marlon Roudette",
+   "title": "New Age",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Rihanna feat. Calvin Harris",
+   "title": "We Found Love",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Aura Dione",
+   "title": "Geronimo",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Flo Rida",
+   "title": "Good Feeling",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Lana Del Rey",
+   "title": "Video Games",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Gotye feat. Kimbra",
+   "title": "Somebody That I Used to Know",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Michel Teló",
+   "title": "Ai Se Eu Te Pego!",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Olly Murs feat. Rizzle Kicks",
+   "title": "Heart Skips a Beat",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Alex Clare",
+   "title": "Too Close",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Luca Hänni",
+   "title": "Don’t Think About Me",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Die Toten Hosen",
+   "title": "Tage wie diese",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Loreen",
+   "title": "Euphoria",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Lykke Li",
+   "title": "I Follow Rivers (The Magician Remix)",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Asaf Avidan & the Mojos",
+   "title": "One Day / Reckoning Song (Wankelmut Remix)",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Marteria, Yasha & Miss Platnum",
+   "title": "Lila Wolken",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Psy",
+   "title": "Gangnam Style",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Adele",
+   "title": "Skyfall",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Rihanna",
+   "title": "Diamonds",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Will.i.am & Britney Spears",
+   "title": "Scream & Shout",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Passenger",
+   "title": "Let Her Go",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Pink feat. Nate Ruess",
+   "title": "Just Give Me a Reason",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Capital Cities",
+   "title": "Safe and Sound",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Beatrice Egli",
+   "title": "Mein Herz",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Daft Punk feat. Pharrell Williams",
+   "title": "Get Lucky",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Robin Thicke feat. T.I. & Pharrell",
+   "title": "Blurred Lines",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Cro",
+   "title": "Whatever",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Avicii",
+   "title": "Wake Me Up",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Jason Derulo feat. 2 Chainz",
+   "title": "Talk Dirty",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "James Blunt",
+   "title": "Bonfire Heart",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Klingande",
+   "title": "Jubel",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Avicii",
+   "title": "Hey Brother",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Faul & Wad Ad vs. Pnau",
+   "title": "Changes",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Pitbull feat. Kesha",
+   "title": "Timber",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Pharrell Williams",
+   "title": "Happy",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Mr. Probz",
+   "title": "Waves (Robin Schulz Remix)",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Clean Bandit feat. Jess Glynne",
+   "title": "Rather Be",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Andreas Bourani",
+   "title": "Auf uns",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Aneta Sablik",
+   "title": "The One",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Cro",
+   "title": "Traum",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Lilly Wood & the Prick and Robin Schulz",
+   "title": "Prayer in C (Robin Schulz Remix)",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Marlon Roudette",
+   "title": "When the Beat Drops Out",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "David Guetta feat. Sam Martin",
+   "title": "Lovers on the Sun",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "The Avener",
+   "title": "Fade Out Lines",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Meghan Trainor",
+   "title": "All About That Bass",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "David Guetta feat. Sam Martin",
+   "title": "Dangerous",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Band Aid 30 Germany",
+   "title": "Do They Know It’s Christmas? (Deutsche Version)",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Kwabs",
+   "title": "Walk",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Calvin Harris feat. Ellie Goulding",
+   "title": "Outside",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "James Newton Howard feat. Jennifer Lawrence",
+   "title": "The Hanging Tree",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Omi",
+   "title": "Cheerleader (Felix Jaehn Remix)",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Ellie Goulding",
+   "title": "Love Me like You Do",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Lost Frequencies",
+   "title": "Are You with Me",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Wiz Khalifa feat. Charlie Puth",
+   "title": "See You Again",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Felix Jaehn feat. Jasmine Thompson",
+   "title": "Ain’t Nobody (Loves Me Better)",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Cro",
+   "title": "Bye Bye",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Lost Frequencies feat. Janieck Devy",
+   "title": "Reality",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Robin Schulz feat. Francesco Yates",
+   "title": "Sugar",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Sido feat. Andreas Bourani",
+   "title": "Astronaut",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Namika",
+   "title": "Lieblingsmensch",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Schrei nach Liebe",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Adele",
+   "title": "Hello",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Matt Simons",
+   "title": "Catch & Release (Deepend Remix)",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Eff",
+   "title": "Stimme",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Alan Walker",
+   "title": "Faded",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Sia feat. Sean Paul",
+   "title": "Cheap Thrills",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Drake feat. WizKid & Kyla",
+   "title": "One Dance",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Prince Damien",
+   "title": "Glücksmoment",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Justin Timberlake",
+   "title": "Can’t Stop the Feeling!",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Kungs vs. Cookin’ on 3 Burners",
+   "title": "This Girl",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "David Guetta feat. Zara Larsson",
+   "title": "This One’s for You",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Imany",
+   "title": "Don’t Be So Shy (Filatov & Karas Remix)",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "DJ Snake feat. Justin Bieber",
+   "title": "Let Me Love You",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Rag ’n’ Bone Man",
+   "title": "Human",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Clean Bandit feat. Sean Paul & Anne-Marie",
+   "title": "Rockabye",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Ed Sheeran",
+   "title": "Shape of You",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Luis Fonsi feat. Daddy Yankee",
+   "title": "Despacito",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Axwell Λ Ingrosso",
+   "title": "More Than You Know",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Kay One feat. Pietro Lombardi",
+   "title": "Señorita",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Kollegah & Farid Bang",
+   "title": "Sturmmaske auf (Intro)",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Bausa",
+   "title": "Was du Liebe nennst",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Ed Sheeran",
+   "title": "Perfect",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Liam Payne & Rita Ora",
+   "title": "For You",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Drake",
+   "title": "God’s Plan",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Olexesh feat. Edin",
+   "title": "Magisch",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Marshmello & Anne-Marie",
+   "title": "Friends",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "5 Songs in einer Nacht",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Calvin Harris & Dua Lipa",
+   "title": "One Kiss",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra feat. Ufo361",
+   "title": "Neymar",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Pietro Lombardi",
+   "title": "Phänomenal",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "One Night Stand",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Berlin lebt",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Namika feat. Black M",
+   "title": "Je ne parle pas français (Remix)",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Clean Bandit feat. Demi Lovato",
+   "title": "Solo",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Bushido feat. Samra & Capital Bra",
+   "title": "Für euch alle",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Dynoro & Gigi D’Agostino",
+   "title": "In My Mind",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra feat. Juju",
+   "title": "Melodien",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Bonez MC & RAF Camora feat. Gzuz",
+   "title": "Kokain",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Bonez MC & RAF Camora",
+   "title": "500 PS",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra feat. Luciano & Eno",
+   "title": "Roli Glitzer Glitzer",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "KitschKrieg feat. Trettmann, Gringo, Ufo361 & Gzuz",
+   "title": "Standard",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Samra",
+   "title": "Cataleya",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Ava Max",
+   "title": "Sweet but Psycho",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Mero",
+   "title": "Baller los",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Benzema",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Shindy",
+   "title": "Dodi",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Mero",
+   "title": "Hobby Hobby",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Prinzessa",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Eno feat. Mero",
+   "title": "Ferrari",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "KC Rebell feat. Summer Cem & Capital Bra",
+   "title": "DNA",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Shirin David",
+   "title": "Gib ihm",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Mero",
+   "title": "Wolke 10",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra feat. Samra",
+   "title": "Wir ticken",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Cherry Lady",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Deutschland",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Samra",
+   "title": "Harami",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Lil Nas X",
+   "title": "Old Town Road",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Juju feat. Henning May",
+   "title": "Vermissen",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Samra & Capital Bra",
+   "title": "Wieder Lila",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Kalazh44, Capital Bra & Samra feat. Nimo & Luciano",
+   "title": "Royal Rumble",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra & Samra",
+   "title": "Tilidin",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Shawn Mendes & Camila Cabello",
+   "title": "Señorita",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Samra & Capital Bra",
+   "title": "Zombie",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra & Samra",
+   "title": "Nummer 1",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Apache 207",
+   "title": "Roller",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Loredana feat. Mero",
+   "title": "Kein Plan",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Tones and I",
+   "title": "Dance Monkey",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra, Samra & Lea",
+   "title": "110",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Apache 207",
+   "title": "Wieso tust du dir das an?",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Der Bratan bleibt der gleiche",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Nimo & Hava",
+   "title": "Kein Schlaf",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": "2019"
+  }
+ ]
+}

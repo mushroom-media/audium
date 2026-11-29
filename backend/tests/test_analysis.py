@@ -1,3 +1,4 @@
+import json
 import os
 import random
 import subprocess
@@ -8,7 +9,7 @@ import numpy as np
 import pytest
 from sqlalchemy import delete, func, select, update
 
-from audium.analysis import autoplaylists, explain, features, models, rules, similarity, sources, styles, taste
+from audium.analysis import autoplaylists, charts, explain, features, models, rules, similarity, sources, styles, taste
 from audium.analysis import tasks as analysis_tasks
 from audium.analysis.genres import normalize
 from audium.analysis.tasks import analysis_stats, make_handlers
@@ -308,8 +309,9 @@ def test_generation_creates_all_kinds_as_suggestions(analysed, db):
     kinds = {r.generator for r in rows}
     assert {"family", "tag", "rule", "cluster"} <= kinds
     assert stats["created"] == len(rows)
-    # Genre and broad-genre playlists are published at once, everything else waits for the admin.
-    assert all(r.status == ("published" if r.key.startswith(("genre:", "family:")) else "suggested") for r in rows)
+    # Genre, broad-genre and decade playlists are published at once, everything else waits for the admin.
+    automatic = ("genre:", "family:", "decade:", "genre-decade:")
+    assert all(r.status == ("published" if r.key.startswith(automatic) else "suggested") for r in rows)
     names = {r.name for r in rows}
     assert {"Workout", "Zum Entspannen", "Party"} <= names
     assert any(n.startswith("Die ") and n.endswith("er") for n in names)  # decades
@@ -405,10 +407,10 @@ def test_visibility_of_auto_playlists(analysed, db, users):
     admin_c, bob_c, carol_c = users["admin"][1], users["bob"][1], users["carol"][1]
     with db.write() as conn:
         autoplaylists.generate(conn)
-    genre_kinds = ("genre:", "family:")
+    genre_kinds = autoplaylists.AUTOMATIC_PREFIXES
     suggestions = [a for a in admin_c.get("/api/v1/autoplaylists").json() if not a["key"].startswith(genre_kinds)]
     assert suggestions and all(a["status"] == "suggested" for a in suggestions)
-    # Only the genre playlists are published yet.
+    # Only the genre and decade playlists are published yet.
     assert all(a["key"].startswith(genre_kinds) for a in bob_c.get("/api/v1/autoplaylists").json())
     workout = next(a for a in suggestions if a["key"] == "rule:workout")
     assert bob_c.get(f"/api/v1/autoplaylists/{workout['id']}").status_code == 404
@@ -892,6 +894,122 @@ def _embed(conn, vectors: dict[int, np.ndarray]) -> None:
             for t, v in vectors.items()
         ],
     )
+
+
+def _auto_items(db, auto_id: int) -> list[int]:
+    with db.read() as conn:
+        return list(
+            conn.execute(
+                select(autoplaylists.auto_playlist_items.c.track_id)
+                .where(autoplaylists.auto_playlist_items.c.auto_playlist_id == auto_id)
+                .order_by(autoplaylists.auto_playlist_items.c.rank)
+            ).scalars()
+        )
+
+
+def test_admin_takes_tracks_out_of_an_auto_playlist(analysed, db, users):
+    rng = np.random.default_rng(5)
+    centers = rng.normal(size=(3, 1280))
+    with db.write() as conn:
+        _embed(conn, {t: centers[t % 3] + rng.normal(scale=0.3, size=1280) for t in analysed})
+        autoplaylists.generate(conn)
+        workout = conn.execute(select(auto_playlists).where(auto_playlists.c.key == "rule:workout")).one()
+    admin_c, bob_c = users["admin"][1], users["bob"][1]
+    before = _auto_items(db, workout.id)
+    out_id = before[3]
+    url = f"/api/v1/admin/autoplaylists/{workout.id}/exclusions"
+    assert bob_c.post(f"{url}/{out_id}").status_code == 403
+
+    removed = admin_c.post(f"{url}/{out_id}").json()["removed"]
+    after = _auto_items(db, workout.id)
+    assert 1 < removed <= 1 + autoplaylists.SIMILAR_PER_EXCLUSION
+    assert out_id not in after and len(after) == len(before) - removed
+    gone = set(before) - set(after)
+    assert all(t % 3 == out_id % 3 for t in gone)  # only tracks that sound like it went with it
+    assert admin_c.get(f"/api/v1/autoplaylists/{workout.id}").json()["track_count"] == len(after)
+    assert [t["id"] for t in admin_c.get(url).json()] == [out_id]
+
+    # It stays out when the playlist is made again.
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+    assert out_id not in _auto_items(db, workout.id)
+
+    assert admin_c.delete(f"{url}/{out_id}").status_code == 200
+    assert admin_c.get(url).json() == []
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+    assert out_id in _auto_items(db, workout.id)
+
+
+def test_chart_matching_ignores_additions():
+    assert charts.norm_title("Bohemian Rhapsody (Remastered 2011)") == charts.norm_title("bohemian rhapsody")
+    assert charts.norm_title("Hey Jude - 2015 Remaster") == charts.norm_title("Hey Jude")
+    assert charts.norm_title("Déjà Vu [Live]") == charts.norm_title("Deja Vu")
+    assert charts.norm_artist("Queen & David Bowie")[1] == charts.norm_artist("Queen")[1]
+    assert charts.norm_artist("The Beatles") == charts.norm_artist("Beatles")
+    assert charts.norm_artist("Simon & Garfunkel")[0] == charts.norm_artist("Simon and Garfunkel")[0]
+
+
+def test_playlists_from_lists(analysed, db, users, tmp_path, monkeypatch):
+    with db.read() as conn:
+        rows = conn.execute(
+            select(tracks.c.id, tracks.c.title, tracks.c.artist_name).order_by(tracks.c.id).limit(12)
+        ).all()
+    entries = []
+    for i, r in enumerate(rows):
+        title = f"{r.title} (Remastered)" if i % 3 == 0 else r.title.upper()
+        entries.append({"artist": r.artist_name, "title": title, "note": str(1980 + i)})
+        entries.append({"artist": "Nobody Here", "title": f"Unknown Song {i}", "note": str(1980 + i)})
+    lists = tmp_path / "lists"
+    lists.mkdir()
+    (lists / "test.json").write_text(json.dumps({"id": "test", "name": "Testliste", "entries": entries}))
+    (lists / "small.json").write_text(json.dumps({"id": "small", "name": "Zu klein", "entries": entries[:6]}))
+    (lists / "broken.json").write_text("{")
+    monkeypatch.setattr(charts, "LISTS_DIR", lists)
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+        made = {r.key: r for r in conn.execute(select(auto_playlists).where(auto_playlists.c.generator == "chart"))}
+    # 12 of 24 found: published; the small list has only 3 (fewer than 10).
+    assert set(made) == {"chart:test"}
+    row = made["chart:test"]
+    assert row.status == "published" and row.track_count == 12 and row.list_size == 24
+
+    bob_c = users["bob"][1]
+    out = bob_c.get(f"/api/v1/autoplaylists/{row.id}").json()
+    assert out["origin"] == "lists" and out["list_size"] == 24
+    page = bob_c.get(f"/api/v1/autoplaylists/{row.id}/items", params={"limit": 1000}).json()
+    assert page["total"] == 24
+    # The list's order, the missing entries in between and greyed out by the client.
+    assert [i["track"]["id"] if i["track"] else None for i in page["items"][:4]] == [rows[0].id, None, rows[1].id, None]
+    assert page["items"][1]["missing"] == {"artist": "Nobody Here", "title": "Unknown Song 0"}
+    assert page["items"][0]["reason"] == "1980"
+
+    # Taking a track out leaves the others at their place, and only that track goes.
+    admin_c = users["admin"][1]
+    assert admin_c.post(f"/api/v1/admin/autoplaylists/{row.id}/exclusions/{rows[1].id}").json()["removed"] == 1
+    page = bob_c.get(f"/api/v1/autoplaylists/{row.id}/items", params={"limit": 1000}).json()
+    assert [i["track"]["id"] if i["track"] else None for i in page["items"][:3]] == [rows[0].id, None, None]
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+    assert rows[1].id not in _auto_items(db, row.id)
+
+    # Without the file the playlist goes.
+    (lists / "test.json").unlink()
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+        assert conn.execute(select(auto_playlists).where(auto_playlists.c.key == "chart:test")).first() is None
+
+
+def test_decade_playlists_are_published_and_go_with_the_library(analysed, db):
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+        decades = conn.execute(select(auto_playlists).where(auto_playlists.c.key.startswith("decade:"))).all()
+        assert decades and all(r.status == "published" for r in decades)
+        # A decade without tracks any more disappears.
+        d = int(decades[0].key.removeprefix("decade:"))
+        conn.execute(update(tracks).where(tracks.c.year.between(d, d + 9)).values(year=0))
+        autoplaylists.generate(conn)
+        assert conn.execute(select(auto_playlists).where(auto_playlists.c.key == decades[0].key)).first() is None
 
 
 def test_similarity_prefers_fingerprints(analysed, db, users):

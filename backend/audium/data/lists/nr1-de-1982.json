@@ -1,0 +1,85 @@
+{
+ "id": "nr1-de-1982",
+ "name": "Nummer-eins-Hits Deutschland 1982",
+ "name_en": "Number-one hits Germany 1982",
+ "description": "Alle Singles, die 1982 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1982. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1982)",
+ "min_found": 9,
+ "entries": [
+  {
+   "artist": "Gottlieb Wendehals",
+   "title": "Polonäse Blankenese",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "ABBA",
+   "title": "One of Us",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Spider Murphy Gang",
+   "title": "Skandal im Sperrbezirk",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Falco",
+   "title": "Der Kommissar",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Nicole",
+   "title": "Ein bißchen Frieden",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Paul McCartney & Stevie Wonder",
+   "title": "Ebony & Ivory",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "OMD (Orchestral Manoeuvres in the Dark)",
+   "title": "Maid of Orleans",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Markus",
+   "title": "Ich will Spaß",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "OMD",
+   "title": "Maid of Orleans",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Andy Borg",
+   "title": "Adios Amor",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "F. R. David",
+   "title": "Words",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Culture Club",
+   "title": "Do You Really Want to Hurt Me",
+   "mbid": null,
+   "note": "1982"
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "id": "nr1-de-2019",
+ "name": "Nummer-eins-Hits Deutschland 2019",
+ "name_en": "Number-one hits Germany 2019",
+ "description": "Alle Singles, die 2019 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2019. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2019)",
+ "min_found": 21,
+ "entries": [
+  {
+   "artist": "Capital Bra",
+   "title": "Benzema",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Ava Max",
+   "title": "Sweet but Psycho",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Shindy",
+   "title": "Dodi",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Mero",
+   "title": "Hobby Hobby",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Prinzessa",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Eno feat. Mero",
+   "title": "Ferrari",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "KC Rebell feat. Summer Cem & Capital Bra",
+   "title": "DNA",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Shirin David",
+   "title": "Gib ihm",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Mero",
+   "title": "Wolke 10",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra feat. Samra",
+   "title": "Wir ticken",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Cherry Lady",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Deutschland",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Samra",
+   "title": "Harami",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Lil Nas X",
+   "title": "Old Town Road",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Juju feat. Henning May",
+   "title": "Vermissen",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Samra & Capital Bra",
+   "title": "Wieder Lila",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Kalazh44, Capital Bra & Samra feat. Nimo & Luciano",
+   "title": "Royal Rumble",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra & Samra",
+   "title": "Tilidin",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Shawn Mendes & Camila Cabello",
+   "title": "Señorita",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Samra & Capital Bra",
+   "title": "Zombie",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra & Samra",
+   "title": "Nummer 1",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Apache 207",
+   "title": "Roller",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Loredana feat. Mero",
+   "title": "Kein Plan",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Tones and I",
+   "title": "Dance Monkey",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra, Samra & Lea",
+   "title": "110",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Apache 207",
+   "title": "Wieso tust du dir das an?",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Der Bratan bleibt der gleiche",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Nimo & Hava",
+   "title": "Kein Schlaf",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": "2019"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "id": "nr1-de-1956",
+ "name": "Nummer-eins-Hits Deutschland 1956",
+ "name_en": "Number-one hits Germany 1956",
+ "description": "Alle Singles, die 1956 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1956. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1956)",
+ "min_found": 5,
+ "entries": [
+  {
+   "artist": "Bill Haley & His Comets",
+   "title": "Rock Around the Clock",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Lys Assia",
+   "title": "Arrivederci, Roma",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Club Indonesia",
+   "title": "Steig in das Traumboot der Liebe",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Freddy",
+   "title": "Heimweh",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Die Sieben Raben",
+   "title": "Smoky",
+   "mbid": null,
+   "note": "1956"
+  }
+ ]
+}

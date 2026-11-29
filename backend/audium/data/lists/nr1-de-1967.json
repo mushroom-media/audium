@@ -1,0 +1,79 @@
+{
+ "id": "nr1-de-1967",
+ "name": "Nummer-eins-Hits Deutschland 1967",
+ "name_en": "Number-one hits Germany 1967",
+ "description": "Alle Singles, die 1967 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1967. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1967)",
+ "min_found": 8,
+ "entries": [
+  {
+   "artist": "The Kinks",
+   "title": "Dandy",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "The Monkees",
+   "title": "I’m a Believer",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "David Garrick",
+   "title": "Dear Mrs. Applebee",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "Let’s Spend the Night Together",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Penny Lane",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "Sandie Shaw",
+   "title": "Puppet on a String",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "Manfred Mann",
+   "title": "Ha! Ha! Said the Clown",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "Procol Harum",
+   "title": "A Whiter Shade of Pale",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "All You Need Is Love",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "Scott McKenzie",
+   "title": "San Francisco (Be Sure to Wear Flowers in Your Hair)",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Massachusetts",
+   "mbid": null,
+   "note": "1967"
+  }
+ ]
+}

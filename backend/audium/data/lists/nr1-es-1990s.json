@@ -1,0 +1,942 @@
+{
+ "id": "nr1-es-1990s",
+ "name": "Nummer-eins-Hits Spanien: 90er",
+ "name_en": "Number-one hits Spain: 1990s",
+ "description": "Alle Singles, die in den 90ern in Spanien auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Spain in the 1990s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1990_(Spain)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1990_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1991_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1992_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1993_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1994_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1995_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1996_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1997_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1998_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1999_(Spain)"
+ ],
+ "entries": [
+  {
+   "artist": "Jive Bunny and the Mastermixers",
+   "title": "That's What I Like",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Technotronic",
+   "title": "Pump Up the Jam",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Lisa Stansfield",
+   "title": "All Around the World",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Technotronic featuring Ya Kid K",
+   "title": "Get Up! (Before the Night Is Over)",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Enjoy the Silence",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Vogue",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Guru Josh",
+   "title": "Infinity",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Snap!",
+   "title": "The Power",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Wilfred y la Ganga",
+   "title": "La Abuela",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "MC Sar & the Real McCoy",
+   "title": "It's On You",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Twenty 4 Seven",
+   "title": "I Can't Stand It!",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Snap!",
+   "title": "Cult of Snap",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Atawalpa",
+   "title": "Ultimo Imperio",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Londonbeat",
+   "title": "I've Been Thinking About You",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Enigma",
+   "title": "Sadness (Part 1)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "John Travolta and Olivia Newton-John",
+   "title": "The Grease Megamix",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Mecano",
+   "title": "El 7 de Septiembre",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Crystal Waters",
+   "title": "Gypsy Woman (She's Homeless)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Varios",
+   "title": "Aquest Any Si",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Guns N' Roses",
+   "title": "You Could Be Mine",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Chimo Bayo",
+   "title": "Asi Me Gusta",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "U2",
+   "title": "The Fly",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Black or White",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "L.A. Style",
+   "title": "James Brown Is Dead",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Terra Wan",
+   "title": "Puta Madre",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Nirvana",
+   "title": "Smells Like Teen Spirit",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Bruce Springsteen",
+   "title": "Human Touch",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Chimo Bayo",
+   "title": "Quimica",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Double You",
+   "title": "Please Don't Go",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Xuxa",
+   "title": "Sensacion de Vivir",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Ellegibo",
+   "title": "Una Historia de Ellegibo",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Snap!",
+   "title": "Rhythm Is a Dancer",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Felix",
+   "title": "Don't You Want Me",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Co.Ro featuring Tarlisa",
+   "title": "Because the Night",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Jordy",
+   "title": "Dur dur d'être bébé!",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Snap!",
+   "title": "Exterminate!",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "I Will Always Love You",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "I Feel You",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "2 Unlimited",
+   "title": "No Limit",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "2 Unlimited",
+   "title": "Tribal Dance",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Ace of Base",
+   "title": "All That She Wants",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Dire Straits",
+   "title": "Encores",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Héroes del Silencio",
+   "title": "Nuestros Nombres",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "George Michael and Queen",
+   "title": "Five Live (EP)",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Haddaway",
+   "title": "What Is Love",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Haddaway",
+   "title": "Life",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Ramírez",
+   "title": "El Gallinero",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Freddie Mercury",
+   "title": "Living on My Own",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "DJ Jazzy Jeff & The Fresh Prince",
+   "title": "Boom! Shake the Room",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Whigfield",
+   "title": "Saturday Night",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Jam & Spoon featuring Plavka",
+   "title": "Right in the Night",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Ace of Base",
+   "title": "The Sign",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Paco Pil",
+   "title": "Dimension Divertida",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Spanić",
+   "title": "Sister Golden Hair",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Tony Wilson",
+   "title": "Hooked on a Feeling",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Prince",
+   "title": "The Most Beautiful Girl in the World",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Big Mountain",
+   "title": "Baby, I Love Your Way",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Alex de la Nuez",
+   "title": "Dame Mas",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Paco Pil",
+   "title": "Johnny Techno Ska",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "The Outhere Brothers",
+   "title": "Don't Stop (Wiggle Wiggle)",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Dr. Alban",
+   "title": "Let the Beat Go On",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Caballero",
+   "title": "Hymn",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Scorpia",
+   "title": "Hypnose",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Scooter",
+   "title": "Hyper Hyper",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "J. Rapallo",
+   "title": "Kaña de España",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Ororo",
+   "title": "Zombie",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Cabballero",
+   "title": "Dancing with Tears in My Eyes",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Annie Lennox",
+   "title": "No More \"I Love You's",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "G.E.M.",
+   "title": "Quiero volar",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Take That",
+   "title": "Back For Good",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "JX",
+   "title": "You Belong to Me",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Scatman John",
+   "title": "Scatman",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Michael Jackson and Janet Jackson",
+   "title": "Scream\"/\"Childhood",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Scatman John",
+   "title": "Scatman's World",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Sensity World",
+   "title": "Get It Up",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Take That",
+   "title": "Never Forget",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Proyecto Uno",
+   "title": "El Tiburon",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "2 Fabiola",
+   "title": "Play This Song",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "EX-3",
+   "title": "Extres",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Sin With Sebastian",
+   "title": "Shut Up (and Sleep with Me)",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "Exhale (Shoop Shoop)",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Ricardo F.",
+   "title": "Chasis",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Corona",
+   "title": "I Don't Wanna Be a Star",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Viva",
+   "title": "Nirvana",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Alexia",
+   "title": "Me and You",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Fraktal 2",
+   "title": "Die reise",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "EX-3",
+   "title": "Ex-p-cial",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "George Michael",
+   "title": "Jesus to a Child",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Robert Miles",
+   "title": "Children",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Céline Dion",
+   "title": "Falling into You",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Take That",
+   "title": "How Deep Is Your Love",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Eros Ramazzotti",
+   "title": "La cosa mas bella",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "George Michael",
+   "title": "Fastlove",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Juan Antonio canta",
+   "title": "Danza de los limones",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Sandy & Papo",
+   "title": "Mueve, mueve",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "B.B.E.",
+   "title": "Seven Days and One Week",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Gary Barlow",
+   "title": "Forever Love",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Freedom",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "George Michael",
+   "title": "Spinning the Wheel",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Los DelTonos",
+   "title": "A comer a casa",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Stranger in Moscow",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "The Smashing Pumpkins",
+   "title": "Zero",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Mark Owen",
+   "title": "Child",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Los del Rio",
+   "title": "Macarena Christmas",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Don't Cry for Me Argentina",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Barrel of a Gun",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Aerosmith",
+   "title": "Falling in Love (Is Hard on the Knees)",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "White Town",
+   "title": "Your Woman",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "It's No Good",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Old Before I Die",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Blood on the Dance Floor",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Gary Barlow",
+   "title": "Love Won't Wait",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Jon Bon Jovi",
+   "title": "Midnight in Chelsea",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Supa T and The Party Animals",
+   "title": "Love & Respect",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Ana Torroja",
+   "title": "A Contratiempo",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Oasis",
+   "title": "D'You Know What I Mean?",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "Everybody (Backstreet's Back)",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Puff Daddy with Faith Evans featuring 112",
+   "title": "I'll Be Missing You",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Bunbury",
+   "title": "Salomé",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Candle in the Wind 1997",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Rosana",
+   "title": "En Navidad",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Natalie Imbruglia",
+   "title": "Torn",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "All I Have to Give",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Frozen",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Mecano",
+   "title": "El Club de Los Humildes",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Ricky Martin",
+   "title": "La Copa de la Vida",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Céline Dion",
+   "title": "My Heart Will Go On",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Ray of Light",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Gloria Estefan",
+   "title": "Corazón prohibido",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Alejandro Sanz",
+   "title": "Corazón Partío",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Blue 4 You",
+   "title": "Happy World",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Gloria Estefan",
+   "title": "Oye!",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Stardust",
+   "title": "Music Sounds Better with You",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Drowned World/Substitute for Love",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Only When I Lose Myself",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Rosana",
+   "title": "Contigo",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "George Michael",
+   "title": "Outside",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Cher",
+   "title": "Believe",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Des'ree",
+   "title": "What's Your Sign?",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Emilia",
+   "title": "Big Big World",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Blondie",
+   "title": "Maria",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Des'ree",
+   "title": "You Gotta Be",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Nothing Really Matters",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "The Cranberries",
+   "title": "Promises",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "It's Not Right but It's Okay",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Chayanne",
+   "title": "Salomé",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "I Want It That Way",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Enrique Iglesias",
+   "title": "Bailamos",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Dover",
+   "title": "DJ",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Lou Bega",
+   "title": "Mambo No.5",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Bunbury",
+   "title": "El Extranjero",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Christina Aguilera",
+   "title": "Genie in a Bottle",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Enrique Iglesias",
+   "title": "Rhythm Divine",
+   "mbid": null,
+   "note": "1999"
+  }
+ ]
+}

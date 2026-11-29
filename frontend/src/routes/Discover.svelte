@@ -59,6 +59,7 @@
   // Genre playlists live in the tiles and under "Alle Genres".
   const isGenre = (a: AutoPlaylist) => a.key.startsWith("genre:") || a.key.startsWith("family:");
   const GROUPS: { title: string; test: (a: AutoPlaylist) => boolean }[] = [
+    { title: msg("Charts & Klassiker"), test: (a) => a.generator === "chart" },
     { title: msg("Stimmung & Aktivität"), test: (a) => a.generator === "rule" },
     { title: msg("Mixe aus deiner Bibliothek"), test: (a) => a.generator === "cluster" },
     { title: "Klang-Mixe", test: (a) => a.generator === "sound" && !isGenre(a) },

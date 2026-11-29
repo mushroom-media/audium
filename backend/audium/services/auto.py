@@ -12,7 +12,14 @@ import json
 from sqlalchemy import Connection, delete, func, insert, select, update
 
 from audium.analysis import autoplaylists, rules
-from audium.db.schema import auto_playlist_access, auto_playlist_items, auto_playlists, playlists, tracks
+from audium.db.schema import (
+    auto_playlist_access,
+    auto_playlist_items,
+    auto_playlist_missing,
+    auto_playlists,
+    playlists,
+    tracks,
+)
 from audium.errors import BadRequest, NotFound
 from audium.i18n import user_language
 from audium.services import playlists as playlist_service
@@ -56,11 +63,21 @@ def _get(conn: Connection, user: User, auto_id: int):
     return row
 
 
+def require(conn: Connection, auto_id: int):
+    """The playlist row for the admin (any status), or NotFound."""
+    row = conn.execute(select(auto_playlists).where(auto_playlists.c.id == auto_id)).first()
+    if row is None:
+        raise NotFound("auto-playlist not found")
+    return row
+
+
 def _origin(row) -> str:
     """Where a playlist's tracks come from: tags (genre/year tags of the files), features (measured
     tempo, energy, ...), styles (the sound recognition model) or a custom rule."""
     if row.generator == "custom":
         return "custom"
+    if row.generator == "chart":
+        return "lists"
     if row.generator in ("rule", "cluster"):
         return "features"
     return "styles" if row.generator == "sound" or row.key.startswith("style:") else "tags"
@@ -77,6 +94,7 @@ def _out(row, admin: bool, access: dict[int, list[int]], lang: str) -> dict:
         "origin": _origin(row),
         # Stored by the generator: counting per request took seconds in big libraries.
         "detected_tracks": row.detected_tracks,
+        "list_size": row.list_size,
         "name": (english and row.name_en) or row.name,
         "description": (english and row.description_en) or row.description,
         "track_count": row.track_count,
@@ -114,17 +132,26 @@ def get_auto(conn: Connection, user: User, auto_id: int) -> dict:
 
 def list_items(conn: Connection, user: User, auto_id: int, limit: int, offset: int):
     row = _get(conn, user, auto_id)
-    rows = conn.execute(
+    stmt = (
         track_select()
         .add_columns(auto_playlist_items.c.reason, auto_playlist_items.c.rank)
         .join(auto_playlist_items, auto_playlist_items.c.track_id == tracks.c.id)
         .where(auto_playlist_items.c.auto_playlist_id == auto_id)
         .order_by(auto_playlist_items.c.rank)
-        .limit(limit)
-        .offset(offset)
-    ).all()
-    # Why a track is in there is for the admin only ("Warum?" column); everybody else sees the list.
-    return [{"reason": r.reason if user.is_admin else None, "track": track_item(r)} for r in rows], row.track_count
+    )
+    if row.generator != "chart":
+        rows = conn.execute(stmt.limit(limit).offset(offset)).all()
+        # Why a track is in there is for the admin only ("Warum?" column); everybody else sees the list.
+        return [{"reason": r.reason if user.is_admin else None, "track": track_item(r)} for r in rows], row.track_count
+    # A playlist from a list: the whole list in its order, the entries the library lacks in
+    # between (track null). The note (the year of a chart, ...) is for everybody here.
+    found = [(r.rank, {"reason": r.reason, "track": track_item(r)}) for r in conn.execute(stmt)]
+    missing = [
+        (m.rank, {"reason": m.note, "track": None, "missing": {"artist": m.artist, "title": m.title}})
+        for m in conn.execute(select(auto_playlist_missing).where(auto_playlist_missing.c.auto_playlist_id == auto_id))
+    ]
+    merged = [item for _rank, item in sorted(found + missing, key=lambda x: x[0])]
+    return merged[offset : offset + limit], len(merged)
 
 
 def track_ids(conn: Connection, user: User, auto_id: int) -> list[int]:

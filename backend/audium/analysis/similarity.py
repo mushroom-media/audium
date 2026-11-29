@@ -104,6 +104,21 @@ def _decode(blobs: list[bytes]) -> np.ndarray:
     return np.frombuffer(b"".join(blobs), dtype=np.float16).reshape(len(blobs), EMBEDDING_SIZE).astype(np.float32)
 
 
+def fingerprints_of(conn: Connection, track_ids: Collection[int]) -> dict[int, np.ndarray]:
+    """The full fingerprints (unit length) of a few tracks, for those that have one."""
+    out: dict[int, np.ndarray] = {}
+    ids = list(track_ids)
+    for i in range(0, len(ids), _CHUNK):
+        rows = conn.execute(_embeddings_select().where(track_embeddings.c.track_id.in_(ids[i : i + _CHUNK]))).all()
+        if not rows:
+            continue
+        z = _decode([r.vector for r in rows])
+        norms = np.linalg.norm(z, axis=1, keepdims=True)
+        norms[norms == 0] = 1
+        out |= dict(zip((r.track_id for r in rows), z / norms, strict=True))
+    return out
+
+
 def embedding_matrix(conn: Connection, dims: int = EMBEDDING_DIMS) -> tuple[np.ndarray, np.ndarray]:
     """(track ids, unit-length PCA-reduced fingerprints) of all present tracks that have one. The
     PCA is fitted on a sample, then the library is projected chunk by chunk, so the full

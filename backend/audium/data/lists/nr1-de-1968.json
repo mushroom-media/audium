@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-1968",
+ "name": "Nummer-eins-Hits Deutschland 1968",
+ "name_en": "Number-one hits Germany 1968",
+ "description": "Alle Singles, die 1968 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1968. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1968)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Bee Gees",
+   "title": "Massachusetts",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Peter Alexander",
+   "title": "Der letzte Walzer",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Hello, Goodbye",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "World",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "John Fred & His Playboy Band",
+   "title": "Judy in Disguise (With Glasses)",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Manfred Mann",
+   "title": "Mighty Quinn",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Words",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Tom Jones",
+   "title": "Delilah",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "Jumpin’ Jack Flash",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Heintje",
+   "title": "Du sollst nicht weinen/Ich bau’ dir ein Schloß",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Tom Jones",
+   "title": "Help Yourself",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Hey Jude",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Heintje",
+   "title": "Heidschi Bumbeidschi",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Mary Hopkin",
+   "title": "Those Were the Days",
+   "mbid": null,
+   "note": "1968"
+  }
+ ]
+}

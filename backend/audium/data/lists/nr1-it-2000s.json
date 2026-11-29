@@ -1,0 +1,954 @@
+{
+ "id": "nr1-it-2000s",
+ "name": "Nummer-eins-Hits Italien: 2000er",
+ "name_en": "Number-one hits Italy: 2000s",
+ "description": "Alle Singles, die in den 2000ern in Italien auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Italy in the 2000s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2000_(Italy)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2000_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2001_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2002_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2003_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2004_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2005_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2006_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2007_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2008_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_2009_(Italy)"
+ ],
+ "entries": [
+  {
+   "artist": "Vasco Rossi",
+   "title": "La fine del millennio",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Ronan Keating",
+   "title": "When You Say Nothing at All",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Eiffel 65",
+   "title": "Move Your Body",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Lene Marlin",
+   "title": "Where I'm Headed",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Aqua",
+   "title": "Cartoon Heroes",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Oasis",
+   "title": "Go Let It Out",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "All Saints",
+   "title": "Pure Shores",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Madonna",
+   "title": "American Pie",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Renato Zero",
+   "title": "Tutti gli zeri del mondo",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Piero Pelù",
+   "title": "Io ci sarò",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Bloodhound Gang",
+   "title": "The Bad Touch",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "Oops!... I Did It Again",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Bon Jovi",
+   "title": "It's My Life",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Paola & Chiara",
+   "title": "Vamos a bailar (Esta vida nueva)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Bomfunk MC's",
+   "title": "Freestyler",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Music",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Eros Ramazzotti",
+   "title": "Fuoco nel fuoco",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "U2",
+   "title": "Beautiful Day",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Ricky Martin",
+   "title": "She Bangs",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "Shape of My Heart",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Lenny Kravitz",
+   "title": "Again",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Don't Tell Me",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Shivaree",
+   "title": "Goodnight Moon",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Jennifer Lopez",
+   "title": "Love Don't Cost a Thing",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Tricarico",
+   "title": "Io sono Francesco",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "U2",
+   "title": "Stuck in a Moment You Can't Get Out Of",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Eminem featuring Dido",
+   "title": "Stan",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Elisa",
+   "title": "Luce (tramonti a nord est)",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Lollipop",
+   "title": "Down Down Down",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Dream On",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Geri Halliwell",
+   "title": "It's Raining Men",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Manu Chao",
+   "title": "Me Gustas Tú",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Gorillaz",
+   "title": "Clint Eastwood",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Raf",
+   "title": "Infinito",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Zucchero",
+   "title": "Baila (Sexy Thing)",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Valeria Rossi",
+   "title": "Tre parole",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Tiziano Ferro",
+   "title": "Xdono",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Kylie Minogue",
+   "title": "Can't Get You Out of My Head",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Robbie Williams and Nicole Kidman",
+   "title": "Somethin' Stupid",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Anastacia",
+   "title": "Paid My Dues",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Jovanotti",
+   "title": "Salvami",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Shakira",
+   "title": "Whenever, Wherever",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Ligabue",
+   "title": "Questa è la mia vita",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "George Michael",
+   "title": "Freeek!",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Oasis",
+   "title": "The Hindu Times",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Renato Zero",
+   "title": "Innocente",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Alizée",
+   "title": "Moi... Lolita",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "The Calling",
+   "title": "Wherever You Will Go",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Oasis",
+   "title": "Stop Crying Your Heart Out",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Red Hot Chili Peppers",
+   "title": "By the Way",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Noir Désir",
+   "title": "Le vent nous portera",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Las Ketchup",
+   "title": "The Ketchup Song",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "t.A.T.u.",
+   "title": "All the Things She Said",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "U2",
+   "title": "Electrical Storm",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Die Another Day",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Tiromancino",
+   "title": "Per me è importante",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Eminem",
+   "title": "Lose Yourself",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Feel",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Panjabi MC",
+   "title": "Mundian To Bach Ke",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Elisa",
+   "title": "Almeno tu nell'universo",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Le Vibrazioni",
+   "title": "Dedicato a te",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Giorgia",
+   "title": "Gocce di memoria",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Madonna",
+   "title": "American Life",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Eros Ramazzotti",
+   "title": "Un'emozione per sempre",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Evanescence",
+   "title": "Bring Me to Life",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Sean Paul",
+   "title": "Get Busy",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Lene Marlin",
+   "title": "You Weren't There",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Dido",
+   "title": "White Flag",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Lumidee",
+   "title": "Never Leave You (Uh Oooh, Uh Oooh)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Aventura",
+   "title": "Obsesión",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Shut Up",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Haiducii",
+   "title": "Dragostea din tei",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "George Michael",
+   "title": "Amazing",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Anastacia",
+   "title": "Left Outside Alone",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Blue",
+   "title": "A chi mi dice",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Eamon",
+   "title": "Fuck It (I Don't Want You Back)",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Tiziano Ferro and Jamelia",
+   "title": "Universal Prayer",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Hoobastank",
+   "title": "The Reason",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Luca Dirisio",
+   "title": "Calma e sangue freddo",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Laura Pausini",
+   "title": "Resta in ascolto",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "My Prerogative",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "U2",
+   "title": "Vertigo",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Band Aid 20",
+   "title": "Do They Know It's Christmas?",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Sugarfree",
+   "title": "Cleptomania",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Jennifer Lopez",
+   "title": "Get Right",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Francesco Renga",
+   "title": "Angelo",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Povia",
+   "title": "I bambini fanno \"ooh...",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Lee Ryan",
+   "title": "Army of Lovers",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Oasis",
+   "title": "The Importance of Being Idle",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Juanes",
+   "title": "La Camisa Negra",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Eros Ramazzotti",
+   "title": "La nostra vita",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Precious",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Tripping",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Mattafix",
+   "title": "Big City Life",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Hung Up",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Tina Turner and Elisa",
+   "title": "Teach Me Again",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Sorry",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Eros Ramazzotti and Anastacia",
+   "title": "I Belong to You (Il Ritmo della Passione)",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Zero Assoluto",
+   "title": "Svegliarsi la mattina",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Gianna Nannini",
+   "title": "Sei nell'anima",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Shakira",
+   "title": "Hips Don't Lie",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Tiziano Ferro",
+   "title": "Stop! Dimentica",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "George Michael",
+   "title": "An Easier Affair",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Zero Assoluto",
+   "title": "Sei parte di me",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Checco Zalone",
+   "title": "Siamo una squadra fortissimi",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Rudebox",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Gigi D'Alessio",
+   "title": "Primo appuntamento",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Martyr",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Jump",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "U2 and Green Day",
+   "title": "The Saints Are Coming",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Laura Pausini",
+   "title": "Io canto",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "U2",
+   "title": "Window in the Skies",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Brenda and Daniele Battaglia",
+   "title": "Vorrei dirti che è facile",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Mika",
+   "title": "Grace Kelly",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Paolo Meneguzzi",
+   "title": "Musica",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Jennifer Lopez",
+   "title": "Qué Hiciste",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Fabrizio Moro",
+   "title": "Pensa",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Avril Lavigne",
+   "title": "Girlfriend",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Beyoncé and Shakira",
+   "title": "Beautiful Liar",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Vasco Rossi",
+   "title": "Vasco Extended Play",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Eros Ramazzotti and Ricky Martin",
+   "title": "Non siamo soli",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Vasco Rossi",
+   "title": "The Singles Collection - Limited Tour Edition",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Chart abolished",
+   "title": "Chart abolished",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "Baby Let's Play House",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Timbaland presents OneRepublic",
+   "title": "Apologize",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Cinema 2",
+   "title": "Estupido",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Giò Di Tonno and Lola Ponce",
+   "title": "Colpo di fulmine",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Vasco Rossi",
+   "title": "Il mondo che vorrei",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Madonna",
+   "title": "4 Minutes",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Jovanotti",
+   "title": "A te",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Giusy Ferreri",
+   "title": "Non ti scordar mai di me",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Novecento",
+   "title": "Cry...",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Everything",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Katy Perry",
+   "title": "I Kissed a Girl",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Tiziano Ferro",
+   "title": "Alla mia età",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Giusy Ferreri",
+   "title": "Novembre",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Alessandra Amoroso",
+   "title": "Immobile",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Negramaro",
+   "title": "Meraviglioso",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Arisa",
+   "title": "Sincerità",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Valerio Scanu",
+   "title": "Sentimento",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Alessandra Amoroso",
+   "title": "Stupida",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "X Factor finalists 2009",
+   "title": "You've Got a Friend",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "The Bastard Sons of Dioniso",
+   "title": "L'amor carnale",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Eros Ramazzotti",
+   "title": "Parla con me",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Artisti Uniti per l'Abruzzo",
+   "title": "Domani 21/04.09",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "David Guetta",
+   "title": "When Love Takes Over",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Celebration",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "I Gotta Feeling",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Noemi",
+   "title": "L'amore si odia",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Vasco Rossi",
+   "title": "Ad ogni costo",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Bodies",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Elisa and Giuliano Sangiorgi",
+   "title": "Ti vorrei sollevare",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Gianna Nannini and Giorgia",
+   "title": "Salvami",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Marco Mengoni",
+   "title": "Dove si vola",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Bad Romance",
+   "mbid": null,
+   "note": "2009"
+  }
+ ]
+}

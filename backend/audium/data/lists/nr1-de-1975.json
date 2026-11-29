@@ -1,0 +1,79 @@
+{
+ "id": "nr1-de-1975",
+ "name": "Nummer-eins-Hits Deutschland 1975",
+ "name_en": "Number-one hits Germany 1975",
+ "description": "Alle Singles, die 1975 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1975. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1975)",
+ "min_found": 8,
+ "entries": [
+  {
+   "artist": "Michael Holm",
+   "title": "Tränen lügen nicht",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Bachman-Turner Overdrive",
+   "title": "You Ain’t Seen Nothing Yet",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Udo Jürgens",
+   "title": "Griechischer Wein",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Billy Swan",
+   "title": "I Can Help",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Fox on the Run",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Shirley & Company",
+   "title": "Shame, Shame, Shame",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "George Baker Selection",
+   "title": "Paloma Blanca",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "ABBA",
+   "title": "SOS",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Penny McLean",
+   "title": "Lady Bump",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "5000 Volts",
+   "title": "I’m on Fire",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Jean-Claude Borelly",
+   "title": "Dolannes-Melodie",
+   "mbid": null,
+   "note": "1975"
+  }
+ ]
+}

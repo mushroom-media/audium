@@ -1,0 +1,91 @@
+{
+ "id": "nr1-de-2012",
+ "name": "Nummer-eins-Hits Deutschland 2012",
+ "name_en": "Number-one hits Germany 2012",
+ "description": "Alle Singles, die 2012 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2012. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2012)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Gotye feat. Kimbra",
+   "title": "Somebody That I Used to Know",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Michel Teló",
+   "title": "Ai Se Eu Te Pego!",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Olly Murs feat. Rizzle Kicks",
+   "title": "Heart Skips a Beat",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Alex Clare",
+   "title": "Too Close",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Luca Hänni",
+   "title": "Don’t Think About Me",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Die Toten Hosen",
+   "title": "Tage wie diese",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Loreen",
+   "title": "Euphoria",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Lykke Li",
+   "title": "I Follow Rivers (The Magician Remix)",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Asaf Avidan & the Mojos",
+   "title": "One Day / Reckoning Song (Wankelmut Remix)",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Marteria, Yasha & Miss Platnum",
+   "title": "Lila Wolken",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Psy",
+   "title": "Gangnam Style",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Adele",
+   "title": "Skyfall",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Rihanna",
+   "title": "Diamonds",
+   "mbid": null,
+   "note": "2012"
+  }
+ ]
+}

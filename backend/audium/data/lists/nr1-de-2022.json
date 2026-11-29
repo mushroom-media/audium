@@ -1,0 +1,115 @@
+{
+ "id": "nr1-de-2022",
+ "name": "Nummer-eins-Hits Deutschland 2022",
+ "name_en": "Number-one hits Germany 2022",
+ "description": "Alle Singles, die 2022 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2022. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2022)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Wham!",
+   "title": "Last Christmas",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Gayle",
+   "title": "Abcdefu",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Kummer feat. Fred Rabe",
+   "title": "Der letzte Song (Alles wird gut)",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Miksu/Macloud & T-Low",
+   "title": "Sehnsucht",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Zeit",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Zick Zack",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Harry Styles",
+   "title": "As It Was",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "T-Low & Miksu/Macloud",
+   "title": "We Made It",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Luciano",
+   "title": "Beautiful Girl",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Domiziana",
+   "title": "Ohne Benzin",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "DJ Robin & Schürze",
+   "title": "Layla",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Nina Chuba",
+   "title": "Wildberry Lillet",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Makko & Miksu/Macloud",
+   "title": "Nachts wach",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Luciano feat. Aitch & Bia",
+   "title": "Bamba",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Twenty4tim",
+   "title": "Gönn dir",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Peter Fox feat. Inéz",
+   "title": "Zukunft Pink",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": "2022"
+  }
+ ]
+}

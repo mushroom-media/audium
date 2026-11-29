@@ -1,0 +1,109 @@
+{
+ "id": "nr1-de-2015",
+ "name": "Nummer-eins-Hits Deutschland 2015",
+ "name_en": "Number-one hits Germany 2015",
+ "description": "Alle Singles, die 2015 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2015. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2015)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "David Guetta feat. Sam Martin",
+   "title": "Dangerous",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Kwabs",
+   "title": "Walk",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Calvin Harris feat. Ellie Goulding",
+   "title": "Outside",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "James Newton Howard feat. Jennifer Lawrence",
+   "title": "The Hanging Tree",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Omi",
+   "title": "Cheerleader (Felix Jaehn Remix)",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Ellie Goulding",
+   "title": "Love Me like You Do",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Lost Frequencies",
+   "title": "Are You with Me",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Wiz Khalifa feat. Charlie Puth",
+   "title": "See You Again",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Felix Jaehn feat. Jasmine Thompson",
+   "title": "Ain’t Nobody (Loves Me Better)",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Cro",
+   "title": "Bye Bye",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Lost Frequencies feat. Janieck Devy",
+   "title": "Reality",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Robin Schulz feat. Francesco Yates",
+   "title": "Sugar",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Sido feat. Andreas Bourani",
+   "title": "Astronaut",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Namika",
+   "title": "Lieblingsmensch",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Schrei nach Liebe",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Adele",
+   "title": "Hello",
+   "mbid": null,
+   "note": "2015"
+  }
+ ]
+}
