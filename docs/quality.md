@@ -21,7 +21,8 @@ of the UI: one artist with 400 albums who also appears on 300 albums of others, 
 
 Times have absolute budgets. CI machines are slower or faster than yours, so a time baseline would
 only hold on the machine that wrote it. The deterministic values hold everywhere: SQL statements,
-requests, DOM size, bytes and axe findings. Those are what catch most regressions, such as an N+1
+requests, DOM size, bytes and axe findings (measured cold: no HTTP cache, no service worker,
+fixed scroll positions, the smallest of three runs). Those are what catch most regressions, such as an N+1
 query, a list that is no longer virtual, or a page that loads too much. `node e2e/gate.mjs
 --timing` also holds the times to the baseline. That is useful locally, on the machine that wrote
 the baseline.

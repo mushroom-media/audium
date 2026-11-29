@@ -8,11 +8,23 @@ import { domNodes, median, save, watchApi } from "./metrics";
 const RUNS = 3;
 const TRACK_ROW = "[role=list] [role=listitem] .title";
 
+// Every run starts cold: no HTTP cache and no service worker. Whether a cover came from a cache
+// (and whether the service worker was active yet) depended on timing, so the same code counted
+// 0 covers once and 18 another time. Cold, the counts are the same on every machine.
+test.use({ serviceWorkers: "block" });
+test.beforeEach(async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  // The app remembers scroll positions per page (sessionStorage): without this, the second run
+  // of "scroll to the end" would open the playlist already at its end and load nothing.
+  await page.addInitScript(() => sessionStorage.clear());
+});
+
 interface Step {
   /** Sets the page up before the clock starts (not measured). */
   before?: (page: Page) => Promise<void>;
   /** What is measured: from here until `ready` is visible. */
-  /** `run`: 0 … RUNS - 1, e.g. to jump to another place each time (so no run hits a warm cache). */
+  /** `run`: 0 … RUNS - 1, e.g. to jump to another place each time. */
   act: (page: Page, run: number) => Promise<unknown>;
   ready: (page: Page) => ReturnType<Page["locator"]>;
   budget_ms: number;
@@ -24,7 +36,12 @@ async function measure(page: Page, name: string, step: Step) {
   let bytes = Infinity;
   let covers = Infinity;
   for (let i = 0; i < RUNS; i++) {
-    await step.before?.(page);
+    if (step.before) {
+      // What `before` sets off (the covers of a playlist's header, ...) must not count as the
+      // step's: watchApi waits until those requests are done and the page is quiet.
+      const before = step.before;
+      await watchApi(page, () => before(page));
+    }
     const started = Date.now();
     const watched = await watchApi(page, async () => {
       await step.act(page, i);
@@ -32,10 +49,9 @@ async function measure(page: Page, name: string, step: Step) {
       return Date.now() - started;
     });
     times.push(watched.value);
-    // The smallest of the runs counts: with warm caches, like a user coming back, and without
-    // what a slow moment of the machine let through (a list drawn half-way while scrolling loads
-    // one page and a few covers more). A real regression (N+1, a list no longer virtual) shows
-    // in every run, so it still fails.
+    // The smallest of the runs counts, without what a slow moment of the machine let through (a
+    // list drawn half-way while scrolling loads one page and a few covers more). A real
+    // regression (N+1, a list no longer virtual) shows in every run, so it still fails.
     requests = Math.min(requests, watched.requests);
     bytes = Math.min(bytes, watched.bytes);
     covers = Math.min(covers, watched.covers);
