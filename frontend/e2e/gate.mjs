@@ -17,6 +17,9 @@ const args = new Set(process.argv.slice(2));
 
 /** Allowed growth per value before the gate fails (measurement noise only). */
 const SLACK = { requests: 0, covers: 0, dom_nodes: 0.02, api_bytes: 0.05, gzip_bytes: 0.01 };
+/** At least this many bytes of the API answers may vary: 5 % of a 500-byte answer is 25 bytes,
+ * less than a timestamp or a gzip block differs by. */
+const MIN_SLACK_BYTES = 256;
 
 function bundle() {
   const dir = join(ROOT, "dist/assets");
@@ -45,7 +48,7 @@ const notes = [];
 
 function worse(name, key, now, before, slack) {
   if (before == null) return;
-  const limit = Math.floor(before * (1 + slack));
+  const limit = Math.max(Math.floor(before * (1 + slack)), key === "api_bytes" ? before + MIN_SLACK_BYTES : 0);
   if (now > limit) problems.push(`${name}: ${key} ${now} > ${before}${slack ? ` (+${slack * 100}% allowed: ${limit})` : ""}`);
   else if (now < before) notes.push(`${name}: ${key} ${now} < ${before} (better; --update keeps it)`);
 }
