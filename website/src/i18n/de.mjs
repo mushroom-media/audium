@@ -54,6 +54,17 @@ export default {
       },
     ],
   },
+  speed: {
+    kicker: "GEMESSEN, NICHT VERSPROCHEN",
+    title: "200.000 Titel, und die Seiten sind trotzdem sofort da.",
+    lead: "Eine große Künstlerseite oder eine lange Playlist lädt etwa so schnell wie eine mit einem einzigen Titel. Das wird bei jeder Version geprüft: Ein Test im Build schlägt fehl, wenn eine Seite ihr Zeitlimit überschreitet oder mehr lädt als vorher.",
+    items: [
+      { v: "0,3 s", l: "Künstler mit 400 Alben und 300 Gastauftritten" },
+      { v: "0,2 s", l: "Playlist mit 20.000 Titeln" },
+      { v: "0,1 s", l: "Sprung an jede Stelle von 200.000 Titeln" },
+    ],
+    note: "Zeit im Browser, bis der Inhalt zu sehen ist, mit einer Bibliothek aus 200.000 Titeln, auf einem Laptop von 2017 (Intel Core i7-8550U) mit Docker Desktop. Auf einem Raspberry Pi oder einem kleinen NAS dauert es länger.",
+  },
   tracks: {
     kicker: "DIE TRACKLIST",
     title: "Alles, was du erwartest. Nichts, was du nicht willst.",
