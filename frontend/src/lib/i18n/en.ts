@@ -578,6 +578,8 @@ export const en: Record<string, string> = {
   "Das Update ließ sich nicht starten. audium versucht es beim Schließen noch einmal.":
     "The update could not be started. audium tries again when you close it.",
   "Update bereit": "Update ready",
+  "audium wurde auf Version {version} aktualisiert": "audium was updated to version {version}",
+  "Was ist neu?": "What's new?",
   "Version {version} wird beim Schließen installiert": "Version {version} is installed when you close audium",
   "Mit einer Subsonic-App wie": "With a Subsonic app like",
   "Symfonium": "Symfonium",
