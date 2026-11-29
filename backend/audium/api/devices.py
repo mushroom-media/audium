@@ -9,8 +9,10 @@ It is a remote control only: each device plays its own queue, several can play a
 time, and controlling one does not stop the controller's own playback. Controlling is opt-in
 (PUT/DELETE …/control), so the device can show who is steering it.
 
-Nothing is stored. A device lives as long as its event connection, plus a short grace period
-so a reconnect (EventSource retries after 3 s) does not drop it.
+A live device lives as long as its event connection, plus a short grace period so a reconnect
+(EventSource retries after 3 s) does not drop it. Only that a device exists, its name and when
+it was last connected are stored (services/devices.py), so Settings > Devices can show it as
+offline; what it plays and who steers it stay in memory.
 """
 
 import asyncio
@@ -19,14 +21,21 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
-from audium.api.deps import current_user
+from audium.api.deps import current_user, get_db
 from audium.api.eventbus import DeviceMessage, EventBus
-from audium.errors import NotFound
+from audium.db.engine import Database
+from audium.errors import Conflict, NotFound
+from audium.logging import get_logger
+from audium.services import devices as device_service
+from audium.services.devices import DeviceStore
 from audium.services.users import User
+from audium.util import now_ms
 
 router = APIRouter(tags=["devices"])
+log = get_logger(__name__)
 
 ID_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"
 GRACE_S = 20.0
@@ -69,12 +78,34 @@ class Device:
 class DeviceRegistry:
     """Lives on the event loop: only async endpoints and the event stream touch it."""
 
-    def __init__(self, bus: EventBus) -> None:
+    def __init__(self, bus: EventBus, store: DeviceStore | None = None) -> None:
         self._bus = bus
+        self._store = store
         self._devices: dict[tuple[int, str], Device] = {}
 
     def _announce(self, d: Device) -> None:
         self._bus.publish(DeviceMessage(d.user_id, "device", d.public()))
+
+    def _persist(self, method: str, *args: Any) -> None:
+        """Writes to the store in a worker thread, without waiting: the event loop must not block
+        on the database, and a lost "last seen" is no harm."""
+        if self._store is None:
+            return
+        fn = getattr(self._store, method)
+
+        def run() -> None:
+            try:
+                fn(*args)
+            except Exception as exc:  # e.g. database locked for longer than the timeout
+                log.warning("devices.store_failed", error=f"{type(exc).__name__}: {exc}"[:300])
+
+        try:
+            asyncio.get_running_loop().run_in_executor(None, run)
+        except RuntimeError:  # no event loop (tests, CLI)
+            run()
+
+    def _seen(self, d: Device) -> None:
+        self._persist("seen", d.user_id, d.id, d.name, d.kind, now_ms())
 
     def get(self, user_id: int, device_id: str) -> Device | None:
         return self._devices.get((user_id, device_id))
@@ -93,6 +124,8 @@ class DeviceRegistry:
             d.removal.cancel()
             d.removal = None
         d.connections += 1
+        if d.connections == 1:
+            self._seen(d)
         self._announce(d)
         return d
 
@@ -103,6 +136,7 @@ class DeviceRegistry:
         d.connections = max(0, d.connections - 1)
         if d.connections:
             return
+        self._seen(d)  # last seen: now
         self._announce(d)  # offline for now; gone if it does not come back
         try:
             loop = asyncio.get_running_loop()
@@ -134,6 +168,7 @@ class DeviceRegistry:
 
     def rename(self, d: Device, name: str) -> None:
         d.name = clean_name(name)
+        self._persist("rename", d.user_id, d.id, d.name)
         self._announce(d)
         for other in self.list(d.user_id):  # it may be steering others
             if d.id in other.controllers:
@@ -224,6 +259,57 @@ class ControlIn(BaseModel):
 @router.get("/devices", summary="Your players that are open right now")
 async def list_devices(user: User = Depends(current_user), reg: DeviceRegistry = Depends(registry)):
     return [d.public(with_queue=True) for d in reg.list(user.id)]
+
+
+@router.get("/devices/known", summary="All your players: online ones and those seen in the last 90 days")
+async def known_devices(
+    user: User = Depends(current_user), reg: DeviceRegistry = Depends(registry), db: Database = Depends(get_db)
+):
+    def load():
+        with db.write(busy_timeout_ms=5000) as conn:  # also forgets old ones
+            return device_service.known(conn, user.id, now_ms())
+
+    rows = await run_in_threadpool(load)
+    live = {d.id: d for d in reg.list(user.id)}
+    out = []
+    for r in rows:
+        d = live.pop(r["device_id"], None)
+        out.append(_known(r["device_id"], d, r))
+    out.extend(_known(d.id, d, None) for d in live.values())  # connected before its row was written
+    out.sort(key=lambda x: (not x["online"], -x["last_seen"]))
+    return out
+
+
+def _known(device_id: str, d: Device | None, row: dict[str, Any] | None) -> dict[str, Any]:
+    online = bool(d and d.connections)
+    return {
+        "id": device_id,
+        "name": d.name if d else row["name"],  # type: ignore[index]
+        "kind": d.kind if d else row["kind"],  # type: ignore[index]
+        "online": online,
+        "last_seen": now_ms() if online or not row else row["last_seen"],
+        "status": d.status if online and d else None,
+    }
+
+
+@router.delete("/devices/{device_id}", status_code=204, summary="Remove a device that is offline from the list")
+async def forget_device(
+    device_id: str,
+    user: User = Depends(current_user),
+    reg: DeviceRegistry = Depends(registry),
+    db: Database = Depends(get_db),
+):
+    d = reg.get(user.id, device_id)
+    if d is not None and d.connections:
+        raise Conflict("device is online")
+
+    def run():
+        with db.write() as conn:
+            return device_service.forget(conn, user.id, device_id)
+
+    if not await run_in_threadpool(run):
+        raise NotFound("device not found")
+    return Response(status_code=204)
 
 
 @router.patch("/devices/{device_id}", summary="Rename a device (it keeps the name and sends it when it connects)")

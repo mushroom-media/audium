@@ -38,6 +38,7 @@ from audium.errors import AudiumError, Forbidden
 from audium.logging import get_logger
 from audium.media.transcode import Transcoder
 from audium.services import auth as auth_service
+from audium.services.devices import DeviceStore
 from audium.services.nowplaying import NowPlaying
 from audium.services.radio_suggestions import SuggestionCache
 
@@ -80,7 +81,7 @@ def create_app(settings: Settings, db: Database | None = None) -> FastAPI:
     api.state.counts = CountCache()
     api.state.transcoder = Transcoder(settings.max_transcodes)
     api.state.bus = bus
-    api.state.devices = DeviceRegistry(bus)
+    api.state.devices = DeviceRegistry(bus, DeviceStore(db))
     api.state.vectors = VectorIndex(db, directory=settings.vectors_dir)
     secret = load_key(settings)
     api.state.secrets = SecretBox(secret)
