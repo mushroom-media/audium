@@ -48,6 +48,31 @@ cd frontend && npx playwright install chromium && npm run e2e && npm run gate
 
 On Windows (Git Bash), put `MSYS_NO_PATHCONV=1` in front of the `docker run` lines.
 
+## Load test with a bigger library (local only)
+
+How long does audium take with more than the gate's 100,000 tracks? `scripts/perf-local.sh`
+answers that on your machine. It is not part of CI and fails nothing: it only measures.
+
+```bash
+scripts/perf-local.sh                  # 200,000 tracks
+scripts/perf-local.sh --tracks 500000  # another size
+scripts/perf-local.sh --fresh          # generate the library anew
+scripts/perf-local.sh --keep           # leave audium running on http://localhost:8098 to click around
+```
+
+It generates the library once into its own Docker volume (`audium-perf-local-<tracks>`, a few
+minutes; later runs reuse it), times every API request of the heavy pages and the load times in
+the browser, and writes a table to `.perf-local/report-<tracks>.md`: each page and request with
+its time, the budget made for 100,000 tracks, and whether it is over.
+
+The library also holds light counterparts of the heavy cases (`gen-testlib --scenarios`): an
+artist with a single track next to the one with 400 albums and 300 appearances, a single next to
+a 200-track box set, a 1-track playlist next to those of 2,000 and 20,000, a search with exactly
+one hit next to one with many. The section "Same speed?" puts each pair side by side; a heavy
+case that takes more than twice as long (and more than 50 ms longer) is marked. A library made
+before gets these cases added on the next run. Needs Docker and Node; on
+Windows run it in Git Bash. Remove a library with `docker volume rm audium-perf-local-<tracks>`.
+
 ## When the gate fails
 
 - **A value got worse:** fix the cause. The gate prints what changed. The test output names the

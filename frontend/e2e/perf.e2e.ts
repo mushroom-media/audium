@@ -66,7 +66,9 @@ async function measure(page: Page, name: string, step: Step) {
   };
   save(`perf-${name}`, metric);
   console.log(`${name}: ${metric.ms} ms (runs ${times.join(", ")}), ${requests} requests, ${covers} covers, ${bytes} B, ${metric.dom_nodes} nodes`);
-  expect(metric.ms, `${name} over its budget`).toBeLessThanOrEqual(step.budget_ms);
+  // AUDIUM_PERF_REPORT=1 (scripts/perf-local.sh): only measure, e.g. on a bigger library than
+  // the budgets are made for; the report shows what is over.
+  if (!process.env.AUDIUM_PERF_REPORT) expect(metric.ms, `${name} over its budget`).toBeLessThanOrEqual(step.budget_ms);
 }
 
 async function apiJson<T>(page: Page, path: string): Promise<T> {
@@ -89,7 +91,53 @@ test.beforeAll(async ({ browser }) => {
   somePlaylist = lists.find((p) => p.name === "Perf 2000")!.id;
   const albums = await apiJson<{ items: { id: number }[] }>(page, "/albums?artist_id=" + heavyArtist + "&limit=1");
   someAlbum = albums.items[0].id;
+  // the light counterparts, only in a library made with --scenarios (scripts/perf-local.sh)
+  const first = async (path: string) => (await apiJson<{ items: { id: number }[] }>(page, path)).items[0]?.id ?? 0;
+  soloArtist = await first("/artists?q=Perf%20Solo%20Artist&limit=1");
+  singleAlbum = soloArtist ? await first(`/albums?artist_id=${soloArtist}&limit=1`) : 0;
+  boxAlbum = await first("/albums?q=Perf%20Box%20Set&limit=1");
+  tinyPlaylist = lists.find((p) => p.name === "Perf 1")?.id ?? 0;
   await page.close();
+});
+
+// Light counterparts of the heavy cases (scripts/perf-local.sh, a library made with --scenarios):
+// a big artist, album, playlist or search should load about as fast as a tiny one.
+let soloArtist = 0;
+let singleAlbum = 0;
+let boxAlbum = 0;
+let tinyPlaylist = 0;
+
+test("artist with a single track", async ({ page }) => {
+  test.skip(!soloArtist, "library without --scenarios");
+  await measure(page, "artist-solo", { before: blank, act: (p) => p.goto(`artists/${soloArtist}`), ready: (p) => p.getByRole("heading", { level: 1 }), budget_ms: 1500 });
+});
+
+test("album with a single track", async ({ page }) => {
+  test.skip(!singleAlbum, "library without --scenarios");
+  await measure(page, "album-single", { before: blank, act: (p) => p.goto(`albums/${singleAlbum}`), ready: (p) => p.locator("main .row .title"), budget_ms: 1500 });
+});
+
+test("box set with 200 tracks", async ({ page }) => {
+  test.skip(!boxAlbum, "library without --scenarios");
+  await measure(page, "album-box", { before: blank, act: (p) => p.goto(`albums/${boxAlbum}`), ready: (p) => p.locator("main .row .title"), budget_ms: 1500 });
+});
+
+test("playlist with 1 track", async ({ page }) => {
+  test.skip(!tinyPlaylist, "library without --scenarios");
+  await measure(page, "playlist-1", { before: blank, act: (p) => p.goto(`playlists/${tinyPlaylist}`), ready: (p) => p.locator(TRACK_ROW), budget_ms: 1500 });
+});
+
+test("search with exactly one hit", async ({ page }) => {
+  test.skip(!soloArtist, "library without --scenarios");
+  await measure(page, "search-unique", {
+    before: async (p) => {
+      await p.goto("search");
+      await expect(p.getByRole("searchbox").or(p.locator("input[type=search]")).first()).toBeVisible();
+    },
+    act: (p) => p.getByRole("searchbox").or(p.locator("input[type=search]")).first().fill("Zyxwvut"),
+    ready: (p) => p.locator(".title").filter({ hasText: "Perf Lonely Zyxwvut" }),
+    budget_ms: 1000,
+  });
 });
 
 const goto = (path: string) => (page: Page) => page.goto(path);

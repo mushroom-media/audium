@@ -182,7 +182,7 @@ def cmd_gen_testlib(args) -> int:
     if args.mode == "files":
         generate_files(args.out, args.tracks, seed=args.seed)
     else:
-        generate_db(settings, args.tracks, seed=args.seed, heavy=args.heavy)
+        generate_db(settings, args.tracks, seed=args.seed, heavy=args.heavy, scenarios=args.scenarios)
     return 0
 
 
@@ -227,6 +227,12 @@ def main(argv: list[str] | None = None) -> None:
         "--heavy",
         action="store_true",
         help="db mode: add the worst cases of the UI (an artist with hundreds of albums, long playlists, user perf)",
+    )
+    p.add_argument(
+        "--scenarios",
+        action="store_true",
+        help="db mode: also their light counterparts (an artist with one track, a 200-track box set, "
+        "a 1-track playlist) for the local load test, scripts/perf-local.sh",
     )
     p.set_defaults(func=cmd_gen_testlib)
 

@@ -270,7 +270,43 @@ def plan_heavy(start_index: int, seed: int) -> list[PlannedAlbum]:
     return out
 
 
-def add_perf_user(settings) -> None:
+# --scenarios (local load test, scripts/perf-local.sh): the light counterparts of the heavy cases,
+# so the report can show that a big artist, album or playlist loads about as fast as a tiny one.
+SOLO_ARTIST = "Perf Solo Artist"  # one album with one track, appears nowhere else
+SOLO_TITLE = "Perf Lonely Zyxwvut"  # a word no other track has: search with exactly one hit
+BOX_ALBUM, BOX_TRACKS = "Perf Box Set", 200  # one album with 200 tracks on 4 discs
+SCENARIO_PLAYLISTS = {"Perf 1": 1}
+
+
+def plan_scenarios(start_index: int) -> list[PlannedAlbum]:
+    solo = PlannedAlbum(
+        index=start_index,
+        title="Perf Single",
+        album_artist=SOLO_ARTIST,
+        year=2020,
+        genre="Pop",
+        fmt="mp3",
+        cover_mode="embedded",
+        color=(200, 80, 40),
+    )
+    solo.tracks.append(PlannedTrack(SOLO_TITLE, SOLO_ARTIST, 1, 1))
+    box = PlannedAlbum(
+        index=start_index + 1,
+        title=BOX_ALBUM,
+        album_artist="Perf Box Artist",
+        year=1999,
+        genre="Rock",
+        fmt="flac",
+        cover_mode="embedded",
+        color=(40, 80, 200),
+        multidisc=True,
+    )
+    for n in range(BOX_TRACKS):
+        box.tracks.append(PlannedTrack(f"Box Track {n + 1:03d}", "Perf Box Artist", n % 50 + 1, n // 50 + 1))
+    return [solo, box]
+
+
+def add_perf_user(settings, scenarios: bool = False) -> None:
     """The user the browser tests log in with, and long playlists of the synthetic library."""
     from sqlalchemy import select
 
@@ -289,14 +325,14 @@ def add_perf_user(settings) -> None:
         )
         ids = [r[0] for r in conn.execute(select(tracks.c.id).order_by(tracks.c.id))]
         rng = random.Random(5)
-        for name, size in PERF_PLAYLISTS.items():
+        for name, size in (PERF_PLAYLISTS | (SCENARIO_PLAYLISTS if scenarios else {})).items():
             exists = conn.execute(select(playlists.c.id).where(playlists.c.name == name)).first()
             if not exists and len(ids) >= size:
                 playlist_service.create_playlist(conn, user, name, None, "private", rng.sample(ids, size))
     db.dispose()
 
 
-def generate_db(settings, n_tracks: int, seed: int = 42, heavy: bool = False) -> None:
+def generate_db(settings, n_tracks: int, seed: int = 42, heavy: bool = False, scenarios: bool = False) -> None:
     from sqlalchemy import select
 
     from audium.db.engine import Database
@@ -322,6 +358,10 @@ def generate_db(settings, n_tracks: int, seed: int = 42, heavy: bool = False) ->
     albums = plan_library(n_tracks, seed)
     if heavy:
         albums += plan_heavy(len(albums), seed)
+    if scenarios:
+        # A fixed index far above the rest, so `--tracks 0 --scenarios` adds them to a library made
+        # before (nothing else is touched: the scanner only inserts what is new).
+        albums += plan_scenarios(9_000_000)
     started = time.monotonic()
     batch: list = []
     batch_files = done = 0
@@ -384,6 +424,7 @@ def generate_db(settings, n_tracks: int, seed: int = 42, heavy: bool = False) ->
         done += batch_files
     scanner.finalize()
     print(f"inserted {done} tracks in {len(albums)} albums in {time.monotonic() - started:.0f}s")
-    if heavy:
-        add_perf_user(settings)
-        print(f"user {PERF_USER!r} with playlists {', '.join(PERF_PLAYLISTS)}")
+    if heavy or scenarios:
+        add_perf_user(settings, scenarios)
+        names = [*PERF_PLAYLISTS, *(SCENARIO_PLAYLISTS if scenarios else {})]
+        print(f"user {PERF_USER!r} with playlists {', '.join(names)}")
