@@ -187,6 +187,7 @@ class UserSettings(BaseModel):
     replay_gain: Literal["off", "track", "album"]
     crossfade: Literal["off", "on"]
     crossfade_s: int = Field(description="Crossfade length in seconds")
+    endless: Literal["off", "on"] = Field(description="A queue that runs out goes on as a radio")
     backdrop_motion: int = Field(description="Movement of the cover backdrop in 'now playing', 0-100")
     library_tab: Literal["last", "tracks", "albums", "artists"]
     track_sort: Literal["title", "added", "year"]
@@ -207,6 +208,7 @@ class UserSettingsUpdate(BaseModel):
     replay_gain: Literal["off", "track", "album"] | None = None
     crossfade: Literal["off", "on"] | None = None
     crossfade_s: int | None = Field(None, ge=1, le=12)
+    endless: Literal["off", "on"] | None = None
     backdrop_motion: int | None = Field(None, ge=0, le=100)
     library_tab: Literal["last", "tracks", "albums", "artists"] | None = None
     track_sort: Literal["title", "added", "year"] | None = None

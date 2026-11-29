@@ -9,10 +9,14 @@
 // Crossfade (a user setting) uses the same two elements: the spare one starts that many seconds
 // before the end and both volumes cross over. Only for tracks that follow on their own, not skips.
 // iOS ignores element volume, so there the tracks only overlap.
+//
+// Endless playback (a user setting) fetches a radio station while the last track still plays, at
+// the time the next one would preload, and queues it behind; so it follows like any next track.
 
 import { coverUrl, get, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
 import * as Q from "./queue";
+import { endlessStation, runsOut } from "./endless";
 import { closeOverlay, openOverlay, router } from "./router.svelte";
 import { msg, t } from "./i18n.svelte";
 
@@ -113,6 +117,8 @@ class Player {
   quality: StreamQuality = "auto";
   /** Crossfade length in seconds; 0: off (a user setting). */
   crossfade = 0;
+  /** A queue that runs out goes on as a radio (a user setting, see endless.ts). */
+  endless = false;
   /** Volume levelling with the tracks' ReplayGain tags (a user setting). */
   #replayGain: ReplayGainMode = "off";
 
@@ -140,6 +146,10 @@ class Player {
   #station = 0; // counts queues started, so a late radio refill can tell it is out of date
   #refilling = false;
   #stationEnded = -1; // a station that had nothing more to add
+  /** A station queued behind the end of the queue: from this index in `tracks` on, and what the
+   * queue becomes once one of them plays (see #continueEndless). */
+  #endless: { from: number; source: QueueSource } | null = null;
+  #endlessFetch: Promise<boolean> | null = null;
   /** The queue walks a pool: its ids (null until fetched, e.g. after a reload) and those not
    * queued yet, in play order (null: work out from the queue once the ids are there). */
   #pool: Pool | null = null;
@@ -228,6 +238,7 @@ class Player {
     this.source = source;
     this.#station++;
     this.#pool = null;
+    this.#endless = null;
     this.queue = Q.create(tracks, start, { ...this.queue, shuffle });
     this.#load(true);
   }
@@ -397,6 +408,7 @@ class Player {
   adopt(s: Snapshot) {
     this.release();
     this.#station++; // a refill of the old queue still under way must not land here
+    this.#endless = null;
     this.queue = s.queue;
     this.radio = s.radio;
     this.source = s.source;
@@ -413,6 +425,7 @@ class Player {
   reloadSaved() {
     this.release();
     this.#station++;
+    this.#endless = null;
     this.#restore();
     this.#applyVolume();
   }
@@ -459,16 +472,84 @@ class Player {
 
   #moveOn(auto: boolean, fadeMs: number) {
     const nextQ = Q.next(this.queue, auto);
+    if (!nextQ && this.#wantsEndless()) {
+      // The station was not fetched in time (a short track, "next" on the last one): fetch it now.
+      const station = this.#station;
+      const id = this.current?.id;
+      void this.#continueEndless().then((ok) => {
+        if (station !== this.#station || id !== this.current?.id) return;
+        if (ok) this.#moveOn(auto, 0);
+        else this.#stop();
+      });
+      return;
+    }
     if (!nextQ) {
-      this.#audio?.pause();
-      this.#finishPlay();
-      this.position = 0;
-      this.queue = { ...this.queue, pos: 0 };
-      this.#loadedId = null;
+      this.#stop();
       return;
     }
     this.queue = nextQ;
     this.#load(auto || this.playing, 0, false, fadeMs);
+  }
+
+  /** The queue is over: back to its start, paused. */
+  #stop() {
+    this.#audio?.pause();
+    this.#finishPlay();
+    this.position = 0;
+    this.queue = { ...this.queue, pos: 0 };
+    this.#loadedId = null;
+  }
+
+  /** Endless playback is on and the queue has nothing more of its own. */
+  #wantsEndless(): boolean {
+    if (!this.endless || this.#endless) return false;
+    const pool = this.#pool;
+    return runsOut(this.queue, {
+      pool: !!pool && (pool.rest === null || pool.rest.length > 0),
+      station: this.radio && this.#stationEnded !== this.#station,
+    });
+  }
+
+  /** Queue a radio station behind the end of the queue, from what played (endless playback).
+   * Resolves true once one is queued; the queue turns into it when its first track plays. */
+  #continueEndless(): Promise<boolean> {
+    if (this.#endless) return Promise.resolve(true);
+    if (this.#endlessFetch) return this.#endlessFetch;
+    const next = this.#wantsEndless() ? endlessStation(this.source, this.current) : null;
+    if (!next) return Promise.resolve(false);
+    const station = this.#station;
+    const fetch = (async () => {
+      try {
+        const exclude = this.queue.tracks.slice(-RADIO_EXCLUDE).map((t) => t.id);
+        const more = await get<Track[]>(next.url, { limit: RADIO_BATCH, exclude });
+        if (station !== this.#station) return false; // something else plays by now
+        const have = new Set(this.queue.tracks.map((t) => t.id));
+        const fresh = more.filter((t) => !have.has(t.id));
+        if (!fresh.length) return false;
+        this.#pool = null; // it had nothing more anyway
+        this.#endless = { from: this.queue.tracks.length, source: next.source };
+        this.queue = Q.append(this.queue, fresh);
+        this.#scheduleSave();
+        return true;
+      } catch {
+        return false; // offline: the queue just ends
+      } finally {
+        this.#endlessFetch = null;
+      }
+    })();
+    this.#endlessFetch = fetch;
+    return fetch;
+  }
+
+  /** The first track of a station queued by endless playback plays: the queue is that station now. */
+  #enterEndless() {
+    const e = this.#endless;
+    const idx = this.queue.order[this.queue.pos];
+    if (!e || idx === undefined || idx < e.from) return;
+    this.#endless = null;
+    this.#station++;
+    this.radio = true;
+    this.source = e.source;
   }
 
   async #fetchTracks(ids: number[]): Promise<Track[]> {
@@ -586,6 +667,7 @@ class Player {
     const track = this.current;
     if (!this.#audio || !track) return;
     this.#endFade();
+    this.#enterEndless();
     this.#refillRadio();
     this.#refillPool();
     if (startAt === 0 && !forceTranscode && this.#swapIn(track, autoplay, fadeMs)) return;
@@ -628,6 +710,7 @@ class Player {
     const nextQ = Q.next(this.queue, true);
     const next = nextQ ? Q.current(nextQ) : null;
     if (!next) void this.#refillPool(); // an earlier refill failed: try again before the track ends
+    if (!next) void this.#continueEndless(); // the next timeupdate preloads the station's first track
     if (!next || next.id === this.current?.id) return; // repeat-one restarts the same element
     const choice = chooseSource(next, this.quality, this.#canPlay);
     this.#spare.src = choice.format === "raw" ? streamUrl(next.id, "raw") : streamUrl(next.id, choice.format, choice.kbps);

@@ -363,6 +363,7 @@ def test_user_settings_are_per_user(make_client, admin, db):
         "replay_gain": "off",
         "crossfade": "off",
         "crossfade_s": 5,
+        "endless": "off",
         "backdrop_motion": 50,
         "library_tab": "last",
         "track_sort": "title",
@@ -384,6 +385,7 @@ def test_user_settings_are_per_user(make_client, admin, db):
         "album_sort": "year",
         "crossfade": "on",
         "crossfade_s": 8,
+        "endless": "on",
         "backdrop_motion": 0,
     }
     a.patch("/api/v1/auth/me/settings", json=changes)
@@ -391,6 +393,8 @@ def test_user_settings_are_per_user(make_client, admin, db):
     assert b.get("/api/v1/auth/me/settings").json()["theme"] == "system"
     assert a.patch("/api/v1/auth/me/settings", json={"theme": "pink"}).status_code == 422
     assert a.patch("/api/v1/auth/me/settings", json={"crossfade_s": 13}).status_code == 422
+    assert a.patch("/api/v1/auth/me/settings", json={"endless": "yes"}).status_code == 422
+    assert b.get("/api/v1/auth/me/settings").json()["endless"] == "off"
     assert (
         a.patch("/api/v1/auth/me/settings", json={"artist_images_default": "off"}).json()["artist_images_default"]
         == "on"

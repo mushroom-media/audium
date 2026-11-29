@@ -27,6 +27,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Settings > Devices lists all your browsers and apps: online ones with what they play and a button to control them, offline ones with when they were last online. Offline devices can be removed; devices not online for 90 days disappear by themselves. Each user sees only their own devices.
 - Demo mode (`AUDIUM_DEMO=true`, off by default): a read-only public instance with one shared account; see [docs/demo.md](docs/demo.md).
 - Desktop app: after it updated itself, a notice says to which version, with a link to what's new.
+- Endless playback (Settings > Playback, off by default): when the queue runs out, a radio plays on: from the album that played, otherwise from the last track. It is queued while the last track still plays, so it follows without a gap.
 
 ### Fixed
 - Accessibility: track rows no longer nest buttons inside a button (screen readers announce the number and "play"/"pause"), better contrast of faint text in both themes, larger hit areas for artist links, keyboard focus on the play button on phones.

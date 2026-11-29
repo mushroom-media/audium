@@ -3,10 +3,9 @@ import { player } from "./player.svelte";
 import { toast } from "./ui.svelte";
 import { t } from "./i18n.svelte";
 
-export type RadioKind = "track" | "album" | "artist";
+import { radioPath, type RadioKind } from "./endless";
 
-/** The station's own page: a temporary playlist of the mix. */
-export const radioPath = (kind: RadioKind, id: number) => `/radio/${kind}/${id}`;
+export { radioPath, type RadioKind };
 
 /** Starts at once with `first` (a station always begins with it); the player fills the station
  * up in the background while it plays (player.playRadio refills right away). */
