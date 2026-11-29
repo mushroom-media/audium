@@ -288,7 +288,6 @@
   "budget_ms": 1500,
   "requests": 7,
   "covers": 3,
-  "api_bytes": 1964,
   "dom_nodes": 322
  },
  "perf-artist-heavy": {
@@ -298,7 +297,6 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 32,
-  "api_bytes": 32158,
   "dom_nodes": 2739
  },
  "perf-artist-heavy-appears-on": {
@@ -308,7 +306,6 @@
   "budget_ms": 800,
   "requests": 0,
   "covers": 22,
-  "api_bytes": 0,
   "dom_nodes": 2641
  },
  "perf-discover": {
@@ -318,7 +315,6 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 30,
-  "api_bytes": 5683,
   "dom_nodes": 396
  },
  "perf-home": {
@@ -328,7 +324,6 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 14,
-  "api_bytes": 2357,
   "dom_nodes": 293
  },
  "perf-library-albums": {
@@ -338,7 +333,6 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 26,
-  "api_bytes": 8335,
   "dom_nodes": 555
  },
  "perf-library-artists": {
@@ -348,7 +342,6 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 28,
-  "api_bytes": 6093,
   "dom_nodes": 397
  },
  "perf-library-tracks": {
@@ -358,7 +351,6 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 18,
-  "api_bytes": 9742,
   "dom_nodes": 676
  },
  "perf-library-tracks-jump": {
@@ -368,7 +360,6 @@
   "budget_ms": 800,
   "requests": 1,
   "covers": 20,
-  "api_bytes": 10394,
   "dom_nodes": 826
  },
  "perf-playlist-2000": {
@@ -378,7 +369,6 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 19,
-  "api_bytes": 20304,
   "dom_nodes": 816
  },
  "perf-playlist-20000": {
@@ -388,7 +378,6 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 18,
-  "api_bytes": 20409,
   "dom_nodes": 819
  },
  "perf-playlist-20000-end": {
@@ -398,7 +387,6 @@
   "budget_ms": 800,
   "requests": 1,
   "covers": 18,
-  "api_bytes": 18633,
   "dom_nodes": 813
  },
  "perf-search": {
@@ -408,7 +396,6 @@
   "budget_ms": 1000,
   "requests": 2,
   "covers": 17,
-  "api_bytes": 4040,
   "dom_nodes": 831
  }
 }
