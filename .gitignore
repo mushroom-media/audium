@@ -23,3 +23,7 @@ website/dist/
 
 # browser checks (frontend/e2e)
 frontend/e2e/.results/
+
+# local load test (scripts/perf-local.sh)
+.perf-local/
+backend/perf/.report.json

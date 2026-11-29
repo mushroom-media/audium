@@ -23,12 +23,15 @@ from sqlalchemy import event
 
 from audium.config import Settings
 from audium.db.engine import Database
-from audium.devtools.gen_testlib import HEAVY_ARTIST, PERF_PASSWORD, PERF_USER
+from audium.devtools.gen_testlib import BOX_ALBUM, HEAVY_ARTIST, PERF_PASSWORD, PERF_USER, SOLO_ARTIST
 from audium.main import create_app
 
 DATA = Path(os.environ.get("AUDIUM_PERF_DATA", "/perf"))
 BASELINE = Path(__file__).with_name("baseline.json")
 RUNS = 5
+# AUDIUM_PERF_REPORT=<file>: only measure, no budgets or baseline (scripts/perf-local.sh, e.g. on
+# a bigger library than the budgets are made for), and write the results there as JSON.
+REPORT = os.environ.get("AUDIUM_PERF_REPORT")
 
 pytestmark = pytest.mark.skipif(
     not (DATA / "audium.db").is_file(), reason=f"no synthetic library in {DATA} (audium gen-testlib --heavy)"
@@ -60,6 +63,12 @@ def perf():
         tracks_total = client.get(f"{api}/tracks", params={"limit": 1}).json()["total"]
         created = client.post(f"{api}/auth/app-passwords", json={"name": "perf"}).json()
         ids = {"artist": artist, "album": album, "big": lists["Perf 20000"], "tracks": tracks_total}
+        # the light counterparts (a library made with --scenarios, scripts/perf-local.sh)
+        solo = client.get(f"{api}/artists", params={"q": SOLO_ARTIST, "limit": 1}).json()["items"]
+        box = client.get(f"{api}/albums", params={"q": BOX_ALBUM, "limit": 1}).json()["items"]
+        if solo and box and "Perf 1" in lists:
+            single = client.get(f"{api}/albums", params={"artist_id": solo[0]["id"], "limit": 1}).json()["items"]
+            ids |= {"solo": solo[0]["id"], "single": single[0]["id"], "box": box[0]["id"], "tiny": lists["Perf 1"]}
         yield client, counter, ids, created["password"]
         client.delete(f"{api}/auth/app-passwords/{created['id']}")
     db.dispose()
@@ -123,6 +132,23 @@ SCENARIOS = {
     ),
 }
 
+# The light counterparts of the heavy cases, only in a library made with --scenarios: a big
+# artist, album, playlist or search should answer about as fast as a tiny one.
+SCENARIOS |= {
+    "artist-solo": (150, lambda i: (f"{API}/artists/{i['solo']}", {})),
+    "artist-solo-albums": (250, lambda i: (f"{API}/albums", {"artist_id": i["solo"], "sort": "year", "limit": 500})),
+    "artist-solo-appears-on": (
+        250,
+        lambda i: (f"{API}/albums", {"appears_on": i["solo"], "sort": "year", "order": "desc", "limit": 200}),
+    ),
+    "album-single": (150, lambda i: (f"{API}/albums/{i['single']}", {})),
+    "album-box": (150, lambda i: (f"{API}/albums/{i['box']}", {})),
+    "playlist-1": (150, lambda i: (f"{API}/playlists/{i['tiny']}", {})),
+    "playlist-1-first": (200, lambda i: (f"{API}/playlists/{i['tiny']}/items", {"limit": 100})),
+    "search-unique": (200, lambda i: (f"{API}/search", {"q": "zyxwvut", "limit": 20})),
+}
+NEEDS_SCENARIOS = {"solo", "single", "box", "tiny"}
+
 results: dict[str, dict] = {}
 
 
@@ -130,7 +156,12 @@ results: dict[str, dict] = {}
 def test_request(perf, name):
     client, counter, ids, app_password = perf
     budget, make = SCENARIOS[name]
-    path, params = make(ids)
+    try:
+        path, params = make(ids)
+    except KeyError as missing:
+        if missing.args[0] in NEEDS_SCENARIOS:
+            pytest.skip("library without --scenarios")
+        raise
     if path.startswith("/rest/"):
         params = {**params, **subsonic(app_password)}
     times = []
@@ -147,6 +178,8 @@ def test_request(perf, name):
     ms = statistics.median(times)
     results[name] = {"ms": round(ms, 1), "statements": statements, "budget_ms": budget}
     print(f"{name}: {ms:.1f} ms, {statements} statements")
+    if REPORT:
+        return  # only measure (scripts/perf-local.sh): the report shows what is over
     baseline = json.loads(BASELINE.read_text()) if BASELINE.is_file() else {}
     if name in baseline:
         allowed = baseline[name]["statements"]
@@ -155,6 +188,9 @@ def test_request(perf, name):
 
 
 def teardown_module(_module):
+    if REPORT and results:
+        Path(REPORT).write_text(json.dumps(results, indent=1) + "\n")
+        return
     if os.environ.get("AUDIUM_PERF_UPDATE") != "1" or not results:
         return
     baseline = json.loads(BASELINE.read_text()) if BASELINE.is_file() else {}
