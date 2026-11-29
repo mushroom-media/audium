@@ -53,9 +53,60 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # The quality gate (docs/quality.md): load times, SQL statements, DOM size, bundle size and
+  # accessibility on a synthetic library of 100,000+ tracks with the worst cases of the UI. Nothing
+  # may get worse than backend/perf/baseline.json and frontend/e2e/baseline.json.
+  quality:
+    name: Quality gate (performance + accessibility)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: dev
+          tags: audium:dev
+          load: true
+          cache-from: type=gha,scope=dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Synthetic library
+        run: |
+          docker volume create audium-perf
+          docker run --rm -v audium-perf:/data -v "$PWD/backend:/src/backend" -e AUDIUM_DATA_DIR=/data \
+            audium:dev python -m audium gen-testlib --mode db --tracks 100000 --heavy
+      - name: API (timings + SQL statements)
+        run: docker run --rm -v audium-perf:/perf -v "$PWD/backend:/src/backend" audium:dev pytest perf -q
+      - name: Build web UI and website
+        run: |
+          (cd frontend && npm ci --no-audit --no-fund && npm run build && npx playwright install --with-deps chromium)
+          SKIP_DOWNLOADS=1 node website/build.mjs
+      - name: Start audium
+        run: |
+          docker run -d --name audium -p 8099:8080 -v audium-perf:/data -v "$PWD/backend:/src/backend" \
+            -v "$PWD/frontend/dist:/web:ro" -e AUDIUM_DATA_DIR=/data -e AUDIUM_WEB_DIR=/web \
+            -e AUDIUM_ANALYSIS_ENABLED=false -e AUDIUM_SCAN_INTERVAL_MINUTES=0 audium:dev python -m audium serve
+          curl -sf --retry 60 --retry-delay 2 --retry-all-errors http://localhost:8099/api/health
+      - name: Browser checks
+        working-directory: frontend
+        run: npx playwright test
+      - name: Gate
+        working-directory: frontend
+        run: node e2e/gate.mjs
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-results
+          path: frontend/e2e/.results
+          retention-days: 7
+
   image:
     name: Image (amd64 + arm64)
-    needs: [backend, frontend]
+    needs: [backend, frontend, quality]
     runs-on: ubuntu-latest
     permissions:
       contents: read

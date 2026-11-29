@@ -1,0 +1,127 @@
+{
+ "album": {
+  "statements": 6,
+  "ms_measured": 16.2,
+  "budget_ms": 150
+ },
+ "albums-by-artist-jump": {
+  "statements": 6,
+  "ms_measured": 20.3,
+  "budget_ms": 200
+ },
+ "albums-first": {
+  "statements": 6,
+  "ms_measured": 18.9,
+  "budget_ms": 150
+ },
+ "albums-letters": {
+  "statements": 4,
+  "ms_measured": 13.5,
+  "budget_ms": 200
+ },
+ "artist": {
+  "statements": 7,
+  "ms_measured": 15.1,
+  "budget_ms": 150
+ },
+ "artist-albums": {
+  "statements": 6,
+  "ms_measured": 30.2,
+  "budget_ms": 250
+ },
+ "artist-appears-on": {
+  "statements": 6,
+  "ms_measured": 24.7,
+  "budget_ms": 250
+ },
+ "artists-first": {
+  "statements": 9,
+  "ms_measured": 18.8,
+  "budget_ms": 150
+ },
+ "artists-letters": {
+  "statements": 4,
+  "ms_measured": 13.6,
+  "budget_ms": 200
+ },
+ "discover": {
+  "statements": 7,
+  "ms_measured": 16.6,
+  "budget_ms": 250
+ },
+ "home-albums": {
+  "statements": 6,
+  "ms_measured": 15.5,
+  "budget_ms": 150
+ },
+ "playlist": {
+  "statements": 5,
+  "ms_measured": 13.3,
+  "budget_ms": 150
+ },
+ "playlist-end": {
+  "statements": 8,
+  "ms_measured": 66.3,
+  "budget_ms": 200
+ },
+ "playlist-first": {
+  "statements": 8,
+  "ms_measured": 25.6,
+  "budget_ms": 200
+ },
+ "rest-getAlbumList2": {
+  "statements": 17,
+  "ms_measured": 27.9,
+  "budget_ms": 200
+ },
+ "rest-getArtists": {
+  "statements": 22,
+  "ms_measured": 108.5,
+  "budget_ms": 400
+ },
+ "rest-search3": {
+  "statements": 26,
+  "ms_measured": 42.8,
+  "budget_ms": 200
+ },
+ "rest-search3-sync": {
+  "statements": 18,
+  "ms_measured": 83.6,
+  "budget_ms": 400
+ },
+ "search": {
+  "statements": 11,
+  "ms_measured": 30.8,
+  "budget_ms": 200
+ },
+ "search-short": {
+  "statements": 12,
+  "ms_measured": 93.8,
+  "budget_ms": 200
+ },
+ "tracks-added-jump": {
+  "statements": 6,
+  "ms_measured": 30.9,
+  "budget_ms": 200
+ },
+ "tracks-filter": {
+  "statements": 6,
+  "ms_measured": 52.8,
+  "budget_ms": 250
+ },
+ "tracks-first": {
+  "statements": 6,
+  "ms_measured": 22.7,
+  "budget_ms": 150
+ },
+ "tracks-jump": {
+  "statements": 6,
+  "ms_measured": 32.5,
+  "budget_ms": 200
+ },
+ "tracks-letters": {
+  "statements": 4,
+  "ms_measured": 12.7,
+  "budget_ms": 200
+ }
+}

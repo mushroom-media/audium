@@ -27,6 +27,8 @@ export const appUpdate = $state<{
   progress: { downloaded: number; total: number | null } | null;
   /** How the last check by hand ended. */
   result: "latest" | "failed" | null;
+  /** This start is the first one after an update to this version: a short notice says so. */
+  updatedTo: string | null;
 }>({
   version: null,
   current: null,
@@ -35,7 +37,35 @@ export const appUpdate = $state<{
   checking: false,
   progress: null,
   result: null,
+  updatedTo: null,
 });
+
+/** The release notes of one app version on GitHub. */
+export const appReleaseUrl = (version: string) => `https://github.com/mushroom-media/audium/releases/tag/app-v${version}`;
+
+/** The app version of the last start, to notice an update (not on the very first start). */
+const LAST_VERSION = "audium.appVersion";
+
+/** -1, 0 or 1 for versions like "0.1.3"; parts that are not numbers count as 0. */
+function compareVersions(a: string, b: string) {
+  const pa = a.split(/[.+-]/).map((p) => Number(p) || 0);
+  const pb = b.split(/[.+-]/).map((p) => Number(p) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return Math.sign(d);
+  }
+  return 0;
+}
+
+function noticeUpdate(current: string) {
+  try {
+    const last = localStorage.getItem(LAST_VERSION);
+    localStorage.setItem(LAST_VERSION, current);
+    if (last && compareVersions(current, last) > 0) appUpdate.updatedTo = current;
+  } catch {
+    /* no storage: no notice */
+  }
+}
 
 let started = false;
 
@@ -45,6 +75,7 @@ export function watchAppUpdate() {
   Promise.all([import("@tauri-apps/api/core"), import("@tauri-apps/api/event"), import("@tauri-apps/api/app")])
     .then(async ([{ invoke }, { listen }, { getVersion }]) => {
       const mode = await invoke<AppUpdateMode>("update_mode");
+      noticeUpdate(await getVersion());
       if (mode === "manual") {
         appUpdate.current = await getVersion();
         appUpdate.mode = mode;

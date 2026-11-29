@@ -77,13 +77,13 @@
     bind:clientHeight={viewport}
     onscroll={onScroll}
     onpointerdown={() => (restore = 0)}
-    role="list"
-    aria-label={label}
+    role="presentation"
   >
     {#if header}
       <div bind:clientHeight={headerHeight}>{@render header()}</div>
     {/if}
-    <div class="spacer" style:height="{count * rowHeight}px">
+    <!-- The list role sits here, not on the scroller: the header above holds headings and buttons. -->
+    <div class="spacer" role="list" aria-label={label} style:height="{count * rowHeight}px">
       {#each indices as i (i)}
         <div class="row" role="listitem" style:transform="translateY({i * rowHeight}px)" style:height="{rowHeight}px">
           {@render row(i)}

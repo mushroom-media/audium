@@ -102,8 +102,11 @@
     color: var(--text-muted);
     font-size: 0.88rem;
   }
-  .off input,
-  .off .value {
+  .off input {
     opacity: 0.45;
+  }
+  /* text stays readable (contrast 4.5:1) while the slider is off */
+  .off .value {
+    color: var(--text-faint);
   }
 </style>

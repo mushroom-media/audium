@@ -1,0 +1,174 @@
+// Load times of the heavy pages on the synthetic library (100,000+ tracks, an artist with 400
+// albums who appears on 300 more, playlists of 20,000 and 2,000 tracks). Every step runs RUNS
+// times; the median time counts, and the smallest number of requests, covers and bytes (see
+// measure). The gate (e2e/gate.mjs) compares with e2e/baseline.json.
+import { expect, test, type Page } from "@playwright/test";
+import { domNodes, median, save, watchApi } from "./metrics";
+
+const RUNS = 3;
+const TRACK_ROW = "[role=list] [role=listitem] .title";
+
+interface Step {
+  /** Sets the page up before the clock starts (not measured). */
+  before?: (page: Page) => Promise<void>;
+  /** What is measured: from here until `ready` is visible. */
+  /** `run`: 0 … RUNS - 1, e.g. to jump to another place each time (so no run hits a warm cache). */
+  act: (page: Page, run: number) => Promise<unknown>;
+  ready: (page: Page) => ReturnType<Page["locator"]>;
+  budget_ms: number;
+}
+
+async function measure(page: Page, name: string, step: Step) {
+  const times: number[] = [];
+  let requests = Infinity;
+  let bytes = Infinity;
+  let covers = Infinity;
+  for (let i = 0; i < RUNS; i++) {
+    await step.before?.(page);
+    const started = Date.now();
+    const watched = await watchApi(page, async () => {
+      await step.act(page, i);
+      await expect(step.ready(page).first()).toBeVisible({ timeout: 30_000 });
+      return Date.now() - started;
+    });
+    times.push(watched.value);
+    // The smallest of the runs counts: with warm caches, like a user coming back, and without
+    // what a slow moment of the machine let through (a list drawn half-way while scrolling loads
+    // one page and a few covers more). A real regression (N+1, a list no longer virtual) shows
+    // in every run, so it still fails.
+    requests = Math.min(requests, watched.requests);
+    bytes = Math.min(bytes, watched.bytes);
+    covers = Math.min(covers, watched.covers);
+  }
+  const metric = {
+    kind: "perf" as const,
+    ms: median(times),
+    budget_ms: step.budget_ms,
+    requests,
+    covers,
+    api_bytes: bytes,
+    dom_nodes: await domNodes(page),
+  };
+  save(`perf-${name}`, metric);
+  console.log(`${name}: ${metric.ms} ms (runs ${times.join(", ")}), ${requests} requests, ${covers} covers, ${bytes} B, ${metric.dom_nodes} nodes`);
+  expect(metric.ms, `${name} over its budget`).toBeLessThanOrEqual(step.budget_ms);
+}
+
+async function apiJson<T>(page: Page, path: string): Promise<T> {
+  const res = await page.request.get(`/api/v1${path}`, { headers: { "X-Requested-With": "audium" } });
+  expect(res.ok(), path).toBeTruthy();
+  return res.json() as Promise<T>;
+}
+
+let heavyArtist = 0;
+let bigPlaylist = 0;
+let somePlaylist = 0;
+let someAlbum = 0;
+
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage();
+  const artists = await apiJson<{ items: { id: number }[] }>(page, "/artists?q=Perf%20Heavy%20Artist&limit=1");
+  heavyArtist = artists.items[0].id;
+  const lists = await apiJson<{ id: number; name: string }[]>(page, "/playlists");
+  bigPlaylist = lists.find((p) => p.name === "Perf 20000")!.id;
+  somePlaylist = lists.find((p) => p.name === "Perf 2000")!.id;
+  const albums = await apiJson<{ items: { id: number }[] }>(page, "/albums?artist_id=" + heavyArtist + "&limit=1");
+  someAlbum = albums.items[0].id;
+  await page.close();
+});
+
+const goto = (path: string) => (page: Page) => page.goto(path);
+const blank = async (page: Page) => {
+  await page.goto("about:blank");
+};
+
+test("start page, first visit", async ({ page }) => {
+  await measure(page, "home", { before: blank, act: goto("./"), ready: (p) => p.locator("main h1, .page h1"), budget_ms: 1500 });
+});
+
+test("library: all tracks", async ({ page }) => {
+  await measure(page, "library-tracks", { before: blank, act: goto("library?tab=tracks"), ready: (p) => p.locator(TRACK_ROW), budget_ms: 1500 });
+});
+
+test("library: jump far down the track list", async ({ page }) => {
+  await measure(page, "library-tracks-jump", {
+    before: async (p) => {
+      await p.goto("library?tab=tracks");
+      await expect(p.locator(TRACK_ROW).first()).toBeVisible();
+    },
+    // A fixed place per run (not a random one): the same pages and covers load on every machine.
+    act: (p, run) =>
+      p.locator(".scroller:has([role=list])").evaluate((el, f) => {
+        el.scrollTop = el.scrollHeight * f;
+      }, 0.6 + run * 0.05),
+    // a row drawn with its title (not a skeleton) far below the top
+    ready: (p) => p.locator("[role=listitem]").filter({ has: p.locator(".title") }).nth(3),
+    budget_ms: 800,
+  });
+});
+
+test("library: albums", async ({ page }) => {
+  await measure(page, "library-albums", { before: blank, act: goto("library?tab=albums"), ready: (p) => p.locator("a[href*='albums/']"), budget_ms: 1500 });
+});
+
+test("library: artists", async ({ page }) => {
+  await measure(page, "library-artists", { before: blank, act: goto("library?tab=artists"), ready: (p) => p.locator("a[href*='artists/']"), budget_ms: 1500 });
+});
+
+test("artist with 400 albums and 300 appearances", async ({ page }) => {
+  await measure(page, "artist-heavy", {
+    before: blank,
+    act: (p) => p.goto(`artists/${heavyArtist}`),
+    ready: (p) => p.getByRole("heading", { level: 1, name: "Perf Heavy Artist" }),
+    budget_ms: 1500,
+  });
+  await measure(page, "artist-heavy-appears-on", {
+    before: async (p) => {
+      await p.goto(`artists/${heavyArtist}`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+    act: (p) => p.getByRole("heading", { name: "Mitgewirkt auf" }).scrollIntoViewIfNeeded(),
+    ready: (p) => p.locator("section.appears a[href*='albums/']"),
+    budget_ms: 800,
+  });
+});
+
+test("album page", async ({ page }) => {
+  await measure(page, "album", { before: blank, act: (p) => p.goto(`albums/${someAlbum}`), ready: (p) => p.locator("main .row .title"), budget_ms: 1500 });
+});
+
+test("playlist with 20,000 tracks", async ({ page }) => {
+  await measure(page, "playlist-20000", { before: blank, act: (p) => p.goto(`playlists/${bigPlaylist}`), ready: (p) => p.locator(TRACK_ROW), budget_ms: 1500 });
+  await measure(page, "playlist-20000-end", {
+    before: async (p) => {
+      await p.goto(`playlists/${bigPlaylist}`);
+      await expect(p.locator(TRACK_ROW).first()).toBeVisible();
+    },
+    act: (p) =>
+      p.locator(".scroller:has([role=list])").evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      }),
+    ready: (p) => p.locator("[role=listitem]").filter({ has: p.locator(".title") }).nth(3),
+    budget_ms: 800,
+  });
+});
+
+test("playlist with 2,000 tracks", async ({ page }) => {
+  await measure(page, "playlist-2000", { before: blank, act: (p) => p.goto(`playlists/${somePlaylist}`), ready: (p) => p.locator(TRACK_ROW), budget_ms: 1500 });
+});
+
+test("search as you type", async ({ page }) => {
+  await measure(page, "search", {
+    before: async (p) => {
+      await p.goto("search");
+      await expect(p.getByRole("searchbox").or(p.locator("input[type=search]")).first()).toBeVisible();
+    },
+    act: (p) => p.getByRole("searchbox").or(p.locator("input[type=search]")).first().fill("Heavy Album 12"),
+    ready: (p) => p.locator("a[href*='albums/']").filter({ hasText: "Heavy Album 12" }),
+    budget_ms: 1000,
+  });
+});
+
+test("discover", async ({ page }) => {
+  await measure(page, "discover", { before: blank, act: goto("discover"), ready: (p) => p.locator(".page h1, main h1"), budget_ms: 1500 });
+});

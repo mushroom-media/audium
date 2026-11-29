@@ -238,7 +238,65 @@ def generate_files(out: str, n_tracks: int, seed: int = 42) -> None:
     print(f"wrote {done} tracks in {len(albums)} albums to {target} in {time.monotonic() - started:.0f}s")
 
 
-def generate_db(settings, n_tracks: int, seed: int = 42) -> None:
+HEAVY_ARTIST = "Perf Heavy Artist"
+HEAVY_ALBUMS = 400  # own albums, more than the artist page loads in one request (500 is its limit)
+HEAVY_APPEARS = 300  # compilations and albums of others with one of its tracks ("appears on")
+PERF_USER, PERF_PASSWORD = "perf", "perf-password-123"  # a synthetic library only, never a real one
+PERF_PLAYLISTS = {"Perf 20000": 20_000, "Perf 2000": 2_000}
+
+
+def plan_heavy(start_index: int, seed: int) -> list[PlannedAlbum]:
+    """The worst cases of the UI: one artist with hundreds of albums who also appears on hundreds
+    of albums of others (the artist page loads both lists at once)."""
+    rng = random.Random(seed + 2)
+    out = []
+    for i in range(HEAVY_ALBUMS + HEAVY_APPEARS):
+        own = i < HEAVY_ALBUMS
+        album = PlannedAlbum(
+            index=start_index + i,
+            title=f"Heavy {'Album' if own else 'Guest'} {i:03d} {_name(rng, 1, 2)}",
+            album_artist=HEAVY_ARTIST if own else ("Various Artists" if i % 2 else _name(rng, 1, 2)),
+            year=1960 + i % 66,
+            genre=rng.choice(_GENRES),
+            fmt="flac",
+            cover_mode="embedded",
+            color=(rng.randrange(256), rng.randrange(256), rng.randrange(256)),
+            compilation=not own and i % 2 == 1,
+        )
+        for n in range(8):
+            artist = HEAVY_ARTIST if own or n == 3 else _name(rng, 1, 2) if album.compilation else album.album_artist
+            album.tracks.append(PlannedTrack(_name(rng, 1, 4), artist, n + 1, 1))
+        out.append(album)
+    return out
+
+
+def add_perf_user(settings) -> None:
+    """The user the browser tests log in with, and long playlists of the synthetic library."""
+    from sqlalchemy import select
+
+    from audium.db.engine import Database
+    from audium.db.schema import playlists, tracks
+    from audium.services import playlists as playlist_service
+    from audium.services import users as user_service
+
+    db = Database(settings.db_url)
+    with db.write() as conn:
+        row = user_service.find_by_username(conn, PERF_USER)
+        user = (
+            user_service.get_user(conn, row.id)
+            if row
+            else user_service.create_user(conn, PERF_USER, PERF_PASSWORD, role="admin")
+        )
+        ids = [r[0] for r in conn.execute(select(tracks.c.id).order_by(tracks.c.id))]
+        rng = random.Random(5)
+        for name, size in PERF_PLAYLISTS.items():
+            exists = conn.execute(select(playlists.c.id).where(playlists.c.name == name)).first()
+            if not exists and len(ids) >= size:
+                playlist_service.create_playlist(conn, user, name, None, "private", rng.sample(ids, size))
+    db.dispose()
+
+
+def generate_db(settings, n_tracks: int, seed: int = 42, heavy: bool = False) -> None:
     from sqlalchemy import select
 
     from audium.db.engine import Database
@@ -262,6 +320,8 @@ def generate_db(settings, n_tracks: int, seed: int = 42) -> None:
             ).inserted_primary_key[0]
     rng = random.Random(seed + 1)
     albums = plan_library(n_tracks, seed)
+    if heavy:
+        albums += plan_heavy(len(albums), seed)
     started = time.monotonic()
     batch: list = []
     batch_files = done = 0
@@ -324,3 +384,6 @@ def generate_db(settings, n_tracks: int, seed: int = 42) -> None:
         done += batch_files
     scanner.finalize()
     print(f"inserted {done} tracks in {len(albums)} albums in {time.monotonic() - started:.0f}s")
+    if heavy:
+        add_perf_user(settings)
+        print(f"user {PERF_USER!r} with playlists {', '.join(PERF_PLAYLISTS)}")

@@ -1,0 +1,414 @@
+{
+ "a11y-desktop-album": {
+  "name": "a11y-desktop-album",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-artist": {
+  "name": "a11y-desktop-artist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-album": {
+  "name": "a11y-desktop-dark-album",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-artist": {
+  "name": "a11y-desktop-dark-artist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-discover": {
+  "name": "a11y-desktop-dark-discover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-favorites": {
+  "name": "a11y-desktop-dark-favorites",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-genres": {
+  "name": "a11y-desktop-dark-genres",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-home": {
+  "name": "a11y-desktop-dark-home",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-library-albums": {
+  "name": "a11y-desktop-dark-library-albums",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-library-artists": {
+  "name": "a11y-desktop-dark-library-artists",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-library-tracks": {
+  "name": "a11y-desktop-dark-library-tracks",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-playlist": {
+  "name": "a11y-desktop-dark-playlist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-profile": {
+  "name": "a11y-desktop-dark-profile",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-search": {
+  "name": "a11y-desktop-dark-search",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-settings": {
+  "name": "a11y-desktop-dark-settings",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-discover": {
+  "name": "a11y-desktop-discover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-favorites": {
+  "name": "a11y-desktop-favorites",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-genres": {
+  "name": "a11y-desktop-genres",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-home": {
+  "name": "a11y-desktop-home",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-library-albums": {
+  "name": "a11y-desktop-library-albums",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-library-artists": {
+  "name": "a11y-desktop-library-artists",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-library-tracks": {
+  "name": "a11y-desktop-library-tracks",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-login": {
+  "name": "a11y-desktop-login",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-playlist": {
+  "name": "a11y-desktop-playlist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-profile": {
+  "name": "a11y-desktop-profile",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-search": {
+  "name": "a11y-desktop-search",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-settings": {
+  "name": "a11y-desktop-settings",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-album": {
+  "name": "a11y-phone-album",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-artist": {
+  "name": "a11y-phone-artist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-discover": {
+  "name": "a11y-phone-discover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-favorites": {
+  "name": "a11y-phone-favorites",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-genres": {
+  "name": "a11y-phone-genres",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-home": {
+  "name": "a11y-phone-home",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-library-albums": {
+  "name": "a11y-phone-library-albums",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-library-artists": {
+  "name": "a11y-phone-library-artists",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-library-tracks": {
+  "name": "a11y-phone-library-tracks",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-playlist": {
+  "name": "a11y-phone-playlist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-profile": {
+  "name": "a11y-phone-profile",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-search": {
+  "name": "a11y-phone-search",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-settings": {
+  "name": "a11y-phone-settings",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-website-desktop-dark-de": {
+  "name": "a11y-website-desktop-dark-de",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-website-desktop-dark-en": {
+  "name": "a11y-website-desktop-dark-en",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-website-desktop-de": {
+  "name": "a11y-website-desktop-de",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-website-desktop-en": {
+  "name": "a11y-website-desktop-en",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-website-phone-de": {
+  "name": "a11y-website-phone-de",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-website-phone-en": {
+  "name": "a11y-website-phone-en",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "bundle": {
+  "name": "bundle",
+  "kind": "bundle",
+  "js_gzip_bytes": 168728,
+  "css_gzip_bytes": 17491
+ },
+ "perf-album": {
+  "name": "perf-album",
+  "kind": "perf",
+  "ms": 225,
+  "budget_ms": 1500,
+  "requests": 8,
+  "covers": 3,
+  "api_bytes": 2428,
+  "dom_nodes": 322
+ },
+ "perf-artist-heavy": {
+  "name": "perf-artist-heavy",
+  "kind": "perf",
+  "ms": 362,
+  "budget_ms": 1500,
+  "requests": 11,
+  "covers": 32,
+  "api_bytes": 32623,
+  "dom_nodes": 2739
+ },
+ "perf-artist-heavy-appears-on": {
+  "name": "perf-artist-heavy-appears-on",
+  "kind": "perf",
+  "ms": 88,
+  "budget_ms": 800,
+  "requests": 2,
+  "covers": 0,
+  "api_bytes": 455,
+  "dom_nodes": 2641
+ },
+ "perf-discover": {
+  "name": "perf-discover",
+  "kind": "perf",
+  "ms": 176,
+  "budget_ms": 1500,
+  "requests": 10,
+  "covers": 30,
+  "api_bytes": 6149,
+  "dom_nodes": 396
+ },
+ "perf-home": {
+  "name": "perf-home",
+  "kind": "perf",
+  "ms": 165,
+  "budget_ms": 1500,
+  "requests": 10,
+  "covers": 14,
+  "api_bytes": 2820,
+  "dom_nodes": 293
+ },
+ "perf-library-albums": {
+  "name": "perf-library-albums",
+  "kind": "perf",
+  "ms": 288,
+  "budget_ms": 1500,
+  "requests": 9,
+  "covers": 26,
+  "api_bytes": 8800,
+  "dom_nodes": 555
+ },
+ "perf-library-artists": {
+  "name": "perf-library-artists",
+  "kind": "perf",
+  "ms": 256,
+  "budget_ms": 1500,
+  "requests": 9,
+  "covers": 28,
+  "api_bytes": 6557,
+  "dom_nodes": 397
+ },
+ "perf-library-tracks": {
+  "name": "perf-library-tracks",
+  "kind": "perf",
+  "ms": 229,
+  "budget_ms": 1500,
+  "requests": 9,
+  "covers": 18,
+  "api_bytes": 10208,
+  "dom_nodes": 676
+ },
+ "perf-library-tracks-jump": {
+  "name": "perf-library-tracks-jump",
+  "kind": "perf",
+  "ms": 102,
+  "budget_ms": 800,
+  "requests": 3,
+  "covers": 20,
+  "api_bytes": 9035,
+  "dom_nodes": 826
+ },
+ "perf-playlist-2000": {
+  "name": "perf-playlist-2000",
+  "kind": "perf",
+  "ms": 254,
+  "budget_ms": 1500,
+  "requests": 9,
+  "covers": 19,
+  "api_bytes": 20768,
+  "dom_nodes": 816
+ },
+ "perf-playlist-20000": {
+  "name": "perf-playlist-20000",
+  "kind": "perf",
+  "ms": 254,
+  "budget_ms": 1500,
+  "requests": 9,
+  "covers": 18,
+  "api_bytes": 20904,
+  "dom_nodes": 819
+ },
+ "perf-playlist-20000-end": {
+  "name": "perf-playlist-20000-end",
+  "kind": "perf",
+  "ms": 45,
+  "budget_ms": 800,
+  "requests": 2,
+  "covers": 0,
+  "api_bytes": 489,
+  "dom_nodes": 813
+ },
+ "perf-search": {
+  "name": "perf-search",
+  "kind": "perf",
+  "ms": 375,
+  "budget_ms": 1000,
+  "requests": 3,
+  "covers": 17,
+  "api_bytes": 1995,
+  "dom_nodes": 831
+ }
+}

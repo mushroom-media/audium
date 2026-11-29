@@ -9,8 +9,10 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Added
 - Discover > Charts & classics: playlists from published lists (number one hits by country and decade, ...), matched against your library. Entries you don't have stay in the list, greyed out at their place.
 - Auto-playlists: the admin can take a track out that doesn't fit (×). It stays out when the playlist is made again, and so do the few tracks that sound most like it; "Removed tracks" lets them back in.
+- Desktop app: after it updated itself, a notice says to which version, with a link to what's new.
 
 ### Fixed
+- Accessibility: track rows no longer nest buttons inside a button (screen readers announce the number and "play"/"pause"), better contrast of faint text in both themes, larger hit areas for artist links, keyboard focus on the play button on phones.
 - Desktop app 0.1.3: the Mac app is there again (app 0.1.2 went out without it, GitHub had no free Mac to build it), and the apps on all three systems update themselves to it. The app builds no longer wait for each other: one system that fails to build no longer holds back the updates of the others.
 
 ## [0.1.3] - 2026-11-26

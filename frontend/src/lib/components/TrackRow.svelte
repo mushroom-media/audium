@@ -114,18 +114,18 @@
     oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike)}
     class:no-album={!showAlbum}
     class:has-count={count != null}
-    role="button"
-    tabindex="0"
+    role="presentation"
     ondblclick={onplay}
     onclick={onRowClick}
-    onkeydown={(e) => e.key === "Enter" && onplay()}
   >
+    <!-- Not a button itself: it holds links and buttons, and nested controls confuse screen
+         readers. Keyboard and screen readers play through the number button. -->
     <button
       class="num"
-      aria-label="{track.title} {active && player.playing ? 'pausieren' : 'abspielen'}"
+      aria-label="{number != null && !(active && player.playing) ? `${number}. ` : ""}{active && player.playing ? t("{title} pausieren", { title: track.title }) : t("{title} abspielen", { title: track.title })}"
       onclick={() => (active ? player.toggle() : onplay())}
     >
-      <span class="n">{#if active && player.playing}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{:else}{number ?? ""}{/if}</span>
+      <span class="n" aria-hidden="true">{#if active && player.playing}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{:else}{number ?? ""}{/if}</span>
       <span class="p"><Icon name={active && player.playing ? "pause" : "play"} size={16} /></span>
     </button>
     {#if showCover}<div class="thumb"><Cover hash={track.cover} size={64} /></div>{/if}
@@ -235,7 +235,7 @@
     grid-template-columns: 40px 44px minmax(0, 1fr) minmax(0, 0.8fr) 56px 56px auto;
   }
   .row:not(.skeleton):hover,
-  .row:focus-visible {
+  .row:has(:focus-visible) {
     background: var(--surface-1);
   }
   .num {
@@ -400,8 +400,19 @@
     .row.no-album .num {
       display: grid;
     }
+    /* The tap on the row plays; the button stays for keyboards and screen readers. */
     .row:not(.no-album) .num {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .row:not(.no-album) .num:focus-visible {
+      position: static;
+      width: 40px;
+      height: 40px;
+      clip-path: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {

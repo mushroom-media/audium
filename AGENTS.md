@@ -124,5 +124,6 @@ Look first: `docker compose ps` (status) and `docker compose logs --tail 100 aud
 - Development setup, tests and layout: [docs/development.md](docs/development.md). Everything runs in Docker (`docker-compose.dev.yml`); `docker-compose.build.yml` builds the image from source.
 - Backend: Python 3.12, FastAPI, SQLAlchemy Core, SQLite, Alembic. Frontend: Svelte 5 + Vite + TypeScript.
 - Before a commit: `ruff check`, `ruff format --check` and `pytest` in the dev container, plus `npm run check` and `npm test` in `frontend/`. CI runs the same.
+- The quality gate ([docs/quality.md](docs/quality.md)): load times, SQL statements, DOM and bundle size and accessibility (axe, WCAG 2.2 AA) must never get worse than their baselines. A new page or heavy endpoint gets a check there; never raise a baseline to make a change pass.
 - Migrations only append: never change a released migration, always add a new one. Real installations upgrade through all of them.
 - UI texts are German in the source and translated in `frontend/src/lib/i18n/en.ts` (server-side texts in `backend/audium/i18n.py`). New texts need both.

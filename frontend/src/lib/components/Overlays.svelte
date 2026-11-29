@@ -9,6 +9,14 @@
   import TrackInfo from "./TrackInfo.svelte";
   import TrackMenu from "./TrackMenu.svelte";
   import { t } from "../i18n.svelte";
+  import { appReleaseUrl, appUpdate } from "../appUpdate.svelte";
+
+  // After an update of the desktop app: which version this is now, for a while or until closed.
+  $effect(() => {
+    if (!appUpdate.updatedTo) return;
+    const timer = setTimeout(() => (appUpdate.updatedTo = null), 15000);
+    return () => clearTimeout(timer);
+  });
 
   let promptValue = $state("");
   $effect(() => {
@@ -144,6 +152,12 @@
 
 {#if ui.toast}
   {#key ui.toast.id}<div class="toast" role="status">{ui.toast.text}</div>{/key}
+{:else if appUpdate.updatedTo}
+  <div class="toast updated" role="status">
+    <span>{t("audium wurde auf Version {version} aktualisiert", { version: appUpdate.updatedTo })}</span>
+    <a href={appReleaseUrl(appUpdate.updatedTo)} target="_blank" rel="noopener noreferrer">{t("Was ist neu?")}</a>
+    <button class="close" aria-label={t("Schließen")} onclick={() => (appUpdate.updatedTo = null)}><Icon name="close" size={16} /></button>
+  </div>
 {/if}
 
 <style>
@@ -221,6 +235,32 @@
     font-size: 0.9rem;
     animation: pop 0.18s ease-out;
     max-width: calc(100vw - 32px);
+  }
+  .updated {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+  }
+  .updated a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+  .updated .close {
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  .updated .close:hover {
+    opacity: 1;
   }
   @keyframes pop {
     from {

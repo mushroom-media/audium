@@ -110,6 +110,7 @@ export default {
     points: ["Synology, Unraid, TrueNAS, Portainer", "Raspberry Pi und Mini-PCs (arm64)", "Updates mit einem Befehl"],
     guide: "Zur vollständigen Anleitung →",
     copy: "Kopieren",
+    codeLabel: "Befehle für die Installation",
     copied: "Kopiert",
     step1: "zwei Dateien holen",
     step2: "Musikordner eintragen (.env)",
