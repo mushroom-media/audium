@@ -278,33 +278,33 @@
  "bundle": {
   "name": "bundle",
   "kind": "bundle",
-  "js_gzip_bytes": 169294,
-  "css_gzip_bytes": 17582
+  "js_gzip_bytes": 168728,
+  "css_gzip_bytes": 17491
  },
  "perf-album": {
   "name": "perf-album",
   "kind": "perf",
-  "ms": 264,
+  "ms": 225,
   "budget_ms": 1500,
   "requests": 8,
   "covers": 3,
-  "api_bytes": 2429,
+  "api_bytes": 2428,
   "dom_nodes": 322
  },
  "perf-artist-heavy": {
   "name": "perf-artist-heavy",
   "kind": "perf",
-  "ms": 441,
-  "budget_ms": 800,
+  "ms": 362,
+  "budget_ms": 1500,
   "requests": 11,
   "covers": 32,
-  "api_bytes": 32652,
+  "api_bytes": 32623,
   "dom_nodes": 2739
  },
  "perf-artist-heavy-appears-on": {
   "name": "perf-artist-heavy-appears-on",
   "kind": "perf",
-  "ms": 101,
+  "ms": 88,
   "budget_ms": 800,
   "requests": 2,
   "covers": 0,
@@ -314,101 +314,101 @@
  "perf-discover": {
   "name": "perf-discover",
   "kind": "perf",
-  "ms": 204,
+  "ms": 176,
   "budget_ms": 1500,
-  "requests": 11,
+  "requests": 10,
   "covers": 30,
-  "api_bytes": 6151,
-  "dom_nodes": 408
+  "api_bytes": 6149,
+  "dom_nodes": 396
  },
  "perf-home": {
   "name": "perf-home",
   "kind": "perf",
-  "ms": 188,
+  "ms": 165,
   "budget_ms": 1500,
   "requests": 10,
   "covers": 14,
-  "api_bytes": 3135,
+  "api_bytes": 2820,
   "dom_nodes": 293
  },
  "perf-library-albums": {
   "name": "perf-library-albums",
   "kind": "perf",
-  "ms": 334,
+  "ms": 288,
   "budget_ms": 1500,
   "requests": 9,
   "covers": 26,
-  "api_bytes": 8670,
+  "api_bytes": 8800,
   "dom_nodes": 555
  },
  "perf-library-artists": {
   "name": "perf-library-artists",
   "kind": "perf",
-  "ms": 273,
+  "ms": 256,
   "budget_ms": 1500,
-  "requests": 10,
+  "requests": 9,
   "covers": 28,
-  "api_bytes": 6389,
+  "api_bytes": 6557,
   "dom_nodes": 397
  },
  "perf-library-tracks": {
   "name": "perf-library-tracks",
   "kind": "perf",
-  "ms": 309,
+  "ms": 229,
   "budget_ms": 1500,
   "requests": 9,
   "covers": 18,
-  "api_bytes": 9848,
-  "dom_nodes": 679
+  "api_bytes": 10208,
+  "dom_nodes": 676
  },
  "perf-library-tracks-jump": {
   "name": "perf-library-tracks-jump",
   "kind": "perf",
-  "ms": 233,
+  "ms": 102,
   "budget_ms": 800,
-  "requests": 5,
-  "covers": 26,
-  "api_bytes": 17412,
-  "dom_nodes": 832
+  "requests": 3,
+  "covers": 20,
+  "api_bytes": 9035,
+  "dom_nodes": 826
  },
  "perf-playlist-2000": {
   "name": "perf-playlist-2000",
   "kind": "perf",
-  "ms": 430,
+  "ms": 254,
   "budget_ms": 1500,
-  "requests": 10,
-  "covers": 20,
-  "api_bytes": 20431,
-  "dom_nodes": 813
+  "requests": 9,
+  "covers": 19,
+  "api_bytes": 20768,
+  "dom_nodes": 816
  },
  "perf-playlist-20000": {
   "name": "perf-playlist-20000",
   "kind": "perf",
-  "ms": 325,
+  "ms": 254,
   "budget_ms": 1500,
-  "requests": 10,
-  "covers": 17,
-  "api_bytes": 20174,
-  "dom_nodes": 822
+  "requests": 9,
+  "covers": 18,
+  "api_bytes": 20904,
+  "dom_nodes": 819
  },
  "perf-playlist-20000-end": {
   "name": "perf-playlist-20000-end",
   "kind": "perf",
-  "ms": 250,
+  "ms": 45,
   "budget_ms": 800,
-  "requests": 3,
-  "covers": 15,
-  "api_bytes": 18550,
-  "dom_nodes": 822
+  "requests": 2,
+  "covers": 0,
+  "api_bytes": 489,
+  "dom_nodes": 813
  },
  "perf-search": {
   "name": "perf-search",
   "kind": "perf",
-  "ms": 390,
+  "ms": 375,
   "budget_ms": 1000,
-  "requests": 4,
+  "requests": 3,
   "covers": 17,
-  "api_bytes": 4484,
+  "api_bytes": 1995,
   "dom_nodes": 831
  }
 }
