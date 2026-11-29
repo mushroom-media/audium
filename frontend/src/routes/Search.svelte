@@ -1,7 +1,11 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { get, type Album, type Artist, type SearchResult } from "../lib/api";
+  import { get, type Album, type Artist, type AutoPlaylist, type SearchResult } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
+  import AutoCard from "../lib/components/AutoCard.svelte";
+  import PlaylistCover from "../lib/components/PlaylistCover.svelte";
+  import { mine } from "../lib/mine.svelte";
+  import { plural } from "../lib/format";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
@@ -33,7 +37,29 @@
     return () => ctrl.abort();
   });
 
-  const nothing = $derived(result && !result.tracks.length && !result.albums.length && !result.artists.length);
+  // Playlists are few enough to search here: your own and shared ones (already loaded) and the
+  // Discover playlists (genres, decades, mixes, ...), loaded once per visit. Every word must
+  // appear in the name, case and accents ignored, like the Discover filter.
+  let autos = $state<AutoPlaylist[]>([]);
+  $effect(() => {
+    if (q.length < 2 || autos.length) return;
+    const ctrl = new AbortController();
+    get<AutoPlaylist[]>("/autoplaylists", undefined, ctrl.signal)
+      .then((l) => (autos = l.filter((a) => (a.status ?? "published") === "published")))
+      .catch(() => {});
+    return () => ctrl.abort();
+  });
+  const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const matches = (name: string) => {
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    return words.length > 0 && words.every((w) => fold(name).includes(w));
+  };
+  const ownLists = $derived(q.length < 2 ? [] : mine.playlists.filter((p) => matches(p.name)).slice(0, 12));
+  const autoLists = $derived(q.length < 2 ? [] : autos.filter((a) => matches(a.name)).slice(0, 12));
+
+  const nothing = $derived(
+    result && !result.tracks.length && !result.albums.length && !result.artists.length && !ownLists.length && !autoLists.length,
+  );
 
   // Opening an artist or album remembers that; playing a title remembers the query.
   const openedArtist = (a: Artist) => rememberSearch({ kind: "artist", id: a.id, name: a.name, cover: a.cover });
@@ -74,7 +100,7 @@
         {/each}
       </ul>
     {:else}
-      <p class="empty">{t("Suche nach Titeln, Künstlern und Alben.")}</p>
+      <p class="empty">{t("Suche nach Titeln, Künstlern, Alben und Playlists.")}</p>
     {/if}
   {:else if nothing && !loading}
     <p class="empty">{t("Nichts gefunden.")}</p>
@@ -87,6 +113,21 @@
             <Cover hash={a.cover} size={256} round />
             <span>{a.name}</span>
           </a>
+        {/each}
+      </div>
+    {/if}
+    {#if ownLists.length || autoLists.length}
+      <h2 class="section">{t("Playlists")}</h2>
+      <div class="grid">
+        {#each ownLists as p (`p:${p.id}`)}
+          <a class="pl" href={href(`/playlists/${p.id}`)}>
+            <PlaylistCover playlist={p} />
+            <span class="name">{p.name}</span>
+            <span class="sub">{plural(p.item_count, "Titel", "Titel")} · {p.owner.display_name}</span>
+          </a>
+        {/each}
+        {#each autoLists as a (`a:${a.id}`)}
+          <AutoCard playlist={a} />
         {/each}
       </div>
     {/if}
@@ -232,6 +273,17 @@
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 20px;
     padding: 0 24px;
+  }
+  .pl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .pl .name {
+    margin-top: 6px;
   }
   .tracks {
     padding: 0 16px 32px;

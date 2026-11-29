@@ -488,7 +488,7 @@ export const en: Record<string, string> = {
   "Zuletzt gesucht": "Recent searches",
   "Alle löschen": "Clear all",
   "Aus dem Verlauf entfernen": "Remove from history",
-  "Suche nach Titeln, Künstlern und Alben.": "Search for tracks, artists and albums.",
+  "Suche nach Titeln, Künstlern, Alben und Playlists.": "Search for tracks, artists, albums and playlists.",
   "Nichts gefunden.": "Nothing found.",
   "Abmelden": "Log out",
   "Start fehlgeschlagen": "Start failed",
