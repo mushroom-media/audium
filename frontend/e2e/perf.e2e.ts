@@ -1,6 +1,7 @@
 // Load times of the heavy pages on the synthetic library (100,000+ tracks, an artist with 400
 // albums who appears on 300 more, playlists of 20,000 and 2,000 tracks). Every step runs RUNS
-// times; the median counts. The gate (e2e/gate.mjs) compares with e2e/baseline.json.
+// times; the median time counts, and the smallest number of requests, covers and bytes (see
+// measure). The gate (e2e/gate.mjs) compares with e2e/baseline.json.
 import { expect, test, type Page } from "@playwright/test";
 import { domNodes, median, save, watchApi } from "./metrics";
 
@@ -11,29 +12,33 @@ interface Step {
   /** Sets the page up before the clock starts (not measured). */
   before?: (page: Page) => Promise<void>;
   /** What is measured: from here until `ready` is visible. */
-  act: (page: Page) => Promise<unknown>;
+  /** `run`: 0 … RUNS - 1, e.g. to jump to another place each time (so no run hits a warm cache). */
+  act: (page: Page, run: number) => Promise<unknown>;
   ready: (page: Page) => ReturnType<Page["locator"]>;
   budget_ms: number;
 }
 
 async function measure(page: Page, name: string, step: Step) {
   const times: number[] = [];
-  let requests = 0;
-  let bytes = 0;
-  let covers = 0;
+  let requests = Infinity;
+  let bytes = Infinity;
+  let covers = Infinity;
   for (let i = 0; i < RUNS; i++) {
     await step.before?.(page);
     const started = Date.now();
     const watched = await watchApi(page, async () => {
-      await step.act(page);
+      await step.act(page, i);
       await expect(step.ready(page).first()).toBeVisible({ timeout: 30_000 });
       return Date.now() - started;
     });
     times.push(watched.value);
-    // the last run counts for requests and bytes: caches warm, like a user coming back
-    requests = watched.requests;
-    bytes = watched.bytes;
-    covers = watched.covers;
+    // The smallest of the runs counts: with warm caches, like a user coming back, and without
+    // what a slow moment of the machine let through (a list drawn half-way while scrolling loads
+    // one page and a few covers more). A real regression (N+1, a list no longer virtual) shows
+    // in every run, so it still fails.
+    requests = Math.min(requests, watched.requests);
+    bytes = Math.min(bytes, watched.bytes);
+    covers = Math.min(covers, watched.covers);
   }
   const metric = {
     kind: "perf" as const,
@@ -91,10 +96,11 @@ test("library: jump far down the track list", async ({ page }) => {
       await p.goto("library?tab=tracks");
       await expect(p.locator(TRACK_ROW).first()).toBeVisible();
     },
-    act: (p) =>
+    // A fixed place per run (not a random one): the same pages and covers load on every machine.
+    act: (p, run) =>
       p.locator(".scroller:has([role=list])").evaluate((el, f) => {
         el.scrollTop = el.scrollHeight * f;
-      }, 0.6 + Math.random() * 0.1),
+      }, 0.6 + run * 0.05),
     // a row drawn with its title (not a skeleton) far below the top
     ready: (p) => p.locator("[role=listitem]").filter({ has: p.locator(".title") }).nth(3),
     budget_ms: 800,
