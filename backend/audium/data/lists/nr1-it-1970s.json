@@ -1,0 +1,612 @@
+{
+ "id": "nr1-it-1970s",
+ "name": "Nummer-eins-Hits Italien: 70er",
+ "name_en": "Number-one hits Italy: 1970s",
+ "description": "Alle Singles, die in den 70ern in Italien auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Italy in the 1970s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1970_(Italy)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1970_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1971_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1972_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1973_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1974_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1975_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1976_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1977_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1978_(Italy)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_hits_of_1979_(Italy)"
+ ],
+ "entries": [
+  {
+   "artist": "Gianni Morandi",
+   "title": "Belinda",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "Mi ritorni in mente",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Gianni Morandi",
+   "title": "Ma chi se ne importa",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Shocking Blue",
+   "title": "Venus",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Adriano Celentano",
+   "title": "Chi non lavora non fa l'amore",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Nicola Di Bari",
+   "title": "La prima cosa bella",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Let It Be",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Aphrodite's Child",
+   "title": "It's Five O'Clock",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Renato",
+   "title": "Lady Barbara",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Domenico Modugno",
+   "title": "La lontananza",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Mungo Jerry",
+   "title": "In The Summertime",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Rare Bird",
+   "title": "Sympathy",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Adriano Celentano",
+   "title": "Prisencolinensinainciusol\" #1 TOP HIT",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "Anna",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Massimo Ranieri",
+   "title": "Vent'anni",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Nicola Di Bari",
+   "title": "Il cuore e' uno zingaro",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Lucio Dalla",
+   "title": "4/3/1943",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Francis Lai",
+   "title": "Love Story",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "Pensieri e parole",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Pooh",
+   "title": "Tanta voglia di lei",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Bruno Lauzi",
+   "title": "Amore caro amore bello",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Pop Tops",
+   "title": "Mamy Blue",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Pooh",
+   "title": "Pensiero",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "La canzone del sole",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Nicola Di Bari",
+   "title": "Chitarra suona più piano",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "John Lennon",
+   "title": "Imagine",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Delirium",
+   "title": "Jesahel",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mina",
+   "title": "Grande, grande, grande",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "I giardini di marzo",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Gianni Nazzaro",
+   "title": "Quanto è bella lei",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Dik Dik",
+   "title": "Viaggio di un poeta",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Santo & Johnny",
+   "title": "Il padrino",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Claudio Baglioni",
+   "title": "Questo piccolo grande amore",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "Il mio canto libero",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Massimo Ranieri",
+   "title": "Erba di casa mia",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Don McLean",
+   "title": "Vincent",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Crocodile Rock",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "I Camaleonti",
+   "title": "Perché ti amo",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Patty Pravo",
+   "title": "Pazza idea",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Pooh",
+   "title": "Io e te per altri giorni",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "La collina dei ciliegi",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Gigliola Cinquetti",
+   "title": "Alle porte del sole",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Berto Pisano",
+   "title": "A blue shadow",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Drupi",
+   "title": "Piccola e fragile",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Claudio Baglioni",
+   "title": "E tu",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Riccardo Cocciante",
+   "title": "Bella senz'anima",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Adriano Celentano",
+   "title": "Bellissima",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Cochi e Renato",
+   "title": "E la vita, la vita",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Wess & Dori Ghezzi",
+   "title": "Un corpo e un'anima",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "I cugini di campagna",
+   "title": "Un'altra donna",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Barry White",
+   "title": "You're the First, the Last, My Everything",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Domenico Modugno",
+   "title": "Piange... il telefono",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Mal",
+   "title": "Parlami d'amore Mariù",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "I Santo California",
+   "title": "Tornerò",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Il Guardiano del Faro",
+   "title": "Amore grande amore libero",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Claudia Mori",
+   "title": "Buonasera dottore",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Claudio Baglioni",
+   "title": "Sabato pomeriggio",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Goblin",
+   "title": "Profondo rosso",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Bruno Lauzi",
+   "title": "La tartaruga",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Oliver Onions",
+   "title": "Sandokan",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "Ancora tu",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Afric Simone",
+   "title": "Ramaya",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Gianni Bella",
+   "title": "Non si può morire dentro",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Riccardo Cocciante",
+   "title": "Margherita",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Pooh",
+   "title": "Linda",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Gianni Morandi",
+   "title": "Sei forte papà",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Keith Emerson",
+   "title": "Honky Tonky Train Blues",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Mal",
+   "title": "Furia",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Collage",
+   "title": "Tu mi rubi l'anima",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "Amarsi un po",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Maynard Ferguson",
+   "title": "Rocky",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Donna Summer",
+   "title": "I Feel Love",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Ti amo",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Umberto Balsamo",
+   "title": "L'angelo azzurro",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Amanda Lear",
+   "title": "Tomorrow",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Santa Esmeralda",
+   "title": "Don't Let Me Be Misunderstood",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Matia Bazar",
+   "title": "Solo tu",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Matia Bazar",
+   "title": "...e dirsi ciao",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Rino Gaetano",
+   "title": "Gianna",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Anna Oxa",
+   "title": "Un'emozione da poco",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Alan Sorrenti",
+   "title": "Figli delle stelle",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Stayin' Alive",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Antonello Venditti",
+   "title": "Sotto il segno dei pesci",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Tu",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Adriano Celentano",
+   "title": "Ti avrò",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Kate Bush",
+   "title": "Wuthering Heights",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Lucio Battisti",
+   "title": "Una donna per amico",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "D. D. Jackson",
+   "title": "Meteor Man",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Too Much Heaven",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Pippo Franco",
+   "title": "Mi scappa la pipì, papà",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Patrick Hernandez",
+   "title": "Born to Be Alive",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Tragedy",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Renato Zero",
+   "title": "Il Carrozzone",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Amii Stewart",
+   "title": "Knock on Wood",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Alan Sorrenti",
+   "title": "Tu Sei l'Unica Donna Per Me",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Adriano Celentano",
+   "title": "Soli",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Julio Iglesias",
+   "title": "Se Tornassi",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Ragazzi Di Remi",
+   "title": "Remi, Le Sue Avventure",
+   "mbid": null,
+   "note": "1979"
+  }
+ ]
+}

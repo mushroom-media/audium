@@ -1,0 +1,181 @@
+{
+ "id": "nr1-fr-1950s",
+ "name": "Nummer-eins-Hits Frankreich: 50er",
+ "name_en": "Number-one hits France: 1950s",
+ "description": "Alle Singles, die in den 50ern in Frankreich auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in France in the 1950s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1955_(France)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1955_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1956_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1957_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1958_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1959_(France)"
+ ],
+ "entries": [
+  {
+   "artist": "Jacqueline François",
+   "title": "Les Lavandières du Portugal",
+   "mbid": null,
+   "note": "1955"
+  },
+  {
+   "artist": "Eddie and Tania Constantine",
+   "title": "L'Homme et l'Enfant",
+   "mbid": null,
+   "note": "1955"
+  },
+  {
+   "artist": "Georges Brassens",
+   "title": "Chanson pour l'Auvergnat",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Charles Aznavour",
+   "title": "Sur ma vie",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Lucienne Delyle",
+   "title": "Amour, Castagnettes et Tango",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Darío Moreno",
+   "title": "Je vais revoir ma blonde",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Annie Cordy",
+   "title": "La Ballade de Davy Crockett",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Lucienne Delyle",
+   "title": "Au revoir Rome",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Luis Mariano",
+   "title": "La Plus belle chose au monde",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Gilbert Bécaud",
+   "title": "La Corrida",
+   "mbid": null,
+   "note": "1956"
+  },
+  {
+   "artist": "Doris Day",
+   "title": "Whatever Will Be, Will Be (Que Será, Será)",
+   "mbid": null,
+   "note": "1957"
+  },
+  {
+   "artist": "Dalida",
+   "title": "Bambino",
+   "mbid": null,
+   "note": "1957"
+  },
+  {
+   "artist": "Dalida",
+   "title": "Tu n'as pas très bon caractère",
+   "mbid": null,
+   "note": "1957"
+  },
+  {
+   "artist": "The Platters",
+   "title": "Only You (And You Alone)",
+   "mbid": null,
+   "note": "1957"
+  },
+  {
+   "artist": "Dalida",
+   "title": "Gondolier",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "Annie Cordy",
+   "title": "Hello, le soleil brille",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "Kalin Twins",
+   "title": "When",
+   "mbid": null,
+   "note": "1958"
+  },
+  {
+   "artist": "Dalida",
+   "title": "Come prima",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Dalida",
+   "title": "Guitare et tambourin",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Annie Cordy",
+   "title": "La marche des gosses",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Guy Béart",
+   "title": "L'Eau vive",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Jean Philippe",
+   "title": "Oui, oui, oui, oui",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Sacha Distel",
+   "title": "Ce serait dommage",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Jean Phillipe",
+   "title": "Oui, oui, oui, oui",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Dalida",
+   "title": "Ciao, ciao, bambina",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Gloria Lasso",
+   "title": "Venus",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Les Compagnons de la chanson",
+   "title": "Le marchand de bonheur",
+   "mbid": null,
+   "note": "1959"
+  }
+ ]
+}

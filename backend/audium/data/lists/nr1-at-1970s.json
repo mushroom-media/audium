@@ -1,0 +1,420 @@
+{
+ "id": "nr1-at-1970s",
+ "name": "Nummer-eins-Hits Österreich: 70er",
+ "name_en": "Number-one hits Austria: 1970s",
+ "description": "Alle Singles, die in den 70ern in Österreich auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Austria in the 1970s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1970)",
+ "pages": [
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1970)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1971)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1972)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1973)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1974)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1975)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1976)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1977)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1978)",
+  "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Österreich_(1979)"
+ ],
+ "entries": [
+  {
+   "artist": "The Archies",
+   "title": "Sugar, Sugar",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Adamo",
+   "title": "Ein kleines Glück",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Let It Be",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Soulful Dynamics",
+   "title": "Mademoiselle Ninette",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "El condor pasa (If I Could)",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Mungo Jerry",
+   "title": "In the Summertime",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Creedence Clearwater Revival",
+   "title": "Lookin’ out My Back Door",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Miguel Ríos",
+   "title": "A Song of Joy",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Wolfgang",
+   "title": "Abraham (Das Lied vom Trödler)",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Peter Alexander",
+   "title": "Hier ist ein Mensch",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "George Harrison",
+   "title": "My Sweet Lord",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Danyel Gérard",
+   "title": "Butterfly",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Co-Co",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "The New Seekers",
+   "title": "Never Ending Song of Love",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Pop Tops",
+   "title": "Mamy Blue",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Les Humphries Singers",
+   "title": "Mexico",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Vicky Leandros",
+   "title": "Ich hab’ die Liebe geseh’n",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Blockbuster!",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Les Humphries Singers",
+   "title": "Mama Loo",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Chris Montez and Raza",
+   "title": "Ay no digas",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Albert West",
+   "title": "Ginny Come Lately",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Lobo",
+   "title": "I’d Love You to Want Me",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Ike & Tina Turner",
+   "title": "Nutbush City Limits",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Albert West",
+   "title": "Tell Laura I Love Her",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Terry Jacks",
+   "title": "Seasons in the Sun",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Albert West",
+   "title": "Sheila",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "The Rubettes",
+   "title": "Sugar Baby Love",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Gunter Gabriel",
+   "title": "Hey Boss, ich brauch mehr Geld",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Waterloo & Robinson",
+   "title": "Hollywood",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "George McCrae",
+   "title": "Rock Your Baby",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Carl Douglas",
+   "title": "Kung Fu Fighting",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Frank Zander",
+   "title": "Der Ur-Ur-Enkel von Frankenstein",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Billy Swan",
+   "title": "I Can Help",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Wolfgang Ambros",
+   "title": "Zwickt’s mi",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Shirley & Company",
+   "title": "Shame, Shame, Shame",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "George Baker Selection",
+   "title": "Paloma Blanca",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Alain Barrière & Noëlle Cordier",
+   "title": "Tu t’en vas",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Georg Danzer",
+   "title": "Jö schau",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Penny McLean",
+   "title": "Lady Bump",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Jean-Claude Borelly",
+   "title": "Dolannes Melodie",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Harpo",
+   "title": "Moviestar",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Waterloo & Robinson",
+   "title": "My Little World",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Fernando",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Bellamy Brothers",
+   "title": "Let Your Love Flow",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Daddy Cool",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Sunny",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Smokie",
+   "title": "Living Next Door to Alice",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Smokie",
+   "title": "Lay Back in the Arms of Someone",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Ma Baker",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Donna Summer",
+   "title": "I Feel Love",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Baccara",
+   "title": "Sorry, I’m a Lady",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Santa Esmeralda starring Leroy Gomez",
+   "title": "Don’t Let Me Be Misunderstood",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Smokie",
+   "title": "Needles and Pins",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Wings",
+   "title": "Mull of Kintyre",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Take a Chance on Me",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Rivers of Babylon / Brown Girl in the Ring",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bino",
+   "title": "Mama Leone",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Rasputin",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "John Travolta & Olivia Newton-John",
+   "title": "Summer Nights",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Richard Clayderman",
+   "title": "Ballade pour Adeline",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Village People",
+   "title": "Y.M.C.A.",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Blondie",
+   "title": "Heart of Glass",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Patrick Hernandez",
+   "title": "Born to Be Alive",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Eruption",
+   "title": "One Way Ticket",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "El Lute / Gotta Go Home",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "We Don’t Talk Anymore",
+   "mbid": null,
+   "note": "1979"
+  }
+ ]
+}

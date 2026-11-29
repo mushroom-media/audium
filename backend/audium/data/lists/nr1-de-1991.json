@@ -1,0 +1,61 @@
+{
+ "id": "nr1-de-1991",
+ "name": "Nummer-eins-Hits Deutschland 1991",
+ "name_en": "Number-one hits Germany 1991",
+ "description": "Alle Singles, die 1991 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1991. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1991)",
+ "min_found": 6,
+ "entries": [
+  {
+   "artist": "Enigma",
+   "title": "Sadeness (Part I)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Torfrock",
+   "title": "Beinhart",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "C+C Music Factory feat. Freedom Williams",
+   "title": "Gonna Make You Sweat (Everybody Dance Now)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Roxette",
+   "title": "Joyride",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Scorpions",
+   "title": "Wind of Change",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Kate Yanai",
+   "title": "Bacardi Feeling",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Bryan Adams",
+   "title": "(Everything I Do) I Do It for You",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Salt ’n’ Pepa",
+   "title": "Let’s Talk About Sex",
+   "mbid": null,
+   "note": "1991"
+  }
+ ]
+}

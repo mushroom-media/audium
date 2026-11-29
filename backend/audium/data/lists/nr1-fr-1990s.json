@@ -1,0 +1,570 @@
+{
+ "id": "nr1-fr-1990s",
+ "name": "Nummer-eins-Hits Frankreich: 90er",
+ "name_en": "Number-one hits France: 1990s",
+ "description": "Alle Singles, die in den 90ern in Frankreich auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in France in the 1990s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1990_(France)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1990_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1991_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1992_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1993_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1994_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1995_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1996_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1997_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1998_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1999_(France)"
+ ],
+ "entries": [
+  {
+   "artist": "Roch Voisine",
+   "title": "Hélène",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "François Feldman",
+   "title": "Les Valses de Vienne",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Les Vagabonds",
+   "title": "Le temps des Yéyés",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "The Christians",
+   "title": "Words",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Sacrifice",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Lagaf'",
+   "title": "Bo le lavabo (WC Kiss)",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Zouk Machine",
+   "title": "Maldòn",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Charles D. Lewis",
+   "title": "Soca Dance",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Félix Gray and Didier Barbelivien",
+   "title": "À toutes les filles...",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "UB40",
+   "title": "Kingston Town",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Mecano",
+   "title": "Une femme avec une femme",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "François Feldman",
+   "title": "Petit Frank",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Félix Gray and Didier Barbelivien",
+   "title": "Il faut laisser le temps au temps",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Enigma",
+   "title": "Sadeness (Part I)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Scorpions",
+   "title": "Wind of Change",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Mylène Farmer",
+   "title": "Désenchantée",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Les Inconnus",
+   "title": "Auteuil, Neuilly, Passy (rap BCBG)",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Lagaf'",
+   "title": "La Zoubida",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Bryan Adams",
+   "title": "(Everything I Do) I Do It for You",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Patrick Bruel",
+   "title": "Qui a le droit...",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Jean-Philippe Audin and Diego Modena",
+   "title": "Song of Ocarina",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Black or White",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "George Michael and Elton John",
+   "title": "Don't Let the Sun Go Down on Me",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Ten Sharp",
+   "title": "You",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "François Feldman",
+   "title": "Joy",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Nirvana",
+   "title": "Smells Like Teen Spirit",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Pow woW",
+   "title": "Le Chat",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Snap!",
+   "title": "Rhythm Is a Dancer",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Jordy",
+   "title": "Dur dur d'être bébé!",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "I Will Always Love You",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Jordy",
+   "title": "Alison (C'est ma copine à moi)",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "2 Unlimited",
+   "title": "No Limit",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Dire Straits",
+   "title": "Encores EP",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Haddaway",
+   "title": "What Is Love",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Les G.O. Cul-ture",
+   "title": "Darla dirladada",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Regg'Lyss",
+   "title": "Mets de l'huile",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Freddie Mercury",
+   "title": "Living on My Own (1993)",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Bryan Adams",
+   "title": "Please Forgive Me",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Ace of Base",
+   "title": "Happy Nation",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Alain Souchon",
+   "title": "Foule sentimentale",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "IAM",
+   "title": "Je danse le Mia",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Bruce Springsteen",
+   "title": "Streets of Philadelphia",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "East 17",
+   "title": "It's Alright",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Jimmy Cliff",
+   "title": "I Can See Clearly Now",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Reel 2 Real and The Mad Stuntman",
+   "title": "I Like to Move It",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Youssou N'Dour and Neneh Cherry",
+   "title": "7 Seconds",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Can You Feel the Love Tonight",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "20 Fingers feat. Gillette",
+   "title": "Short Dick Man",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "The Cranberries",
+   "title": "Zombie",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Céline Dion",
+   "title": "Pour que tu m'aimes encore",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Scatman John",
+   "title": "Scatman (Ski Ba Bop Ba Dop Bop)",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Sacred Spirit",
+   "title": "Yeha-Noha",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Scatman John",
+   "title": "Scatman's World",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Mylène Farmer",
+   "title": "XXL",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "You Are Not Alone",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Céline Dion",
+   "title": "Je sais pas",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Coolio feat. L.V.",
+   "title": "Gangsta's Paradise",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Ophélie Winter",
+   "title": "Dieu m'a donné la foi",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Babylon Zoo",
+   "title": "Spaceman",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Boris",
+   "title": "Soirée disco",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Robert Miles",
+   "title": "Children",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Mark Snow",
+   "title": "The X-Files",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Los Del Rio",
+   "title": "Macarena",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Carrapicho",
+   "title": "Tic, Tic Tac",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Fugees",
+   "title": "Killing Me Softly",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Spice Girls",
+   "title": "Wannabe",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Khaled",
+   "title": "Aïcha",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Gala",
+   "title": "Freed from Desire",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Madonna",
+   "title": "Don't Cry for Me Argentina",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Gala",
+   "title": "Let a Boy Cry",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Andrea Bocelli",
+   "title": "Con te partirò",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Ricky Martin",
+   "title": "María",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Wes",
+   "title": "Alane",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Will Smith",
+   "title": "Men in Black",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Elton John",
+   "title": "Candle in the Wind 1997/Something About the Way You Look Tonight",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Florent Pagny",
+   "title": "Savoir aimer",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Aqua",
+   "title": "Barbie Girl",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Andrea Bocelli and Hélène Ségara",
+   "title": "Vivo per lei",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Céline Dion",
+   "title": "The Reason\"/\"My Heart Will Go On",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Ricky Martin",
+   "title": "La Copa de la Vida",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Manau",
+   "title": "La Tribu de Dana",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Daniel Lavoie, Patrick Fiori & Garou",
+   "title": "Belle",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Manau",
+   "title": "Mais qui est la belette ?",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Cher",
+   "title": "Believe",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Larusso",
+   "title": "Tu m'oublieras",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "...Baby One More Time",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Moos",
+   "title": "Au nom de la rose",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "David Hallyday",
+   "title": "Tu ne m'as pas laissé le temps",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Zebda",
+   "title": "Tomber la chemise",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Eiffel 65",
+   "title": "Blue (Da Ba Dee)",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Lou Bega",
+   "title": "Mambo No. 5",
+   "mbid": null,
+   "note": "1999"
+  }
+ ]
+}

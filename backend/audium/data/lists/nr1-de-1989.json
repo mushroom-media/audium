@@ -1,0 +1,67 @@
+{
+ "id": "nr1-de-1989",
+ "name": "Nummer-eins-Hits Deutschland 1989",
+ "name_en": "Number-one hits Germany 1989",
+ "description": "Alle Singles, die 1989 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1989. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1989)",
+ "min_found": 7,
+ "entries": [
+  {
+   "artist": "Bobby McFerrin",
+   "title": "Don’t Worry, Be Happy",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Robin Beck",
+   "title": "First Time",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Marc Almond & Gene Pitney",
+   "title": "Something’s Gotten Hold of My Heart",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "David Hasselhoff",
+   "title": "Looking for Freedom",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Roxette",
+   "title": "The Look",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Mysterious Art",
+   "title": "Das Omen (Teil 1)",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Jive Bunny & the Mastermixers",
+   "title": "Swing the Mood",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Kaoma",
+   "title": "Lambada",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Phil Collins",
+   "title": "Another Day in Paradise",
+   "mbid": null,
+   "note": "1989"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-1961",
+ "name": "Nummer-eins-Hits Deutschland 1961",
+ "name_en": "Number-one hits Germany 1961",
+ "description": "Alle Singles, die 1961 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1961. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1961)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Lale Andersen / Caterina Valente / Melina Mercouri",
+   "title": "Ein Schiff wird kommen",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Blue Diamonds",
+   "title": "Ramona",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Buzz Clifford / Ralf Bendix und die kleine Elisabeth",
+   "title": "Baby Sittin’ Boogie",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Billy Vaughn & Orchestra / The String-A-Longs // Trio Kolenka",
+   "title": "Wheels // Vier Schimmel, ein Wagen (Hüh-a-hoh)",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Freddy Quinn",
+   "title": "La Paloma",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Gus Backus",
+   "title": "Der Mann im Mond",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Nana Mouskouri",
+   "title": "Weiße Rosen aus Athen",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Billy Vaughn & Orchestra / String-A-Longs / Trio Kolenka",
+   "title": "Wheels",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Gus Backus",
+   "title": "Da sprach der alte Häuptling",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Lale Andersen",
+   "title": "Ein Schiff wird kommen (Hafen von Piräus)",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Freddy",
+   "title": "La Paloma",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Ricky Nelson",
+   "title": "Hello Mary Lou",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "Wooden Heart (Muß i denn)",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Ivo Robić",
+   "title": "Mit 17 fängt das Leben erst an",
+   "mbid": null,
+   "note": "1961"
+  }
+ ]
+}

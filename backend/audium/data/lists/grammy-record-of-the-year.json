@@ -1,0 +1,420 @@
+{
+ "id": "grammy-record-of-the-year",
+ "name": "Grammy: Aufnahme des Jahres",
+ "name_en": "Grammy: Record of the Year",
+ "description": "Jede Aufnahme, die den Grammy als „Record of the Year“ gewonnen hat. Quelle: Wikipedia.",
+ "description_en": "Every winner of the Grammy Award for Record of the Year. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/Grammy_Award_for_Record_of_the_Year",
+ "entries": [
+  {
+   "artist": "Domenico Modugno",
+   "title": "Nel Blu Dipinto Di Blu (Volare)",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Bobby Darin",
+   "title": "Mack the Knife",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Percy Faith",
+   "title": "Theme from A Summer Place",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Henry Mancini",
+   "title": "Moon River",
+   "mbid": null,
+   "note": "1962"
+  },
+  {
+   "artist": "Tony Bennett",
+   "title": "I Left My Heart in San Francisco",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Henry Mancini",
+   "title": "Days of Wine and Roses",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Stan Getz & Astrud Gilberto",
+   "title": "The Girl from Ipanema",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Herb Alpert & the Tijuana Brass",
+   "title": "A Taste of Honey",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Strangers in the Night",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "The 5th Dimension",
+   "title": "Up, Up and Away",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "Mrs. Robinson",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "The 5th Dimension",
+   "title": "Aquarius/Let the Sunshine In",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "Bridge over Troubled Water",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Carole King",
+   "title": "It's Too Late",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Roberta Flack",
+   "title": "The First Time Ever I Saw Your Face",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Roberta Flack",
+   "title": "Killing Me Softly with His Song",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Olivia Newton-John",
+   "title": "I Honestly Love You",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Captain & Tennille",
+   "title": "Love Will Keep Us Together",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "George Benson",
+   "title": "This Masquerade",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Eagles",
+   "title": "Hotel California",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Billy Joel",
+   "title": "Just the Way You Are",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "The Doobie Brothers",
+   "title": "What a Fool Believes",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Christopher Cross",
+   "title": "Sailing",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Kim Carnes",
+   "title": "Bette Davis Eyes",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Toto",
+   "title": "Rosanna",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Beat It",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Tina Turner",
+   "title": "What's Love Got to Do with It",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "USA for Africa",
+   "title": "We Are the World",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Steve Winwood",
+   "title": "Higher Love",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Paul Simon",
+   "title": "Graceland",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Bobby McFerrin",
+   "title": "Don't Worry, Be Happy",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Bette Midler",
+   "title": "Wind Beneath My Wings",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Phil Collins",
+   "title": "Another Day in Paradise",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Natalie Cole (With Nat King Cole)",
+   "title": "Unforgettable",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Eric Clapton",
+   "title": "Tears in Heaven",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "I Will Always Love You",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Sheryl Crow",
+   "title": "All I Wanna Do",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Seal",
+   "title": "Kiss from a Rose",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Eric Clapton",
+   "title": "Change the World",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Shawn Colvin",
+   "title": "Sunny Came Home",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Celine Dion",
+   "title": "My Heart Will Go On",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Santana featuring Rob Thomas",
+   "title": "Smooth",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "U2",
+   "title": "Beautiful Day",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "U2",
+   "title": "Walk On",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Norah Jones",
+   "title": "Don't Know Why",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Coldplay",
+   "title": "Clocks",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "Ray Charles & Norah Jones",
+   "title": "Here We Go Again",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "Green Day",
+   "title": "Boulevard of Broken Dreams",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Dixie Chicks",
+   "title": "Not Ready to Make Nice",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Amy Winehouse",
+   "title": "Rehab",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Robert Plant & Alison Krauss",
+   "title": "Please Read the Letter",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Kings of Leon",
+   "title": "Use Somebody",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Lady Antebellum",
+   "title": "Need You Now",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Adele",
+   "title": "Rolling in the Deep",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Gotye featuring Kimbra",
+   "title": "Somebody That I Used to Know",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Daft Punk featuring Pharrell Williams & Nile Rodgers",
+   "title": "Get Lucky",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Sam Smith",
+   "title": "Stay with Me",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Mark Ronson featuring Bruno Mars",
+   "title": "Uptown Funk",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Adele",
+   "title": "Hello",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Bruno Mars",
+   "title": "24K Magic",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Childish Gambino",
+   "title": "This Is America",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Billie Eilish",
+   "title": "Bad Guy",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "Billie Eilish",
+   "title": "Everything I Wanted",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Silk Sonic",
+   "title": "Leave the Door Open",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Lizzo",
+   "title": "About Damn Time",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Miley Cyrus",
+   "title": "Flowers",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Not Like Us",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Kendrick Lamar & SZA",
+   "title": "Luther",
+   "mbid": null,
+   "note": "2026"
+  }
+ ]
+}

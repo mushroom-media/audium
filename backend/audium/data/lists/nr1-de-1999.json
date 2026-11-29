@@ -1,0 +1,73 @@
+{
+ "id": "nr1-de-1999",
+ "name": "Nummer-eins-Hits Deutschland 1999",
+ "name_en": "Number-one hits Germany 1999",
+ "description": "Alle Singles, die 1999 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1999. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1999)",
+ "min_found": 7,
+ "entries": [
+  {
+   "artist": "Loona",
+   "title": "Hijo de la luna",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Emilia",
+   "title": "Big Big World",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "… Baby One More Time",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Mr. Oizo",
+   "title": "Flat Beat",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Backstreet Boys",
+   "title": "I Want It That Way",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Lou Bega",
+   "title": "Mambo No. 5",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Eiffel 65",
+   "title": "Blue (Da Ba Dee)",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Bloodhound Gang",
+   "title": "The Bad Touch",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Oli.P",
+   "title": "So bist du",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Stefan Raab & Truck Stop",
+   "title": "Maschen-Draht-Zaun",
+   "mbid": null,
+   "note": "1999"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-2000",
+ "name": "Nummer-eins-Hits Deutschland 2000",
+ "name_en": "Number-one hits Germany 2000",
+ "description": "Alle Singles, die 2000 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2000. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2000)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Stefan Raab & Truck Stop",
+   "title": "Maschen-Draht-Zaun",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "HIM",
+   "title": "Join Me (in Death)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "French Affair",
+   "title": "My Heart Goes Boom (La Di Da Da)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Madonna",
+   "title": "American Pie",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Santana feat. The Product G&B",
+   "title": "Maria Maria",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Anton feat. DJ Ötzi",
+   "title": "Anton aus Tirol",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Die 3. Generation",
+   "title": "Leb!",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Zlatko",
+   "title": "Ich vermiss Dich … (wie die Hölle)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Bomfunk MC’s",
+   "title": "Freestyler",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Zlatko & Jürgen",
+   "title": "Großer Bruder",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "ATC",
+   "title": "Around the World (La La La La La)",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "Lucky",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Rednex",
+   "title": "The Spirit of the Hawk",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "Christian",
+   "title": "Es ist geil ein Arschloch zu sein",
+   "mbid": null,
+   "note": "2000"
+  }
+ ]
+}

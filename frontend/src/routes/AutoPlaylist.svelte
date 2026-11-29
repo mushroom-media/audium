@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Playlist, type Rule,
-    type UserRef } from "../lib/api";
+    type Track, type UserRef } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { pageTitle } from "../lib/headerTitle.svelte";
@@ -49,8 +49,13 @@
     return () => ctrl.abort();
   });
 
+  // A playlist from a list (charts) also shows the entries the library lacks; those don't play.
+  const playable = $derived(items.flatMap((i) => (i.track ? [i.track] : [])));
+
   function play(index: number | null = 0, shuffle = false) {
-    if (items.length) player.playTracks(items.map((i) => i.track), index, shuffle, auto && { kind: "Playlist", name: auto.name, path: `/discover/${id}`, ref: `auto:${id}` });
+    // `index` counts rows; the queue holds only the tracks there are.
+    const start = index == null ? null : items.slice(0, index).filter((i) => i.track).length;
+    if (playable.length) player.playTracks(playable, start, shuffle, auto && { kind: "Playlist", name: auto.name, path: `/discover/${id}`, ref: `auto:${id}` });
   }
 
   async function freeze() {
@@ -96,6 +101,38 @@
     admin({ access: "restricted", user_ids: [...ids] });
   }
 
+  // Take a track out for good; the server also leaves out the few tracks that sound most like it.
+  async function exclude(i: number) {
+    const track = items[i]?.track;
+    if (!track) return;
+    try {
+      const { removed } = await post<{ removed: number }>(`/admin/autoplaylists/${id}/exclusions/${track.id}`);
+      toast(removed > 1
+        ? t("„{title}“ entfernt, dazu {n} ähnlich klingende Titel", { title: track.title, n: removed - 1 })
+        : t("„{title}“ entfernt", { title: track.title }));
+      reload++;
+      if (excludedOpen) loadExcluded();
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : t("Fehlgeschlagen"));
+    }
+  }
+
+  let excludedOpen = $state(false);
+  let excluded = $state<Track[]>([]);
+  async function loadExcluded() {
+    excluded = await get<Track[]>(`/admin/autoplaylists/${id}/exclusions`);
+  }
+  async function openExcluded() {
+    await loadExcluded();
+    excludedOpen = true;
+  }
+  async function includeAgain(track: Track) {
+    await del(`/admin/autoplaylists/${id}/exclusions/${track.id}`);
+    excluded = excluded.filter((x) => x.id !== track.id);
+    toast(t("Kommt bei der nächsten Aktualisierung wieder dazu"));
+    reload++;
+  }
+
   async function saveRule(_name: string, rule: Rule) {
     await patch(`/admin/autoplaylists/${id}`, { rule });
     editingRule = false;
@@ -121,11 +158,11 @@
           <h1 use:pageTitle={auto!.name}>{auto!.name}</h1>
           {#if auto!.description}<p class="desc">{auto!.description}</p>{/if}
           <p class="origin">{originText(auto!)}</p>
-          <p class="by">{plural(auto!.track_count, "Titel", "Titel")}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}</p>
+          <p class="by">{#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", { n: auto!.track_count, total: auto!.list_size })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}</p>
           <div class="actions">
-            <PlayToggle ref="auto:{id}" disabled={!items.length} start={() => play(0)} />
-            <button class="btn square" disabled={!items.length} onclick={() => play(null, true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
-            <button class="btn ghost" disabled={!items.length} onclick={freeze}><Icon name="plus" size={18} /> {t("Als Playlist speichern")}</button>
+            <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play(0)} />
+            <button class="btn square" disabled={!playable.length} onclick={() => play(null, true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
+            <button class="btn ghost" disabled={!playable.length} onclick={freeze}><Icon name="plus" size={18} /> {t("Als Playlist speichern")}</button>
           </div>
           {#if isAdmin}
             <div class="actions admin">
@@ -137,6 +174,7 @@
               <button class="btn small ghost" onclick={openAccess}>{t("Zugriff")}</button>
               <button class="btn small ghost" onclick={rename}>{t("Umbenennen")}</button>
               {#if auto!.generator === "custom"}<button class="btn small ghost" onclick={() => (editingRule = true)}>{t("Regel bearbeiten")}</button>{/if}
+              <button class="btn small ghost" onclick={openExcluded}>{t("Entfernte Titel")}</button>
               <button class="btn small ghost" onclick={remove}>{auto!.generator === "custom" ? t("Löschen") : t("Ausblenden")}</button>
             </div>
           {/if}
@@ -146,7 +184,18 @@
     {/snippet}
     {#snippet row(i)}
       <div class="pad">
-        <TrackRow track={items[i].track} number={i + 1} note={items[i].reason} onplay={() => play(i)} />
+        {#if items[i].track}
+          <TrackRow track={items[i].track!} number={i + 1} note={items[i].reason} onplay={() => play(i)}
+            onremove={isAdmin ? () => exclude(i) : undefined} removeLabel={t("Passt nicht – aus dieser Playlist entfernen")} />
+        {:else if items[i].missing}
+          <!-- An entry of the list the library does not have: greyed out at its place. -->
+          <div class="missing" title={t("Nicht in deiner Bibliothek")}>
+            <span class="num">{i + 1}</span>
+            <span class="what"><span class="mtitle">{items[i].missing!.title}</span><span class="martist">{items[i].missing!.artist}</span></span>
+            <span class="mnote">{items[i].reason ?? ""}</span>
+            <span class="mlabel">{t("Nicht in deiner Bibliothek")}</span>
+          </div>
+        {/if}
       </div>
     {/snippet}
   </VirtualList>
@@ -172,6 +221,23 @@
       {/if}
       <p class="note">{t("Sichtbar ist sie nur, solange sie veröffentlicht ist.")}</p>
       <div class="buttons"><button class="btn primary" onclick={() => (accessOpen = false)}>{t("Fertig")}</button></div>
+    </div>
+  </Modal>
+{/if}
+
+{#if excludedOpen && auto}
+  <Modal title={t("Aus „{name}“ entfernt", { name: auto.name })} onclose={() => (excludedOpen = false)}>
+    <div class="access">
+      <p class="note">{t("Diese Titel bleiben draußen, auch wenn die Playlist neu erstellt wird. Die paar Titel, die am ähnlichsten klingen, ebenfalls.")}</p>
+      {#each excluded as track (track.id)}
+        <div class="excluded">
+          <span>{track.title} <small>{track.artist}</small></span>
+          <button class="btn small ghost" onclick={() => includeAgain(track)}>{t("Wieder zulassen")}</button>
+        </div>
+      {:else}
+        <p class="empty">{t("Noch keine. Mit dem × neben einem Titel nimmst du ihn heraus.")}</p>
+      {/each}
+      <div class="buttons"><button class="btn primary" onclick={() => (excludedOpen = false)}>{t("Fertig")}</button></div>
     </div>
   </Modal>
 {/if}
@@ -270,6 +336,60 @@
   .buttons {
     display: flex;
     justify-content: flex-end;
+  }
+  .missing {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 0.8fr) auto;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    padding: 0 16px 0 8px;
+    opacity: 0.45;
+    cursor: default;
+  }
+  .missing .num {
+    text-align: right;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .missing .what {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .mtitle,
+  .martist,
+  .mnote {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .martist,
+  .mnote,
+  .mlabel {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 640px) {
+    .missing {
+      grid-template-columns: 32px minmax(0, 1fr);
+    }
+    .mnote,
+    .mlabel {
+      display: none;
+    }
+  }
+  .excluded {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .excluded span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   @media (max-width: 640px) {
     .hero {

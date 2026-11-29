@@ -1,0 +1,786 @@
+{
+ "id": "nr1-es-1970s",
+ "name": "Nummer-eins-Hits Spanien: 70er",
+ "name_en": "Number-one hits Spain: 1970s",
+ "description": "Alle Singles, die in den 70ern in Spanien auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Spain in the 1970s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1970_(Spain)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1970_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1971_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1972_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1973_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1974_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1975_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1976_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1977_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1978_(Spain)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1979_(Spain)"
+ ],
+ "entries": [
+  {
+   "artist": "The Archies",
+   "title": "Sugar, Sugar",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Víctor Manuel",
+   "title": "Paxarinos",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Miguel Ríos",
+   "title": "Himno A La Alegría",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "The Shocking Blue",
+   "title": "Venus",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Julio Iglesias",
+   "title": "Gwendolyne",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Los Diablos",
+   "title": "Un Rayo De Sol",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Andrés Do Barro",
+   "title": "Corpiño Xeitoso",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Mungo Jerry",
+   "title": "In The Summertime",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "El Cóndor Pasa",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Christie",
+   "title": "Yellow River",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Víctor Manuel",
+   "title": "Quiero Abrazarte Tanto",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "María Ostiz",
+   "title": "N'A Veiriña Do Mar",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Nino Bravo",
+   "title": "Te quiero, Te Quiero",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Dawn",
+   "title": "Candida",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "George Harrison",
+   "title": "My Sweet Lord",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Middle of the Road",
+   "title": "Chirpy Chirpy Cheep Cheep",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "José Feliciano",
+   "title": "Qué Será",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Paul McCartney",
+   "title": "Another Day",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Los Diablos",
+   "title": "Fin De Semana",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Tony Ronald",
+   "title": "Help (Get Me Some Help)",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Pop-Tops",
+   "title": "Mammy Blue",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Jeanette",
+   "title": "Soy rebelde",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Redbone",
+   "title": "The Witch Queen of New Orleans",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Micky",
+   "title": "El Chico de la Armónica",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mari Trini",
+   "title": "Yo No Soy Esa",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Chicory Tip",
+   "title": "Son of My Father",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Paul McCartney",
+   "title": "Give Ireland Back to the Irish",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Tony Christie",
+   "title": "(Is This the Way to) Amarillo",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Camilo Sesto",
+   "title": "Algo de Mi",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Los Diablos",
+   "title": "Oh Oh July",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "The Popcorn Makers",
+   "title": "Popcorn",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Andy Williams",
+   "title": "Speak Softly Love",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Lynsey de Paul",
+   "title": "Sugar Me",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Camilo Sesto",
+   "title": "Amor... Amar",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Roberto Carlos",
+   "title": "Un Gato en la Oscuridad",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Paul McCartney",
+   "title": "Hi, Hi, Hi",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Albert Hammond",
+   "title": "It Never Rains in Southern California",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Mocedades",
+   "title": "Eres tú",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Santabárbara",
+   "title": "Charly",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Demis Roussos",
+   "title": "Velvet Mornings",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Nino Bravo",
+   "title": "América, América",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Fórmula V",
+   "title": "Eva María",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Manolo Escobar",
+   "title": "Y Viva España",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Suzi Quatro",
+   "title": "Can The Can",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Demis Roussos",
+   "title": "Goodbye My Love, Goodbye",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Emilio José",
+   "title": "Soledad",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Camilo Sesto",
+   "title": "Algo Más",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Suzi Quatro",
+   "title": "48 Crash",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Juan Bau",
+   "title": "La Estrella de David",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Roberto Carlos",
+   "title": "La Distancia",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Demis Roussos",
+   "title": "Someday Somewhere",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Camilo Sesto",
+   "title": "Ayudadme",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "The Love Unlimited Orchestra",
+   "title": "Love's Theme",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Los Diablos",
+   "title": "Acalorado",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Mocedades",
+   "title": "Tómame o Déjame",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "MFSB",
+   "title": "TSOP (The Sound of Philadelphia)",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Paul Anka",
+   "title": "Let Me Get To Know You",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "George McCrae",
+   "title": "Rock Your Baby",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Camilo Sesto",
+   "title": "¿Quieres Ser Mi Amante?",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Manolo Otero",
+   "title": "Todo El Tiempo Del Mundo",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Bimbo Jet",
+   "title": "El Bimbó",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Barry White",
+   "title": "You're the First, the Last, My Everything",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Riccardo Cocciante",
+   "title": "Bella Sin Alma",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Camilo Sesto",
+   "title": "Melina",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Morris Albert",
+   "title": "Feelings",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "George Baker Selection",
+   "title": "Una Paloma Blanca",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Nathalie et Christine",
+   "title": "Femmes",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Van McCoy and The Soul City Symphony",
+   "title": "The Hustle",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Lolita",
+   "title": "Amor, amor",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Lorenzo Santamaría",
+   "title": "Para Que No Me Olvides",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Miguel Gallardo",
+   "title": "Hoy Tengo Ganas de Ti",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "La Charanga Del Tío honorio",
+   "title": "Hay Que Lavalo",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Silver Convention",
+   "title": "Fly, Robin, Fly",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Brotherhood of Man",
+   "title": "Save Your Kisses for Me",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Albert Hammond",
+   "title": "Échame A Mí La Culpa",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Sandro Giacobbe",
+   "title": "El Jardín Prohibido",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Pablo Abraira",
+   "title": "O Tú, O Nada",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Santana",
+   "title": "Europa (Earth's Cry Heaven's Smile)",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Jarcha",
+   "title": "Libertad Sin Ira",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Oliver Onions",
+   "title": "Sandokan",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Elton John & Kiki Dee",
+   "title": "Don't Go Breaking My Heart",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Ritchie Family",
+   "title": "The Best Disco in Town",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M",
+   "title": "Daddy Cool",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Chicago",
+   "title": "If You Leave Me Now",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Pablo Abraira",
+   "title": "Gavilán o Paloma",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Miguel Bosé",
+   "title": "Linda",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Raffaella Carrá",
+   "title": "Fiesta",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Manhattan Transfer",
+   "title": "Speak Up Mambo(Cuéntame)",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Carlos Mejía Godoy y los de Palacagüina",
+   "title": "Son Tus Perjúmenes, Mujer",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Laurent Voulzy",
+   "title": "Rockollection",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Jean Michel Jarre",
+   "title": "Oxygène (Part 4)",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M",
+   "title": "Ma Baker",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Elsa Baeza",
+   "title": "Credo",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Café Crème",
+   "title": "Unlimited Citations",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Te amo",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Richard Clayderman",
+   "title": "Ballade pour Adeline",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "I Collage",
+   "title": "Poco a poco... me enamoré de ti",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Stayin' Alive",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Night Fever",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Daniel Magal",
+   "title": "Cara de gitana",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Matia Bazar",
+   "title": "Sólo tú",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Miguel Bosé",
+   "title": "Anna",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bonnie Tyler",
+   "title": "It's a Heartache",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Boney M",
+   "title": "Rivers of Babylon",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Luisa Fernández",
+   "title": "Lay Love on You",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "John Travolta & Olivia Newton-John",
+   "title": "You're the One That I Want",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Tú",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "New Trolls",
+   "title": "It's Downtown",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Cherry Laine",
+   "title": "Catch the Cat",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Leif Garrett",
+   "title": "I Was Made for Dancin",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Rod Stewart",
+   "title": "Da Ya Think I'm Sexy?",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Too Much Heaven",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Víctor Manuel",
+   "title": "Sólo Pienso en Tí",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Chiquitita",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Tragedy",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Patrick Hernandez",
+   "title": "Born to Be Alive",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Hermanas Goggi",
+   "title": "Estoy Bailando",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Miguel Bosé",
+   "title": "Súper, Superman",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Gloria",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Anita Ward",
+   "title": "Ring My Bell",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Roberto Carlos",
+   "title": "Lady Laura",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "José Luis Perales",
+   "title": "Me Llamas",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Pedro Marín",
+   "title": "Que No",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Electric Light Orchestra",
+   "title": "Shine a Little Love",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Ana Belén",
+   "title": "Agapimú",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Peaches & Herb",
+   "title": "Reunited",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Iván",
+   "title": "Sin Amor (Dghingis Khan)",
+   "mbid": null,
+   "note": "1979"
+  }
+ ]
+}

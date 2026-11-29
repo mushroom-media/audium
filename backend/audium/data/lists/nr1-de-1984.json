@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-1984",
+ "name": "Nummer-eins-Hits Deutschland 1984",
+ "name_en": "Number-one hits Germany 1984",
+ "description": "Alle Singles, die 1984 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1984. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1984)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Paul Young",
+   "title": "Come Back and Stay",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Nino de Angelo",
+   "title": "Jenseits von Eden",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "The Flying Pickets",
+   "title": "Only You",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Frankie Goes to Hollywood",
+   "title": "Relax",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Alphaville",
+   "title": "Big in Japan",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "People Are People",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Real Life",
+   "title": "Send Me an Angel",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Laura Branigan",
+   "title": "Self Control",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Frankie Goes to Hollywood",
+   "title": "Two Tribes",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Evelyn Thomas",
+   "title": "High Energy",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Giorgio Moroder",
+   "title": "Reach Out",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Stevie Wonder",
+   "title": "I Just Called to Say I Love You",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Jermaine Jackson & Pia Zadora",
+   "title": "When the Rain Begins to Fall",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Duran Duran",
+   "title": "The Wild Boys",
+   "mbid": null,
+   "note": "1984"
+  }
+ ]
+}

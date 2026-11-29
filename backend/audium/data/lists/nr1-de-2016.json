@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-2016",
+ "name": "Nummer-eins-Hits Deutschland 2016",
+ "name_en": "Number-one hits Germany 2016",
+ "description": "Alle Singles, die 2016 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2016. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2016)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Adele",
+   "title": "Hello",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Matt Simons",
+   "title": "Catch & Release (Deepend Remix)",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Eff",
+   "title": "Stimme",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Alan Walker",
+   "title": "Faded",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Sia feat. Sean Paul",
+   "title": "Cheap Thrills",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Drake feat. WizKid & Kyla",
+   "title": "One Dance",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Prince Damien",
+   "title": "Glücksmoment",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Justin Timberlake",
+   "title": "Can’t Stop the Feeling!",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Kungs vs. Cookin’ on 3 Burners",
+   "title": "This Girl",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "David Guetta feat. Zara Larsson",
+   "title": "This One’s for You",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Imany",
+   "title": "Don’t Be So Shy (Filatov & Karas Remix)",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "DJ Snake feat. Justin Bieber",
+   "title": "Let Me Love You",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Rag ’n’ Bone Man",
+   "title": "Human",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Clean Bandit feat. Sean Paul & Anne-Marie",
+   "title": "Rockabye",
+   "mbid": null,
+   "note": "2016"
+  }
+ ]
+}

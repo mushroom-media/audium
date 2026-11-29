@@ -1,0 +1,714 @@
+{
+ "id": "nr1-jp-1970s",
+ "name": "Nummer-eins-Hits Japan: 70er",
+ "name_en": "Number-one hits Japan: 1970s",
+ "description": "Alle Singles, die in den 70ern in Japan auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Japan in the 1970s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1970",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1970",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1971",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1972",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1973",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1974",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1975",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1976",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1977",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1978",
+  "https://en.wikipedia.org/wiki/List_of_Oricon_number-one_singles_of_1979"
+ ],
+ "entries": [
+  {
+   "artist": "Osamu Minagawa",
+   "title": "Kuroneko no Tango",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Hiroshi Uchiyamada and Cool Five",
+   "title": "Awazu ni Aishite",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Kayoko Moriyama",
+   "title": "Shiroi Chō no Samba",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Keiko Fuji",
+   "title": "Onna no Blues",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Keiko Fuji",
+   "title": "Keiko no Yume wa Yoru Hiraku",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Hide & Rosanna",
+   "title": "Ai wa Kizutsuki Yasuku",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Saori Yuki",
+   "title": "Tegami",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Jerry Wallace",
+   "title": "The Lovers of the World",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Yūko Nagisa",
+   "title": "Kyōto no Koi",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Salty Sugar",
+   "title": "Hashire Kōtarō",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Mashmakhan",
+   "title": "As the Years Go By",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Shinichi Mori",
+   "title": "Bōkyō",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Norihiko Hashida & Climax",
+   "title": "Hanayome",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Tokiko Kato",
+   "title": "Shiretoko Ryojō",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Hedva & David",
+   "title": "Naomi no Yume",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Kiyohiko Ozaki",
+   "title": "Mata Au Hi Made",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Hiroshi Itsuki",
+   "title": "Yokohama Tasogare",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Rumiko Koyanagi",
+   "title": "Watashi no Jōkamachi",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Masayuki Yuhara",
+   "title": "Ame no Ballad",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Ouyang Fei Fei",
+   "title": "Ame no Midōsuji",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Takao Hirata & Sell Stars",
+   "title": "Akuma ga Nikui",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Pedro & Capricious",
+   "title": "Wakare no Asa",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mari Amachi",
+   "title": "Chiisana Koi",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "The New Seekers",
+   "title": "I'd Like to Teach the World to Sing (In Perfect Harmony)",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Shōji Ishibashi",
+   "title": "Yoake no Teishaba",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Aoi Sankaku Jōgija",
+   "title": "Taiyō ga Kureta Kisetsu",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Rumiko Koyanagi",
+   "title": "Seto no Hanayome",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mari Amachi",
+   "title": "Hitori Janai no",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Billy Ban Ban",
+   "title": "Sayonara wo Suru Tame ni",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Takuro Yoshida",
+   "title": "Tabi no Yado",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Rumiko Koyanagi",
+   "title": "Kyō no Niwaka Ame",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mari Amachi",
+   "title": "Niji o Watatte",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Shiro Miya & Pinkara Trio",
+   "title": "Onna no Michi",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Garo",
+   "title": "Gakuseigai no Kissaten",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Mari Amachi",
+   "title": "Wakaba no Sasayaki",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Miyoko Asada",
+   "title": "Akai Fūsen",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Kenji Sawada",
+   "title": "Kiken na Futari",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Garo",
+   "title": "Kimi no Tanjōbi",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Mari Amachi",
+   "title": "Koisuru Natsu no Hi",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Megumi Asaoka",
+   "title": "Watashi no Kare wa Hidarikiki",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Tulip",
+   "title": "Kokoro no Tabi",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Hideki Saijo",
+   "title": "Chigireta Ai",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Kousetsu Minami & Kaguyahime",
+   "title": "Kandagawa",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Finger 5",
+   "title": "Kojin Jugyō",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Agnes Chan",
+   "title": "Chiisana Koi no Monogatari",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Hideki Saijo",
+   "title": "Ai no Jūjika",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "no ranking",
+   "title": "no ranking",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Finger 5",
+   "title": "Koi no Dial 6700",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Akiko Kosaka",
+   "title": "Anata",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Tonosama Kings",
+   "title": "Namida no Misao",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Kiyoshi Nakajo",
+   "title": "Uso",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Tonosama Kings",
+   "title": "Meoto Kagami",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Kenji Sawada",
+   "title": "Tsuioku",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Masatoshi Nakamura",
+   "title": "Fureai",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Hiromi Go",
+   "title": "Yoroshiku Aishū",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Rumiko Koyanagi",
+   "title": "Fuyu no Eki",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Goro Noguchi",
+   "title": "Amai Seikatsu",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Mineko Nishikawa",
+   "title": "Anata ni Ageru",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Momoe Yamaguchi",
+   "title": "Fuyu no Iro",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Junko Sakurada",
+   "title": "Hajimete no Dekigoto",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Goro Noguchi",
+   "title": "Shitetsu Ensen",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Kaze",
+   "title": "22-sai no Wakare",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Hiroshi Kamayatsu",
+   "title": "Waga Yoki Tomoyo",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Sakura & Ichiro",
+   "title": "Showa Kare Susuki",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Akira Fuse",
+   "title": "Cyclamen no Kaori",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Down Town Boogie Woogie Band",
+   "title": "Kakkoman Boogie / Minato no Yoko Yokohama Yokosuka",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Takashi Hosokawa",
+   "title": "Kokoro Nokori",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Kyoko Kosaka",
+   "title": "Omoide Makura",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Hiromi Iwasaki",
+   "title": "Romance",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Kenji Sawada",
+   "title": "Toki no Sugiyuku Mama ni",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Bang Bang",
+   "title": "Ichigo Hakusho wo Mou Ichido",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Hiromi Iwasaki",
+   "title": "Sentimental",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Yumi Arai",
+   "title": "Ano Hi ni Kaeritai",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Masato Shimon",
+   "title": "Oyoge! Taiyaki-kun",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Daniel Boone",
+   "title": "Beautiful Sunday",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Momoe Yamaguchi",
+   "title": "Yokosuka Story",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Teruhiko Aoi",
+   "title": "Anata Dake wo",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Momoe Yamaguchi",
+   "title": "Pearl Color ni Yurete",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Akira Fuse",
+   "title": "Ochiba ga Yuki ni",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Naoko Ken",
+   "title": "Abayo",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Harumi Miyako",
+   "title": "Kita no Yadokara",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Koichi Morita & Top Gallants",
+   "title": "Seishun Jidai",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "S.O.S.",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Kentaro Shimizu",
+   "title": "Shitsuren Restaurant",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "Carmen '77",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Kentaro Shimizu",
+   "title": "Kaeranai / Koibitoyo",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Momoe Yamaguchi",
+   "title": "Yumesaki Annainin",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Masashi Sada",
+   "title": "Amayadori",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Kenji Sawada",
+   "title": "Katte ni Shiyagare",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "Nagisa no Sindbad",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "Wanted (Shimei Tehai)",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Miyuki Nakajima",
+   "title": "Wakareuta",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "UFO",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Masaaki Hirao & Yōko Hatanaka",
+   "title": "Canada Kara no Tegami",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Candies",
+   "title": "Hohoemi Gaeshi",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "Southpaw",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Kenji Sawada",
+   "title": "Darling",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Eikichi Yazawa",
+   "title": "Jikan yo Tomare",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Circus",
+   "title": "Mr. Summertime",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "Monster",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Masanori Sera & Twist",
+   "title": "Hikigane",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Takao Horiuchi",
+   "title": "Kimi no Hitomi wa 10,000 Volt",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "Tomei Ningen",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Chiharu Matsuyama",
+   "title": "Kisetsu no Naka de",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Pink Lady",
+   "title": "Chameleon Army",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Alice",
+   "title": "Champion",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Kai Band",
+   "title": "Hero (Hero ni Naru Toki, Sore wa Ima)",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Hideki Saijo",
+   "title": "Young Man (Y.M.C.A.)",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Judy Ongg",
+   "title": "Miserarete",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Satoshi Kishida",
+   "title": "Kimi no Asa",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Sachiko Kobayashi",
+   "title": "Omoide-zake",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Masashi Sada",
+   "title": "Kanpaku Sengen",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Masahiro Kuwana",
+   "title": "Sexual Violet No. 1",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Masashi Sada",
+   "title": "Oyaji no Ichiban Nagai Hi",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Sayuri Kume",
+   "title": "Ihōjin",
+   "mbid": null,
+   "note": "1979"
+  }
+ ]
+}

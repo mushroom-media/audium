@@ -1,0 +1,426 @@
+{
+ "id": "grammy-song-of-the-year",
+ "name": "Grammy: Song des Jahres",
+ "name_en": "Grammy: Song of the Year",
+ "description": "Jeder Song, der den Grammy als „Song of the Year“ gewonnen hat. Quelle: Wikipedia.",
+ "description_en": "Every winner of the Grammy Award for Song of the Year. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/Grammy_Award_for_Song_of_the_Year",
+ "entries": [
+  {
+   "artist": "Domenico Modugno",
+   "title": "Nel blu, dipinto di blu (Volare)",
+   "mbid": null,
+   "note": "1959"
+  },
+  {
+   "artist": "Johnny Horton",
+   "title": "The Battle of New Orleans",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Ernest Gold",
+   "title": "Theme from Exodus",
+   "mbid": null,
+   "note": "1961"
+  },
+  {
+   "artist": "Henry Mancini",
+   "title": "Moon River",
+   "mbid": null,
+   "note": "1962"
+  },
+  {
+   "artist": "Sammy Davis Jr.",
+   "title": "What Kind of Fool Am I?",
+   "mbid": null,
+   "note": "1963"
+  },
+  {
+   "artist": "Henry Mancini",
+   "title": "Days of Wine and Roses",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Louis Armstrong",
+   "title": "Hello, Dolly!",
+   "mbid": null,
+   "note": "1965"
+  },
+  {
+   "artist": "Tony Bennett",
+   "title": "The Shadow of Your Smile",
+   "mbid": null,
+   "note": "1966"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Michelle",
+   "mbid": null,
+   "note": "1967"
+  },
+  {
+   "artist": "The 5th Dimension",
+   "title": "Up, Up, and Away",
+   "mbid": null,
+   "note": "1968"
+  },
+  {
+   "artist": "O. C. Smith",
+   "title": "Little Green Apples",
+   "mbid": null,
+   "note": "1969"
+  },
+  {
+   "artist": "Joe South",
+   "title": "Games People Play",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "Bridge over Troubled Water",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "James Taylor / Carole King",
+   "title": "You've Got a Friend",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Roberta Flack",
+   "title": "The First Time Ever I Saw Your Face",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Roberta Flack",
+   "title": "Killing Me Softly with His Song",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Barbra Streisand",
+   "title": "The Way We Were",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Judy Collins",
+   "title": "Send in the Clowns",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Barry Manilow",
+   "title": "I Write the Songs",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Barbra Streisand",
+   "title": "Evergreen (Love Theme from A Star Is Born)",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Debby Boone",
+   "title": "You Light Up My Life",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Billy Joel",
+   "title": "Just the Way You Are",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "The Doobie Brothers",
+   "title": "What a Fool Believes",
+   "mbid": null,
+   "note": "1980"
+  },
+  {
+   "artist": "Christopher Cross",
+   "title": "Sailing",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Kim Carnes",
+   "title": "Bette Davis Eyes",
+   "mbid": null,
+   "note": "1982"
+  },
+  {
+   "artist": "Willie Nelson",
+   "title": "Always on My Mind",
+   "mbid": null,
+   "note": "1983"
+  },
+  {
+   "artist": "The Police",
+   "title": "Every Breath You Take",
+   "mbid": null,
+   "note": "1984"
+  },
+  {
+   "artist": "Tina Turner",
+   "title": "What's Love Got to Do with It",
+   "mbid": null,
+   "note": "1985"
+  },
+  {
+   "artist": "USA for Africa",
+   "title": "We Are the World",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Dionne Warwick & Friends (Elton John, Gladys Knight and Stevie Wonder)",
+   "title": "That's What Friends Are For",
+   "mbid": null,
+   "note": "1987"
+  },
+  {
+   "artist": "Linda Ronstadt and James Ingram",
+   "title": "Somewhere Out There",
+   "mbid": null,
+   "note": "1988"
+  },
+  {
+   "artist": "Bobby McFerrin",
+   "title": "Don't Worry, Be Happy",
+   "mbid": null,
+   "note": "1989"
+  },
+  {
+   "artist": "Bette Midler",
+   "title": "Wind Beneath My Wings",
+   "mbid": null,
+   "note": "1990"
+  },
+  {
+   "artist": "Bette Midler",
+   "title": "From a Distance",
+   "mbid": null,
+   "note": "1991"
+  },
+  {
+   "artist": "Natalie Cole (with Nat King Cole)",
+   "title": "Unforgettable",
+   "mbid": null,
+   "note": "1992"
+  },
+  {
+   "artist": "Eric Clapton",
+   "title": "Tears in Heaven",
+   "mbid": null,
+   "note": "1993"
+  },
+  {
+   "artist": "Peabo Bryson and Regina Belle",
+   "title": "A Whole New World",
+   "mbid": null,
+   "note": "1994"
+  },
+  {
+   "artist": "Bruce Springsteen",
+   "title": "Streets of Philadelphia",
+   "mbid": null,
+   "note": "1995"
+  },
+  {
+   "artist": "Seal",
+   "title": "Kiss from a Rose",
+   "mbid": null,
+   "note": "1996"
+  },
+  {
+   "artist": "Eric Clapton",
+   "title": "Change the World",
+   "mbid": null,
+   "note": "1997"
+  },
+  {
+   "artist": "Shawn Colvin",
+   "title": "Sunny Came Home",
+   "mbid": null,
+   "note": "1998"
+  },
+  {
+   "artist": "Celine Dion",
+   "title": "My Heart Will Go On",
+   "mbid": null,
+   "note": "1999"
+  },
+  {
+   "artist": "Santana featuring Rob Thomas",
+   "title": "Smooth",
+   "mbid": null,
+   "note": "2000"
+  },
+  {
+   "artist": "U2",
+   "title": "Beautiful Day",
+   "mbid": null,
+   "note": "2001"
+  },
+  {
+   "artist": "Alicia Keys",
+   "title": "Fallin",
+   "mbid": null,
+   "note": "2002"
+  },
+  {
+   "artist": "Norah Jones",
+   "title": "Don't Know Why",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Luther Vandross",
+   "title": "Dance with My Father",
+   "mbid": null,
+   "note": "2004"
+  },
+  {
+   "artist": "John Mayer",
+   "title": "Daughters",
+   "mbid": null,
+   "note": "2005"
+  },
+  {
+   "artist": "U2",
+   "title": "Sometimes You Can't Make It on Your Own",
+   "mbid": null,
+   "note": "2006"
+  },
+  {
+   "artist": "Dixie Chicks",
+   "title": "Not Ready to Make Nice",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Amy Winehouse",
+   "title": "Rehab",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Coldplay",
+   "title": "Viva la Vida",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Beyoncé",
+   "title": "Single Ladies (Put a Ring on It)",
+   "mbid": null,
+   "note": "2010"
+  },
+  {
+   "artist": "Lady Antebellum",
+   "title": "Need You Now",
+   "mbid": null,
+   "note": "2011"
+  },
+  {
+   "artist": "Adele",
+   "title": "Rolling in the Deep",
+   "mbid": null,
+   "note": "2012"
+  },
+  {
+   "artist": "Fun featuring Janelle Monáe",
+   "title": "We Are Young",
+   "mbid": null,
+   "note": "2013"
+  },
+  {
+   "artist": "Lorde",
+   "title": "Royals",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Sam Smith",
+   "title": "Stay with Me",
+   "mbid": null,
+   "note": "2015"
+  },
+  {
+   "artist": "Ed Sheeran",
+   "title": "Thinking Out Loud",
+   "mbid": null,
+   "note": "2016"
+  },
+  {
+   "artist": "Adele",
+   "title": "Hello",
+   "mbid": null,
+   "note": "2017"
+  },
+  {
+   "artist": "Bruno Mars",
+   "title": "That's What I Like",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Childish Gambino",
+   "title": "This Is America",
+   "mbid": null,
+   "note": "2019"
+  },
+  {
+   "artist": "Billie Eilish",
+   "title": "Bad Guy",
+   "mbid": null,
+   "note": "2020"
+  },
+  {
+   "artist": "H.E.R.",
+   "title": "I Can't Breathe",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Silk Sonic",
+   "title": "Leave the Door Open",
+   "mbid": null,
+   "note": "2022"
+  },
+  {
+   "artist": "Bonnie Raitt",
+   "title": "Just Like That",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Billie Eilish",
+   "title": "What Was I Made For?",
+   "mbid": null,
+   "note": "2024"
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Not Like Us",
+   "mbid": null,
+   "note": "2025"
+  },
+  {
+   "artist": "Billie Eilish",
+   "title": "Wildflower",
+   "mbid": null,
+   "note": "2026"
+  }
+ ]
+}

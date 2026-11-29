@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-2014",
+ "name": "Nummer-eins-Hits Deutschland 2014",
+ "name_en": "Number-one hits Germany 2014",
+ "description": "Alle Singles, die 2014 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2014. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2014)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Pitbull feat. Kesha",
+   "title": "Timber",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Pharrell Williams",
+   "title": "Happy",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Mr. Probz",
+   "title": "Waves (Robin Schulz Remix)",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Clean Bandit feat. Jess Glynne",
+   "title": "Rather Be",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Andreas Bourani",
+   "title": "Auf uns",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Aneta Sablik",
+   "title": "The One",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Cro",
+   "title": "Traum",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Lilly Wood & the Prick and Robin Schulz",
+   "title": "Prayer in C (Robin Schulz Remix)",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Marlon Roudette",
+   "title": "When the Beat Drops Out",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "David Guetta feat. Sam Martin",
+   "title": "Lovers on the Sun",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "The Avener",
+   "title": "Fade Out Lines",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Meghan Trainor",
+   "title": "All About That Bass",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "David Guetta feat. Sam Martin",
+   "title": "Dangerous",
+   "mbid": null,
+   "note": "2014"
+  },
+  {
+   "artist": "Band Aid 30 Germany",
+   "title": "Do They Know It’s Christmas? (Deutsche Version)",
+   "mbid": null,
+   "note": "2014"
+  }
+ ]
+}

@@ -506,6 +506,7 @@ auto_playlists = Table(
     Column("created_at", BigInteger, nullable=False),
     Column("updated_at", BigInteger, nullable=False),
     Column("detected_tracks", Integer),  # genre playlists: tracks in there by a detected genre
+    Column("list_size", Integer),  # playlists from a list (charts.py): entries in the list (migration 0020)
     Index(None, "status"),
 )
 
@@ -529,6 +530,31 @@ auto_playlist_covers = Table(
     Column("key", Text, primary_key=True),
     Column("hash", Text, nullable=False),
     Column("created_at", BigInteger, nullable=False),
+)
+
+# Tracks the admin took out of a generated playlist because they do not fit (migration 0020), by
+# playlist key like the covers: it holds when the playlist is made again or comes back later.
+# Tracks that sound very much like one of them are left out too (autoplaylists._excluded).
+auto_playlist_exclusions = Table(
+    "auto_playlist_exclusions",
+    metadata,
+    Column("key", Text, nullable=False),
+    Column("track_id", Integer, ForeignKey("tracks.id", ondelete="CASCADE"), nullable=False),
+    Column("created_at", BigInteger, nullable=False),
+    PrimaryKeyConstraint("key", "track_id"),
+)
+
+# Playlists from a list (analysis/charts.py): the entries the library does not have, shown greyed
+# out at their place. `rank` is the position in the list, like auto_playlist_items.rank there.
+auto_playlist_missing = Table(
+    "auto_playlist_missing",
+    metadata,
+    Column("auto_playlist_id", Integer, ForeignKey("auto_playlists.id", ondelete="CASCADE"), nullable=False),
+    Column("rank", Integer, nullable=False),
+    Column("artist", Text, nullable=False),
+    Column("title", Text, nullable=False),
+    Column("note", Text),  # e.g. the year of a chart or award
+    PrimaryKeyConstraint("auto_playlist_id", "rank"),
 )
 
 auto_playlist_access = Table(

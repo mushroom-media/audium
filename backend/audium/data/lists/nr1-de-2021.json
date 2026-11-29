@@ -1,0 +1,187 @@
+{
+ "id": "nr1-de-2021",
+ "name": "Nummer-eins-Hits Deutschland 2021",
+ "name_en": "Number-one hits Germany 2021",
+ "description": "Alle Singles, die 2021 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2021. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2021)",
+ "min_found": 21,
+ "entries": [
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Apache 207",
+   "title": "Angst",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Katja Krasavice feat. Elif",
+   "title": "Highway",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Kasimir1441 feat. Badmómzjay & Wildbwoys",
+   "title": "Ohne Dich",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Nathan Evans",
+   "title": "Wellerman",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Bausa feat. Apache 207",
+   "title": "Madonna",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Saweetie feat. Doja Cat & Katja Krasavice",
+   "title": "Best Friend (Remix)",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Bonez MC feat. Frauenarzt",
+   "title": "Extasy",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Shirin David",
+   "title": "Ich darf das",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Loredana & Mozzik",
+   "title": "Rosenkrieg",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Olivia Rodrigo",
+   "title": "Good 4 U",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Måneskin",
+   "title": "Beggin’",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Pashanim",
+   "title": "Sommergewitter",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Shirin David",
+   "title": "Lieben wir",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Ed Sheeran",
+   "title": "Bad Habits",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "RAF Camora feat. Bonez MC",
+   "title": "Blaues Licht",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Montez",
+   "title": "Auf & ab",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Metallica",
+   "title": "Enter Sandman",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "The Kid Laroi & Justin Bieber",
+   "title": "Stay",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Shindy",
+   "title": "Mandarinen",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "RAF Camora feat. Luciano",
+   "title": "2CB",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Katja Krasavice",
+   "title": "Pussy Power",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Apache 207",
+   "title": "Kapitel II Vodka",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Ed Sheeran",
+   "title": "Shivers",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Adele",
+   "title": "Easy on Me",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Shirin David feat. Kitty Kat",
+   "title": "Be a Hoe/Break a Hoe",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Katja Krasavice feat. Leony",
+   "title": "Raindrops",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Kummer feat. Fred Rabe",
+   "title": "Der letzte Song (Alles wird gut)",
+   "mbid": null,
+   "note": "2021"
+  },
+  {
+   "artist": "Wham!",
+   "title": "Last Christmas",
+   "mbid": null,
+   "note": "2021"
+  }
+ ]
+}

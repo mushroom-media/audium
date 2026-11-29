@@ -497,11 +497,14 @@ export interface RuleField {
 export interface AutoPlaylist {
   id: number;
   key: string;
-  generator: "family" | "tag" | "rule" | "cluster" | "sound" | "custom";
-  /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition · custom: own rule */
-  origin: "tags" | "features" | "styles" | "custom";
+  generator: "family" | "tag" | "rule" | "cluster" | "sound" | "chart" | "custom";
+  /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition ·
+   * lists: a published list (charts, awards) · custom: own rule */
+  origin: "tags" | "features" | "styles" | "lists" | "custom";
   /** Genre playlists: tracks in there by a detected genre (they had no genre tag). */
   detected_tracks: number | null;
+  /** Playlists from a list: entries in the list (track_count of them are in the library). */
+  list_size?: number | null;
   name: string;
   description: string | null;
   track_count: number;
@@ -543,7 +546,9 @@ export interface Rediscover {
 
 export interface AutoItem {
   reason: string | null;
-  track: Track;
+  /** null: an entry of a list (charts, ...) the library does not have; see `missing`. */
+  track: Track | null;
+  missing?: { artist: string; title: string } | null;
 }
 
 export interface AnalysisStatus {

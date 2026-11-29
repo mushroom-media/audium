@@ -41,13 +41,15 @@ class GenreOut(BaseModel):
 class AutoPlaylistOut(BaseModel):
     id: int
     key: str
-    generator: str = Field(description="tag | rule | cluster | sound | custom")
+    generator: str = Field(description="family | tag | rule | cluster | sound | chart | custom")
     origin: str = Field(
-        description="tags (genre/year tags) | features (tempo, energy, ...) | styles (sound recognition) | custom"
+        description="tags (genre/year tags) | features (tempo, energy, ...) | styles (sound recognition)"
+        " | lists (a published list: charts, awards) | custom"
     )
     detected_tracks: int | None = Field(
         None, description="Genre playlists: tracks in there by a detected genre because they had no genre tag"
     )
+    list_size: int | None = Field(None, description="Playlists from a list: entries in the list (track_count found)")
     name: str
     description: str | None
     track_count: int
@@ -81,9 +83,15 @@ class RediscoverOut(BaseModel):
     last_played: int = Field(description="Your last play of it (ms)")
 
 
+class MissingEntryOut(BaseModel):
+    artist: str
+    title: str
+
+
 class AutoItemOut(BaseModel):
     reason: str | None = Field(description='Why the track is in here, e.g. "128 BPM · hohe Energie"')
-    track: TrackOut
+    track: TrackOut | None = Field(description="null: an entry of the list the library does not have")
+    missing: MissingEntryOut | None = None
 
 
 class AutoItemsPage(BaseModel):
@@ -452,6 +460,50 @@ def admin_create(body: AutoCreate, admin_user: User = Depends(require_admin), db
 def admin_delete(auto_id: int, _admin: User = Depends(require_admin), db: Database = Depends(get_db)):
     with db.write() as conn:
         auto_service.admin_delete(conn, auto_id)
+    return Ok()
+
+
+class ExcludeOut(BaseModel):
+    removed: int = Field(description="Tracks that went: the track itself and the ones that sound most like it")
+
+
+@admin.post(
+    "/autoplaylists/{auto_id}/exclusions/{track_id}",
+    response_model=ExcludeOut,
+    summary="Take a track out of the playlist for good (with the tracks that sound most like it)",
+)
+def admin_exclude(auto_id: int, track_id: int, _admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        auto_service.require(conn, auto_id)
+        if conn.execute(select(tracks.c.id).where(tracks.c.id == track_id)).first() is None:
+            raise NotFound("track not found")
+        return ExcludeOut(removed=autoplaylists.exclude(conn, auto_id, track_id))
+
+
+@admin.get(
+    "/autoplaylists/{auto_id}/exclusions",
+    response_model=list[TrackOut],
+    summary="Tracks the admin took out of the playlist",
+)
+def admin_exclusions(auto_id: int, _admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.read() as conn:
+        row = auto_service.require(conn, auto_id)
+        ids = sorted(autoplaylists.excluded_ids(conn, row.key))
+        return [track_item(r) for r in fetch_ordered(conn, track_select(), tracks.c.id, ids)]
+
+
+@admin.delete(
+    "/autoplaylists/{auto_id}/exclusions/{track_id}",
+    response_model=Ok,
+    summary="Let a track back in (it comes back with the next generation)",
+)
+def admin_include_again(
+    auto_id: int, track_id: int, _admin: User = Depends(require_admin), db: Database = Depends(get_db)
+):
+    with db.write() as conn:
+        row = auto_service.require(conn, auto_id)
+        if autoplaylists.include_again(conn, auto_id, track_id) and row.generator != "custom":
+            enqueue_autoplaylists(conn)
     return Ok()
 
 

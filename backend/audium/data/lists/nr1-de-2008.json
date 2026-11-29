@@ -1,0 +1,103 @@
+{
+ "id": "nr1-de-2008",
+ "name": "Nummer-eins-Hits Deutschland 2008",
+ "name_en": "Number-one hits Germany 2008",
+ "description": "Alle Singles, die 2008 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2008. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2008)",
+ "min_found": 11,
+ "entries": [
+  {
+   "artist": "Timbaland presents OneRepublic",
+   "title": "Apologize",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Leona Lewis",
+   "title": "Bleeding Love",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Schnuffel",
+   "title": "Kuschel Song",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Duffy",
+   "title": "Mercy",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Madonna feat. Justin Timberlake & Timbaland",
+   "title": "4 Minutes",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Mark Medlock",
+   "title": "Summer Love",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Thomas Godoj",
+   "title": "Love Is You",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Shaggy feat. Trix & Flix",
+   "title": "Feel the Rush (Mascots Song)",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Kid Rock",
+   "title": "All Summer Long",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Söhne Mannheims",
+   "title": "Das hat die Welt noch nicht gesehen",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Katy Perry",
+   "title": "I Kissed a Girl",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Rosenstolz",
+   "title": "Gib mir Sonne",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "P!nk",
+   "title": "So What",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Polarkreis 18",
+   "title": "Allein Allein",
+   "mbid": null,
+   "note": "2008"
+  },
+  {
+   "artist": "Katy Perry",
+   "title": "Hot n Cold",
+   "mbid": null,
+   "note": "2008"
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "id": "nr1-de-2026",
+ "name": "Nummer-eins-Hits Deutschland 2026",
+ "name_en": "Number-one hits Germany 2026",
+ "description": "Alle Singles, die 2026 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2026. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2026)",
+ "min_found": 14,
+ "entries": [
+  {
+   "artist": "Wham!",
+   "title": "Last Christmas",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "The Fate of Ophelia",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Ayliva",
+   "title": "Renn!",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Bad Bunny",
+   "title": "DTMF",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Druckluft",
+   "title": "Karnevalsmaus",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Opalite",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Zara Larsson",
+   "title": "Lush Life",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Lacazette feat. Jazeek",
+   "title": "CDY",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "BTS",
+   "title": "Swim",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Tame Impala",
+   "title": "Dracula",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Justin Bieber feat. Nicki Minaj",
+   "title": "Beauty and a Beat",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Dara",
+   "title": "Bangaranga",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Helene Fischer",
+   "title": "Heute Nacht",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "I Knew It, I Knew You",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "KitschKrieg feat. Blumengarten & Shirin David",
+   "title": "Gut genug",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Shakira & Burna Boy",
+   "title": "Dai dai",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Patient Zero",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Tate McRae",
+   "title": "Housewife",
+   "mbid": null,
+   "note": "2026"
+  },
+  {
+   "artist": "Ski Aggu",
+   "title": "Verschwommen",
+   "mbid": null,
+   "note": "2026"
+  }
+ ]
+}

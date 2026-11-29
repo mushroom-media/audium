@@ -1,0 +1,133 @@
+{
+ "id": "nr1-de-2023",
+ "name": "Nummer-eins-Hits Deutschland 2023",
+ "name_en": "Number-one hits Germany 2023",
+ "description": "Alle Singles, die 2023 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2023. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2023)",
+ "min_found": 14,
+ "entries": [
+  {
+   "artist": "Wham!",
+   "title": "Last Christmas",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "David Guetta & Bebe Rexha",
+   "title": "I’m Good (Blue)",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Ayliva feat. Mero",
+   "title": "Sie weiß",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Miley Cyrus",
+   "title": "Flowers",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Udo Lindenberg & Apache 207",
+   "title": "Komet",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "RAF Camora feat. Luciano",
+   "title": "All Night",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Twenty4tim",
+   "title": "Icecream",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Twenty4tim feat. Kitty Kat",
+   "title": "Hot or Not",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Ski Aggu feat. Joost & Otto Waalkes",
+   "title": "Friesenjung",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Kontra K feat. Lana Del Rey",
+   "title": "Summertime",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Luca-Dante Spadafora, Niklas Dee & Octavian",
+   "title": "Mädchen auf dem Pferd",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Sira feat. Bausa & Badchieff",
+   "title": "9 bis 9",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Ayliva",
+   "title": "Hässlich",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Cassö feat. D-Block Europe & Raye",
+   "title": "Prada",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Íñigo Quintero",
+   "title": "Si no estás",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "RAF Camora feat. Ski Aggu",
+   "title": "Liebe Grüße",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Now and Then",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Kontra K feat. Santos",
+   "title": "Die Sonne",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Helene Fischer",
+   "title": "Atemlos durch die Nacht",
+   "mbid": null,
+   "note": "2023"
+  },
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": "2023"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "id": "nr1-de-1972",
+ "name": "Nummer-eins-Hits Deutschland 1972",
+ "name_en": "Number-one hits Germany 1972",
+ "description": "Alle Singles, die 1972 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1972. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1972)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Pop Tops",
+   "title": "Mamy Blue",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Tony Christie",
+   "title": "(Is This the Way To) Amarillo?",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Daisy Door",
+   "title": "Du lebst in deiner Welt (Highlights of My Dreams)",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Middle of the Road",
+   "title": "Sacramento (A Wonderful Town)",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Tony Marshall",
+   "title": "Komm gib mir deine Hand",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Windows",
+   "title": "How Do You Do?",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Juliane Werding",
+   "title": "Am Tag, als Conny Kramer starb",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Daniel Boone",
+   "title": "Beautiful Sunday",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Christian Anders",
+   "title": "Es fährt ein Zug nach Nirgendwo",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Bata Illic",
+   "title": "Michaela",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "T. Rex",
+   "title": "Metal Guru",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mouth & MacNeal",
+   "title": "Hello-A",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Little Willy",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Hot Butter",
+   "title": "Popcorn",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "The Sweet",
+   "title": "Wig-Wam Bam",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Wums Gesang",
+   "title": "Ich wünsch’ mir ’ne kleine Miezekatze",
+   "mbid": null,
+   "note": "1972"
+  }
+ ]
+}

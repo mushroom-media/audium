@@ -36,6 +36,7 @@
   const GROUPS: { title: string; test: (a: AutoPlaylist) => boolean }[] = [
     { title: "Grundgenres", test: (a) => a.key.startsWith("family:") },
     { title: "Genres", test: (a) => a.key.startsWith("genre:") },
+    { title: msg("Charts & Klassiker"), test: (a) => a.generator === "chart" },
     { title: msg("Stimmung & Aktivität"), test: (a) => a.generator === "rule" },
     { title: msg("Mixe aus der Bibliothek"), test: (a) => a.generator === "cluster" },
     { title: "Klang-Mixe", test: (a) => a.key.startsWith("sound:") },

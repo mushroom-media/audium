@@ -1,0 +1,103 @@
+{
+ "id": "nr1-de-2009",
+ "name": "Nummer-eins-Hits Deutschland 2009",
+ "name_en": "Number-one hits Germany 2009",
+ "description": "Alle Singles, die 2009 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2009. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2009)",
+ "min_found": 11,
+ "entries": [
+  {
+   "artist": "Katy Perry",
+   "title": "Hot n Cold",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "James Morrison feat. Nelly Furtado",
+   "title": "Broken Strings",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Silbermond",
+   "title": "Irgendwas bleibt",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Poker Face",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Daniel Schuhmacher",
+   "title": "Anything but Love",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Emilíana Torrini",
+   "title": "Jungle Drum",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Marit Larsen",
+   "title": "If a Song Could Get Me You",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Pussy",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "David Guetta feat. Akon",
+   "title": "Sexy Bitch",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "Paparazzi",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Robbie Williams",
+   "title": "Bodies",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Ich + Ich",
+   "title": "Pflaster",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Meet Me Halfway",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Aura Dione",
+   "title": "I Will Love You Monday (365)",
+   "mbid": null,
+   "note": "2009"
+  },
+  {
+   "artist": "Keri Hilson",
+   "title": "I Like",
+   "mbid": null,
+   "note": "2009"
+  }
+ ]
+}

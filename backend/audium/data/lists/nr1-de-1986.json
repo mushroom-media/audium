@@ -1,0 +1,91 @@
+{
+ "id": "nr1-de-1986",
+ "name": "Nummer-eins-Hits Deutschland 1986",
+ "name_en": "Number-one hits Germany 1986",
+ "description": "Alle Singles, die 1986 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1986. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1986)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Elton John",
+   "title": "Nikita",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Falco",
+   "title": "Jeanny, Part 1",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "Brother Louie",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Bruce & Bongo",
+   "title": "Geil",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Chris Norman",
+   "title": "Midnight Lady",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Modern Talking",
+   "title": "Atlantis Is Calling (S.O.S. for Love)",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Level 42",
+   "title": "Lessons in Love",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "MC Miker G & Deejay Sven",
+   "title": "Holiday Rap",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Frankie Goes to Hollywood",
+   "title": "Rage Hard",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Europe",
+   "title": "The Final Countdown",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Falco",
+   "title": "Coming Home (Jeanny Part 2, ein Jahr danach)",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "Status Quo",
+   "title": "In the Army Now",
+   "mbid": null,
+   "note": "1986"
+  },
+  {
+   "artist": "The Bangles",
+   "title": "Walk Like an Egyptian",
+   "mbid": null,
+   "note": "1986"
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "id": "nr1-de-2003",
+ "name": "Nummer-eins-Hits Deutschland 2003",
+ "name_en": "Number-one hits Germany 2003",
+ "description": "Alle Singles, die 2003 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2003. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2003)",
+ "min_found": 17,
+ "entries": [
+  {
+   "artist": "Die Gerd Show",
+   "title": "Der Steuersong (Las Kanzlern)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Deutschland sucht den Superstar",
+   "title": "We Have a Dream",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "t.A.T.u.",
+   "title": "All the Things She Said",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Alexander",
+   "title": "Take Me Tonight",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Daniel K.",
+   "title": "You Drive Me Crazy",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "No Angels",
+   "title": "No Angel (It’s All in Your Mind) / Venus",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "50 Cent",
+   "title": "In da Club",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Yvonne Catterfeld",
+   "title": "Für dich (GZSZ-Lovesong)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "RZA feat. Xavier Naidoo",
+   "title": "Ich kenne nichts (das so schön ist wie du)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Outlandish",
+   "title": "Aïcha",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "The Rasmus",
+   "title": "In the Shadows",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Pur",
+   "title": "Ich denk an dich",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "DJ Ötzi feat. Eric Dikeb",
+   "title": "Burger Dance",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Lumidee feat. Busta Rhymes & Fabolous",
+   "title": "Never Leave You (Uh Oooh, Uh Oooh)",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Martin Kesici",
+   "title": "Angel of Berlin",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Unrockbar",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Dido",
+   "title": "White Flag",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Where Is the Love?",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Alexander",
+   "title": "Free Like the Wind",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Overground",
+   "title": "Schick mir ’nen Engel",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Preluders",
+   "title": "Everyday Girl",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "Sarah Connor feat. Naturally 7",
+   "title": "Music Is the Key",
+   "mbid": null,
+   "note": "2003"
+  },
+  {
+   "artist": "The Black Eyed Peas",
+   "title": "Shut Up",
+   "mbid": null,
+   "note": "2003"
+  }
+ ]
+}

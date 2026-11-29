@@ -1,0 +1,852 @@
+{
+ "id": "nr1-fr-1970s",
+ "name": "Nummer-eins-Hits Frankreich: 70er",
+ "name_en": "Number-one hits France: 1970s",
+ "description": "Alle Singles, die in den 70ern in Frankreich auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in France in the 1970s. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1970_(France)",
+ "pages": [
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1970_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1971_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1972_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1973_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1974_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1975_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1976_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1977_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1978_(France)",
+  "https://en.wikipedia.org/wiki/List_of_number-one_singles_of_1979_(France)"
+ ],
+ "entries": [
+  {
+   "artist": "Marcel Zanini",
+   "title": "Tu veux ou tu veux pas",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Michel Delpech",
+   "title": "Wight Is Wight",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Michel Polnareff",
+   "title": "Dans la maison vide",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Aphrodite's Child",
+   "title": "It's Five O'Clock",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Ceux que l'amour a blessés",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Ekseption",
+   "title": "The 5th",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "Let It Be",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "Mourir de plaisir",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "Man with a Harmonica",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Jésus-Christ",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Michel Polnareff",
+   "title": "Un train, ce soir",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Paul McCartney",
+   "title": "Maybe I'm Amazed",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Simon & Garfunkel",
+   "title": "Bridge over Troubled Water",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Rare Bird",
+   "title": "Sympathy",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Mungo Jerry",
+   "title": "In the Summertime",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Mardi Gras",
+   "title": "Girl, I've Got News for You",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Marc Hamilton",
+   "title": "Comme j'ai toujours envie d'aimer",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Michel Polnareff",
+   "title": "Gloria",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Creedence Clearwater Revival",
+   "title": "Run Through the Jungle",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Deux amis pour un amour",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Cat Stevens",
+   "title": "Lady D'Arbanville",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "The Moody Blues",
+   "title": "Melancholy Man",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Essayez",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "George Harrison",
+   "title": "My Sweet Lord",
+   "mbid": null,
+   "note": "1970"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "J'habite en France",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Les Poppys",
+   "title": "Non, non rien n'a changé",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Les Poppys",
+   "title": "Non je ne veux pas faire la guerre",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Tom Jones",
+   "title": "She's a Lady",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Sheila",
+   "title": "Les rois mages",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Michel Delpech",
+   "title": "Pour un flirt",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Joan Baez",
+   "title": "Here's to You",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Gilbert Montagné",
+   "title": "The Fool",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Esther Galil",
+   "title": "Le jour se lève",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Pop-Tops",
+   "title": "Mamy Blue",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Nicoletta",
+   "title": "Mamy Blue",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "Le rire du sergent",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Pop Concerto Orchestra",
+   "title": "Pop Concerto",
+   "mbid": null,
+   "note": "1971"
+  },
+  {
+   "artist": "Stone & Eric Charden",
+   "title": "L'avventura",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Ringo",
+   "title": "Elle, je ne veux qu'elle",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Gérard Lenorman",
+   "title": "De toi",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Middle of the Road",
+   "title": "Samson and Delilah",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "Il était une fois la révolution",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mike Brant",
+   "title": "Qui saura?",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "C. Jérôme",
+   "title": "Kiss Me",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Hot Butter",
+   "title": "Popcorn",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Michel Fugain et le Big Bazar",
+   "title": "Une belle histoire",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mike Brant",
+   "title": "C'est ma prière",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Claude François",
+   "title": "Le lundi au soleil",
+   "mbid": null,
+   "note": "1972"
+  },
+  {
+   "artist": "Mort Shuman",
+   "title": "Le lac majeur",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Osmonds",
+   "title": "Crazy Horses",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Sheila & Ringo",
+   "title": "Les gondoles à Venise",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Mike Brant",
+   "title": "Rien qu'une larme",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Frédéric François",
+   "title": "Un chant d'amour, un chant d'été",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Crazy Horse",
+   "title": "Et surtout ne m'oublie pas",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "La maladie d'amour",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Johnny Hallyday & Sylvie Vartan",
+   "title": "J'ai un problème",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Mike Brant",
+   "title": "Tout donné, tout repris",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Christian Vidal",
+   "title": "Angélique",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Frédéric François",
+   "title": "Viens te perdre dans mes bras",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "The Rolling Stones",
+   "title": "Angie",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "Les vieux mariés",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Noël interdit",
+   "mbid": null,
+   "note": "1973"
+  },
+  {
+   "artist": "Michel Delpech",
+   "title": "Les divorcés",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Tweety & Sylvester",
+   "title": "Titi à la neige",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Gérard Lenorman",
+   "title": "Quelque chose et moi",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Waterloo",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Patrick Green & Olivier Lejeune",
+   "title": "Pot pour rire Mr le Président",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Waldo de los Ríos",
+   "title": "Nabucco",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Claude François",
+   "title": "Le téléphone pleure",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Carl Douglas",
+   "title": "Kung Fu Fighting",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Sheila",
+   "title": "Ne fais pas tanguer le bateau",
+   "mbid": null,
+   "note": "1974"
+  },
+  {
+   "artist": "Bimbo Jet",
+   "title": "El Bimbo",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Dave",
+   "title": "Vanina",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Billy Swan",
+   "title": "I Can Help",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Nino Ferrer",
+   "title": "Le sud",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Alain Barrière & Noëlle Cordier",
+   "title": "Tu t'en vas",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Joe Dassin",
+   "title": "L'été indien",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "Un accident",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Martin Circus",
+   "title": "Marylène - Loin d’ici",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Saint Preux",
+   "title": "Your Hair",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "The Rubettes",
+   "title": "Foe-Dee-O-Dee",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Jean-Claude Borelly",
+   "title": "Dolannes Mélodie",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "Le France",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Daniel Guichard",
+   "title": "Je t'aime, tu vois...",
+   "mbid": null,
+   "note": "1975"
+  },
+  {
+   "artist": "Nicolas Peyrac",
+   "title": "Et mon père",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Nestor le Pingouin",
+   "title": "À la pêche aux moules",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Joe Dassin",
+   "title": "Ça va pas changer le monde",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Dalida",
+   "title": "J'attendrai",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Sylvie Vartan",
+   "title": "Qu'est-ce qui fait pleurer les blondes?",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Requiem pour un fou",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Brotherhood of Man",
+   "title": "Save Your Kisses for Me",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Les Supporters",
+   "title": "Allez les verts",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "Je vais t'aimer",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Derrière l'amour",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Sheila",
+   "title": "Patrick mon chéri",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Joe Dassin",
+   "title": "Il etait une fois nous deux",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Jeanette",
+   "title": "Porque te vas",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Johnny Hallyday",
+   "title": "Gabrielle",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "La vieille",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Sheila",
+   "title": "Les femmes",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Daddy Cool",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Frédéric François",
+   "title": "San Francisco",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "ABBA",
+   "title": "Money, Money, Money",
+   "mbid": null,
+   "note": "1976"
+  },
+  {
+   "artist": "Gérard Lenorman",
+   "title": "Voici les clés",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Joe Dassin",
+   "title": "À toi",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Sunny",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "La Bande à Basile",
+   "title": "Les chansons françaises",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Jennifer",
+   "title": "Do It for Me",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Marie Myriam",
+   "title": "L'oiseau et l'enfant",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Laurent Voulzy",
+   "title": "Rockollection",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Sheila and Black Devotion",
+   "title": "Love Me Baby",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Ma Baker",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Mireille Mathieu",
+   "title": "Mille colombes",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Santa Esmeralda",
+   "title": "Don't Let Me Be Misunderstood",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "La Java de Broadway",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Sheila and Black Devotion",
+   "title": "Singin' in the Rain Part 1",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Adriano Celentano",
+   "title": "Don't Play That Song",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Jairo",
+   "title": "Es la Nostalgia",
+   "mbid": null,
+   "note": "1977"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Belfast",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Umberto Tozzi",
+   "title": "Ti amo",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Plastic Bertrand",
+   "title": "Ça plane pour moi",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "How Deep Is Your Love",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Queen",
+   "title": "We Will Rock You",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Claude François",
+   "title": "Magnolias Forever",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bonnie Tyler",
+   "title": "It's a Heartache",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Rivers of Babylon",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Michel Sardou",
+   "title": "En chantant",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Stayin' Alive",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "John Travolta and Olivia Newton-John",
+   "title": "You're the One That I Want",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Julio Iglesias / Village People",
+   "title": "Le monde est fou, le monde est beau",
+   "mbid": null,
+   "note": "1978"
+  },
+  {
+   "artist": "Village People",
+   "title": "Y.M.C.A.",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Tragedy",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Patrick Hernandez",
+   "title": "Born to Be Alive",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Village People",
+   "title": "In the Navy",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Billy Joel",
+   "title": "Honesty",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Francis Cabrel",
+   "title": "Je l'aime à mourir",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "Christophe",
+   "title": "Aline",
+   "mbid": null,
+   "note": "1979"
+  },
+  {
+   "artist": "The Buggles",
+   "title": "Video Killed the Radio Star",
+   "mbid": null,
+   "note": "1979"
+  }
+ ]
+}

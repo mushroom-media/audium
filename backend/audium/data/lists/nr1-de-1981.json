@@ -1,0 +1,85 @@
+{
+ "id": "nr1-de-1981",
+ "name": "Nummer-eins-Hits Deutschland 1981",
+ "name_en": "Number-one hits Germany 1981",
+ "description": "Alle Singles, die 1981 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1981. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1981)",
+ "min_found": 9,
+ "entries": [
+  {
+   "artist": "ABBA",
+   "title": "Super Trouper",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Barbra Streisand",
+   "title": "Woman in Love",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Frank Duval & Orchestra",
+   "title": "Angel of Mine",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Visage",
+   "title": "Fade to Grey",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Joe Dolce Music Theatre",
+   "title": "Shaddap You Face",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Phil Collins",
+   "title": "In the Air Tonight",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Stars on 45",
+   "title": "Stars on 45",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Kim Carnes",
+   "title": "Bette Davis Eyes",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Electronica’s",
+   "title": "Dance Little Bird",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Fred Sonnenschein und seine Freunde",
+   "title": "Ja, wenn wir alle Englein wären",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Soft Cell",
+   "title": "Tainted Love",
+   "mbid": null,
+   "note": "1981"
+  },
+  {
+   "artist": "Gottlieb Wendehals",
+   "title": "Polonäse Blankenese",
+   "mbid": null,
+   "note": "1981"
+  }
+ ]
+}

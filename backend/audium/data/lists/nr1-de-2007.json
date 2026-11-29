@@ -1,0 +1,115 @@
+{
+ "id": "nr1-de-2007",
+ "name": "Nummer-eins-Hits Deutschland 2007",
+ "name_en": "Number-one hits Germany 2007",
+ "description": "Alle Singles, die 2007 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2007. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2007)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Nelly Furtado",
+   "title": "All Good Things (Come to an End)",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Tokio Hotel",
+   "title": "Übers Ende der Welt",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Herbert Grönemeyer",
+   "title": "Lied 1 – Stück vom Himmel",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Höhner",
+   "title": "Wenn nicht jetzt, wann dann?",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "DJ Ötzi & Nik P.",
+   "title": "Ein Stern",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Beyoncé & Shakira",
+   "title": "Beautiful Liar",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Mark Medlock",
+   "title": "Now or Never",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Rihanna feat. Jay-Z",
+   "title": "Umbrella",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Mark Medlock & Dieter Bohlen",
+   "title": "You Can Get It",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Monrose",
+   "title": "Hot Summer",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Azad feat. Adel Tawil",
+   "title": "Prison Break Anthem",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Culcha Candela",
+   "title": "Hamma!",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Rihanna",
+   "title": "Don’t Stop the Music",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Junge",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Plain White T’s",
+   "title": "Hey There Delilah",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Alex C. feat. Y-ass",
+   "title": "Du hast den schönsten Arsch der Welt",
+   "mbid": null,
+   "note": "2007"
+  },
+  {
+   "artist": "Timbaland presents OneRepublic",
+   "title": "Apologize",
+   "mbid": null,
+   "note": "2007"
+  }
+ ]
+}

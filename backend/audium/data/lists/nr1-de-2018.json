@@ -1,0 +1,163 @@
+{
+ "id": "nr1-de-2018",
+ "name": "Nummer-eins-Hits Deutschland 2018",
+ "name_en": "Number-one hits Germany 2018",
+ "description": "Alle Singles, die 2018 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 2018. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(2018)",
+ "min_found": 18,
+ "entries": [
+  {
+   "artist": "Ed Sheeran",
+   "title": "Perfect",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Bausa",
+   "title": "Was du Liebe nennst",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Liam Payne & Rita Ora",
+   "title": "For You",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Drake",
+   "title": "God’s Plan",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Olexesh feat. Edin",
+   "title": "Magisch",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Marshmello & Anne-Marie",
+   "title": "Friends",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "5 Songs in einer Nacht",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Calvin Harris & Dua Lipa",
+   "title": "One Kiss",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra feat. Ufo361",
+   "title": "Neymar",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Pietro Lombardi",
+   "title": "Phänomenal",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "One Night Stand",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Berlin lebt",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Namika feat. Black M",
+   "title": "Je ne parle pas français (Remix)",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Clean Bandit feat. Demi Lovato",
+   "title": "Solo",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Bushido feat. Samra & Capital Bra",
+   "title": "Für euch alle",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Dynoro & Gigi D’Agostino",
+   "title": "In My Mind",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra feat. Juju",
+   "title": "Melodien",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Bonez MC & RAF Camora feat. Gzuz",
+   "title": "Kokain",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Bonez MC & RAF Camora",
+   "title": "500 PS",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra feat. Luciano & Eno",
+   "title": "Roli Glitzer Glitzer",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "KitschKrieg feat. Trettmann, Gringo, Ufo361 & Gzuz",
+   "title": "Standard",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Samra",
+   "title": "Cataleya",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Ava Max",
+   "title": "Sweet but Psycho",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Mero",
+   "title": "Baller los",
+   "mbid": null,
+   "note": "2018"
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Benzema",
+   "mbid": null,
+   "note": "2018"
+  }
+ ]
+}

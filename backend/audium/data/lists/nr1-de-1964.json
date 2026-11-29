@@ -1,0 +1,97 @@
+{
+ "id": "nr1-de-1964",
+ "name": "Nummer-eins-Hits Deutschland 1964",
+ "name_en": "Number-one hits Germany 1964",
+ "description": "Alle Singles, die 1964 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1964. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1964)",
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Cliff Richard",
+   "title": "Rote Lippen soll man küssen (Lucky Lips)",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Bernd Spier / Johnny Tillotson",
+   "title": "Das kannst du mir nicht verbieten",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "The Beatles",
+   "title": "I Want to Hold Your Hand (Komm gib mir deine Hand)",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Ronny",
+   "title": "Oh, My Darling Caroline",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Siw Malmkvist",
+   "title": "Liebeskummer lohnt sich nicht",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Peter Lauch & die Regenpfeifer",
+   "title": "Das kommt vom Rudern, das kommt vom Segeln",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Johnny Rivers / Bernd Spier / Claudio, Rik und Roger",
+   "title": "Memphis, Tennessee",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Jürgen von Manger – Stegreifgeschichten // Stegreifgeschichten 2 1 Monat (15. Dezember 1963 – 14. Januar 1964) Freddy Quinn – Weihnachten auf hoher See 1 Monat (15. Januar – 14. Februar) The Beatles – With the Beatles 6 Monate (15. Februar – 14. August) West Side Story (Soundtrack) 1 Monat (15. August – 14. September) The Beatles – A Hard Day’s Night 3 Monate (15. September – 14. Dezember) Soundtrack",
+   "title": "My Fair Lady – Deutsche Originalaufnahme",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Freddy",
+   "title": "Gib mir dein Wort",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Drafi Deutscher",
+   "title": "Shake Hands",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Marika Kilius",
+   "title": "Wenn die Cowboys träumen",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "Sag “No” zu ihm",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Sœur Sourire",
+   "title": "Dominique",
+   "mbid": null,
+   "note": "1964"
+  },
+  {
+   "artist": "Trini Lopez",
+   "title": "A-me-ri-ca",
+   "mbid": null,
+   "note": "1964"
+  }
+ ]
+}

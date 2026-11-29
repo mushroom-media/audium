@@ -1,0 +1,109 @@
+{
+ "id": "nr1-de-1960",
+ "name": "Nummer-eins-Hits Deutschland 1960",
+ "name_en": "Number-one hits Germany 1960",
+ "description": "Alle Singles, die 1960 in Deutschland auf Platz 1 der Charts standen. Quelle: Wikipedia.",
+ "description_en": "Every single that reached number one in Germany in 1960. Source: Wikipedia.",
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "url": "https://de.wikipedia.org/wiki/Liste_der_Nummer-eins-Hits_in_Deutschland_(1960)",
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Rocco Granata / Will Brandes",
+   "title": "Marina",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Jan & Kjeld",
+   "title": "Banjo Boy",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Jan & Kjeld / Honey Twins",
+   "title": "Banjo Boy",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Heidi Brühl",
+   "title": "Wir wollen niemals auseinandergehn",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Édith Piaf / Dalida / Dutch Swing College Band",
+   "title": "Milord",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Ted Herold",
+   "title": "Moonlight",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Club Honolulu (Caterina Valente & Silvio Francesco) / Brian Hyland",
+   "title": "Itsy Bitsy Teenie Weenie Honolulu-Strand-Bikini",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Lale Andersen / Caterina Valente / Melina Mercouri",
+   "title": "Ein Schiff wird kommen",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Rocco Granata",
+   "title": "Marina",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Freddy Quinn",
+   "title": "Unter fremden Sternen (fährt ein weißes Schiff nach Hongkong)",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Lale Andersen",
+   "title": "Ein Schiff wird kommen (Hafen von Piräus)",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Lolita",
+   "title": "Seemann (deine Heimat ist das Meer)",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "It’s Now or Never",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Freddy Quinn",
+   "title": "Melodie der Nacht",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "René Carol",
+   "title": "Kein Land kann schöner sein",
+   "mbid": null,
+   "note": "1960"
+  },
+  {
+   "artist": "Vico Torriani",
+   "title": "Kalkutta liegt am Ganges",
+   "mbid": null,
+   "note": "1960"
+  }
+ ]
+}
