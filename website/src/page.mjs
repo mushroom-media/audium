@@ -210,6 +210,18 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
   </div>
 </section>
 
+<section class="wrap section" id="speed">
+  <div class="head wide">
+    <span class="kicker">${t.speed.kicker}</span>
+    <h2>${t.speed.title}</h2>
+    <p class="muted">${t.speed.lead}</p>
+  </div>
+  <div class="stats">
+    ${t.speed.items.map((s) => `<div><b>${s.v}</b><span>${s.l}</span></div>`).join("")}
+  </div>
+  <p class="note">${t.speed.note}</p>
+</section>
+
 <section class="wrap section split">
   <div class="head">
     <span class="kicker">${t.tracks.kicker}</span>

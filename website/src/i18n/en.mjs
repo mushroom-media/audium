@@ -54,6 +54,17 @@ export default {
       },
     ],
   },
+  speed: {
+    kicker: "MEASURED, NOT PROMISED",
+    title: "200,000 tracks, and pages still open in a blink.",
+    lead: "A big artist page or a long playlist loads about as fast as one with a single track. Every release is checked for it: a gate in the build fails if a page goes over its time limit or loads more than before.",
+    items: [
+      { v: "0.3 s", l: "artist with 400 albums and 300 guest appearances" },
+      { v: "0.2 s", l: "playlist with 20,000 tracks" },
+      { v: "0.1 s", l: "jump anywhere in 200,000 tracks" },
+    ],
+    note: "Time in the browser until the content is on screen, with a library of 200,000 tracks, on a 2017 laptop (Intel Core i7-8550U) with Docker Desktop. A Raspberry Pi or a small NAS takes longer.",
+  },
   tracks: {
     kicker: "THE TRACKLIST",
     title: "Everything you'd expect. Nothing you didn't ask for.",
