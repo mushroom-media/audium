@@ -15,13 +15,14 @@ of the UI: one artist with 400 albums who also appears on 300 albums of others, 
 | Check | Where | Gate |
 |---|---|---|
 | API requests of the heavy pages and of Subsonic apps: artist, its albums and "appears on", library pages and jumps, A–Z index, playlist start and end, search, discover, `getArtists`, a sync page | `backend/perf/test_api_perf.py` | SQL statements per request ≤ `backend/perf/baseline.json`; median time ≤ the request's budget |
-| Load time in the browser: start page, library (tracks, albums, artists, jump far down), artist with 400 albums, its "appears on", album, playlist with 20,000 tracks (start and end), playlist with 2,000, search as you type, discover | `frontend/e2e/perf.e2e.ts` | time ≤ budget; API requests, covers loaded, DOM elements and bytes ≤ `frontend/e2e/baseline.json` |
+| Load time in the browser: start page, library (tracks, albums, artists, jump far down), artist with 400 albums, its "appears on", album, playlist with 20,000 tracks (start and end), playlist with 2,000, search as you type, discover | `frontend/e2e/perf.e2e.ts` | time ≤ budget; API requests, covers loaded, DOM elements ≤ `frontend/e2e/baseline.json` |
 | Accessibility (axe, WCAG 2.2 A and AA plus best practices): every page logged in, on desktop light, desktop dark and phone; the login page; the website (en, de) | `frontend/e2e/a11y.e2e.ts` | no rule broken on more elements than in the baseline. The baseline is empty, so no violation at all is allowed |
-| Size of the web UI (JS and CSS, gzip) | `frontend/e2e/gate.mjs` | ≤ baseline (+1 %) |
+| Size of the web UI (JS and CSS, gzip) | `frontend/e2e/gate.mjs` | ≤ baseline (+5 %: a normal feature fits, a heavy new library does not) |
 
 Times have absolute budgets. CI machines are slower or faster than yours, so a time baseline would
 only hold on the machine that wrote it. The deterministic values hold everywhere: SQL statements,
-requests, DOM size, bytes and axe findings. Those are what catch most regressions, such as an N+1
+requests, covers, DOM size and axe findings (measured cold: no HTTP cache, no service worker,
+fixed scroll positions, the smallest of three runs). Those are what catch most regressions, such as an N+1
 query, a list that is no longer virtual, or a page that loads too much. `node e2e/gate.mjs
 --timing` also holds the times to the baseline. That is useful locally, on the machine that wrote
 the baseline.

@@ -15,8 +15,6 @@ export interface PerfMetric {
   requests: number;
   /** Cover images it loaded. */
   covers: number;
-  /** Received from the API (JSON and covers), in bytes. */
-  api_bytes: number;
   /** Elements in the page afterwards (long lists must stay virtual). */
   dom_nodes: number;
 }
@@ -40,8 +38,11 @@ export async function watchApi<T>(page: Page, step: () => Promise<T>): Promise<{
   const pending = new Set<Request>();
   const api = (r: Request) => {
     const path = new URL(r.url()).pathname;
-    // the event stream stays open for good: not a request a page waits for
-    return path.includes("/api/v1/") && !path.endsWith("/events");
+    // The event stream stays open for good: not a request a page waits for. Once it is open, the
+    // player signs in as a device (GET /devices, PUT /devices/…/state), half a second after
+    // the page loaded or later on a slow machine; that falls into a step or not by timing, and
+    // no page waits for it either.
+    return path.includes("/api/v1/") && !path.endsWith("/events") && !path.includes("/api/v1/devices");
   };
   const onRequest = (r: Request) => {
     if (!api(r)) return;

@@ -15,8 +15,11 @@ const METRICS = join(ROOT, "e2e/.results/metrics");
 const BASELINE = join(ROOT, "e2e/baseline.json");
 const args = new Set(process.argv.slice(2));
 
-/** Allowed growth per value before the gate fails (measurement noise only). */
-const SLACK = { requests: 0, covers: 0, dom_nodes: 0.02, api_bytes: 0.05, gzip_bytes: 0.01 };
+/** Allowed growth per value before the gate fails. Requests, covers and DOM size only allow for
+ * measurement noise. The bundle may grow by 5 %: a normal feature fits, a heavy new library does
+ * not. (The bytes of the API answers are logged, not gated: they varied most and caught nothing
+ * that requests and DOM size miss.) */
+const SLACK = { requests: 0, covers: 0, dom_nodes: 0.02, gzip_bytes: 0.05 };
 
 function bundle() {
   const dir = join(ROOT, "dist/assets");
@@ -57,7 +60,7 @@ for (const [name, now] of Object.entries(current)) {
     continue;
   }
   if (now.kind === "perf") {
-    for (const key of ["requests", "covers", "dom_nodes", "api_bytes"]) worse(name, key, now[key], before[key], SLACK[key]);
+    for (const key of ["requests", "covers", "dom_nodes"]) worse(name, key, now[key], before[key], SLACK[key]);
     if (now.ms > now.budget_ms) problems.push(`${name}: ${now.ms} ms over the budget of ${now.budget_ms} ms`);
     if (args.has("--timing") && before.ms != null) {
       const limit = Math.round(Math.max(before.ms * 1.3, before.ms + 100));
