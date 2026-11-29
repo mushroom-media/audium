@@ -144,3 +144,43 @@ def test_device_messages_are_formatted_without_id():
 
     text = events_module._format(DeviceMessage(1, "device-gone", {"id": DESK}))
     assert text == f"event: device-gone\ndata: {json.dumps({'id': DESK})}\n\n"
+
+
+def test_known_devices_show_offline_and_can_be_removed(app, db, people):
+    from audium.db.schema import devices as devices_table
+    from audium.services import devices as device_service
+
+    alice, bob = people["alice"][1], people["bob"][1]
+    uid = people["alice"][0].id
+    reg = app.state.devices
+    assert alice.get("/api/v1/devices/known").json() == []
+
+    # Called outside the event loop, the registry writes right away.
+    reg.connect(uid, DESK, "Desktop", "desktop")
+    reg.connect(uid, PHONE, "Handy", "phone")
+    reg.rename(reg.get(uid, PHONE), "Mein Handy")
+    devices_module.GRACE_S, old = 0.0, devices_module.GRACE_S
+    try:
+        reg.disconnect(uid, PHONE)  # removed from memory at once: only the stored row is left
+    finally:
+        devices_module.GRACE_S = old
+    assert reg.get(uid, PHONE) is None
+
+    known = alice.get("/api/v1/devices/known").json()
+    assert [(d["id"], d["online"]) for d in known] == [(DESK, True), (PHONE, False)]
+    assert known[1]["name"] == "Mein Handy" and known[1]["kind"] == "phone" and known[1]["last_seen"] > 0
+    assert bob.get("/api/v1/devices/known").json() == []  # only your own
+
+    # An online device cannot be removed (it would come back at once); an offline one can.
+    assert alice.delete(f"/api/v1/devices/{DESK}").status_code == 409
+    assert bob.delete(f"/api/v1/devices/{PHONE}").status_code == 404
+    assert alice.delete(f"/api/v1/devices/{PHONE}").status_code == 204
+    assert [d["id"] for d in alice.get("/api/v1/devices/known").json()] == [DESK]
+
+    # Not seen for 90 days: forgotten.
+    with db.write() as conn:
+        conn.execute(devices_table.update().values(last_seen=1))
+    reg.disconnect(uid, DESK)  # still in memory (grace period), but offline
+    with db.write() as conn:
+        conn.execute(devices_table.update().values(last_seen=1))
+        assert device_service.known(conn, uid, device_service.KEEP_MS + 10) == []

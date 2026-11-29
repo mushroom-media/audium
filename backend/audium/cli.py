@@ -151,6 +151,10 @@ def cmd_healthcheck(_args) -> int:
 
 def cmd_admin(args) -> int:
     settings = _setup("cli")
+    if settings.demo:
+        # The demo has no admin, and its one account is reset at every start (docs/demo.md).
+        print("audium runs in demo mode (AUDIUM_DEMO=true): accounts cannot be changed", file=sys.stderr)
+        return 1
     from audium.db.engine import Database
     from audium.services import users as user_service
 

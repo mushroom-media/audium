@@ -15,7 +15,8 @@ from audium.api.subsonic.envelope import SubsonicError
 from audium.config import Settings
 from audium.db.engine import Database
 from audium.errors import AudiumError
-from audium.services import view_prefs
+from audium.i18n import server_language, tr
+from audium.services import demo, view_prefs
 from audium.services.server_settings import server_setting
 from audium.services.users import User
 
@@ -115,7 +116,7 @@ def make_router() -> APIRouter:
             return envelope.failed(SubsonicError(envelope.GENERIC, f"not supported: {name}"), fmt)
         handler, needs_auth = entry
         try:
-            result = await run_in_threadpool(_run, handler, needs_auth, call)
+            result = await run_in_threadpool(_run, handler, needs_auth, call, name.removesuffix(".view"))
         except SubsonicError as exc:
             return envelope.failed(exc, fmt)
         except AudiumError as exc:
@@ -125,12 +126,21 @@ def make_router() -> APIRouter:
     return router
 
 
-def _run(handler, needs_auth: bool, call: Call):
+def _run(handler, needs_auth: bool, call: Call, name: str):
     with call.db.read() as conn:
         if server_setting(conn, "subsonic_api") != "on":
             raise SubsonicError(envelope.GENERIC, "the Subsonic API is turned off on this server")
     if needs_auth:
         call.user = authenticate(call)
+    if call.settings.demo:
+        decision = demo.subsonic_decision(name)
+        if decision is None or (call.user is not None and call.user.is_admin):
+            with call.db.read() as conn:
+                message = tr(server_language(conn), demo.MESSAGE_DE)
+            raise SubsonicError(envelope.NOT_AUTHORIZED, message)
+        if decision is False:
+            return {}  # a report of the app (play, queue): accepted, not stored
+    if needs_auth:
         with call.db.read() as conn:
             view_prefs.apply(conn, call.user.id)  # same context as the handler: it runs right here
     return handler(call)

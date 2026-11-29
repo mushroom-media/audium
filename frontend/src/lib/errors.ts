@@ -54,6 +54,7 @@ const RULES: Rule[] = [
   [/^this server is not set up yet$/, () => t("Dieser Server ist noch nicht eingerichtet. Öffne ihn zuerst im Browser.")],
   [/^invite is invalid or expired$/, () => t("Diese Einladung ist ungültig oder abgelaufen.")],
   [/^admin only$/, () => t("Nur für Admins.")],
+  [/^not possible in the demo$/, () => t("In der Demo ist das nicht möglich.")],
   [/^(album|artist|track|auto-playlist|job|library folder|folder|item) not found$/, () => t("Nicht gefunden.")],
   [/^file not available$/, () => t("Die Datei ist gerade nicht erreichbar.")],
 ];

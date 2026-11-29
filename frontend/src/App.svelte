@@ -17,7 +17,7 @@
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { disconnectEvents, loadMine, mine, newPlaylistFlow } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
-  import { session, startSession } from "./lib/session.svelte";
+  import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
   import { avatarInitial, avatarStyle } from "./lib/avatar";
   import { headerTitle } from "./lib/headerTitle.svelte";
@@ -308,7 +308,7 @@
       <div class="side-head">
         <span>{t("Playlists")}</span>
         <span class="side-btns">
-          <button class="icon-btn" title={t("Neue Playlist")} aria-label={t("Neue Playlist")} onclick={newPlaylist}><Icon name="plus" size={18} /></button>
+          {#if !isDemo()}<button class="icon-btn" title={t("Neue Playlist")} aria-label={t("Neue Playlist")} onclick={newPlaylist}><Icon name="plus" size={18} /></button>{/if}
         </span>
       </div>
       <div class="side-lists">
@@ -376,6 +376,7 @@
         <!-- Desktop app: a new version is downloaded and will be installed on closing (Windows)
              or is installed for the next start (macOS, Linux). Settings > Apps has the details
              and "restart now". -->
+        {#if isDemo()}<span class="demo-pill" title={t("Demo: Hören und stöbern geht, ändern lässt sich nichts.")}>{t("Demo")}</span>{/if}
         {#if appUpdate.version}<a class="update-pill" href={href("/settings/apps")} title={appUpdate.mode === "next-start" ? t("Version {version} ist ab dem nächsten Start da", { version: appUpdate.version }) : t("Version {version} wird beim Schließen installiert", { version: appUpdate.version })}>{t("Update bereit")}</a>{/if}
         {#if router.route.name === "profile"}<a class="icon-btn" href={href("/settings")} aria-label={t("Einstellungen")} title={t("Einstellungen")}><Icon name="settings" /></a>{/if}
         <a class="me" class:active={active("profile")} href={href("/profile")} aria-label={t("Profil")} title={session.user.display_name} style={avatarStyle(session.user.avatar_color)}>{initial}</a>
@@ -655,6 +656,18 @@
     align-items: center;
     gap: 8px;
     margin-left: auto;
+  }
+  .demo-pill {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    cursor: default;
   }
   .update-pill {
     flex: none;

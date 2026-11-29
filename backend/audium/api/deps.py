@@ -12,7 +12,7 @@ from audium.db.engine import Database
 from audium.errors import Forbidden, Unauthorized
 from audium.logging import get_logger
 from audium.services import auth as auth_service
-from audium.services import view_prefs
+from audium.services import demo, view_prefs
 from audium.services.server_settings import server_setting
 from audium.services.users import User
 from audium.util import now_ms
@@ -62,6 +62,7 @@ def _principal(request: Request, urgent: bool = False) -> Principal:
         if not apps_on:
             raise Forbidden("app access is turned off on this server")
         user, row = res
+        demo.refuse_admin(settings, user.is_admin)
         if row.last_used_at is None or row.last_used_at + _TOKEN_TOUCH_MS < now_ms():
             _best_effort(db, lambda conn: auth_service.touch_api_token(conn, row.token_id))
         return Principal(user, None, "token", row.token_id)
@@ -74,6 +75,7 @@ def _principal(request: Request, urgent: bool = False) -> Principal:
     if res is None:
         raise Unauthorized("session expired")
     user, row = res
+    demo.refuse_admin(settings, user.is_admin)
     if auth_service.session_needs_touch(row):
         _best_effort(db, lambda conn: auth_service.touch_session(conn, settings, row.session_id))
     return Principal(user, row.session_id, "session")
@@ -136,6 +138,7 @@ def _media_user(request: Request, mt: str | None, urgent: bool = False) -> User:
         user = auth_service.resolve_api_token_id(conn, *found)
     if user is None:
         raise Unauthorized("media token revoked")
+    demo.refuse_admin(get_settings(request), user.is_admin)
     return user
 
 

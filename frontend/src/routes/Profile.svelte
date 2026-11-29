@@ -11,7 +11,7 @@
   import { player } from "../lib/player.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { session } from "../lib/session.svelte";
+  import { isDemo, session } from "../lib/session.svelte";
   import { avatarInitial, avatarStyle } from "../lib/avatar";
   import { locale, msg, t } from "../lib/i18n.svelte";
 
@@ -190,7 +190,7 @@
 
   <div class="section-head">
     <h2>{t("Deine Playlists")}</h2>
-    <button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>
+    {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
   </div>
   {#if own.length}
     <div class="lists">

@@ -36,6 +36,8 @@ All settings are environment variables with the prefix `AUDIUM_`. Defaults fit t
 | Variable | Default | Meaning |
 |---|---|---|
 | `AUDIUM_ADMIN_USER` / `AUDIUM_ADMIN_PASSWORD` | *(unset)* | Create this admin on first start instead of in the browser. Scans then start without waiting for the first-run dialog. Ignored once any user exists. |
+| `AUDIUM_DEMO` | `false` | Read-only demo for the public ([demo.md](demo.md)): one shared account shown on the login page, every change refused, no admin. |
+| `AUDIUM_DEMO_USER` / `AUDIUM_DEMO_PASSWORD` | `demo` / `demo` | The shared demo account; created or repaired at every start in demo mode. The password also works as the account's app password for Subsonic apps. |
 | `AUDIUM_SESSION_TTL_DAYS` | `30` | Sessions expire after this many days without use. |
 | `AUDIUM_LOGIN_MAX_ATTEMPTS` | `10` | Failed logins per username within the window before it is blocked (per IP: 3×). |
 | `AUDIUM_LOGIN_WINDOW_MINUTES` | `15` | Rate-limit window. Subsonic apps (`/rest`) have their own counters with the same limits. |

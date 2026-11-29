@@ -50,6 +50,8 @@ async def events(
     name: str | None = Query(None, max_length=60, description='The player\'s name, e.g. "Firefox auf Windows"'),
     kind: str | None = Query(None, max_length=10, description="desktop, phone, tablet or other"),
 ):
+    if request.app.state.settings.demo:
+        device = None  # no remote control: all visitors share the demo account (services/demo.py)
     bus = request.app.state.bus
     devices: DeviceRegistry = request.app.state.devices
     sub = bus.subscribe(user.id, device)  # before the catch-up query, so nothing falls in between

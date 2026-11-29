@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     # Encrypts the Subsonic app passwords. Unset: a random key in <data>/secret.key.
     secret_key: str | None = None
 
+    # Demo mode (docs/demo.md): one shared read-only account, shown on the login page. Nothing
+    # can be changed through the API, and no admin can log in.
+    demo: bool = False
+    demo_user: str = "demo"
+    demo_password: str = "demo"
+
     # Library / scanner
     library_roots: str | None = None
     scan_on_start: bool = True

@@ -84,6 +84,21 @@ def create(conn: Connection, box: SecretBox, user_id: int, name: str) -> tuple[d
     return _out(row), password
 
 
+def replace_all(conn: Connection, box: SecretBox, user_id: int, name: str, password: str) -> None:
+    """The user's only app password becomes `password` (demo mode: the shared account, whose
+    password everyone knows, logs in from Subsonic apps with it too)."""
+    conn.execute(delete(app_passwords).where(app_passwords.c.user_id == user_id))
+    conn.execute(
+        insert(app_passwords).values(
+            user_id=user_id,
+            name=name,
+            secret_enc=box.seal(password, _context(user_id)),
+            prefix=password[:_PREFIX_LEN],
+            created_at=now_ms(),
+        )
+    )
+
+
 def revoke(conn: Connection, user_id: int, pw_id: int) -> None:
     res = conn.execute(delete(app_passwords).where(app_passwords.c.id == pw_id, app_passwords.c.user_id == user_id))
     if res.rowcount == 0:

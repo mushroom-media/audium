@@ -8,7 +8,7 @@
   import { mine, newPlaylistFlow } from "../lib/mine.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { session } from "../lib/session.svelte";
+  import { isDemo, session } from "../lib/session.svelte";
   import { t } from "../lib/i18n.svelte";
 
   let recent = $state<Album[] | null>(recallEntry("home:recent") ?? null);
@@ -71,7 +71,7 @@
   <div class="section-head">
     <h2>{t("Playlists")}</h2>
     <span class="head-actions">
-      <button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>
+      {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
     </span>
   </div>
   <div class="lists">

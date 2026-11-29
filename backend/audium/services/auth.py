@@ -11,6 +11,7 @@ from audium.db.schema import api_tokens, sessions, users
 from audium.db.state import delete_state, get_state, set_state
 from audium.errors import BadRequest, Conflict, Forbidden, NotFound, RateLimited
 from audium.logging import get_logger
+from audium.services import demo
 from audium.services.users import (
     User,
     count_users,
@@ -47,6 +48,7 @@ def login(conn: Connection, settings: Settings, username: str, password: str, ip
     row = check_credentials(conn, settings, username, password, ip)
     if row is None:
         return None
+    demo.refuse_admin(settings, row.role == "admin")
     session = create_session(conn, settings, row.id, ip, ua)
     return user_from_row(row), session
 
@@ -56,6 +58,7 @@ def app_login(conn: Connection, settings: Settings, username: str, password: str
     row = check_credentials(conn, settings, username, password, ip)
     if row is None:
         return None
+    demo.refuse_admin(settings, row.role == "admin")
     name = f"App: {(device or '').strip()[:50] or 'audium'}"
     token_id, token = create_api_token(conn, row.id, name)
     return user_from_row(row), token_id, token
@@ -267,6 +270,9 @@ def bootstrap(conn: Connection, settings: Settings) -> bool:
     (from before the dialog) never sees it, one that restarts in the middle of it continues.
     """
     delete_state(conn, _OLD_SETUP_TOKEN_KEY)
+    if settings.demo:  # the demo account exists (services/demo.py); no admin, no dialog
+        set_state(conn, SETUP_STATE_KEY, "done")
+        return False
     has_users = count_users(conn) > 0
     if get_state(conn, SETUP_STATE_KEY) is None:
         set_state(conn, SETUP_STATE_KEY, "done" if has_users else "pending")
@@ -291,7 +297,7 @@ def setup_holds_scan(conn: Connection, settings: Settings) -> bool:
     """Scans wait for the first-run dialog, where the admin picks the folders and decides about
     the analysis. Unless the instance is configured through the environment: it then has to work
     without anyone opening a browser. An unknown state (the API has not started yet) waits too."""
-    if settings.library_roots or (settings.admin_user and settings.admin_password):
+    if settings.demo or settings.library_roots or (settings.admin_user and settings.admin_password):
         return False
     return get_state(conn, SETUP_STATE_KEY) != "done"
 

@@ -65,6 +65,23 @@
     }
   }
 
+  // Demo mode: one click logs in with the shared account the server names.
+  async function tryDemo() {
+    if (!session.demoLogin) return;
+    username = session.demoLogin.username;
+    password = session.demoLogin.password;
+    error = null;
+    busy = true;
+    try {
+      await login(username, password, server);
+      navigate("/", { replace: true });
+    } catch (err) {
+      error = message(err);
+    } finally {
+      busy = false;
+    }
+  }
+
   const minPassword = $derived(mode === "setup" ? 8 : mode === "invite" ? 3 : 1);
 </script>
 
@@ -88,6 +105,17 @@
     </div>
     {#if mode === "login"}
       <h1>{t("Anmelden")}</h1>
+      {#if session.demoLogin}
+        <div class="demo">
+          <p class="hint">
+            {t("Das ist eine Demo von audium mit frei lizenzierter Musik. Hören und stöbern geht, ändern lässt sich nichts.")}
+          </p>
+          <button type="button" class="btn primary wide" disabled={busy} onclick={tryDemo}>{t("Demo ausprobieren")}</button>
+          <p class="hint small">
+            {t("Oder melde dich an mit Benutzername {user} und Passwort {password}.", { user: session.demoLogin.username, password: session.demoLogin.password })}
+          </p>
+        </div>
+      {/if}
     {:else if mode === "setup"}
       <h1>{t("Willkommen bei audium")}</h1>
       <p class="hint">{t("Lege zuerst dein Admin-Konto an. Danach hilft dir audium, deine Musik einzubinden.")}</p>
@@ -162,6 +190,20 @@
     color: var(--danger);
     margin: 0;
     font-size: 0.9rem;
+  }
+  .demo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--surface-1);
+  }
+  .demo .wide {
+    margin-top: 0;
+  }
+  .hint.small {
+    font-size: 0.82rem;
   }
   .wide {
     width: 100%;

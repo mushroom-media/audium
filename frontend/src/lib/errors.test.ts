@@ -20,4 +20,9 @@ describe("uiMessage", () => {
   it("passes unknown messages through", () => {
     expect(uiMessage("something new")).toBe("something new");
   });
+  it("explains refusals of the demo mode", () => {
+    expect(uiMessage("not possible in the demo")).toBe("In der Demo ist das nicht möglich.");
+    i18n.lang = "en";
+    expect(uiMessage("not possible in the demo")).toBe("Not possible in the demo.");
+  });
 });

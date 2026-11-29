@@ -631,3 +631,19 @@ radio_skips = Table(
     Index(None, "user_id", "track_id"),
     Index(None, "skipped_at"),
 )
+
+# A user's players seen so far (Settings > Devices, api/devices.py): so a device that is off shows
+# as offline instead of vanishing. Only that it exists and when it was last there; what it plays
+# and who controls it stay in memory. `device_id`: chosen by the player (random, kept in the
+# browser or app). Gone after 90 days without a connection, or when the user removes it.
+devices = Table(
+    "devices",
+    metadata,
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("device_id", Text, nullable=False),
+    Column("name", Text, nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("first_seen", BigInteger, nullable=False),
+    Column("last_seen", BigInteger, nullable=False),
+    PrimaryKeyConstraint("user_id", "device_id"),
+)

@@ -17,6 +17,7 @@
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { promptText, toast, ui } from "../lib/ui.svelte";
   import { t } from "../lib/i18n.svelte";
+  import { isDemo } from "../lib/session.svelte";
 
   let { id }: { id: string } = $props();
   const pid = $derived(Number(id));
@@ -80,7 +81,7 @@
 
   const isSmart = $derived(meta?.kind === "smart");
   // Smart playlists fill themselves from their rule: no manual add/remove/reorder.
-  const canEdit = $derived((meta?.role === "owner" || meta?.role === "editor") && !isSmart);
+  const canEdit = $derived((meta?.role === "owner" || meta?.role === "editor") && !isSmart && !isDemo());
   let editingRule = $state(false);
   let editing = $state(false);
   let pickingCover = $state(false);
@@ -91,7 +92,7 @@
     reload();
     loadPlaylists();
   }
-  const isOwner = $derived(meta?.role === "owner");
+  const isOwner = $derived(meta?.role === "owner" && !isDemo());
 
   /** `index` null: no particular track first (with `shuffle`, a random one). */
   async function play(index: number | null = 0, shuffle = false) {
@@ -222,7 +223,7 @@
               {/if}
               <button class="icon-btn" title={t("Beschreibung")} aria-label={t("Beschreibung bearbeiten")} onclick={describe}><Icon name="list" size={18} /></button>
               <button class="icon-btn" title={t("Löschen")} aria-label={t("Playlist löschen")} onclick={remove}><Icon name="trash" size={18} /></button>
-            {:else if meta!.role !== "viewer" || meta!.visibility !== "users"}
+            {:else if !isDemo() && (meta!.role !== "viewer" || meta!.visibility !== "users")}
               <button class="btn ghost" onclick={leave}>{t("Aus meiner Liste entfernen")}</button>
             {/if}
           </div>
