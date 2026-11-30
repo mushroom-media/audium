@@ -332,6 +332,10 @@ def add_perf_user(settings, scenarios: bool = False) -> None:
     db.dispose()
 
 
+class ForeignLibraryError(RuntimeError):
+    """The data folder holds a library that gen-testlib did not make."""
+
+
 def generate_db(settings, n_tracks: int, seed: int = 42, heavy: bool = False, scenarios: bool = False) -> None:
     from sqlalchemy import select
 
@@ -349,6 +353,18 @@ def generate_db(settings, n_tracks: int, seed: int = 42, heavy: bool = False, sc
     scanner = Scanner(db, settings, store)
     synthetic = str(settings.music_dir / "__synthetic__")
     with db.write() as conn:
+        # Added to a real or older library, the synthetic one is no longer what the quality
+        # gate's baselines were measured on: playlists sampled from more tracks load other
+        # covers, and the extra tracks change the Discover page. A volume reused under the same
+        # name made the gate fail on unchanged code that way.
+        others = [r[0] for r in conn.execute(select(library_roots.c.path).where(library_roots.c.path != synthetic))]
+        if others:
+            db.dispose()
+            raise ForeignLibraryError(
+                f"this data folder already holds another library ({', '.join(others)}). "
+                "Generate the test library into a new, empty data folder, e.g. "
+                "`docker volume rm audium-perfdata && docker volume create audium-perfdata`."
+            )
         root_id = conn.execute(select(library_roots.c.id).where(library_roots.c.path == synthetic)).scalar()
         if root_id is None:
             root_id = conn.execute(

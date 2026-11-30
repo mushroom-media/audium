@@ -177,12 +177,16 @@ def cmd_admin(args) -> int:
 
 def cmd_gen_testlib(args) -> int:
     settings = _setup("cli")
-    from audium.devtools.gen_testlib import generate_db, generate_files
+    from audium.devtools.gen_testlib import ForeignLibraryError, generate_db, generate_files
 
     if args.mode == "files":
         generate_files(args.out, args.tracks, seed=args.seed)
-    else:
+        return 0
+    try:
         generate_db(settings, args.tracks, seed=args.seed, heavy=args.heavy, scenarios=args.scenarios)
+    except ForeignLibraryError as e:
+        print(f"gen-testlib: {e}", file=sys.stderr)
+        return 1
     return 0
 
 
