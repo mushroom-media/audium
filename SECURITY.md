@@ -13,11 +13,11 @@ You get an answer within a week. Once a fix is released, the report is published
 
 ## Supported versions
 
-audium is young, and only the newest release gets fixes. Bug-fix releases keep the `major.minor` image tag (`ghcr.io/mushroom-media/audium:0.1`), so `docker compose pull` is enough to get them.
+audium is young, and only the newest release gets fixes. Bug-fix releases keep the `major.minor` image tag (`ghcr.io/mushroom-media/audium:0.2`), so `docker compose pull` is enough to get them.
 
 | Version | Supported |
 |---|---|
-| 0.1.x (latest) | yes |
+| 0.2.x (latest) | yes |
 | older | no |
 
 ## Scope

@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
+### Updating from 0.1
+- In `docker-compose.yml`, change the image tag from `0.1` to `0.2`, then `docker compose pull && docker compose up -d`. Nothing else needs changing.
+- Two database migrations run at the first start (devices, removed tracks of auto-playlists). audium copies the database to `data/backups/` first.
+
 ### Added
 - Discover > Charts & classics: playlists from published lists (number one hits by country and decade, ...), matched against your library. Entries you don't have stay in the list, greyed out at their place.
 - Auto-playlists: the admin can take a track out that doesn't fit (×). It stays out when the playlist is made again, and so do the few tracks that sound most like it; "Removed tracks" lets them back in.
@@ -102,6 +108,9 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mushroom-media/audium/compare/v0.1.3...v0.2.0
+[0.1.3]: https://github.com/mushroom-media/audium/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/mushroom-media/audium/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/mushroom-media/audium/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mushroom-media/audium/releases/tag/v0.1.0
