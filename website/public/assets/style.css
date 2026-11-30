@@ -58,7 +58,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .nav-row { display: flex; align-items: center; gap: 32px; padding-top: 14px; padding-bottom: 14px; }
 .logo { display: flex; align-items: center; gap: 10px; color: var(--accent); text-decoration: none; }
 .logo span { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--text); }
-.nav-links { display: flex; gap: 28px; flex: 1; font-size: 15px; }
+.nav-links { display: flex; gap: 28px; flex: 1; font-size: 15px; white-space: nowrap; }
 .nav-links a, .lang, .footer nav a { color: #c9c6bd; text-decoration: none; }
 .nav-links a:hover, .lang:hover, .footer nav a:hover { color: #fff; }
 .nav-actions { display: flex; align-items: center; gap: 12px; }
@@ -160,7 +160,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .dl-mobile { padding: 16px 20px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--text-2); }
 .downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
 .dl { position: relative; background: var(--surface); border: 1px solid #26272d; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px; color: var(--muted); transition: border-color .2s, box-shadow .2s, transform .2s; }
-.dl h3 { font-size: 24px; color: var(--text); }
+.dl h4 { font-size: 24px; color: var(--text); }
 .dl p { font-size: 15px; color: var(--text-2); flex: 1; }
 .dl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .dl-badge { display: none; align-items: center; gap: 8px; font: 12px var(--mono); color: var(--accent-contrast); background: var(--accent); padding: 5px 10px; border-radius: 999px; }
@@ -173,6 +173,25 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .dl.is-current .dl-badge { display: inline-flex; }
 .dl.is-current .btn-primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
 .dl.is-current .btn-primary:hover { background: #f0c88d; }
+
+/* How it works: server and clients side by side */
+.how { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; }
+.how-box { background: var(--surface); border: 1px solid #26272d; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 16px; height: 100%; }
+.how-box.server { border-color: var(--accent); box-shadow: 0 24px 80px rgba(233, 184, 114, 0.10); }
+.how-box h3 { font-size: 26px; }
+.how-box p { color: var(--text-2); }
+.how-box .checks { flex: 1; }
+.how-box .btn { align-self: flex-start; }
+.role { align-self: flex-start; font: 12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
+.server .role { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.how-arrow { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 12px var(--mono); color: var(--muted); margin: 0; }
+.how-arrow svg { color: var(--accent); }
+
+/* Clients: browser, desktop app, Subsonic apps */
+.client-part { display: flex; flex-direction: column; gap: 16px; }
+.client-part > h3 { font-size: 28px; }
+.needs-server { padding: 16px 20px; border: 1px solid var(--accent); border-radius: 14px; color: var(--text-2); }
+.needs-server b { color: var(--text); }
 
 .checks { display: flex; flex-direction: column; gap: 12px; color: var(--text-2); }
 .checks li::before { content: "✓"; color: var(--accent); margin-right: 10px; }
@@ -203,8 +222,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .footer b { font-family: var(--display); color: var(--text); }
 .footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
 
+/* Medium screens: make room for the menu */
+@media (max-width: 1120px) {
+  .nav-row { gap: 24px; }
+  .nav-links { gap: 20px; }
+  .nav-row .hide-sm { display: none; }
+}
+
 /* Small screens */
 @media (max-width: 860px) {
+  .how { grid-template-columns: 1fr; }
+  .how-arrow svg { transform: rotate(90deg); }
   .nav-links { display: none; }
   .nav-actions { margin-left: auto; }
   .hide-sm { display: none; }
