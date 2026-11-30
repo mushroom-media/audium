@@ -198,9 +198,12 @@ def change_password(
 
 
 @router.get("/auth/sessions", response_model=list[SessionOut])
-def my_sessions(principal: Principal = Depends(current_principal), db: Database = Depends(get_db)):
+def my_sessions(request: Request, principal: Principal = Depends(current_principal), db: Database = Depends(get_db)):
     with db.read() as conn:
         rows = auth_service.list_sessions(conn, principal.user.id)
+    if request.app.state.settings.demo:
+        # Every visitor shares the demo account: the others' IPs and browsers are not theirs to see.
+        rows = [r for r in rows if r.id == principal.session_id]
     return [SessionOut(**r._mapping, current=r.id == principal.session_id) for r in rows]
 
 

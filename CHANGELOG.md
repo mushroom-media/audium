@@ -14,6 +14,11 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - A right-click on a track opens the menu where the mouse is, not at the row's … button. Near the screen's edges it opens to the left or upwards.
 - The menu works with the keyboard: arrow keys, Home and End move through it, Escape and Tab close it, and the focus goes back to where it came from.
 
+### Security
+- Demo mode: visitors no longer see each other's sessions (IP address and browser) under Settings.
+- Demo mode: wrong passwords no longer lock the shared account for everyone; the limit per IP address stays.
+- Demo mode: the shared app password no longer records which app used it last, so visitors cannot leave text there for others.
+
 ## [0.2.0] - 2026-11-30
 
 ### Updating from 0.1

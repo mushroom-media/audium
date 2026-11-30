@@ -8,7 +8,16 @@ from sqlalchemy import func, select
 
 from audium import cli
 from audium.analysis.similarity import VectorIndex
-from audium.db.schema import app_passwords, favorites, play_history, playlists, sessions, tracks, users
+from audium.db.schema import (
+    app_passwords,
+    favorites,
+    login_attempts,
+    play_history,
+    playlists,
+    sessions,
+    tracks,
+    users,
+)
 from audium.main import create_app
 from audium.services import auth as auth_service
 from audium.services import demo
@@ -263,6 +272,41 @@ def test_no_remote_control_between_visitors(visitor):
     assert visitor.get("/api/v1/devices/known").json() == []
 
 
+def test_visitors_do_not_see_each_others_sessions(demo_app, visitor):
+    # All visitors share one account: the session list would show everyone's IP and browser.
+    with TestClient(demo_app, headers={"X-Requested-With": "test", "User-Agent": "other-visitor"}) as other:
+        login(other, "demo", DEMO_PW)
+        mine = visitor.get("/api/v1/auth/sessions").json()
+    assert len(mine) == 1 and mine[0]["current"] is True
+    assert all(s["user_agent"] != "other-visitor" for s in mine)
+
+
+# --- logins -------------------------------------------------------------------------------------
+
+
+def test_wrong_passwords_cannot_lock_everyone_out(anon, demo_settings):
+    # The password is public: a per-username lock would only let anyone shut the demo for all.
+    for _ in range(demo_settings.login_max_attempts + 1):
+        r = anon.post("/api/v1/auth/login", json={"username": "demo", "password": "wrong-pass"})
+        assert r.status_code == 401
+    login(anon, "demo", DEMO_PW)
+
+
+def test_failed_logins_store_no_counter_for_the_username(anon, app_user, db):
+    anon.post("/api/v1/auth/login", json={"username": "demo", "password": "wrong-pass"})
+    Sub(app_user.client, "demo", "wrong-pass").code("ping")
+    with db.read() as conn:
+        keys = set(conn.execute(select(login_attempts.c.key)).scalars())
+    assert keys and not any("user:" in k for k in keys)
+
+
+def test_one_address_is_still_limited(anon, demo_settings):
+    for _ in range(demo_settings.login_max_attempts * 3):
+        anon.post("/api/v1/auth/login", json={"username": "demo", "password": "wrong-pass"})
+    r = anon.post("/api/v1/auth/login", json={"username": "demo", "password": DEMO_PW})
+    assert r.status_code == 429
+
+
 def test_logout_works(visitor):
     assert visitor.post("/api/v1/auth/logout").status_code == 200
     assert visitor.get("/api/v1/auth/me").status_code == 401
@@ -298,6 +342,28 @@ SUBSONIC_WRITES = [
 def test_subsonic_logs_in_with_the_demo_password(app_user):
     ok(app_user.raw("ping"))
     Sub(app_user.client, "demo", DEMO_PW, method="plain").get("ping")
+
+
+def test_subsonic_wrong_passwords_cannot_lock_everyone_out(app_user, demo_settings):
+    wrong = Sub(app_user.client, "demo", "wrong-pass")
+    for _ in range(demo_settings.login_max_attempts + 1):
+        assert wrong.code("ping") == 40
+    ok(app_user.raw("ping"))
+
+
+def test_app_use_is_not_shown_to_other_visitors(app_user, visitor):
+    # The app name (Subsonic "c") is chosen freely: stored on the shared app password, it would
+    # be a message board that every visitor sees under "Connect apps".
+    ok(app_user.raw("ping"))
+    [entry] = visitor.get("/api/v1/auth/app-passwords").json()
+    assert entry["last_client"] is None and entry["last_used_at"] is None
+
+
+def test_subsonic_one_address_is_still_limited(app_user, demo_settings):
+    wrong = Sub(app_user.client, "demo", "wrong-pass")
+    for _ in range(demo_settings.login_max_attempts * 3):
+        wrong.code("ping")
+    assert app_user.code("ping") == 40
 
 
 @pytest.mark.parametrize(("name", "params"), SUBSONIC_WRITES)
