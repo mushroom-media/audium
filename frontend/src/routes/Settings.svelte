@@ -62,10 +62,20 @@
     { title: msg("Server"), pages: visible.filter((p) => p.admin) },
   ]);
   const page = $derived(visible.find((p) => p.id === section) ?? visible[0]);
+
+  // Switching sections keeps this component (and the list where it was), so the page area
+  // starts the new section at the top itself.
+  let body = $state<HTMLElement>();
+  let shownId = "";
+  $effect(() => {
+    const id = page.id;
+    if (shownId && shownId !== id && body) body.scrollTop = 0;
+    shownId = id;
+  });
 </script>
 
 <div class="page settings" class:has-section={!!section} use:keepScroll>
-  <nav class="index" aria-label={t("Einstellungen")}>
+  <nav class="index" aria-label={t("Einstellungen")} use:keepScroll={"settings-index"}>
     <div class="toolbar"><h1>{t("Einstellungen")}</h1></div>
     {#each groups as g (g.title)}
       {#if g.pages.length}
@@ -85,7 +95,7 @@
     {/each}
   </nav>
 
-  <div class="body">
+  <div class="body" bind:this={body} use:keepScroll={"settings-body"}>
     <div class="toolbar"><h1 use:pageTitle={t(page.title)}>{t(page.title)}</h1></div>
     <div class="content">
       {#key page.id}<page.component />{/key}
@@ -94,14 +104,21 @@
 </div>
 
 <style>
+  /* Wide screens: the list and the page scroll on their own, so a long page never moves the
+     list away and a long list never moves the page. */
   .settings {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
-    align-items: start;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .index,
+  .body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .index {
-    position: sticky;
-    top: 0;
     padding: 0 0 24px 24px;
   }
   .index .toolbar {
@@ -163,15 +180,20 @@
   }
 
   @media (max-width: 860px) {
+    /* Phones show either the list or the page, so the screen scrolls as one. */
     .settings {
       display: block;
+      overflow-y: auto;
+    }
+    .index,
+    .body {
+      overflow: visible;
     }
     .settings:not(.has-section) .body,
     .settings.has-section .index {
       display: none;
     }
     .index {
-      position: static;
       padding: 0 16px 24px;
     }
     .index .toolbar {
