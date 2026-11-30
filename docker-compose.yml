@@ -11,8 +11,8 @@
 # each top-level folder (here: /music/main and /music/nas) becomes its own library folder.
 services:
   audium:
-    # "0.1" follows bug-fix releases (0.1.1, 0.1.2, ...); a new minor version is a deliberate change here.
-    image: ghcr.io/mushroom-media/audium:0.1
+    # "0.2" follows bug-fix releases (0.2.1, 0.2.2, ...); a new minor version is a deliberate change here.
+    image: ghcr.io/mushroom-media/audium:0.2
     container_name: audium
     restart: unless-stopped
     ports:

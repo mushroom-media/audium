@@ -2,7 +2,7 @@
 
 Self-hosted music streaming for your own library: one Docker container, built for large collections (100,000+ tracks) on a home server or NAS. No cloud, no telemetry, works offline in your LAN.
 
-> **Status: 0.1, first release.** The features below work; expect rough edges.
+> **Status: 0.2, early release.** The features below work; expect rough edges.
 
 ## Quickstart
 
@@ -67,7 +67,7 @@ docker compose pull && docker compose up -d
 
 Replace `/docker/audium` with the folder that holds your `docker-compose.yml`. Nothing is built on your server: the image comes ready from GitHub.
 
-The image tag `0.1` in `docker-compose.yml` follows the bug-fix releases of 0.1. For a new version (0.2, ...), read the [changelog](CHANGELOG.md) and change the tag. Database migrations run automatically on start; audium copies the database to `data/backups/` first. To back up, copy the `data` folder (the cover cache in `data/covers` can be skipped, it is rebuilt by a scan). Your music is never written to, so it needs no audium-specific backup.
+The image tag `0.2` in `docker-compose.yml` follows the bug-fix releases of 0.2. For a new version (0.3, ...), read the [changelog](CHANGELOG.md) and change the tag. Database migrations run automatically on start; audium copies the database to `data/backups/` first. To back up, copy the `data` folder (the cover cache in `data/covers` can be skipped, it is rebuilt by a scan). Your music is never written to, so it needs no audium-specific backup.
 
 ## Hardware
 

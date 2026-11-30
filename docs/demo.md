@@ -26,7 +26,7 @@ sudo chown -R 1000:1000 seed
 docker run --rm -d --name audium-seed \
   -v "$PWD/seed:/data" -v "$PWD/music:/music/demo:ro" \
   -e AUDIUM_DEMO=true -e AUDIUM_LIBRARY_ROOTS=/music/demo \
-  ghcr.io/mushroom-media/audium:0.1
+  ghcr.io/mushroom-media/audium:0.2
 docker logs -f audium-seed      # wait until the scan and the audio analysis are done
 docker stop audium-seed
 ```
@@ -39,7 +39,7 @@ docker stop audium-seed
 # docker-compose.yml on the demo server
 services:
   audium:
-    image: ghcr.io/mushroom-media/audium:0.1
+    image: ghcr.io/mushroom-media/audium:0.2
     container_name: audium-demo
     restart: unless-stopped
     # Only the reverse proxy on this host reaches it; never publish the port to the internet.
