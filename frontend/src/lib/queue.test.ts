@@ -168,6 +168,15 @@ describe("queue", () => {
     expect(Q.current(q)!.id).toBe(4);
     expect(Q.trimHistory(q, 5)).toBe(q);
   });
+
+  it("findUpcoming finds a track again after the queue changed (menu still open)", () => {
+    const q = Q.create(tracks, 0); // 1 plays, 2 3 4 5 come
+    expect(Q.findUpcoming(q, 2, 3)).toBe(2); // unchanged: the same place
+    const moved = Q.playNext(q, [t(9)]); // 9 came in before it
+    expect(Q.findUpcoming(moved, 2, 3)).toBe(3);
+    expect(Q.findUpcoming(Q.jump(q, 3), 2, 3)).toBeNull(); // played or skipped meanwhile
+    expect(Q.findUpcoming(q, 2, 42)).toBeNull();
+  });
 });
 
 describe("chooseSource", () => {

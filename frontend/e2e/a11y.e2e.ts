@@ -4,35 +4,8 @@
 import { createServer, type Server } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { save } from "./metrics";
-
-const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
-
-async function scan(page: Page, name: string) {
-  // animations end before the scan, so colour contrast is measured on the final colours
-  await page.waitForTimeout(400);
-  const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  const violations: Record<string, number> = {};
-  const impact: Record<string, string> = {};
-  for (const v of result.violations) {
-    violations[v.id] = v.nodes.length;
-    impact[v.id] = v.impact ?? "minor";
-  }
-  save(`a11y-${name}`, { kind: "a11y", violations, impact });
-  const list = result.violations.map((v) => {
-    const first = v.nodes[0];
-    const why = (first?.failureSummary ?? "").split("\n").slice(1, 2).join("").trim();
-    return `  ${v.impact} ${v.id} (${v.nodes.length}): ${first?.target.join(" ")}\n      ${first?.html.slice(0, 160)}\n      ${why}`;
-  });
-  console.log(`${name}: ${result.violations.length ? "\n" + list.join("\n") : "no violations"}`);
-}
-
-async function ready(page: Page, path: string, locator: string) {
-  await page.goto(path);
-  await expect(page.locator(locator).first()).toBeVisible({ timeout: 30_000 });
-}
+import { ready, scan } from "./axe";
 
 async function apiJson<T>(page: Page, path: string): Promise<T> {
   const res = await page.request.get(`/api/v1${path}`, { headers: { "X-Requested-With": "audium" } });

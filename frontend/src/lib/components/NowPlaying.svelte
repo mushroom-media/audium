@@ -235,7 +235,7 @@
           <a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>
         </div>
         <Heart {track} size={22} />
-        <button class="icon-btn" aria-label={t("Mehr zu {title}", { title: track.title })} title={t("Mehr")} onclick={(e) => openTrackMenu(e, [track])}><Icon name="more" size={22} /></button>
+        <button class="icon-btn" aria-label={t("Mehr zu {title}", { title: track.title })} title={t("Mehr")} aria-haspopup="menu" aria-expanded="false" onclick={(e) => openTrackMenu(e, [track])}><Icon name="more" size={22} /></button>
       </div>
 
       <div class="transport">

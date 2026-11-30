@@ -3,13 +3,14 @@
   import type { Artist } from "../api";
   import { plural } from "../format";
   import { href } from "../router.svelte";
+  import { openMenu } from "../ui.svelte";
   import Cover from "./Cover.svelte";
 
   let { artist }: { artist: Artist | undefined } = $props();
 </script>
 
 {#if artist}
-  <a class="card" href={href(`/artists/${artist.id}`)} title={artist.name}>
+  <a class="card" href={href(`/artists/${artist.id}`)} title={artist.name} oncontextmenu={(e) => artist && openMenu(e, { kind: "artist", artist }, artist.name)}>
     <Cover hash={artist.cover} alt="" round />
     <div class="name">{artist.name}</div>
     <div class="sub">{plural(artist.album_count, "Album", "Alben")} · {plural(artist.track_count, "Titel", "Titel")}</div>

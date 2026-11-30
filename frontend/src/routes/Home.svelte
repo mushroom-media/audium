@@ -8,6 +8,7 @@
   import { mine, newPlaylistFlow } from "../lib/mine.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
+  import { openMenu } from "../lib/ui.svelte";
   import { isDemo, session } from "../lib/session.svelte";
   import { t } from "../lib/i18n.svelte";
 
@@ -80,7 +81,7 @@
       <span class="meta"><strong>{t("Lieblingssongs")}</strong><small>{plural(mine.favoriteTracks.size, "Titel", "Titel")}</small></span>
     </a>
     {#each mine.playlists.slice(0, 11) as p (p.id)}
-      <a class="list" href={href(`/playlists/${p.id}`)}>
+      <a class="list" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
         <span class="art"><PlaylistCover playlist={p} size={64} /></span>
         <span class="meta">
           <strong>{p.name}</strong>

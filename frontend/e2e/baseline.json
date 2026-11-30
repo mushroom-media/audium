@@ -137,6 +137,18 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-menu-album": {
+  "name": "a11y-desktop-menu-album",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-menu-track": {
+  "name": "a11y-desktop-menu-track",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-playlist": {
   "name": "a11y-desktop-playlist",
   "kind": "a11y",
@@ -211,6 +223,12 @@
  },
  "a11y-phone-library-tracks": {
   "name": "a11y-phone-library-tracks",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-menu-track": {
+  "name": "a11y-phone-menu-track",
   "kind": "a11y",
   "violations": {},
   "impact": {}

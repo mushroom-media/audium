@@ -150,3 +150,11 @@ export function trimHistory(q: Queue, keep: number): Queue {
 export function upcoming(q: Queue): { track: Track; orderPos: number }[] {
   return q.order.slice(q.pos + 1).map((idx, i) => ({ track: q.tracks[idx], orderPos: q.pos + 1 + i }));
 }
+
+/** Where the upcoming track that was at `orderPos` is now: the queue may have changed since
+ * (a track queued before it, from another device too). Null when it is no longer upcoming. */
+export function findUpcoming(q: Queue, orderPos: number, trackId: number): number | null {
+  const next = upcoming(q);
+  const same = next.find((u) => u.orderPos === orderPos && u.track.id === trackId);
+  return (same ?? next.find((u) => u.track.id === trackId))?.orderPos ?? null;
+}
