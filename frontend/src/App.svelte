@@ -131,6 +131,7 @@
     player.quality = session.settings.stream_quality;
     localPlayer.setReplayGain(session.settings.replay_gain);
     localPlayer.crossfade = session.settings.crossfade === "on" ? session.settings.crossfade_s : 0;
+    localPlayer.endless = session.settings.endless === "on";
   });
 
   // Playlists, favorites and the live-update connection belong to the logged-in user.

@@ -28,6 +28,13 @@
         {#each Object.entries(QUALITIES) as [k, v] (k)}<option value={k}>{t(v)}</option>{/each}
       </select>
     </div>
+    <label class="set-row">
+      <span class="set-label">
+        <strong>{t("Endlose Wiedergabe")}</strong>
+        <small>{t("Ist die Warteschlange zu Ende, läuft ein Radio weiter: vom Album, das lief, sonst vom letzten Titel.")}</small>
+      </span>
+      <input type="checkbox" class="toggle" checked={session.settings.endless === "on"} onchange={(e) => saveSettings({ endless: e.currentTarget.checked ? "on" : "off" })} />
+    </label>
   </div>
   <p class="set-note">{t("Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.")}</p>
 </section>

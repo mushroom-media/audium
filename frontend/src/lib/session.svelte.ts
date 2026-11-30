@@ -52,6 +52,7 @@ export const session = $state({
     replay_gain: "off",
     crossfade: "off",
     crossfade_s: 5,
+    endless: "off",
     backdrop_motion: 50,
     library_tab: "last",
     track_sort: "title",

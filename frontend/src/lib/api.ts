@@ -307,6 +307,8 @@ export interface UserSettings {
   /** Crossfade between tracks that follow each other on their own, over crossfade_s seconds (1-12). */
   crossfade: "off" | "on";
   crossfade_s: number;
+  /** A queue that runs out goes on as a radio from what played last (see endless.ts). */
+  endless: "off" | "on";
   /** How lively the cover backdrop in "now playing" moves: 0 still, 25 the slow base pace, 50 twice, 100 four times as fast. */
   backdrop_motion: number;
   /** "last": the tab open last time on this device. */

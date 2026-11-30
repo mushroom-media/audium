@@ -783,6 +783,8 @@ export const en: Record<string, string> = {
   "Streaming-Qualität": "Streaming quality",
   "Niedriger spart Datenvolumen unterwegs.": "Lower saves mobile data on the go.",
   "Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.": "Formats your browser cannot play (e.g. WMA, APE) are always converted.",
+  "Endlose Wiedergabe": "Endless playback",
+  "Ist die Warteschlange zu Ende, läuft ein Radio weiter: vom Album, das lief, sonst vom letzten Titel.": "When the queue ends, a radio plays on: from the album that played, otherwise from the last track.",
   "Übergang": "Transition",
   "Überblenden": "Crossfade",
   "Der nächste Titel setzt ein, während der aktuelle leiser wird. Nur wenn ein Titel zu Ende läuft, nicht beim Überspringen.": "The next track comes in while the current one fades out. Only when a track plays to its end, not when skipping.",

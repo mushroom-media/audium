@@ -25,6 +25,8 @@ OPTIONS: dict[str, tuple[str, ...]] = {
     "replay_gain": ("off", "track", "album"),
     # Crossfade between tracks that follow each other on their own (length: crossfade_s).
     "crossfade": ("off", "on"),
+    # A queue that runs out goes on as a radio from what played last (the album, else the last track).
+    "endless": ("off", "on"),
     # Library: the tab it opens with ("last": the one open last time on that device), the sorting,
     # and whether the artist tab lists album artists only.
     "library_tab": ("last", "tracks", "albums", "artists"),
