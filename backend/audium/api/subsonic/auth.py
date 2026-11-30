@@ -5,7 +5,7 @@ from audium.api.deps import client_ip
 from audium.api.subsonic import envelope
 from audium.api.subsonic.envelope import SubsonicError
 from audium.auth import ratelimit
-from audium.services import app_passwords
+from audium.services import app_passwords, demo
 from audium.services import auth as auth_service
 from audium.services.users import User
 from audium.util import now_ms
@@ -42,7 +42,7 @@ def authenticate(call) -> User:
     ip_key = f"subsonic:ip:{client_ip(call.request)}"
     with db.read() as conn:
         wait = max(
-            ratelimit.retry_after(conn, user_key, now, window, limit),
+            ratelimit.retry_after(conn, user_key, now, window, limit) if demo.locks_usernames(settings) else 0,
             ratelimit.retry_after(conn, ip_key, now, window, limit * _IP_LIMIT_FACTOR),
         )
         if wait:
@@ -51,11 +51,13 @@ def authenticate(call) -> User:
         had_failures = match is not None and ratelimit.failures(conn, user_key, now, window) > 0
     if match is None:
         with db.write() as conn:
-            ratelimit.register_failure(conn, user_key, now, window)
+            if demo.locks_usernames(settings):
+                ratelimit.register_failure(conn, user_key, now, window)
             ratelimit.register_failure(conn, ip_key, now, window)
         # Same answer for unknown user, wrong password and disabled account.
         raise SubsonicError(envelope.WRONG_CREDENTIALS, "wrong username or password")
-    if match.needs_touch or had_failures:
+    # Demo mode stores no use: the app name is free text that every visitor would see.
+    if (match.needs_touch and not settings.demo) or had_failures:
         with db.write() as conn:
             app_passwords.touch(conn, match.password_id, call.get("c"))
             if had_failures:

@@ -54,7 +54,7 @@ services:
       AUDIUM_DEMO_USER: demo
       AUDIUM_DEMO_PASSWORD: demo
       AUDIUM_LIBRARY_ROOTS: /music/demo
-      AUDIUM_TRUSTED_PROXIES: 127.0.0.1   # the proxy below; needed for per-IP login limits
+      AUDIUM_TRUSTED_PROXIES: 172.16.0.0/12  # the proxy below, as the container sees it (see notes)
       AUDIUM_SCAN_INTERVAL_MINUTES: "0"   # the music does not change
       AUDIUM_MAX_TRANSCODES: "2"          # parallel ffmpeg processes
       AUDIUM_LOGIN_MAX_ATTEMPTS: "30"     # many visitors share one username
@@ -75,7 +75,9 @@ Notes:
 
 - `read_only: true` keeps the image itself unchangeable; audium writes only to `/data` (database, covers, analysis models) and `/tmp`. If a new version needs another writable path, the log says which, and it gets a `tmpfs` entry.
 - Turn the analysis off (`AUDIUM_ANALYSIS_ENABLED: "false"`) if the snapshot already contains it and the VPS is small; it only runs for new tracks anyway.
-- The demo account shares one username, so the per-user login limit counts all visitors together. The per-IP limit (3× the value) still applies; the proxy limits below do the real work.
+- A proxy on the host reaches the container through Docker's bridge (for example `172.18.0.1`), not `127.0.0.1`, so that is the address to trust. Without it audium sees every visitor with the bridge address (one shared login limit) and plain HTTP (no `Secure` flag on the cookie). Check under Settings > Sessions: your own IP must show up there. Have the proxy overwrite `X-Forwarded-For` (`proxy_set_header X-Forwarded-For $remote_addr;`) instead of appending to it.
+- In demo mode wrong passwords do not lock the shared username, since anyone could shut the demo for everyone with them. The per-IP limit (3× the value) still applies; the proxy limits below do the real work. Each visitor sees only their own session, not the others' IP addresses.
+- Add the security headers (HSTS, `Content-Security-Policy`, `X-Frame-Options`, ...) in the proxy; audium writes two inline scripts, one into the app page and one into the "audium startet …" page shown while it starts (migrations), and `script-src` must allow both `sha256-…` hashes. The browser console names a missing one; the start page also needs `style-src 'unsafe-inline'`.
 
 ## Reverse proxy with HTTPS and rate limits
 
@@ -114,7 +116,7 @@ server {
 }
 ```
 
-`/etc/nginx/audium_proxy.conf` holds the usual headers from [reverse-proxy.md](reverse-proxy.md) (`X-Forwarded-For`, `X-Forwarded-Proto`, no buffering for `/api/v1/events` and streams). With Caddy, rate limiting needs the `caddy-ratelimit` plugin; a firewall rule that allows only 80/443 is wise either way.
+`/etc/nginx/audium_proxy.conf` holds the usual headers from [reverse-proxy.md](reverse-proxy.md) (`X-Forwarded-For`, `X-Forwarded-Proto`, no buffering for `/api/v1/events` and streams), but with `proxy_set_header X-Forwarded-For $remote_addr;` (overwrite, see above). With Caddy, rate limiting needs the `caddy-ratelimit` plugin; a firewall rule that allows only 80/443 is wise either way.
 
 ## Nightly reset
 

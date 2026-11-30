@@ -126,6 +126,12 @@ def ensure_account(conn: Connection, settings: Settings, box: SecretBox) -> None
         log.warning("demo.admin_env_ignored", hint="AUDIUM_ADMIN_* has no effect in demo mode.")
 
 
+def locks_usernames(settings: Settings) -> bool:
+    """Whether failed logins lock a username. Not in demo mode: the password is public, so a lock
+    on the shared name would only let anyone shut every visitor out. The per-address limit stays."""
+    return not settings.demo
+
+
 def refuse_admin(settings: Settings, is_admin: bool) -> None:
     """In demo mode no admin may log in or act, whatever is in the database."""
     if settings.demo and is_admin:

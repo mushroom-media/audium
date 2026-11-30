@@ -73,7 +73,7 @@ def check_credentials(conn: Connection, settings: Settings, username: str, passw
     user_key = f"user:{username.strip().lower()[:64]}"
     ip_key = f"ip:{ip}"
     wait = max(
-        ratelimit.retry_after(conn, user_key, now, window, limit),
+        ratelimit.retry_after(conn, user_key, now, window, limit) if demo.locks_usernames(settings) else 0,
         ratelimit.retry_after(conn, ip_key, now, window, limit * _IP_LIMIT_FACTOR),
     )
     if wait:
@@ -82,7 +82,8 @@ def check_credentials(conn: Connection, settings: Settings, username: str, passw
     row = find_by_username(conn, username)
     ok = passwords.verify_password(row.password_hash if row else None, password)
     if not ok or row.status != "active":
-        ratelimit.register_failure(conn, user_key, now, window)
+        if demo.locks_usernames(settings):
+            ratelimit.register_failure(conn, user_key, now, window)
         ratelimit.register_failure(conn, ip_key, now, window)
         log.info("auth.login_failed", username=username[:64], ip=ip)
         # The caller commits (so the failure counts) and then answers 401. Same answer for
