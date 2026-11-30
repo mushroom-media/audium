@@ -29,9 +29,16 @@ the baseline.
 
 ## Running it locally
 
+The baselines hold only on a library that `gen-testlib` made alone, as CI makes it on every run.
+`docker volume create` quietly reuses a volume of the same name, and a library added to an older
+one (a dev library with its own tracks and users) changes the counts: the test playlists are
+sampled from more tracks and load other covers, and Discover shows what the extra tracks add. `gen-testlib` therefore
+refuses a data folder that holds another library. If the gate fails locally on unchanged `main`
+while CI passes, start with a new volume.
+
 ```bash
-# once: the synthetic library in a Docker volume (about 3 minutes)
-docker volume create audium-perfdata
+# once: the synthetic library in a new Docker volume (about 3 to 8 minutes)
+docker volume rm audium-perfdata 2>/dev/null; docker volume create audium-perfdata
 docker run --rm -v audium-perfdata:/data -v "$PWD/backend:/src/backend" -e AUDIUM_DATA_DIR=/data \
   audium:dev python -m audium gen-testlib --mode db --tracks 100000 --heavy
 
