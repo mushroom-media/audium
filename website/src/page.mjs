@@ -61,8 +61,18 @@ const icon = {
   prev: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 20L9 12l10-8v16zM5 19V5"/></svg>`,
   next: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>`,
   pause: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+  arrow: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>`,
   logo: `<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="14" r="8.5" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6"/><circle cx="14" cy="14" r="3.5" fill="currentColor"/></svg>`,
 };
+
+// One half of "How it works": the server or the clients.
+const howBox = (b, kind, href, btn) => `<article class="how-box ${kind}">
+      <span class="role">${b.role}</span>
+      <h3>${b.title}</h3>
+      <p>${b.text}</p>
+      <ul class="checks">${b.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+      <a class="btn ${btn}" href="${href}">${b.cta}</a>
+    </article>`;
 
 const OS = ["windows", "mac", "linux"];
 
@@ -89,7 +99,7 @@ function downloadSection(t, d) {
       : `<a class="btn btn-ghost dl-btn" href="${REPO}/releases">${t.download.fallback}</a>`;
     return `<article class="dl" data-os="${os}">
       <div class="dl-head">${osIcon[os]}<span class="dl-badge">${t.download.recommended}</span></div>
-      <h3>${o.name}</h3>
+      <h4>${o.name}</h4>
       <p>${o.note}</p>
       <div class="dl-links">${links}</div>
     </article>`;
@@ -99,18 +109,16 @@ function downloadSection(t, d) {
     ? `<p class="dl-meta">${t.download.version} <b>${d.version}</b>${d.date ? ` · ${t.download.released} ${d.date}` : ""} · <a href="${d.releaseUrl}">${t.download.notes}</a></p>`
     : "";
 
-  return `<section class="wrap section" id="download">
-  <div class="head wide">
-    <span class="kicker">${t.download.kicker}</span>
-    <h2>${t.download.title}</h2>
-    <p class="muted">${t.download.lead}</p>
-    ${meta}
-  </div>
-  <p class="dl-mobile" hidden>${t.download.mobile}</p>
-  <div class="downloads">
-    ${cards}
-  </div>
-</section>`;
+  return `<div class="client-part" id="download">
+      <h3>${t.download.title}</h3>
+      <p class="muted">${t.download.lead}</p>
+      <p class="needs-server">${t.download.needsServer}</p>
+      ${meta}
+      <p class="dl-mobile" hidden>${t.download.mobile}</p>
+      <div class="downloads">
+        ${cards}
+      </div>
+    </div>`;
 }
 
 export function render(t, { lang, path, alternates, siteUrl, downloads }) {
@@ -145,10 +153,10 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
   <nav aria-label="${t.nav.label}" class="wrap nav-row">
     <a class="logo" href="${path}">${icon.logo}<span>audium</span></a>
     <div class="nav-links">
+      <a href="#how">${t.nav.how}</a>
       <a href="#features">${t.nav.features}</a>
-      <a href="#apps">${t.nav.apps}</a>
-      <a href="#download">${t.nav.download}</a>
       <a href="#install">${t.nav.install}</a>
+      <a href="#apps">${t.nav.apps}</a>
       <a href="${REPO}/tree/main/docs">${t.nav.docs}</a>
     </div>
     <div class="nav-actions">
@@ -198,6 +206,19 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
   </div>
 </section>
 
+<section class="wrap section" id="how">
+  <div class="head wide">
+    <span class="kicker">${t.how.kicker}</span>
+    <h2>${t.how.title}</h2>
+    <p class="muted">${t.how.lead}</p>
+  </div>
+  <div class="how">
+    ${howBox(t.how.server, "server", "#install", "btn-primary")}
+    <p class="how-arrow"><span>${t.how.arrow}</span>${icon.arrow}</p>
+    ${howBox(t.how.clients, "clients", "#apps", "btn-ghost")}
+  </div>
+</section>
+
 <section class="wrap section" id="features">
   <div class="head">
     <span class="kicker">${t.why.kicker}</span>
@@ -241,22 +262,6 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
   </ol>
 </section>
 
-<section class="band" id="apps">
-  <div class="wrap section">
-    <div class="head wide">
-      <span class="kicker">${t.apps.kicker}</span>
-      <h2>${t.apps.title}</h2>
-      <p class="muted">${t.apps.lead}</p>
-    </div>
-    <ul class="apps">
-      ${t.apps.items.map((a) => `<li><b>${a.name}</b><span>${a.os}</span></li>`).join("")}
-    </ul>
-    <p><a href="${REPO}/blob/main/docs/apps.md">${t.apps.more}</a></p>
-  </div>
-</section>
-
-${downloadSection(t, downloads)}
-
 <section class="wrap section split" id="install">
   <div class="head">
     <span class="kicker">${t.install.kicker}</span>
@@ -281,6 +286,29 @@ AUDIUM_MUSIC_PATH=/srv/music
 <span class="c"># 3 · ${t.install.step3}</span>
 <span class="k">docker</span> compose up -d
 <span class="k">✓ ${t.install.done} http://&lt;server-ip&gt;:8091</span><span class="cursor pulse" aria-hidden="true"></span></pre>
+  </div>
+</section>
+
+<section class="band" id="apps">
+  <div class="wrap section">
+    <div class="head wide">
+      <span class="kicker">${t.apps.kicker}</span>
+      <h2>${t.apps.title}</h2>
+      <p class="muted">${t.apps.lead}</p>
+    </div>
+    <div class="client-part">
+      <h3>${t.apps.browser.title}</h3>
+      <p class="muted">${t.apps.browser.text}</p>
+    </div>
+    ${downloadSection(t, downloads)}
+    <div class="client-part">
+      <h3>${t.apps.subsonic.title}</h3>
+      <p class="muted">${t.apps.subsonic.text}</p>
+      <ul class="apps">
+        ${t.apps.items.map((a) => `<li><b>${a.name}</b><span>${a.os}</span></li>`).join("")}
+      </ul>
+      <p><a href="${REPO}/blob/main/docs/apps.md">${t.apps.more}</a></p>
+    </div>
   </div>
 </section>
 
