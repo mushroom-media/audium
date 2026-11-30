@@ -8,6 +8,8 @@ website/
   build.mjs         renders the pages into dist/ (git-ignored)
   src/page.mjs      the markup, one function for both languages
   src/i18n/*.mjs    the texts; keep en.mjs and de.mjs in step
+  src/fonts.mjs     leaves @font-face rules for missing font files out of the CSS
+  src/*.test.mjs    tests: node --test "website/**/*.test.mjs"
   public/           copied as-is: CSS, JS, icons, .htaccess, robots.txt
 ```
 
@@ -23,7 +25,9 @@ npx serve website/dist      # or any static file server
 
 The page loads nothing from other servers (no Google Fonts, no analytics) and sets no cookies.
 Fonts: put `space-grotesk.woff2`, `inter.woff2` and `jetbrains-mono.woff2` (variable fonts, SIL
-OFL) into `public/assets/fonts/`; until then the system fonts are used.
+OFL) into `public/assets/fonts/`; until then the system fonts are used. The build leaves out the
+`@font-face` rule of every missing font file (and says so), so the browser does not request it
+and log a 404.
 
 ## Deployment
 
