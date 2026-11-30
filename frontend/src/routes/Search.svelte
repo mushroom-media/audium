@@ -13,6 +13,7 @@
   import { clearSearches, forgetSearch, recentSearches, rememberSearch, type RecentSearch } from "../lib/recentSearches.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry, router } from "../lib/router.svelte";
+  import { openMenu } from "../lib/ui.svelte";
   import { t } from "../lib/i18n.svelte";
 
   const q = $derived(router.route.query.get("q")?.trim() ?? "");
@@ -109,7 +110,7 @@
       <h2 class="section">{t("Künstler")}</h2>
       <div class="artists" use:keepScroll={"artists"}>
         {#each result.artists as a (a.id)}
-          <a class="artist" href={href(`/artists/${a.id}`)} onclick={() => openedArtist(a)}>
+          <a class="artist" href={href(`/artists/${a.id}`)} onclick={() => openedArtist(a)} oncontextmenu={(e) => openMenu(e, { kind: "artist", artist: a }, a.name)}>
             <Cover hash={a.cover} size={256} round />
             <span>{a.name}</span>
           </a>
@@ -120,7 +121,7 @@
       <h2 class="section">{t("Playlists")}</h2>
       <div class="grid">
         {#each ownLists as p (`p:${p.id}`)}
-          <a class="pl" href={href(`/playlists/${p.id}`)}>
+          <a class="pl" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
             <PlaylistCover playlist={p} />
             <span class="name">{p.name}</span>
             <span class="sub">{plural(p.item_count, "Titel", "Titel")} · {p.owner.display_name}</span>

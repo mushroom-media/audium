@@ -7,7 +7,7 @@
   import Modal from "./Modal.svelte";
   import NewPlaylist from "./NewPlaylist.svelte";
   import TrackInfo from "./TrackInfo.svelte";
-  import TrackMenu from "./TrackMenu.svelte";
+  import ContextMenu from "./ContextMenu.svelte";
   import { t } from "../i18n.svelte";
   import { appReleaseUrl, appUpdate } from "../appUpdate.svelte";
 
@@ -75,7 +75,7 @@
     });
 </script>
 
-<TrackMenu />
+<ContextMenu />
 {#if ui.info}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}
 
 {#if ui.newPlaylist}

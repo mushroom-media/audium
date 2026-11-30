@@ -2,6 +2,7 @@
   import { get, type Album, type AlbumDetail } from "../api";
   import { player } from "../player.svelte";
   import { href } from "../router.svelte";
+  import { openMenu } from "../ui.svelte";
   import CardPlay from "./CardPlay.svelte";
   import Cover from "./Cover.svelte";
 
@@ -16,7 +17,7 @@
 </script>
 
 {#if album}
-  <a class="card" href={href(`/albums/${album.id}`)} title={album.title}>
+  <a class="card" href={href(`/albums/${album.id}`)} title={album.title} oncontextmenu={(e) => album && openMenu(e, { kind: "album", album }, album.title)}>
     <div class="art">
       <Cover hash={album.cover} alt="" />
       <CardPlay ref="album:{album.id}" name={album.title} start={play} />

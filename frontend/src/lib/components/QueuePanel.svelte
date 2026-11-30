@@ -7,10 +7,17 @@
   import VirtualList from "./VirtualList.svelte";
   import { navigate } from "../router.svelte";
   import { t } from "../i18n.svelte";
+  import { openTrackMenu } from "../ui.svelte";
 
   const upcoming = $derived(Q.upcoming(player.queue));
   const current = $derived(player.current);
   const source = $derived(player.source);
+
+  /** "Remove from queue" in the menu: the queue may have changed while the menu was open. */
+  function removeLater(orderPos: number, trackId: number) {
+    const at = Q.findUpcoming(player.queue, orderPos, trackId);
+    if (at !== null) player.remove(at);
+  }
 
   /** To the page the queue was started from; on phones the queue covers it, so it closes. */
   function openSource() {
@@ -48,7 +55,7 @@
         {#snippet row(i)}
           {@const u = upcoming[i]}
           <div class="item">
-            <button class="hit" onclick={() => player.jump(u.orderPos)} aria-label={t("{title} abspielen", { title: u.track.title })}>
+            <button class="hit" onclick={() => player.jump(u.orderPos)} oncontextmenu={(e) => openTrackMenu(e, [u.track], "", undefined, () => removeLater(u.orderPos, u.track.id))} aria-label={t("{title} abspielen", { title: u.track.title })}>
               <div class="thumb"><Cover hash={u.track.cover} size={64} /></div>
               <div class="meta"><div class="t">{u.track.title}</div><div class="a">{u.track.artist}</div></div>
             </button>

@@ -1,11 +1,31 @@
 // App-wide UI state: the track context menu, the text prompt, short notifications.
 
-import type { Playlist, Track } from "./api";
+import type { Album, Artist, Playlist, Track } from "./api";
+import { menuAnchor, openedByKeyboard, type Anchor } from "./contextMenu";
 import { t } from "./i18n.svelte";
 
+/** What a context menu is about; each kind has its own entries (see ContextMenu.svelte). */
+export type MenuSubject =
+  /** `dislike`: radio stations, the track doesn't fit. `remove`: take it out of the queue. */
+  | { kind: "tracks"; tracks: Track[]; dislike?: () => void; remove?: () => void }
+  | { kind: "album"; album: Album }
+  | { kind: "artist"; artist: Artist }
+  | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset"> };
+
+export interface Menu {
+  anchor: Anchor;
+  label: string;
+  subject: MenuSubject;
+  /** Gets the focus back when the menu closes without going anywhere. */
+  returnFocus: HTMLElement | null;
+  /** The … button that opened it: aria-expanded while the menu is open. */
+  opener: HTMLElement | null;
+  /** Opened with the keyboard: the first entry gets the focus, the phone sheet too. */
+  keyboard: boolean;
+}
+
 export const ui = $state({
-  /** `dislike`: radio stations, the track doesn't fit (an entry of its own in the menu). */
-  menu: null as null | { x: number; y: number; tracks: Track[]; label: string; dislike?: () => void },
+  menu: null as null | Menu,
   prompt: null as null | { title: string; value: string; confirm: string; resolve: (v: string | null) => void },
   toast: null as null | { text: string; id: number },
   share: null as null | { playlistId: number },
@@ -23,18 +43,34 @@ export function toast(text: string) {
   toastTimer = setTimeout(() => (ui.toast = null), 2600);
 }
 
-/** Opens the "…" menu for one or more tracks next to the clicked element. */
-export function openTrackMenu(e: MouseEvent, tracks: Track[], label = "", dislike?: () => void) {
+/** Opens a context menu: at the mouse on a right-click, below the element from the … button or
+ * the context menu key. */
+export function openMenu(e: MouseEvent, subject: MenuSubject, label: string) {
   e.preventDefault();
   e.stopPropagation();
-  const r = (e.currentTarget as HTMLElement | null)?.getBoundingClientRect();
+  const target = e.currentTarget instanceof HTMLElement ? e.currentTarget : null;
+  const opening = e as MouseEvent & { pointerType?: string };
+  const focused = document.activeElement;
   ui.menu = {
-    x: r ? r.right : e.clientX,
-    y: r ? r.bottom + 4 : e.clientY,
-    tracks,
-    label: label || (tracks.length === 1 ? tracks[0].title : t("{n} Titel", { n: tracks.length })),
-    dislike,
+    anchor: menuAnchor(opening, target?.getBoundingClientRect() ?? null),
+    label,
+    subject,
+    returnFocus: focused instanceof HTMLElement && focused !== document.body ? focused : null,
+    opener: target?.hasAttribute("aria-haspopup") ? target : null,
+    keyboard: openedByKeyboard(opening),
   };
+}
+
+/** The menu for one or more tracks. */
+export function openTrackMenu(
+  e: MouseEvent,
+  tracks: Track[],
+  label = "",
+  dislike?: () => void,
+  remove?: () => void,
+) {
+  const name = label || (tracks.length === 1 ? tracks[0].title : t("{n} Titel", { n: tracks.length }));
+  openMenu(e, { kind: "tracks", tracks, dislike, remove }, name);
 }
 
 export function promptText(title: string, value = "", confirm = "OK"): Promise<string | null> {

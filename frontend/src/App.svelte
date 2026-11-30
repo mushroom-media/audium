@@ -15,6 +15,7 @@
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
+  import { openMenu } from "./lib/ui.svelte";
   import { disconnectEvents, loadMine, mine, newPlaylistFlow } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
@@ -316,7 +317,7 @@
           <span class="pl-art fav" aria-hidden="true"><Icon name="heart" size={14} filled /></span><span class="pl-name">{t("Lieblingssongs")}</span>
         </a>
         {#each mine.playlists as p (p.id)}
-          <a href={href(`/playlists/${p.id}`)} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title={p.role === "owner" ? p.name : t("{name} – von {owner}", { name: p.name, owner: p.owner.display_name })}>
+          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title={p.role === "owner" ? p.name : t("{name} – von {owner}", { name: p.name, owner: p.owner.display_name })}>
             <span class="pl-art"><PlaylistCover playlist={p} size={64} /></span>
             <span class="pl-name">{p.name}</span>
             {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}

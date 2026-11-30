@@ -6,6 +6,14 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Context menu on a right-click for albums, artists and playlists too (play, play next, add to the queue or a playlist, radio, favorite album), and for tracks in the queue ("Remove from queue").
+- Desktop app: a right-click no longer shows the browser's menu ("Back", "Reload", ...). Text fields and selected text keep the system menu for copy and paste.
+
+### Fixed
+- A right-click on a track opens the menu where the mouse is, not at the row's … button. Near the screen's edges it opens to the left or upwards.
+- The menu works with the keyboard: arrow keys, Home and End move through it, Escape and Tab close it, and the focus goes back to where it came from.
+
 ## [0.2.0] - 2026-11-30
 
 ### Updating from 0.1

@@ -151,7 +151,7 @@
           <Icon name="close" size={16} />
         </button>
       {/if}
-      <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: track.title })} onclick={(e) => openTrackMenu(e, [track], "", ondislike)}>
+      <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: track.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => openTrackMenu(e, [track], "", ondislike)}>
         <Icon name="more" size={18} />
       </button>
     </div>

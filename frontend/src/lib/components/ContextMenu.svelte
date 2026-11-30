@@ -1,17 +1,22 @@
 <script lang="ts">
-  // The "…" menu for tracks: queue actions, add to playlist, favorite. Rendered once in App.
-  // Wide screens get a popover next to the button; phones a sheet that rises from the bottom.
+  // The context menu of tracks, albums, artists and playlists, opened by a … button, a right-click
+  // or the context menu key: play, queue, add to a playlist, favorite, go to. Rendered once in App.
+  // Wide screens get a popover next to the mouse or button; phones a sheet that rises from the bottom.
   import { tick, untrack } from "svelte";
   import { cubicOut } from "svelte/easing";
   import { fade } from "svelte/transition";
-  import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite } from "../mine.svelte";
+  import type { Track } from "../api";
+  import { moveFocus, placeMenu } from "../contextMenu";
+  import { tracksOf } from "../menuTracks";
+  import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
   import { isDemo } from "../session.svelte";
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
   import { navigate } from "../router.svelte";
-  import { promptText, toast, ui } from "../ui.svelte";
+  import { promptText, toast, ui, type MenuSubject } from "../ui.svelte";
   import Cover from "./Cover.svelte";
   import Icon from "./Icon.svelte";
+  import PlaylistCover from "./PlaylistCover.svelte";
   import { t } from "../i18n.svelte";
 
   const phone = typeof matchMedia === "function" ? matchMedia("(max-width: 860px)") : null;
@@ -26,19 +31,58 @@
   const open = $derived(!!ui.menu);
   // Decided when the menu opens.
   const sheet = $derived(open && !!phone?.matches);
-  const lists = $derived(menu ? editable() : []);
-  const single = $derived(menu && menu.tracks.length === 1 ? menu.tracks[0] : null);
+  // A playlist's menu does not offer the playlist itself: that would double its tracks.
+  const lists = $derived(menu ? editable().filter((p) => !(menu.subject.kind === "playlist" && menu.subject.playlist.id === p.id)) : []);
+  const tracks = $derived(menu?.subject.kind === "tracks" ? menu.subject : null);
+  const single = $derived(tracks && tracks.tracks.length === 1 ? tracks.tracks[0] : null);
 
-  // Keep the menu on screen.
-  const pos = $derived.by(() => {
-    if (!menu) return { left: 0, top: 0 };
-    const w = 260;
-    const h = 440;
-    return {
-      left: Math.max(8, Math.min(menu.x - w, window.innerWidth - w - 8)),
-      top: Math.max(8, Math.min(menu.y, window.innerHeight - h - 8)),
-    };
+  // Next to the mouse or button, on screen. The size is measured once the entries are there
+  // (before the browser paints), so the menu can open upwards near the bottom edge.
+  let size = $state({ width: 260, height: 440 });
+  const pos = $derived(menu ? placeMenu(menu.anchor, size, { width: window.innerWidth, height: window.innerHeight }) : { left: 0, top: 0 });
+  $effect(() => {
+    void sub;
+    if (menu && !sheet && el) size = { width: el.offsetWidth, height: el.offsetHeight };
   });
+
+  function focusFirst() {
+    el?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }
+
+  /** Arrow keys, Home and End move through the entries; Tab leaves the menu; ArrowLeft leaves
+   * the list of playlists (Escape too, see below). */
+  function onKeydown(e: KeyboardEvent) {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      ui.menu = null;
+      return;
+    }
+    if (e.key === "ArrowLeft" && sub) {
+      e.preventDefault();
+      showSub(false);
+      return;
+    }
+    const items = [...(el?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const next = moveFocus(e.key, items.indexOf(document.activeElement as HTMLElement), items.length);
+    if (next === null) return;
+    e.preventDefault();
+    items[next].focus();
+  }
+
+  /** Into the list of playlists (focus on "back") and out again (focus on the entry that led there). */
+  async function showSub(on: boolean) {
+    sub = on;
+    await tick();
+    if (sheet && !menu?.keyboard) return;
+    const entry = on ? null : el?.querySelector<HTMLElement>('[role="menuitem"][aria-haspopup]');
+    if (entry) entry.focus();
+    else focusFirst();
+  }
+
+  // Closed by "go to": the focus stays where the new page puts it. Closed by a click somewhere
+  // else: the focus goes there, so the page does not scroll back to where the menu came from.
+  let leftPage = false;
+  let clickedAway = false;
 
   // The sheet has a history entry of its own, so "back" (the system's swipe back too) closes it
   // and leaves what is under it, the now playing view included, as it was.
@@ -55,12 +99,24 @@
       history.pushState({ ...(history.state ?? {}), sheet: true }, "", window.location.href);
       inHistory = true;
     }
-    if (!sheet) untrack(() => el)?.querySelector<HTMLElement>("button")?.focus();
+    const { returnFocus, opener, keyboard } = untrack(() => ui.menu!);
+    const node = untrack(() => el);
+    leftPage = false;
+    clickedAway = false;
+    // A sheet opened by touch leaves the focus where it is; from the keyboard it takes it.
+    if (!sheet || keyboard) untrack(focusFirst);
+    opener?.setAttribute("aria-expanded", "true");
     const close = (e: Event) => {
       if (el && e.target instanceof Node && el.contains(e.target)) return;
+      clickedAway = true;
       ui.menu = null;
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && (ui.menu = null);
+    // Escape goes back from the list of playlists first, then closes.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (sub) showSub(false);
+      else ui.menu = null;
+    };
     const back = () => {
       if (!inHistory || history.state?.sheet) return;
       inHistory = false;
@@ -75,6 +131,11 @@
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", esc);
       window.removeEventListener("popstate", back);
+      opener?.setAttribute("aria-expanded", "false");
+      // Escape, Tab or an entry: the focus goes back to where the menu came from.
+      const focused = document.activeElement;
+      const lost = !focused || focused === document.body || !focused.isConnected || !!node?.contains(focused);
+      if (!leftPage && !clickedAway && lost && returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
       // Closed some other way than "back": take its history entry away again.
       if (inHistory) {
         inHistory = false;
@@ -93,15 +154,47 @@
   }
 
   async function go(path: string) {
+    leftPage = true;
     await done();
     navigate(path);
   }
 
-  async function addTo(id: number, name: string) {
-    const tracks = menu!.tracks;
+  /** Closes the menu, then hands the subject's tracks to `use` and says `text`. */
+  async function withTracks(use: (tracks: Track[]) => void, text?: string) {
+    const s = menu!.subject;
     done();
     try {
-      await addToPlaylist(id, tracks.map((t) => t.id));
+      const list = await tracksOf(s);
+      if (!list.length) return;
+      use(list);
+      if (text) toast(text);
+    } catch {
+      toast(t("Fehlgeschlagen"));
+    }
+  }
+
+  /** Plays an album or a playlist from the top, an artist's tracks by year (like their page). */
+  function play(s: MenuSubject, shuffle = false) {
+    if (s.kind === "artist") {
+      done();
+      const { id, name } = s.artist;
+      player.playPool({ artist_id: id, sort: "year", order: "asc" }, null, shuffle, { kind: t("Künstler|einzeln"), name, path: `/artists/${id}` });
+    } else if (s.kind === "album") {
+      const { id, title } = s.album;
+      withTracks((list) => player.playTracks(list, 0, false, { kind: "Album", name: title, path: `/albums/${id}`, ref: `album:${id}` }));
+    } else if (s.kind === "playlist") {
+      const { id, name } = s.playlist;
+      withTracks((list) => player.playTracks(list, 0, false, { kind: "Playlist", name, path: `/playlists/${id}`, ref: `playlist:${id}` }));
+    }
+  }
+
+  async function addTo(id: number, name: string) {
+    const s = menu!.subject;
+    done();
+    try {
+      const list = await tracksOf(s);
+      if (!list.length) return;
+      await addToPlaylist(id, list.map((t) => t.id));
       toast(t("Zu „{name}“ hinzugefügt", { name }));
     } catch {
       toast(t("Hinzufügen fehlgeschlagen"));
@@ -109,12 +202,16 @@
   }
 
   async function addToNew() {
-    const tracks = menu!.tracks;
+    const s = menu!.subject;
     await done();
     const name = await promptText("Neue Playlist", "", "Erstellen");
     if (!name) return;
-    await createPlaylist(name, tracks.map((t) => t.id));
-    toast(t("Playlist „{name}“ erstellt", { name }));
+    try {
+      await createPlaylist(name, (await tracksOf(s)).map((t) => t.id));
+      toast(t("Playlist „{name}“ erstellt", { name }));
+    } catch {
+      toast(t("Fehlgeschlagen"));
+    }
   }
 
   // --- pulling the sheet down ------------------------------------------------------------------
@@ -183,23 +280,46 @@
   }
 </script>
 
+{#snippet queueEntries(size: number)}
+  <button role="menuitem" onclick={() => withTracks((list) => player.playNext(list), t("Wird als Nächstes gespielt"))}>
+    <Icon name="next" {size} /> {t("Als Nächstes spielen")}
+  </button>
+  <button role="menuitem" onclick={() => withTracks((list) => player.enqueue(list), t("Zur Warteschlange hinzugefügt"))}>
+    <Icon name="queue" {size} /> {t("Zur Warteschlange")}
+  </button>
+  {#if !isDemo()}
+    <button role="menuitem" aria-haspopup="menu" onclick={() => showSub(true)}>
+      <Icon name="plus" {size} /> {t("Zu Playlist hinzufügen")} <span class="chev" aria-hidden="true">›</span>
+    </button>
+  {/if}
+{/snippet}
+
 {#snippet items(m: NonNullable<typeof menu>, size: number)}
-  {#if !sub}
-    <button role="menuitem" onclick={() => (player.playNext(m.tracks), done(t("Wird als Nächstes gespielt")))}>
-      <Icon name="next" {size} /> {t("Als Nächstes spielen")}
-    </button>
-    <button role="menuitem" onclick={() => (player.enqueue(m.tracks), done(t("Zur Warteschlange hinzugefügt")))}>
-      <Icon name="queue" {size} /> {t("Zur Warteschlange")}
-    </button>
-    {#if !isDemo()}
-      <button role="menuitem" onclick={() => (sub = true)}>
-      <Icon name="plus" {size} /> {t("Zu Playlist hinzufügen")} <span class="chev">›</span>
-    </button>
-    {/if}
-    {#if m.dislike}
-      {@const dislike = m.dislike}
+  {@const s = m.subject}
+  {#if sub}
+    <button role="menuitem" onclick={() => showSub(false)}><Icon name="back" {size} /> {t("Zurück")}</button>
+    <button role="menuitem" onclick={addToNew}><Icon name="plus" {size} /> {t("Neue Playlist …")}</button>
+    <div class="scroll" role="none">
+      {#each lists as p (p.id)}
+        <button role="menuitem" onclick={() => addTo(p.id, p.name)}>
+          <span class="pl">{p.name}</span>{#if p.role === "editor"}<span class="tag">{t("geteilt")}</span>{/if}
+        </button>
+      {:else}
+        <p class="empty" role="none">{t("Noch keine Playlists.")}</p>
+      {/each}
+    </div>
+  {:else if s.kind === "tracks"}
+    {@render queueEntries(size)}
+    {#if s.dislike}
+      {@const dislike = s.dislike}
       <button role="menuitem" onclick={() => { dislike(); done(); }}>
         <Icon name="dislike" {size} /> {t("Mag ich nicht")}
+      </button>
+    {/if}
+    {#if s.remove}
+      {@const remove = s.remove}
+      <button role="menuitem" onclick={() => { remove(); done(); }}>
+        <Icon name="close" {size} /> {t("Aus der Warteschlange entfernen")}
       </button>
     {/if}
     {#if single}
@@ -228,26 +348,41 @@
       </button>
       {#if !isDemo()}
         <button role="menuitem" onclick={() => { toggleFavorite(single); done(); }}>
-        <Icon name="heart" {size} /> {mine.favoriteTracks.has(single.id) ? t("Aus Lieblingssongs entfernen") : t("Zu Lieblingssongs")}
-      </button>
+          <Icon name="heart" {size} /> {mine.favoriteTracks.has(single.id) ? t("Aus Lieblingssongs entfernen") : t("Zu Lieblingssongs")}
+        </button>
       {/if}
     {/if}
-  {:else}
-    <button role="menuitem" onclick={() => (sub = false)}><Icon name="back" {size} /> {t("Zurück")}</button>
-    <button role="menuitem" onclick={addToNew}><Icon name="plus" {size} /> {t("Neue Playlist …")}</button>
-    <div class="scroll">
-      {#each lists as p (p.id)}
-        <button role="menuitem" onclick={() => addTo(p.id, p.name)}>
-          <span class="pl">{p.name}</span>{#if p.role === "editor"}<span class="tag">{t("geteilt")}</span>{/if}
-        </button>
-      {:else}
-        <p class="empty">{t("Noch keine Playlists.")}</p>
-      {/each}
-    </div>
+  {:else if s.kind === "album"}
+    {@const album = s.album}
+    <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
+    {@render queueEntries(size)}
+    <button role="menuitem" onclick={() => go(radioPath("album", album.id))}>
+      <Icon name="radio" {size} /> {t("Zum Radio")}
+    </button>
+    <button role="menuitem" onclick={() => go(`/artists/${album.artist_id}`)}>
+      <Icon name="artist" {size} /> {t("Zum Künstler / zur Künstlerin")}
+    </button>
+    {#if !isDemo()}
+      <button role="menuitem" onclick={() => { toggleFavoriteOf("album", album.id); done(); }}>
+        <Icon name="heart" {size} /> {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
+      </button>
+    {/if}
+  {:else if s.kind === "artist"}
+    {@const artist = s.artist}
+    <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Alle abspielen")}</button>
+    <button role="menuitem" onclick={() => play(s, true)}><Icon name="shuffle" {size} /> {t("Zufällig abspielen")}</button>
+    <button role="menuitem" onclick={() => go(radioPath("artist", artist.id))}>
+      <Icon name="radio" {size} /> {t("Zum Radio")}
+    </button>
+  {:else if s.kind === "playlist"}
+    <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
+    {@render queueEntries(size)}
   {/if}
 {/snippet}
 
 {#if menu}
+  <!-- A landmark of its own while open: everything on the page is in one (axe "region"). -->
+  <aside aria-label={t("Kontextmenü")}>
   {#if sheet}
     <div class="backdrop" transition:fade={{ duration: reducedMotion?.matches ? 0 : 200 }} style:opacity={drag ? Math.max(0.2, 1 - drag / 400) : undefined}></div>
     <div
@@ -255,28 +390,40 @@
       class:dragging={drag > 0}
       bind:this={el}
       role="menu"
+      tabindex="-1"
       aria-label={menu.label}
       style:transform={drag ? `translateY(${drag}px)` : undefined}
       transition:rise
       use:pullable
+      onkeydown={onKeydown}
     >
       <div class="handle" aria-hidden="true"></div>
-      <div class="head">
+      <div class="head" role="none">
         {#if single}
           <span class="cover"><Cover hash={single.cover} size={64} /></span>
           <span class="who"><strong>{single.title}</strong><small>{single.artist}</small></span>
+        {:else if menu.subject.kind === "album"}
+          <span class="cover"><Cover hash={menu.subject.album.cover} size={64} /></span>
+          <span class="who"><strong>{menu.subject.album.title}</strong><small>{menu.subject.album.artist}</small></span>
+        {:else if menu.subject.kind === "artist"}
+          <span class="cover"><Cover hash={menu.subject.artist.cover} size={64} round /></span>
+          <span class="who"><strong>{menu.subject.artist.name}</strong></span>
+        {:else if menu.subject.kind === "playlist"}
+          <span class="cover"><PlaylistCover playlist={menu.subject.playlist} size={64} /></span>
+          <span class="who"><strong>{menu.subject.playlist.name}</strong></span>
         {:else}
           <span class="who"><strong>{menu.label}</strong></span>
         {/if}
       </div>
-      <div class="body">{@render items(menu, 20)}</div>
+      <div class="body" role="none">{@render items(menu, 20)}</div>
     </div>
   {:else}
-    <div class="menu" bind:this={el} role="menu" style:left="{pos.left}px" style:top="{pos.top}px" aria-label={menu.label}>
-      <div class="label">{menu.label}</div>
+    <div class="menu" bind:this={el} role="menu" tabindex="-1" style:left="{pos.left}px" style:top="{pos.top}px" aria-label={menu.label} onkeydown={onKeydown}>
+      <div class="label" aria-hidden="true">{menu.label}</div>
       {@render items(menu, 16)}
     </div>
   {/if}
+  </aside>
 {/if}
 
 <style>
@@ -314,7 +461,11 @@
   button:hover,
   button:focus-visible {
     background: var(--surface-2);
-    outline: none;
+  }
+  /* The app's focus ring, inside the entry so the scrolling list does not cut it off. */
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .chev {
     margin-left: auto;
