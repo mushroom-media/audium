@@ -507,6 +507,9 @@ auto_playlists = Table(
     Column("updated_at", BigInteger, nullable=False),
     Column("detected_tracks", Integer),  # genre playlists: tracks in there by a detected genre
     Column("list_size", Integer),  # playlists from a list (charts.py): entries in the list (migration 0020)
+    # Playlists from a list: their own cover with English text; cover_hash has the German one
+    # (analysis/chart_covers.py, migration 0022). Null for all others: they show cover_hash.
+    Column("cover_hash_en", Text),
     Index(None, "status"),
 )
 
