@@ -6,6 +6,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-01
+
 ### Changed
 - The web interface starts faster, above all on phones: other pages load when first needed (and in the background right after the start), so the start page needs about a third less JavaScript.
 
@@ -139,7 +141,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/mushroom-media/audium/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mushroom-media/audium/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/mushroom-media/audium/compare/v0.1.2...v0.1.3
