@@ -49,18 +49,20 @@ export function readVersions(root) {
   });
 }
 
-/** Writes `version` into every file. */
+/** Writes `version` into every file; into none if one of them does not fit. */
 export function setVersion(root, version) {
   if (!SEMVER.test(version)) throw new Error(`"${version}" is no version like 0.2.2`);
-  for (const [file, patterns] of FILES) {
+  // All files first, then the writes: a failure must not leave half of them at the new version.
+  const updated = FILES.map(([file, patterns]) => {
     const path = join(root, file);
     let text = readFileSync(path, "utf8");
     for (const p of patterns) {
       locate(text, p, file);
       text = text.replace(p, (_, before, _old, after) => before + version + after);
     }
-    writeFileSync(path, text);
-  }
+    return [path, text];
+  });
+  for (const [path, text] of updated) writeFileSync(path, text);
 }
 
 /** The problems: differing versions, or a tag (v1.2.3, app-v1.2.3) of another version. */

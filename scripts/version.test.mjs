@@ -76,6 +76,14 @@ test("a file whose layout changed fails instead of being skipped", () => {
   assert.throws(() => setVersion(root, "1.0.0"), /Cargo\.lock/);
 });
 
+test("set writes nothing when one file does not fit", () => {
+  const before = Object.fromEntries(FILES.map(([file]) => [file, read(file)]));
+  const lock = "app/src-tauri/Cargo.lock";
+  writeFileSync(join(root, lock), read(lock).replace('name = "audium-app"', 'name = "audium-desktop"'));
+  assert.throws(() => setVersion(root, "1.0.0"), /Cargo\.lock/);
+  for (const [file] of FILES.filter(([f]) => f !== lock)) assert.equal(read(file), before[file], file);
+});
+
 test("Windows line endings work too", () => {
   for (const [file] of FILES) writeFileSync(join(root, file), read(file).replaceAll("\n", "\r\n"));
   setVersion(root, "1.2.3");
