@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Demo mode: visitors can log out again. Settings > Account was hidden in the demo, and the logout button is on that page. It now shows there with only the logout.
+
 ## [0.2.1] - 2026-12-01
 
 ### Added
