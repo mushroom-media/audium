@@ -2,11 +2,12 @@
   // Settings with subpages. Wide screens: the list on the left, the page beside it.
   // Phones: /settings is the list, /settings/<page> the page with a back button.
   import type { Component } from "svelte";
-  import Icon, { type IconName } from "../lib/components/Icon.svelte";
+  import Icon from "../lib/components/Icon.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { href } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
+  import { visibleSettingsPages } from "../lib/settingsPages";
   import About from "./settings/About.svelte";
   import Account from "./settings/Account.svelte";
   import Analysis from "./settings/Analysis.svelte";
@@ -27,36 +28,29 @@
 
   let { section }: { section?: string } = $props();
 
-  interface PageDef {
-    id: string;
-    title: string;
-    icon: IconName;
-    admin?: boolean;
-    /** Hidden in demo mode: these pages only change things. */
-    write?: boolean;
-    component: Component;
-  }
-  const PAGES: PageDef[] = [
-    { id: "playback", title: msg("Wiedergabe"), icon: "play", component: Playback },
-    { id: "library-options", title: msg("Bibliothek"), icon: "album", component: LibraryOptions },
-    { id: "appearance", title: msg("Darstellung"), icon: "palette", component: Appearance },
-    { id: "shortcuts", title: msg("Tastenkürzel"), icon: "keyboard", component: Shortcuts },
-    { id: "devices", title: msg("Geräte"), icon: "devices", write: true, component: Devices },
-    { id: "account", title: msg("Konto"), icon: "user", write: true, component: Account },
-    { id: "apps", title: msg("Apps verbinden"), icon: "phone", write: true, component: Apps },
-    { id: "about", title: msg("Über"), icon: "info", component: About },
-    { id: "library", title: msg("Musikordner"), icon: "folder", admin: true, component: Library },
-    { id: "analysis", title: msg("Audioanalyse"), icon: "wave", admin: true, component: Analysis },
-    { id: "autoplaylists", title: msg("Auto-Playlists"), icon: "compass", admin: true, component: AutoPlaylists },
-    { id: "radio", title: msg("Radio & Mixe"), icon: "radio", admin: true, component: RadioSources },
-    { id: "interfaces", title: msg("Schnittstellen"), icon: "plug", admin: true, component: Interfaces },
-    { id: "users", title: msg("Nutzer"), icon: "users", admin: true, component: Users },
-    { id: "jobs", title: msg("Hintergrundjobs"), icon: "jobs", admin: true, component: Jobs },
-    { id: "reset", title: msg("Zurücksetzen"), icon: "trash", admin: true, component: Reset },
-  ];
+  // Which pages exist and who sees them: lib/settingsPages.ts.
+  const COMPONENTS: Record<string, Component> = {
+    playback: Playback,
+    "library-options": LibraryOptions,
+    appearance: Appearance,
+    shortcuts: Shortcuts,
+    devices: Devices,
+    account: Account,
+    apps: Apps,
+    about: About,
+    library: Library,
+    analysis: Analysis,
+    autoplaylists: AutoPlaylists,
+    radio: RadioSources,
+    interfaces: Interfaces,
+    users: Users,
+    jobs: Jobs,
+    reset: Reset,
+  };
 
-  const isAdmin = $derived(session.user?.role === "admin");
-  const visible = $derived(PAGES.filter((p) => (!p.admin || isAdmin) && !(p.write && isDemo())));
+  const visible = $derived(
+    visibleSettingsPages(session.user?.role === "admin", isDemo()).map((p) => ({ ...p, component: COMPONENTS[p.id] })),
+  );
   const groups = $derived([
     { title: msg("Persönlich"), pages: visible.filter((p) => !p.admin) },
     { title: msg("Server"), pages: visible.filter((p) => p.admin) },
