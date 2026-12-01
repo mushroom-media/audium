@@ -11,6 +11,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Fixed
 - Start page: the sections no longer jump down while they load. They appear from top to bottom, each once the ones above it are complete, and the covers at the top load first.
+- Demo mode: visitors can log out again. Settings > Account was hidden in the demo, and the logout button is on that page. It now shows there with only the logout.
 
 ### Security
 - Turning off "audium apps and API tokens" now also stops API tokens used as an OpenSubsonic `apiKey` and the media tokens of the apps (stream and cover links). Before, both kept working until they expired or were revoked.
@@ -25,6 +26,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Changed
 - Settings on wide screens: the menu and the settings page scroll separately, so a long page no longer moves the menu out of view.
+- Desktop app 0.2.1 (after 0.1.3): the app now has the same version as the server and is released with it, so Settings > About shows at a glance whether the app or the server is behind. It brings what the web UI gained since app 0.1.3: Charts & classics, the context menu, endless playback, the list of devices and the rest of 0.2.0 and 0.2.1. Installed apps update themselves to it.
 
 ### Fixed
 - A right-click on a track opens the menu where the mouse is, not at the row's … button. Near the screen's edges it opens to the left or upwards.
