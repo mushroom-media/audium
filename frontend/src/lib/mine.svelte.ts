@@ -7,6 +7,8 @@ import { ui } from "./ui.svelte";
 
 export const mine = $state({
   playlists: [] as Playlist[],
+  /** The playlists came from the server at least once; until then the start page shows placeholders. */
+  playlistsLoaded: false,
   favoriteTracks: new Set<number>(),
   favoriteAlbums: new Set<number>(),
   /** Latest version the server announced per playlist id; pages reload when it is newer. */
@@ -19,7 +21,18 @@ export const mine = $state({
 export const editable = () => mine.playlists.filter((p) => p.role !== "viewer");
 
 export async function loadPlaylists() {
-  mine.playlists = await get<Playlist[]>("/playlists");
+  try {
+    mine.playlists = await get<Playlist[]>("/playlists");
+  } finally {
+    // Also on failure: then no placeholders that never fill.
+    mine.playlistsLoaded = true;
+  }
+}
+
+/** Logged out: the next user must not see these playlists, and their start page waits for its own. */
+export function forgetPlaylists() {
+  mine.playlists = [];
+  mine.playlistsLoaded = false;
 }
 
 export type FavoriteKind = "track" | "album";

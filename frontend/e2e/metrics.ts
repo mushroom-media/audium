@@ -74,8 +74,11 @@ export async function watchApi<T>(page: Page, step: () => Promise<T>): Promise<{
   }
 }
 
-export function domNodes(page: Page): Promise<number> {
-  return page.evaluate(() => document.getElementsByTagName("*").length);
+/** Elements of the page's content. Not <head>: the <link>s Vite adds there when a page loads
+ * lazily (and when the others preload a few seconds after the start) are loading, not page size,
+ * and how many are there depends on timing. */
+export function domNodes(page: Pick<Page, "evaluate">): Promise<number> {
+  return page.evaluate(() => document.body.getElementsByTagName("*").length);
 }
 
 export function median(values: number[]): number {
