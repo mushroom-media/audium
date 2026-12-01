@@ -1,0 +1,50 @@
+# Weekly update PRs for every dependency with a lockfile, plus the pinned GitHub Actions.
+# Minor and patch updates of one ecosystem come as one PR, so they stay reviewable.
+version: 2
+updates:
+  # Reads pyproject.toml only: Dependabot does not know the name requirements*.lock, so the exact
+  # pins there are still updated by hand (docs/development.md).
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      frontend:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    groups:
+      app-npm:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /app/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      app-cargo:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]

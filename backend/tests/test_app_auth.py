@@ -114,3 +114,28 @@ def test_admin_can_turn_app_access_off(app, admin, admin_client):
         assert admin_client.get("/api/v1/auth/me").status_code == 200
         admin_client.patch("/api/v1/admin/settings", json={"app_access": "on"})
         assert bare.get("/api/v1/auth/me", headers=auth).status_code == 200
+
+
+def test_app_access_off_also_stops_media_tokens_and_subsonic_api_keys(app, admin, admin_client, library, db):
+    """The setting promises that tokens are turned away "even ones already logged in": that has to
+    hold on every way a token is accepted, not only the bearer header."""
+    library.add("A/01.mp3", tags("Song"))
+    library.scan()
+    with db.read() as conn:
+        track_id = conn.execute(select(tracks.c.id)).scalar_one()
+    stream = f"/api/v1/tracks/{track_id}/stream"
+    with TestClient(app) as bare:
+        token = _app_login(bare).json()["token"]
+        mt = bare.get("/api/v1/auth/media-token", headers={"Authorization": f"Bearer {token}"}).json()["token"]
+        key_ping = {"f": "json", "apiKey": token}
+        assert bare.get(stream, params={"mt": mt}).status_code == 200
+        assert bare.get("/rest/ping", params=key_ping).json()["subsonic-response"]["status"] == "ok"
+
+        admin_client.patch("/api/v1/admin/settings", json={"app_access": "off"})
+        assert bare.get(stream, params={"mt": mt}).status_code == 403
+        failed = bare.get("/rest/ping", params=key_ping).json()["subsonic-response"]
+        assert failed["status"] == "failed" and failed["error"]["code"] == 50
+
+        admin_client.patch("/api/v1/admin/settings", json={"app_access": "on"})
+        assert bare.get(stream, params={"mt": mt}).status_code == 200
+        assert bare.get("/rest/ping", params=key_ping).json()["subsonic-response"]["status"] == "ok"

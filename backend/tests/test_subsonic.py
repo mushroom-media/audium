@@ -150,6 +150,27 @@ def test_form_post_without_csrf_header(app, alice):
         assert bare.post("/api/v1/auth/logout").status_code == 403  # the guard still protects /api
 
 
+def test_form_post_body_is_limited(app, alice):
+    """The body is read before anyone is authenticated, so its size is capped: an oversized one
+    is refused instead of being held in memory, whether or not it announces its length."""
+    from audium.api.subsonic.routing import MAX_FORM_BYTES
+
+    form = "&".join(f"{k}={v}" for k, v in {**alice.auth(), "f": "json"}.items())
+    too_big = form + "&x=" + "a" * MAX_FORM_BYTES
+    headers = {"content-type": "application/x-www-form-urlencoded"}
+    with TestClient(app) as bare:
+        assert error_code(bare.post("/rest/ping?f=json", content=too_big, headers=headers)) == 0
+
+        def chunks():  # no Content-Length: sent chunked
+            yield too_big.encode()
+
+        assert error_code(bare.post("/rest/ping?f=json", content=chunks(), headers=headers)) == 0
+        assert body(bare.post("/rest/ping", content=form, headers=headers))["status"] == "ok"
+        # a broken length header neither crashes nor lifts the limit
+        bad_length = {**headers, "content-length": "abc"}
+        assert error_code(bare.post("/rest/ping?f=json", content=chunks(), headers=bad_length)) == 0
+
+
 def test_under_base_path(settings, db, alice):
     s = Settings(**{**settings.model_dump(), "base_path": "/music-server"})
     with TestClient(create_app(s, db)) as c:
