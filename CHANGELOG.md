@@ -6,7 +6,11 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Changed
+- The web interface starts faster, above all on phones: other pages load when first needed (and in the background right after the start), so the start page needs about a third less JavaScript.
+
 ### Fixed
+- Start page: the sections no longer jump down while they load. They appear from top to bottom, each once the ones above it are complete, and the covers at the top load first.
 - Demo mode: visitors can log out again. Settings > Account was hidden in the demo, and the logout button is on that page. It now shows there with only the logout.
 
 ### Security

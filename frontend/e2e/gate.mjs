@@ -7,8 +7,8 @@
 // Times are checked against each step's budget only (the CI machines differ from yours); with
 // --timing they are also held to the baseline's (on the machine that wrote it).
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { gzipSync } from "node:zlib";
 import { join } from "node:path";
+import { bundle } from "./bundle.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const METRICS = join(ROOT, "e2e/.results/metrics");
@@ -16,21 +16,11 @@ const BASELINE = join(ROOT, "e2e/baseline.json");
 const args = new Set(process.argv.slice(2));
 
 /** Allowed growth per value before the gate fails. Requests, covers and DOM size only allow for
- * measurement noise. The bundle may grow by 5 %: a normal feature fits, a heavy new library does
- * not. (The bytes of the API answers are logged, not gated: they varied most and caught nothing
+ * measurement noise. The bundle (at start and all files) may grow by 5 %: a normal feature fits,
+ * a heavy new library does not. (The bytes of the API answers are logged, not gated: they varied most and caught nothing
  * that requests and DOM size miss.) */
 const SLACK = { requests: 0, covers: 0, dom_nodes: 0.02, gzip_bytes: 0.05 };
 
-function bundle() {
-  const dir = join(ROOT, "dist/assets");
-  if (!existsSync(dir)) return null;
-  const out = { js: 0, css: 0 };
-  for (const f of readdirSync(dir)) {
-    const kind = f.endsWith(".js") ? "js" : f.endsWith(".css") ? "css" : null;
-    if (kind) out[kind] += gzipSync(readFileSync(join(dir, f)), { level: 9 }).length;
-  }
-  return { kind: "bundle", js_gzip_bytes: out.js, css_gzip_bytes: out.css };
-}
 
 const current = {};
 if (existsSync(METRICS)) {
@@ -39,7 +29,8 @@ if (existsSync(METRICS)) {
     current[m.name] = m;
   }
 }
-const b = bundle();
+const b = bundle(join(ROOT, "dist"));
+if (b) console.log(`bundle (gzip): at start ${b.js_gzip_bytes} B JS, ${b.css_gzip_bytes} B CSS; all files ${b.all_js_gzip_bytes} B JS, ${b.all_css_gzip_bytes} B CSS`);
 if (b) current.bundle = { name: "bundle", ...b };
 
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};
@@ -72,8 +63,9 @@ for (const [name, now] of Object.entries(current)) {
       if (count > had) problems.push(`${name}: accessibility rule ${rule} (${now.impact[rule]}) broken on ${count} elements, before ${had}`);
     }
   } else if (now.kind === "bundle") {
-    worse(name, "js_gzip_bytes", now.js_gzip_bytes, before.js_gzip_bytes, SLACK.gzip_bytes);
-    worse(name, "css_gzip_bytes", now.css_gzip_bytes, before.css_gzip_bytes, SLACK.gzip_bytes);
+    for (const key of ["js_gzip_bytes", "css_gzip_bytes", "all_js_gzip_bytes", "all_css_gzip_bytes"]) {
+      worse(name, key, now[key], before[key], SLACK.gzip_bytes);
+    }
   }
 }
 for (const name of Object.keys(baseline)) {

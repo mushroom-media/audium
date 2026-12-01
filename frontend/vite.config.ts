@@ -13,5 +13,5 @@ export default defineConfig(({ mode }) => ({
     port: 5173,
     proxy: { "/api": process.env.AUDIUM_DEV_BACKEND ?? "http://127.0.0.1:8080" },
   },
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  test: { environment: "node", include: ["src/**/*.test.ts", "e2e/**/*.test.ts"] },
 }));

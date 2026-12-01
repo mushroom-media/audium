@@ -18,6 +18,8 @@ export const en: Record<string, string> = {
   "Profil": "Profile",
   "Diese Seite gibt es nicht.": "This page does not exist.",
   "Zur Startseite": "Go to the start page",
+  "Diese Seite konnte nicht geladen werden.": "This page could not be loaded.",
+  "Erneut versuchen": "Try again",
   "Server nicht erreichbar. Stimmt die Adresse?": "Server not reachable. Is the address right?",
   "Das ist kein audium-Server.": "This is not an audium server.",
   "Ungültige Eingabe.": "Invalid input.",
