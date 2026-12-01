@@ -28,8 +28,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 # Timeouts + retries: a stalled mirror connection fails and retries instead of hanging the build.
+# fonts-dejavu-core: the text on the generated chart playlist covers (analysis/chart_covers.py);
+# Pillow's own font has no umlauts.
 RUN apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update \
- && apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y --no-install-recommends tini \
+ && apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y --no-install-recommends tini fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 # Only ffmpeg: the tag fallback parses `ffmpeg -i`, a static ffprobe would add another 130 MB.
 COPY --from=ffmpeg /ffmpeg /usr/local/bin/

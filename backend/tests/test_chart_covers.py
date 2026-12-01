@@ -214,3 +214,22 @@ def test_api_and_subsonic_show_the_cover_in_the_users_language(lists, db, store,
         assert entry["coverArt"] == ids.cover(digest)
         r = sub.raw("getCoverArt", {"id": auto_id, "size": 256}, headers={"Accept": "image/webp"})
         assert r.status_code == 200 and r.content == store.path(digest, 256).read_bytes()
+
+
+def test_the_font_has_umlauts_and_falls_back_without_it(monkeypatch):
+    # The image installs DejaVu (Dockerfile): "Ö", "ü" and "ß" get real glyphs, not the empty box
+    # that stands for a missing one.
+    font = chart_covers._font(80)
+    assert getattr(font, "path", None) in chart_covers.FONT_PATHS
+    missing = font.getmask("￿").getbbox()
+    for ch in "ÖüßÄ":
+        assert font.getmask(ch).getbbox() != missing
+    # Without the font file audium still makes covers, with Pillow's own font.
+    monkeypatch.setattr(chart_covers, "FONT_PATHS", ("/nonexistent/font.ttf",))
+    chart_covers._font.cache_clear()
+    try:
+        assert getattr(chart_covers._font(80), "path", None) not in chart_covers.FONT_PATHS
+        chart = _chart("nr1-at-1970s")
+        assert _img(chart_covers.render(chart.id, chart_covers.label(chart, "de"))).size == (600, 600)
+    finally:
+        chart_covers._font.cache_clear()

@@ -124,7 +124,9 @@ def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
 
 
 def _stroke(size: int) -> int:
-    return max(1, size // 26)  # the font has one weight: a stroke in the text's colour makes it bold
+    # DejaVu Sans Bold is bold already; Pillow's own font has one weight: a stroke in the text's colour
+    # makes it bold.
+    return 0 if getattr(_font(size), "path", None) else max(1, size // 26)
 
 
 def _width(text: str, size: int) -> float:
