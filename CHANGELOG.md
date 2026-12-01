@@ -6,6 +6,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
 ### Added
 - Context menu on a right-click for albums, artists and playlists too (play, play next, add to the queue or a playlist, radio, favorite album), and for tracks in the queue ("Remove from queue").
 - Desktop app: a right-click no longer shows the browser's menu ("Back", "Reload", ...). Text fields and selected text keep the system menu for copy and paste.
@@ -125,7 +127,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/mushroom-media/audium/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mushroom-media/audium/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/mushroom-media/audium/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/mushroom-media/audium/compare/v0.1.1...v0.1.2
