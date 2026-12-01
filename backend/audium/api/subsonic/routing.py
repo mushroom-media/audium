@@ -23,6 +23,28 @@ from audium.services.users import User
 _HANDLERS: dict[str, tuple[Callable[["Call"], dict | Response], bool]] = {}
 
 _FORMATS = ("json", "xml")
+# Form bodies are read before the caller is authenticated, so their size is capped. The longest
+# real ones (a play queue or playlist of a few thousand ids) stay far below this.
+MAX_FORM_BYTES = 1_000_000
+
+
+class _FormTooLarge(Exception):
+    pass
+
+
+async def _read_form(request: Request) -> str:
+    try:
+        announced = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        announced = 0  # the count while reading below still applies
+    if announced > MAX_FORM_BYTES:
+        raise _FormTooLarge
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_FORM_BYTES:
+            raise _FormTooLarge
+    return data.decode("utf-8", "replace")
 
 
 class Call:
@@ -105,7 +127,12 @@ def make_router() -> APIRouter:
         pairs = list(request.query_params.multi_items())
         content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
         if request.method == "POST" and content_type == "application/x-www-form-urlencoded":
-            pairs += parse_qsl((await request.body()).decode("utf-8", "replace"), keep_blank_values=True)
+            try:
+                pairs += parse_qsl(await _read_form(request), keep_blank_values=True)
+            except _FormTooLarge:
+                fmt = request.query_params.get("f")
+                too_large = SubsonicError(envelope.GENERIC, "the request is too large")
+                return envelope.failed(too_large, fmt if fmt in _FORMATS else "xml")
         call = Call(pairs, request)
 
         fmt = call.get("f") or "xml"
