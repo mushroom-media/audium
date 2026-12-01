@@ -1,7 +1,7 @@
 // Tests of scripts/version.mjs, on copies of the repository's real files: node --test "scripts/*.test.mjs"
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
@@ -100,4 +100,13 @@ test("the command line shows, checks and refuses unknown commands", () => {
   assert.match(wrong.stderr, /does not match/);
   assert.equal(run("set", "nonsense").status, 1);
   assert.equal(run("bump").status, 2);
+});
+
+test("the command line also works through a symlink or junction", () => {
+  // Node resolves the main module's own URL to the real path, but not process.argv[1].
+  const link = join(root, "linked-scripts");
+  symlinkSync(join(REPO, "scripts"), link, "junction");
+  const wrong = spawnSync(process.execPath, [join(link, "version.mjs"), "check", "v0.0.0"], { encoding: "utf8" });
+  assert.equal(wrong.status, 1);
+  assert.match(wrong.stderr, /does not match/);
 });

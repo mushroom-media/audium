@@ -8,7 +8,7 @@
 //
 // The files are edited as text, only the version: the rest (formatting, other entries in the
 // lockfiles) stays byte for byte, and no npm or cargo is needed.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -107,7 +107,9 @@ function main([command = "show", arg = ""]) {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Run as a command, not imported by the tests. Node gives this module its real path, but
+// process.argv[1] as typed: through a symlink or junction they differ.
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   try {
     main(process.argv.slice(2));
   } catch (e) {
