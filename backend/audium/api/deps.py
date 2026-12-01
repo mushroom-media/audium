@@ -136,8 +136,11 @@ def _media_user(request: Request, mt: str | None, urgent: bool = False) -> User:
         raise Unauthorized("media token expired")
     with get_db(request).read(urgent) as conn:
         user = auth_service.resolve_api_token_id(conn, *found)
+        apps_on = server_setting(conn, "app_access") == "on"
     if user is None:
         raise Unauthorized("media token revoked")
+    if not apps_on:  # made from an API token, so it stops with them
+        raise Forbidden("app access is turned off on this server")
     demo.refuse_admin(get_settings(request), user.is_admin)
     return user
 

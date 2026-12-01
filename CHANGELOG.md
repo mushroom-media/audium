@@ -12,6 +12,10 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Fixed
 - Start page: the sections no longer jump down while they load. They appear from top to bottom, each once the ones above it are complete, and the covers at the top load first.
 
+### Security
+- Turning off "audium apps and API tokens" now also stops API tokens used as an OpenSubsonic `apiKey` and the media tokens of the apps (stream and cover links). Before, both kept working until they expired or were revoked.
+- The Subsonic API refuses form bodies larger than 1 MB. They are read before the login is checked, so before this anyone who could reach the server could make it hold very large requests in memory.
+
 ## [0.2.1] - 2026-12-01
 
 ### Added

@@ -7,6 +7,7 @@ from audium.api.subsonic.envelope import SubsonicError
 from audium.auth import ratelimit
 from audium.services import app_passwords, demo
 from audium.services import auth as auth_service
+from audium.services.server_settings import server_setting
 from audium.services.users import User
 from audium.util import now_ms
 
@@ -68,8 +69,12 @@ def authenticate(call) -> User:
 def _by_api_key(call, api_key: str) -> User:
     with call.db.read() as conn:
         res = auth_service.resolve_api_token(conn, api_key)
+        apps_on = server_setting(conn, "app_access") == "on"
     if res is None:
         raise SubsonicError(envelope.INVALID_API_KEY, "invalid API key")
+    # An API token, here as on /api: turning app access off stops it everywhere.
+    if not apps_on:
+        raise SubsonicError(envelope.NOT_AUTHORIZED, "app access is turned off on this server")
     user, row = res
     if row.last_used_at is None or row.last_used_at + _TOKEN_TOUCH_MS < now_ms():
         with call.db.write() as conn:
