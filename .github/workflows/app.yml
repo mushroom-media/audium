@@ -1,6 +1,7 @@
 name: App
 
-# The desktop app (app/, Tauri) has its own versions and tags: app-v0.1.0 builds the app for
+# The desktop app (app/, Tauri) has the server's version (scripts/version.mjs) and its own tag, set
+# together with the server's (v0.2.1 and app-v0.2.1, docs/development.md): app-v0.2.1 builds it for
 # Windows (NSIS installer), macOS (universal .dmg for Apple silicon and Intel) and Linux (AppImage
 # and .deb) and puts them into a draft GitHub release. Changes to the app also build it on pull
 # requests and main, without a release. Server releases (v*) are ci.yml.
@@ -44,15 +45,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # A tag app-v0.2.0 must match the version in tauri.conf.json, else the downloads would be
-      # named after another version than the release.
+      # A tag app-v0.2.1 must match the version of the app, and the app that of the server
+      # (scripts/version.mjs): else the downloads would be named after another version than the
+      # release, or Settings > About would show two versions for one release.
       - name: Check version
-        run: |
-          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
-          if [ "app-v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in app/src-tauri/tauri.conf.json"
-            exit 1
-          fi
+        run: node scripts/version.mjs check "$GITHUB_REF_NAME"
 
       # Without the key a release could not update itself, and the next one could not update it.
       - name: Signing key for updates
