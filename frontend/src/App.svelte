@@ -728,10 +728,15 @@
     text-decoration: none;
     background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #6b3fa0));
   }
-  .me:hover,
   .me.active {
     outline: 2px solid var(--text);
     outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .me:hover {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
   }
   .top-logo {
     display: none;

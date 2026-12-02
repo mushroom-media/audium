@@ -190,8 +190,10 @@
   .swatch.accent {
     background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #6b3fa0));
   }
-  .swatch:hover {
-    outline: 2px solid var(--text-faint);
+  @media (hover: hover) {
+    .swatch:hover {
+      outline: 2px solid var(--text-faint);
+    }
   }
   .swatch.on {
     outline: 2px solid var(--text);

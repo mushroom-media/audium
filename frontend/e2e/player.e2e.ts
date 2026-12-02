@@ -69,11 +69,37 @@ test.describe("title in the player bar", () => {
 
   test("on a desktop a click on it does not open Now Playing, the button does", async ({ page }) => {
     await startAlbum(page);
+    // with a mouse the title is text, not a second button for the same thing
+    await expect(page.locator("footer.bar").getByRole("button", { name: (await barTitle(page).textContent())!.trim(), exact: true })).toHaveCount(0);
     await barTitle(page).click();
     await nextFrame(page);
     await expect(nowPlaying(page)).toHaveCount(0);
     await page.locator("footer.bar").getByRole("button", { name: "Jetzt läuft öffnen" }).click();
     await expect(nowPlaying(page)).toBeVisible();
+  });
+
+  test.describe("on a touch tablet, laid out as on a computer", () => {
+    test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
+
+    test("a tap on it opens Now Playing", async ({ page }) => {
+      await startAlbum(page);
+      await barTitle(page).tap();
+      await expect(nowPlaying(page)).toBeVisible();
+    });
+
+    test("track rows show their actions and number without hovering, also after a tap", async ({ page }) => {
+      await ready(page, "library?tab=tracks", "[role=listitem] .title");
+      const row = page.locator("[role=listitem] .row").first();
+      const more = row.getByRole("button", { name: /^Mehr zu / });
+      await expect(more).toHaveCSS("opacity", "1");
+      // a tap on its menu (changes nothing on the server) leaves no hover behind: the number stays
+      await more.tap();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("menu")).toBeHidden();
+      await expect(row.locator(".num .n")).toBeVisible();
+      await expect(more).toHaveCSS("opacity", "1");
+    });
   });
 
   test.describe("on a phone", () => {
@@ -175,7 +201,7 @@ test.describe("Now Playing on a phone", () => {
     { width: 360, height: 640 },
     { width: 812, height: 375 },
   ])
-  test(`${size.width}x${size.height}: nothing overlaps and everything can be reached`, async ({ page }) => {
+    test(`${size.width}x${size.height}: nothing overlaps and everything can be reached`, async ({ page }) => {
     await page.setViewportSize(size);
     const { np, box } = await open(page);
     const art = await box(".art");

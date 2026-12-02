@@ -159,8 +159,10 @@ button {
   font-weight: 550;
   cursor: pointer;
 }
-.btn:hover {
-  border-color: var(--text-faint);
+@media (hover: hover) {
+  .btn:hover {
+    border-color: var(--text-faint);
+  }
 }
 .btn.primary {
   background: var(--accent);

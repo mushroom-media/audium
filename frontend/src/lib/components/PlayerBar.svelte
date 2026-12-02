@@ -135,7 +135,7 @@
   />
   <div class="now">
     {#if track}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (cover and title are the keyboard targets) -->
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the cover link, the title button on touch screens and the "Jetzt läuft" button are the keyboard targets) -->
       <div class="slides" class:sliding use:swipe={slideSwipe} onclickcapture={tapNow}>
         <div class="strip" bind:this={strip}>
           {#each slides as s (s.key)}
@@ -291,12 +291,22 @@
     opacity: 0;
     transition: opacity 0.15s ease, transform 0.15s ease;
   }
-  .art:hover .cover-toggle,
   .cover-toggle:focus-visible {
     opacity: 1;
   }
-  .cover-toggle:hover {
-    transform: scale(1.08);
+  @media (hover: hover) {
+    .art:hover .cover-toggle {
+      opacity: 1;
+    }
+    .cover-toggle:hover {
+      transform: scale(1.08);
+    }
+  }
+  /* A touch screen cannot hover, so there it always shows. */
+  @media (hover: none) {
+    .cover-toggle {
+      opacity: 1;
+    }
   }
   .meta {
     min-width: 0;
