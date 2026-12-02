@@ -872,8 +872,8 @@ class Player {
       this.#load(true, this.position, true);
       return;
     }
-    this.buffering = false;
     this.error = t("Dieser Titel kann nicht abgespielt werden.");
+    this.#stopAfterError();
   }
 
   #playFailed(e: unknown) {
@@ -882,7 +882,16 @@ class Player {
     if ((e as DOMException)?.name === "NotAllowedError") this.blocked = true;
     if ((e as DOMException)?.name !== "NotAllowedError" && (e as DOMException)?.name !== "AbortError") {
       this.error = t("Wiedergabe fehlgeschlagen.");
+      this.#stopAfterError();
     }
+  }
+
+  /** A track that cannot play stays where it is, paused: the element had already fired "play",
+   * so without this the player kept saying it plays. The queue does not move on by itself. */
+  #stopAfterError() {
+    this.buffering = false;
+    this.#audio?.pause();
+    this.playing = false;
   }
 
   // --- Media Session (lock screen, Bluetooth, media keys) ------------------------------------
