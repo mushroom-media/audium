@@ -86,3 +86,31 @@ test.describe("title in the player bar", () => {
     });
   });
 });
+
+test.describe("icon buttons on a touch screen", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test("keep no circle behind them after a tap; on and off show in the colour", async ({ page }) => {
+    const [album] = await twoAlbums(page);
+    await ready(page, `albums/${album}`, "main .row .title");
+    await page.locator("main").getByRole("button", { name: "Abspielen", exact: true }).click();
+    await barTitle(page).tap();
+    const np = page.getByRole("dialog", { name: "Jetzt läuft" });
+    const shuffle = np.getByRole("button", { name: "Zufallswiedergabe", exact: true });
+    const colour = () => shuffle.evaluate((el) => getComputedStyle(el).color);
+    const off = await colour();
+
+    await shuffle.tap();
+    await expect(shuffle).toHaveAttribute("aria-pressed", "true");
+    // a short flash while pressed is fine, nothing that stays
+    await expect.poll(() => shuffle.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+    expect(await colour()).not.toBe(off);
+  });
+});
+
+test("with a mouse an icon button still gets its circle on hover", async ({ page }) => {
+  await ready(page, "", "footer.bar");
+  const queue = page.locator("footer.bar").getByRole("button", { name: "Warteschlange", exact: true });
+  await queue.hover();
+  await expect.poll(() => queue.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+});

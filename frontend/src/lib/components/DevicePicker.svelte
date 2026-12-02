@@ -71,8 +71,10 @@
     cursor: pointer;
     font: inherit;
   }
-  .dev:hover {
-    background: var(--surface-1);
+  @media (hover: hover) {
+    .dev:hover {
+      background: var(--surface-1);
+    }
   }
   .icon {
     flex: none;

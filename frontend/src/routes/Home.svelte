@@ -194,8 +194,10 @@
     text-decoration: none;
     min-width: 0;
   }
-  .list:hover {
-    background: var(--surface-2);
+  @media (hover: hover) {
+    .list:hover {
+      background: var(--surface-2);
+    }
   }
   .art {
     width: 48px;

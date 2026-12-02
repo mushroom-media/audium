@@ -125,8 +125,10 @@
     border-radius: var(--radius-sm);
     cursor: pointer;
   }
-  .hit:hover {
-    background: var(--surface-1);
+  @media (hover: hover) {
+    .hit:hover {
+      background: var(--surface-1);
+    }
   }
   .thumb {
     width: 40px;

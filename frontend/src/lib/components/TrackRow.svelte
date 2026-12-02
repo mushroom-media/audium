@@ -234,9 +234,13 @@
   .row.has-count {
     grid-template-columns: 40px 44px minmax(0, 1fr) minmax(0, 0.8fr) 56px 56px auto;
   }
-  .row:not(.skeleton):hover,
   .row:has(:focus-visible) {
     background: var(--surface-1);
+  }
+  @media (hover: hover) {
+    .row:not(.skeleton):hover {
+      background: var(--surface-1);
+    }
   }
   .num {
     width: 40px;

@@ -131,8 +131,10 @@
     color: var(--text);
     text-decoration: none;
   }
-  .entry:hover {
-    background: var(--surface-1);
+  @media (hover: hover) {
+    .entry:hover {
+      background: var(--surface-1);
+    }
   }
   .entry.on {
     background: var(--surface-1);

@@ -710,8 +710,10 @@
     color: var(--accent);
     background: color-mix(in srgb, var(--accent) 16%, transparent);
   }
-  .update-pill:hover {
-    background: color-mix(in srgb, var(--accent) 26%, transparent);
+  @media (hover: hover) {
+    .update-pill:hover {
+      background: color-mix(in srgb, var(--accent) 26%, transparent);
+    }
   }
   .me {
     width: 34px;

@@ -188,9 +188,18 @@ button {
   cursor: pointer;
   flex: none;
 }
-.icon-btn:hover {
-  color: var(--text);
-  background: var(--surface-1);
+/* Touch browsers keep :hover on the last tapped element until the next tap, which left a circle
+   behind a tapped icon button. So the circle only follows a mouse; a tap gets a short flash. */
+@media (hover: hover) {
+  .icon-btn:hover {
+    color: var(--text);
+    background: var(--surface-1);
+  }
+}
+@media (hover: none) {
+  .icon-btn:active {
+    background: var(--surface-1);
+  }
 }
 .icon-btn.on {
   color: var(--accent);

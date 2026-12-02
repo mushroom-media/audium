@@ -304,8 +304,10 @@
     text-align: left;
     cursor: pointer;
   }
-  .toggle:hover {
-    background: var(--surface-2);
+  @media (hover: hover) {
+    .toggle:hover {
+      background: var(--surface-2);
+    }
   }
   .value {
     font-size: 1.6rem;
@@ -353,8 +355,10 @@
     padding: 6px;
     border-radius: var(--radius-sm);
   }
-  .artist:hover {
-    background: var(--surface-1);
+  @media (hover: hover) {
+    .artist:hover {
+      background: var(--surface-1);
+    }
   }
   .artist-art {
     width: 52px;
@@ -401,8 +405,10 @@
     text-decoration: none;
     min-width: 0;
   }
-  .list:hover {
-    background: var(--surface-2);
+  @media (hover: hover) {
+    .list:hover {
+      background: var(--surface-2);
+    }
   }
   .art {
     width: 48px;
