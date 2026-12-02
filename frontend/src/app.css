@@ -30,6 +30,9 @@
   --top-h: 64px;
   --player-h: 80px;
   --tabs-h: 58px;
+  /* The tab bar's room on phones: its own height plus the gesture bar below it, which the
+     Android app and installed web apps draw under (edge to edge). */
+  --tabs-space: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px));
   color-scheme: dark;
 }
 

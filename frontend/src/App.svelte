@@ -775,12 +775,12 @@
   @media (max-width: 860px) {
     .shell {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: var(--top-h) minmax(0, 1fr) var(--player-h) var(--tabs-h);
+      grid-template-rows: var(--top-h) minmax(0, 1fr) var(--player-h) var(--tabs-space);
       grid-template-areas: "top" "main" "player" "tabs";
     }
     /* The library brings its own top bar that scrolls away with the list. */
     .shell.own-top {
-      grid-template-rows: minmax(0, 1fr) var(--player-h) var(--tabs-h);
+      grid-template-rows: minmax(0, 1fr) var(--player-h) var(--tabs-space);
       grid-template-areas: "main" "player" "tabs";
     }
     .own-top .top {
@@ -869,7 +869,7 @@
     }
     .queue {
       position: fixed;
-      inset: var(--frame-top, 0px) 0 calc(var(--player-h) + var(--tabs-h)) 0;
+      inset: var(--frame-top, 0px) 0 calc(var(--player-h) + var(--tabs-space)) 0;
       z-index: 10;
     }
     .tabs {

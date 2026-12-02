@@ -185,3 +185,26 @@ test.describe("Now Playing on a phone", () => {
     await expect(np.getByRole("button", { name: /Wiederholen/ })).toBeInViewport();
   });
 });
+
+test.describe("edge to edge like the Android app", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  /** The phone's status bar and gesture bar, as the Android app (edge to edge) reports them. */
+  async function insets(page: Page, top: number, bottom: number) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, bottom } });
+  }
+
+  test("the tab bar keeps its full height above the gesture bar", async ({ page }) => {
+    await insets(page, 32, 40);
+    await ready(page, "", "nav.tabs a");
+    const bar = (await page.locator("nav.tabs").boundingBox())!;
+    const viewport = page.viewportSize()!;
+    expect(Math.round(bar.y + bar.height)).toBe(viewport.height);
+    for (const tab of await page.locator("nav.tabs a").all()) {
+      const box = (await tab.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(48); // touch target as usual on Android
+      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 40 + 0.5); // not under the gesture bar
+    }
+  });
+});
