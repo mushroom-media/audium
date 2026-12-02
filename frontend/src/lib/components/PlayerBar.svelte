@@ -31,6 +31,15 @@
     phone?.addEventListener("change", update);
     return () => phone?.removeEventListener("change", update);
   });
+  // With a mouse only the "Jetzt läuft" button opens it; a touch screen also opens it from the
+  // title, in landscape and on tablets too, where the bar is laid out as on a computer.
+  const mouseQuery = typeof matchMedia === "function" ? matchMedia("(hover: hover) and (pointer: fine)") : null;
+  let mouse = $state(!!mouseQuery?.matches);
+  $effect(() => {
+    const update = () => (mouse = !!mouseQuery?.matches);
+    mouseQuery?.addEventListener("change", update);
+    return () => mouseQuery?.removeEventListener("change", update);
+  });
   function tapNow(e: MouseEvent) {
     if (!track || !phone?.matches) return;
     e.preventDefault();
@@ -126,7 +135,7 @@
   />
   <div class="now">
     {#if track}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (cover and title are the keyboard targets) -->
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the cover link, the title button on touch screens and the "Jetzt läuft" button are the keyboard targets) -->
       <div class="slides" class:sliding use:swipe={slideSwipe} onclickcapture={tapNow}>
         <div class="strip" bind:this={strip}>
           {#each slides as s (s.key)}
@@ -146,7 +155,12 @@
                 {/if}
               </div>
               <div class="meta">
-                <button class="title" title={s.track.title} onclick={openNowPlaying}>{s.track.title}</button>
+                {#if isPhone || !mouse}
+                  <button class="title" title={s.track.title} onclick={openNowPlaying}>{s.track.title}</button>
+                {:else}
+                  <!-- With a mouse only the "Jetzt läuft" button opens it (N on the keyboard). -->
+                  <span class="title" title={s.track.title}>{s.track.title}</span>
+                {/if}
                 <div class="artist"><ArtistLinks track={s.track} /></div>
               </div>
             </div>
@@ -277,12 +291,22 @@
     opacity: 0;
     transition: opacity 0.15s ease, transform 0.15s ease;
   }
-  .art:hover .cover-toggle,
   .cover-toggle:focus-visible {
     opacity: 1;
   }
-  .cover-toggle:hover {
-    transform: scale(1.08);
+  @media (hover: hover) {
+    .art:hover .cover-toggle {
+      opacity: 1;
+    }
+    .cover-toggle:hover {
+      transform: scale(1.08);
+    }
+  }
+  /* A touch screen cannot hover, so there it always shows. */
+  @media (hover: none) {
+    .cover-toggle {
+      opacity: 1;
+    }
   }
   .meta {
     min-width: 0;
@@ -299,7 +323,6 @@
     background: none;
     color: inherit;
     text-align: left;
-    cursor: pointer;
     font-weight: 550;
     white-space: nowrap;
     overflow: hidden;

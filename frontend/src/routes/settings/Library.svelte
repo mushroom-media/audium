@@ -417,8 +417,10 @@
     align-items: center;
     gap: 8px;
   }
-  .folder:hover {
-    background: var(--surface-1);
+  @media (hover: hover) {
+    .folder:hover {
+      background: var(--surface-1);
+    }
   }
   .modal-buttons {
     display: flex;

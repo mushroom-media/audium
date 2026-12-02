@@ -416,12 +416,13 @@
     padding: 8px 24px 28px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: 22px;
   }
+  /* Phones: title, seek bar and controls sit at the bottom within thumb reach; the cover is
+     centred in the space above them (its auto margins take that space). */
   .art {
     width: min(100%, 46dvh);
-    margin: 0 auto;
+    margin: auto;
     box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
     border-radius: var(--radius-sm);
   }

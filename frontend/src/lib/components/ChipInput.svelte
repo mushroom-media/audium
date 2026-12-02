@@ -76,8 +76,10 @@
     color: var(--text-muted);
     cursor: pointer;
   }
-  .chip button:hover {
-    background: var(--surface-1);
-    color: var(--text);
+  @media (hover: hover) {
+    .chip button:hover {
+      background: var(--surface-1);
+      color: var(--text);
+    }
   }
 </style>

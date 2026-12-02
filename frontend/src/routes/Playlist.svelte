@@ -8,6 +8,7 @@
   import Icon from "../lib/components/Icon.svelte";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
+  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
@@ -211,7 +212,7 @@
           </p>
           <div class="actions">
             <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(0, false)} />
-            <button class="btn square" disabled={!meta!.item_count} onclick={() => play(null, true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
+            <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
             {#if isOwner}
               <button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>
               {#if isSmart}<button class="btn ghost" onclick={() => (editingRule = true)}><Icon name="spark" size={18} /> {t("Regel")}</button>{/if}

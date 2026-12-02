@@ -270,7 +270,7 @@
   }
   @media (max-width: 860px) {
     .toast {
-      bottom: calc(var(--player-h) + var(--tabs-h) + 16px);
+      bottom: calc(var(--player-h) + var(--tabs-space) + 16px);
     }
   }
 </style>

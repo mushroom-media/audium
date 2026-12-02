@@ -95,8 +95,10 @@
     outline: 2px solid transparent;
     outline-offset: 2px;
   }
-  .choice:hover {
-    outline-color: var(--text-faint);
+  @media (hover: hover) {
+    .choice:hover {
+      outline-color: var(--text-faint);
+    }
   }
   .choice.on {
     outline-color: var(--accent);

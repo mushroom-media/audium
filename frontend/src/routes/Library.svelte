@@ -386,8 +386,10 @@
     white-space: nowrap;
     cursor: pointer;
   }
-  .chip:hover {
-    background: var(--surface-1);
+  @media (hover: hover) {
+    .chip:hover {
+      background: var(--surface-1);
+    }
   }
   .list {
     flex: 1;

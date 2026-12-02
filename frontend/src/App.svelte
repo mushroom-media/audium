@@ -367,6 +367,7 @@
       data-tauri-drag-region={ownFrame || undefined}
       class:searching={router.route.name === "search"}
       class:solid={backTo && solid}
+      class:scrolled={pageScroll > 0}
       class:titled={headerTitle.shown && !searchFocused}
       bind:clientHeight={topHeight}
       style:transform={lift ? `translateY(${-lift}px)` : undefined}
@@ -710,8 +711,10 @@
     color: var(--accent);
     background: color-mix(in srgb, var(--accent) 16%, transparent);
   }
-  .update-pill:hover {
-    background: color-mix(in srgb, var(--accent) 26%, transparent);
+  @media (hover: hover) {
+    .update-pill:hover {
+      background: color-mix(in srgb, var(--accent) 26%, transparent);
+    }
   }
   .me {
     width: 34px;
@@ -725,10 +728,15 @@
     text-decoration: none;
     background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #6b3fa0));
   }
-  .me:hover,
   .me.active {
     outline: 2px solid var(--text);
     outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .me:hover {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
   }
   .top-logo {
     display: none;
@@ -772,12 +780,12 @@
   @media (max-width: 860px) {
     .shell {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: var(--top-h) minmax(0, 1fr) var(--player-h) var(--tabs-h);
+      grid-template-rows: var(--top-h) minmax(0, 1fr) var(--player-h) var(--tabs-space);
       grid-template-areas: "top" "main" "player" "tabs";
     }
     /* The library brings its own top bar that scrolls away with the list. */
     .shell.own-top {
-      grid-template-rows: minmax(0, 1fr) var(--player-h) var(--tabs-h);
+      grid-template-rows: minmax(0, 1fr) var(--player-h) var(--tabs-space);
       grid-template-areas: "main" "player" "tabs";
     }
     .own-top .top {
@@ -830,11 +838,22 @@
         background-color 0.25s ease,
         color 0.25s ease;
     }
+    /* Once the page moves, content would show through the bubble: it gets the solid bar's
+       background until the bar itself turns solid. */
+    .overlay .top.scrolled:not(.solid) .back {
+      color: var(--text);
+      background: color-mix(in srgb, var(--bg) 96%, transparent);
+    }
     .overlay .top.solid .back {
       color: var(--text);
       background: transparent;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .overlay .back {
+        transition: none;
+      }
     }
     /* Phones reach the profile through the tab bar. */
     .me {
@@ -855,7 +874,7 @@
     }
     .queue {
       position: fixed;
-      inset: var(--frame-top, 0px) 0 calc(var(--player-h) + var(--tabs-h)) 0;
+      inset: var(--frame-top, 0px) 0 calc(var(--player-h) + var(--tabs-space)) 0;
       z-index: 10;
     }
     .tabs {

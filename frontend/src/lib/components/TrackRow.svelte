@@ -234,9 +234,13 @@
   .row.has-count {
     grid-template-columns: 40px 44px minmax(0, 1fr) minmax(0, 0.8fr) 56px 56px auto;
   }
-  .row:not(.skeleton):hover,
   .row:has(:focus-visible) {
     background: var(--surface-1);
+  }
+  @media (hover: hover) {
+    .row:not(.skeleton):hover {
+      background: var(--surface-1);
+    }
   }
   .num {
     width: 40px;
@@ -254,11 +258,13 @@
     display: none;
     color: var(--text);
   }
-  .row:hover .num .n {
-    display: none;
-  }
-  .row:hover .num .p {
-    display: grid;
+  @media (hover: hover) {
+    .row:hover .num .n {
+      display: none;
+    }
+    .row:hover .num .p {
+      display: grid;
+    }
   }
   .thumb {
     width: 40px;
@@ -320,14 +326,24 @@
     align-items: center;
     justify-content: flex-end;
   }
-  /* Actions appear on hover; a filled heart stays visible so favorites stand out. */
+  /* Actions appear on hover; a filled heart stays visible so favorites stand out. A touch
+     screen cannot hover (a tap left them showing until the next one), so there they always show. */
   .actions > :global(*) {
     opacity: 0;
   }
-  .row:hover .actions > :global(*),
   .row:focus-within .actions > :global(*),
   .actions > :global(.heart.on) {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .row:hover .actions > :global(*) {
+      opacity: 1;
+    }
+  }
+  @media (hover: none) {
+    .actions > :global(*) {
+      opacity: 1;
+    }
   }
   .bar {
     height: 0.8em;

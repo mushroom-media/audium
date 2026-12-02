@@ -199,8 +199,10 @@
     gap: 4px;
     border-radius: var(--radius-sm);
   }
-  .recent li:hover {
-    background: var(--surface-1);
+  @media (hover: hover) {
+    .recent li:hover {
+      background: var(--surface-1);
+    }
   }
   .recent a {
     flex: 1;

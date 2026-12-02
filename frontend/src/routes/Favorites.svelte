@@ -2,6 +2,7 @@
   import { get, type Page, type Track } from "../lib/api";
   import Icon from "../lib/components/Icon.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
+  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { plural } from "../lib/format";
@@ -34,7 +35,7 @@
         {#if list.total !== null}<p class="count">{plural(list.total, "Titel", "Titel")}</p>{/if}
         <div class="actions">
           <PlayToggle ref="favorites" disabled={!list.total} start={() => playFrom(0)} />
-          <button class="btn square" disabled={!list.total} onclick={() => playFrom(0, true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
+          <ShuffleToggle ref="favorites" disabled={!list.total} start={() => playFrom(0, true)} />
         </div>
       </div>
     </header>

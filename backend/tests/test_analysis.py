@@ -302,6 +302,25 @@ def analysed(settings, db):
     return ids
 
 
+@pytest.mark.parametrize(
+    ("decade", "de", "en"),
+    [
+        (1900, "Die 1900er", "The 1900s"),
+        (2000, "Die 2000er", "The 2000s"),
+        (1970, "Die 70er", "The 70s"),
+        (2010, "Die 2010er", "The 2010s"),
+    ],
+)
+def test_decade_names_keep_the_century_at_its_turn(decade, de, en):
+    # "00er" could be 1900-1909 or 2000-2009, so both carry the century.
+    assert autoplaylists._both("Die {d}er", d=autoplaylists._short(decade)) == (de, en)
+    d = de.removeprefix("Die ")
+    assert autoplaylists._both("{name} der {d}er", name="Jazz", d=autoplaylists._short(decade)) == (
+        f"Jazz der {d}",
+        f"Jazz of the {en.removeprefix('The ')}",
+    )
+
+
 def test_generation_creates_all_kinds_as_suggestions(analysed, db):
     with db.write() as conn:
         stats = autoplaylists.generate(conn)
