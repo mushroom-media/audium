@@ -10,6 +10,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
 
 ### Fixed
+- The shuffle button of an album, playlist, artist or the favorites no longer starts them over while they play (or are paused): it only switches shuffle, like the one in Now Playing, and the current track plays on. It shows whether shuffle is on. On a list that is not playing it still starts it in random order.
 - Playlists of the decade 1900-1909 are called "Die 1900er" / "The 1900s" (and "Jazz der 1900er") instead of "00er", which could also mean the 2000s.
 
 ## [0.2.2] - 2026-12-01

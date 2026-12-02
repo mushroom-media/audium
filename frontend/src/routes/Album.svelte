@@ -5,6 +5,7 @@
   import Heart from "../lib/components/Heart.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
+  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import { openTrackMenu } from "../lib/ui.svelte";
   import { longDuration, plural } from "../lib/format";
@@ -57,7 +58,7 @@
         </p>
         <div class="actions">
           <PlayToggle ref="album:{album.id}" start={() => play(0, false)} />
-          <button class="btn square" onclick={() => play(null, true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
+          <ShuffleToggle ref="album:{album.id}" start={() => play(null, true)} />
           <button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>
           <Heart kind="album" id={album.id} size={22} />
           <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: album.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => album && openTrackMenu(e, album.tracks, album.title)}><Icon name="more" size={20} /></button>

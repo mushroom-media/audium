@@ -6,6 +6,7 @@
   import Icon from "../lib/components/Icon.svelte";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
+  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import Modal from "../lib/components/Modal.svelte";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
@@ -161,7 +162,7 @@
           <p class="by">{#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", { n: auto!.track_count, total: auto!.list_size })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}</p>
           <div class="actions">
             <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play(0)} />
-            <button class="btn square" disabled={!playable.length} onclick={() => play(null, true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
+            <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
             {#if !isDemo()}<button class="btn ghost" disabled={!playable.length} onclick={freeze}><Icon name="plus" size={18} /> {t("Als Playlist speichern")}</button>{/if}
           </div>
           {#if isAdmin}

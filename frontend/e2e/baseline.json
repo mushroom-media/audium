@@ -143,6 +143,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-album-shuffle-on": {
+  "name": "a11y-desktop-album-shuffle-on",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-menu-track": {
   "name": "a11y-desktop-menu-track",
   "kind": "a11y",

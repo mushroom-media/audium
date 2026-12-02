@@ -5,10 +5,13 @@ import { save } from "./metrics";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-export async function scan(page: Page, name: string) {
+/** `include`: only this part of the page, e.g. "main" for a state of the page's own controls. */
+export async function scan(page: Page, name: string, include?: string) {
   // animations end before the scan, so colour contrast is measured on the final colours
   await page.waitForTimeout(400);
-  const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const builder = new AxeBuilder({ page }).withTags(TAGS);
+  if (include) builder.include(include);
+  const result = await builder.analyze();
   const violations: Record<string, number> = {};
   const impact: Record<string, string> = {};
   for (const v of result.violations) {

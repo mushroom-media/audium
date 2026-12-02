@@ -4,6 +4,7 @@
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
+  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import VirtualGrid from "../lib/components/VirtualGrid.svelte";
   import { plural } from "../lib/format";
@@ -144,7 +145,7 @@
         {#if artist.track_count > 0}
           <div class="actions">
             <button class="btn primary" onclick={() => playAll(false)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
-            <button class="btn square" onclick={() => playAll(true)} title={t("Zufällig abspielen")} aria-label={t("Zufällig abspielen")}><Icon name="shuffle" size={18} /></button>
+            <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
             <button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>
           </div>
         {/if}
