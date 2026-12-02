@@ -4,6 +4,7 @@ import random
 import subprocess
 import time
 from collections import Counter
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -967,6 +968,88 @@ def test_chart_matching_ignores_additions():
     assert charts.norm_artist("Queen & David Bowie")[1] == charts.norm_artist("Queen")[1]
     assert charts.norm_artist("The Beatles") == charts.norm_artist("Beatles")
     assert charts.norm_artist("Simon & Garfunkel")[0] == charts.norm_artist("Simon and Garfunkel")[0]
+
+
+def _library(*versions: tuple) -> charts.Library:
+    """A library of (id, title, album, year, compilation) tracks, all by the same artist."""
+    rows = [
+        SimpleNamespace(
+            id=i, title=title, artist_name="Queen", mb_recording_id=None, year=year, album=album, compilation=comp
+        )
+        for i, title, album, year, comp in versions
+    ]
+    return charts.Library.of(rows)
+
+
+@pytest.mark.parametrize(
+    "versions",
+    [
+        # original and a live album of the same year: the live one came first in the library
+        [
+            (1, "Bohemian Rhapsody", "Live at the Rainbow", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1975, False),
+        ],
+        # a live recording by its title, even with the closer year
+        [
+            (1, "Bohemian Rhapsody (Live)", "Hits", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1976, False),
+        ],
+        # a best-of, flagged as a compilation or recognisable by its name
+        [
+            (1, "Bohemian Rhapsody", "Bohemian Rhapsody", 1975, True),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1975, False),
+        ],
+        [
+            (1, "Bohemian Rhapsody", "Greatest Hits", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1977, False),
+        ],
+        # a remaster note in the title, and remixes, demos and unplugged takes
+        [
+            (1, "Bohemian Rhapsody (Remastered 2011)", "A Night at the Opera", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1975, False),
+        ],
+        [
+            (1, "Bohemian Rhapsody - Remix", "X", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, False),
+        ],
+        [
+            (1, "Bohemian Rhapsody (Demo)", "X", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, False),
+        ],
+        [
+            (1, "Bohemian Rhapsody", "MTV Unplugged", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, False),
+        ],
+    ],
+)
+def test_charts_take_the_original_over_live_best_of_and_remaster(versions):
+    assert _library(*versions).find("Queen", "Bohemian Rhapsody", year=1975) == 2
+
+
+def test_charts_take_a_live_version_rather_than_none():
+    assert (
+        _library((1, "Bohemian Rhapsody (Live)", "Live Killers", 1979, False)).find("Queen", "Bohemian Rhapsody") == 1
+    )
+    # a best-of beats a live take, a remaster beats both
+    lib = _library(
+        (1, "Bohemian Rhapsody (Live)", "Live Killers", 1979, False),
+        (2, "Bohemian Rhapsody", "Greatest Hits", 1981, True),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody") == 2
+
+
+def test_charts_keep_what_the_list_itself_names():
+    # A hit that was a live recording: the list says so, so the live version is the right one.
+    lib = _library(
+        (1, "Bohemian Rhapsody", "A Night at the Opera", 1975, False),
+        (2, "Bohemian Rhapsody (Live)", "Live Killers", 1979, False),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody (Live)") == 2
+    # "Live" in the song's own name is no hint at all.
+    lib = _library(
+        (1, "Live Is Life", "Live Is Life", 1985, False), (2, "Live Is Life (Live)", "Live in Wien", 1986, False)
+    )
+    assert lib.find("Queen", "Live Is Life") == 1
 
 
 def test_playlists_from_lists(analysed, db, users, tmp_path, monkeypatch):
