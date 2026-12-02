@@ -99,7 +99,8 @@ def _out(row, admin: bool, access: dict[int, list[int]], lang: str) -> dict:
         "description": (english and row.description_en) or row.description,
         "track_count": row.track_count,
         "duration_ms": row.duration_ms,
-        "cover": row.cover_hash,
+        # Playlists from a list have their own cover in each language (analysis/chart_covers.py).
+        "cover": (lang == "en" and row.cover_hash_en) or row.cover_hash,
         "generated_at": row.generated_at,
         "rule": json.loads(row.rule_json) if row.rule_json else None,
     }

@@ -165,6 +165,8 @@ def _save(conn: Connection, made: dict[str, str]) -> None:
 def _link(conn: Connection) -> None:
     """Every genre playlist shows its stored cover."""
     for key, digest in conn.execute(select(auto_playlist_covers.c.key, auto_playlist_covers.c.hash)):
+        if not is_genre_key(key):
+            continue  # the chart covers' (chart_covers.py)
         conn.execute(
             update(auto_playlists)
             .where(auto_playlists.c.key == key, auto_playlists.c.cover_hash.is_distinct_from(digest))
