@@ -97,8 +97,12 @@ test.describe("title in the player bar", () => {
       // a tap on its menu (changes nothing on the server) leaves no hover behind: the number stays
       await more.tap();
       await expect(page.getByRole("menu")).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(page.getByRole("menu")).toBeHidden();
+      // The menu listens for Escape only from the next task on (ContextMenu.svelte), so a key
+      // pressed right after it appears can come too early: press again until it closes.
+      await expect(async () => {
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("menu")).toBeHidden({ timeout: 500 });
+      }).toPass();
       await expect(row.locator(".num .n")).toBeVisible();
       await expect(more).toHaveCSS("opacity", "1");
     });
