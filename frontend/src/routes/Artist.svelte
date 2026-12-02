@@ -207,7 +207,7 @@
                   {#if d}
                     {#each d.tracks as t, i (t.id)}
                       <div class="row-h">
-                        <TrackRow track={t} number={t.track_no ?? i + 1} showCover={false} showAlbum={false} linkArtist={false} onplay={() => playAlbum(d, i)} />
+                        <TrackRow track={t} number={t.track_no ?? i + 1} showCover={false} showAlbum={false} onplay={() => playAlbum(d, i)} />
                       </div>
                     {/each}
                   {:else}

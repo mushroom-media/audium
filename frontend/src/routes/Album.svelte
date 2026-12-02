@@ -75,7 +75,7 @@
           </h2>
         {/if}
         <div class="row-h">
-          <TrackRow {track} number={track.track_no ?? i + 1} showCover={false} showAlbum={false} linkArtist={false} onplay={() => play(i, false)} />
+          <TrackRow {track} number={track.track_no ?? i + 1} showCover={false} showAlbum={false} onplay={() => play(i, false)} />
         </div>
       {/each}
     </div>

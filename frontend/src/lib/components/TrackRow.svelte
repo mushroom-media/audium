@@ -16,7 +16,6 @@
     number,
     showCover = true,
     showAlbum = true,
-    linkArtist = true,
     onplay,
     onremove,
     removeLabel,
@@ -30,8 +29,6 @@
     number?: number | null;
     showCover?: boolean;
     showAlbum?: boolean;
-    /** false: on touch screens the artist is plain text, so a tap anywhere plays (album pages). */
-    linkArtist?: boolean;
     onplay: () => void;
     onremove?: () => void;
     /** Tooltip of the remove button; default "Aus Playlist entfernen". */
@@ -51,7 +48,8 @@
   const touch = typeof matchMedia !== "undefined" && matchMedia("(hover: none)").matches;
 
   // Desktop: double-click plays (single click selects nothing, like other players).
-  // Touch: a tap plays, except on the artist/album links and buttons inside the row.
+  // Touch: a tap anywhere plays, also on the artist and the album: they are plain text there, and
+  // the row's menu leads to them. Only the buttons inside the row do something else.
   function onRowClick(e: MouseEvent) {
     if (touch && !(e.target as Element).closest("a, button")) onplay();
   }
@@ -131,10 +129,11 @@
     {#if showCover}<div class="thumb"><Cover hash={track.cover} size={64} /></div>{/if}
     <div class="main">
       <div class="title">{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img"><Icon name="spark" size={13} /></span>{/if}{track.title}</div>
-      <div class="artist"><ArtistLinks {track} link={linkArtist || !touch} /></div>
+      <div class="artist"><ArtistLinks {track} link={!touch} /></div>
     </div>
     {#if showAlbum}
       {#if note}<span class="album note" title={note}>{note}</span>
+      {:else if touch}<span class="album">{track.album}</span>
       {:else}<a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>{/if}
     {/if}
     {#if count != null}<div class="count">{count.toLocaleString(locale())}</div>{/if}
@@ -306,7 +305,7 @@
     width: fit-content;
     max-width: 100%;
   }
-  .album:hover {
+  a.album:hover {
     color: var(--text);
     text-decoration: underline;
   }
