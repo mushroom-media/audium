@@ -191,7 +191,8 @@ def seed_of(key: str) -> int:
 
 
 def _short(decade: int) -> str:
-    return str(decade)[2:] if decade < 2000 else str(decade)
+    """ "70" for the 1970s; the 1900s keep their century like the 2000s, since "00" means either."""
+    return str(decade)[2:] if decade < 2000 and decade % 100 else str(decade)
 
 
 def _both(de: str, **params) -> tuple[str, str]:
