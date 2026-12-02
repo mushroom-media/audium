@@ -141,9 +141,8 @@ test.describe("Now Playing on a phone", () => {
     const [album] = await twoAlbums(page);
     await ready(page, `albums/${album}`, "main .row .title");
     await page.locator("main").getByRole("button", { name: "Abspielen", exact: true }).click();
-    // wider than 720 px the bar has its own button for it (the title does not open it there)
-    if (page.viewportSize()!.width > 720) await page.locator("footer.bar").getByRole("button", { name: "Jetzt läuft öffnen" }).tap();
-    else await barTitle(page).tap();
+    // also in landscape, where the bar is laid out as on a computer: a touch screen opens it from the title
+    await barTitle(page).tap();
     const np = page.getByRole("dialog", { name: "Jetzt läuft" });
     await expect(np.locator(".controls")).toBeVisible();
     await page.waitForTimeout(300); // the dialog rises in for 0.22 s

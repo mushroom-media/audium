@@ -31,6 +31,15 @@
     phone?.addEventListener("change", update);
     return () => phone?.removeEventListener("change", update);
   });
+  // With a mouse only the "Jetzt läuft" button opens it; a touch screen also opens it from the
+  // title, in landscape and on tablets too, where the bar is laid out as on a computer.
+  const mouseQuery = typeof matchMedia === "function" ? matchMedia("(hover: hover) and (pointer: fine)") : null;
+  let mouse = $state(!!mouseQuery?.matches);
+  $effect(() => {
+    const update = () => (mouse = !!mouseQuery?.matches);
+    mouseQuery?.addEventListener("change", update);
+    return () => mouseQuery?.removeEventListener("change", update);
+  });
   function tapNow(e: MouseEvent) {
     if (!track || !phone?.matches) return;
     e.preventDefault();
@@ -146,10 +155,10 @@
                 {/if}
               </div>
               <div class="meta">
-                {#if isPhone}
+                {#if isPhone || !mouse}
                   <button class="title" title={s.track.title} onclick={openNowPlaying}>{s.track.title}</button>
                 {:else}
-                  <!-- On wider screens only the "Jetzt läuft" button opens it (N on the keyboard). -->
+                  <!-- With a mouse only the "Jetzt läuft" button opens it (N on the keyboard). -->
                   <span class="title" title={s.track.title}>{s.track.title}</span>
                 {/if}
                 <div class="artist"><ArtistLinks track={s.track} /></div>
