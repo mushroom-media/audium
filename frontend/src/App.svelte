@@ -271,7 +271,18 @@
     // The page itself, not a row of covers scrolling sideways inside it.
     if (e.target instanceof HTMLElement && e.target.matches(".page, .scroller")) pageScroll = e.target.scrollTop;
   }
-  const lift = $derived(phone && overlay && !backTo ? Math.min(pageScroll, topHeight) : 0);
+  // The room above the shell (--frame-top: the status bar in the Android app, edge to edge). The
+  // logo bar slides up by that much more, or it would stop right behind the status bar's clock.
+  let frameTop = $state(0);
+  $effect(() => {
+    const app = document.getElementById("app");
+    if (!app) return;
+    const update = () => (frameTop = parseFloat(getComputedStyle(app).paddingTop) || 0);
+    update();
+    addEventListener("resize", update);
+    return () => removeEventListener("resize", update);
+  });
+  const lift = $derived(phone && overlay && !backTo ? Math.min(pageScroll, topHeight + frameTop) : 0);
   // Pages without a watched heading turn solid as soon as anything scrolls under the bar.
   const solid = $derived(headerTitle.text ? headerTitle.shown : pageScroll > 4);
   const initial = $derived(avatarInitial(session.user?.display_name));
