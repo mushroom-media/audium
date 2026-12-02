@@ -175,7 +175,6 @@
       width: 100%;
       border-left: 0;
       background: var(--bg);
-      padding-top: env(safe-area-inset-top);
       animation: slide-in 0.22s cubic-bezier(0.2, 0.8, 0.25, 1);
     }
     header {

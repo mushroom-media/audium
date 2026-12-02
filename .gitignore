@@ -16,7 +16,7 @@ deploy.ps1
 notes/
 frontend/dist-app/
 app/src-tauri/target/
-app/src-tauri/gen/
+app/src-tauri/gen/schemas/
 
 # website build output
 website/dist/

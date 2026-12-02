@@ -1,0 +1,7 @@
+<resources>
+    <string name="playback_channel">Wiedergabe</string>
+    <string name="media_play">Abspielen</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Weiter</string>
+    <string name="media_previous">Zurück</string>
+</resources>

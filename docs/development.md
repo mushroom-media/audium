@@ -105,7 +105,7 @@ There are two tags per release, `v0.2.1` and `app-v0.2.1`, because the two are p
 
 ### Releasing the desktop app
 
-The app (`app/`) has the server's version and is tagged with it (`app-v0.2.1`, step 2 above). `.github/workflows/app.yml` builds the app for changes under `app/` (download the packages from the run's page) and, for an `app-v*` tag, puts them into a draft release: the Windows installer (`…_x64-setup.exe`), the macOS disk image (`…_universal.dmg`, Apple silicon and Intel), the Linux AppImage and .deb package, the signed update files and `latest.json`. The job "Draft release" checks the version (`scripts/version.mjs check`) and creates the draft first, the three builds upload to it, and the job "Update manifest" writes `latest.json` from their signatures.
+The app (`app/`) has the server's version and is tagged with it (`app-v0.2.1`, step 2 above). `.github/workflows/app.yml` builds the app for changes under `app/` (download the packages from the run's page) and, for an `app-v*` tag, puts them into a draft release: the Windows installer (`…_x64-setup.exe`), the macOS disk image (`…_universal.dmg`, Apple silicon and Intel), the Linux AppImage and .deb package, the Android APK, the signed update files and `latest.json`. The job "Draft release" checks the version (`scripts/version.mjs check`) and creates the draft first, the three builds upload to it, and the job "Update manifest" writes `latest.json` from their signatures.
 
 1. The version is set with the server's (`node scripts/version.mjs set`, above). The workflow refuses an `app-v*` tag that does not match it.
 2. The tag `app-v0.2.1` is pushed with the server's (above).
@@ -128,6 +128,18 @@ It never closes by itself while in use. "Update ready" in the top bar, Settings 
 Updates are checked with an updater signature (minisign, not the Windows code signature). The public key is `plugins.updater.pubkey` in `tauri.conf.json`; the private key is the repository secret `TAURI_SIGNING_PRIVATE_KEY` (and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, empty or unset for a key without a password). Tag builds stop without it. **Keep a backup of the private key**: without it, no installed app accepts an update anymore, and everyone would have to reinstall by hand after a new key. A new key pair: `npx tauri signer generate -w ~/.tauri/audium-updater.key` in `app/`.
 
 To build signed update files locally: `TAURI_SIGNING_PRIVATE_KEY=<path to the key> npx tauri build --config src-tauri/tauri.updater.conf.json` in `app/`.
+
+#### Android app
+
+The tag build also builds the Android APK (job "Android APK") and puts `audium_<version>_android-arm64.apk` into the draft. It is signed with the release key from three repository secrets; tag builds stop without them:
+
+- `ANDROID_KEYSTORE`: the keystore file, base64 (`base64 -w0 audium-release.jks`, on Windows `[Convert]::ToBase64String([IO.File]::ReadAllBytes("audium-release.jks"))`),
+- `ANDROID_KEYSTORE_PASSWORD`: its password (also used for the key),
+- `ANDROID_KEY_ALIAS`: the key's name in it.
+
+A new keystore, once: `keytool -genkeypair -v -keystore audium-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias audium` (`keytool` comes with Android Studio, in `jbr\bin`). **Keep a backup of the keystore and its password**: Android installs an update only over an app signed with the same key. With a new key, everyone has to uninstall the app (and log in again) before installing the new one.
+
+Android apps outside the Play Store do not update themselves; the release notes say to install the new APK over the old one.
 
 ### Running a local build
 

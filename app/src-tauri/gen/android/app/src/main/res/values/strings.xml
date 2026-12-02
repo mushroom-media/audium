@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">"audium"</string>
+    <string name="main_activity_title">"audium"</string>
+    <!-- Playback notification (Playback.kt). German in values-de. -->
+    <string name="playback_channel">Playback</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Next</string>
+    <string name="media_previous">Previous</string>
+</resources>

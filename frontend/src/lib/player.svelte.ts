@@ -190,8 +190,14 @@ class Player {
     });
     on("durationchange", () => this.#updateDuration());
     on("seeking", () => (this.#lastPos = null));
-    on("play", () => (this.playing = true));
-    on("pause", () => (this.playing = false));
+    on("play", () => {
+      this.playing = true;
+      this.#setPlaybackState("playing");
+    });
+    on("pause", () => {
+      this.playing = false;
+      this.#setPlaybackState("paused");
+    });
     on("waiting", () => (this.buffering = true));
     on("playing", () => {
       this.buffering = false;
@@ -444,6 +450,7 @@ class Player {
     this.#loadedId = null;
     this.playing = false;
     this.buffering = false;
+    this.#setPlaybackState("none");
   }
 
   saveNow() {
@@ -921,6 +928,12 @@ class Player {
       album: track.album,
       artwork: [...art(256), ...art(600)],
     });
+  }
+
+  /** Browsers show it in their media controls; the Android app starts and ends its playback
+   * notification with it ("none": nothing to play any more, see nativeMedia.ts). */
+  #setPlaybackState(state: MediaSessionPlaybackState) {
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = state;
   }
 
   #updatePositionState() {

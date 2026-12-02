@@ -4,9 +4,14 @@ import "./app.css";
 import { isApp } from "./lib/api";
 import { keepNativeMenu } from "./lib/contextMenu";
 import { browserLanguage, setLanguage } from "./lib/i18n.svelte";
+import { installNativeMediaSession } from "./lib/nativeMedia";
 
 // Until the session says otherwise (server or user language).
 setLanguage(browserLanguage());
+
+// Android app: lock screen, notification and headset buttons (nativeMedia.ts). Before the player
+// sets up its media session handlers.
+if (isApp) installNativeMediaSession();
 
 mount(App, { target: document.getElementById("app")! });
 

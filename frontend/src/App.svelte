@@ -261,7 +261,6 @@
   const backTo = $derived(router.route.name === "settingsPage" && !phone ? undefined : BACK[router.route.name]);
   const overlay = $derived(router.route.name !== "search" && router.route.name !== "library");
   let pageScroll = $state(0);
-  let topHeight = $state(0);
   $effect(() => {
     void router.route.name;
     void router.route.params.id;
@@ -271,7 +270,10 @@
     // The page itself, not a row of covers scrolling sideways inside it.
     if (e.target instanceof HTMLElement && e.target.matches(".page, .scroller")) pageScroll = e.target.scrollTop;
   }
-  const lift = $derived(phone && overlay && !backTo ? Math.min(pageScroll, topHeight) : 0);
+  // The logo bar slides up with the page, at most by its own height (100 %) plus the room above
+  // the shell (--frame-top: the status bar in the Android app, edge to edge), or it would stop
+  // right behind the status bar's clock. CSS takes the bound, so it follows --frame-top.
+  const lift = $derived(phone && overlay && !backTo ? pageScroll : 0);
   // Pages without a watched heading turn solid as soon as anything scrolls under the bar.
   const solid = $derived(headerTitle.text ? headerTitle.shown : pageScroll > 4);
   const initial = $derived(avatarInitial(session.user?.display_name));
@@ -368,8 +370,7 @@
       class:searching={router.route.name === "search"}
       class:solid={backTo && solid}
       class:titled={headerTitle.shown && !searchFocused}
-      bind:clientHeight={topHeight}
-      style:transform={lift ? `translateY(${-lift}px)` : undefined}
+      style:transform={lift ? `translateY(max(${-lift}px, calc(-100% - var(--frame-top, 0px))))` : undefined}
     >
       {#if backTo}
         <button class="icon-btn back" title={t("Zurück")} aria-label={t("Zurück")} onclick={() => goBack(backTo)}><Icon name="back" /></button>
