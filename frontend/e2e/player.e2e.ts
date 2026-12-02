@@ -133,3 +133,56 @@ test.describe("back button on a phone", () => {
     await scan(page, "phone-album-scrolled", "header.top");
   });
 });
+
+test.describe("Now Playing on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  async function open(page: Page) {
+    const [album] = await twoAlbums(page);
+    await ready(page, `albums/${album}`, "main .row .title");
+    await page.locator("main").getByRole("button", { name: "Abspielen", exact: true }).click();
+    // wider than 720 px the bar has its own button for it (the title does not open it there)
+    if (page.viewportSize()!.width > 720) await page.locator("footer.bar").getByRole("button", { name: "Jetzt läuft öffnen" }).tap();
+    else await barTitle(page).tap();
+    const np = page.getByRole("dialog", { name: "Jetzt läuft" });
+    await expect(np.locator(".controls")).toBeVisible();
+    await page.waitForTimeout(300); // the dialog rises in for 0.22 s
+    const box = async (sel: string) => (await np.locator(sel).first().boundingBox())!;
+    return { np, box };
+  }
+
+  for (const size of [
+    { width: 375, height: 812 },
+    { width: 412, height: 915 },
+  ]) {
+    test(`${size.width}x${size.height}: the controls sit at the bottom, the cover in the middle above`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const { box } = await open(page);
+      const header = await box("header");
+      const art = await box(".art");
+      const info = await box(".info");
+      // the last block: the controls, or the error line below them (here playback fails)
+      const last = await box(".body > :last-child");
+      // no large gap below it (the body keeps 28 px)
+      expect(size.height - (last.y + last.height)).toBeLessThanOrEqual(40);
+      // the cover is centred between the header and the title
+      const above = art.y - (header.y + header.height);
+      const below = info.y - (art.y + art.height);
+      expect(Math.abs(above - below)).toBeLessThanOrEqual(24);
+    });
+  }
+
+  for (const size of [
+    { width: 360, height: 640 },
+    { width: 812, height: 375 },
+  ])
+  test(`${size.width}x${size.height}: nothing overlaps and everything can be reached`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const { np, box } = await open(page);
+    const art = await box(".art");
+    const info = await box(".info");
+    expect(art.y + art.height).toBeLessThanOrEqual(info.y);
+    await np.getByRole("button", { name: /Wiederholen/ }).scrollIntoViewIfNeeded();
+    await expect(np.getByRole("button", { name: /Wiederholen/ })).toBeInViewport();
+  });
+});
