@@ -10,6 +10,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
 
 ### Fixed
+- Phones: the back arrow at the top no longer lets the page show through once you scroll. Until the bar turns solid with the page's title it gets the bar's nearly opaque background; at the very top it is still the bubble over the cover.
 - Phones, tablets and the Android app: a tapped icon button (shuffle, repeat, ...) or list row no longer keeps a grey circle or background behind it until the next tap. Whether shuffle or repeat is on shows in the colour; a tap only flashes briefly. With a mouse the hover highlight stays.
 - On a computer a click on the track title in the player bar no longer opens Now Playing; only its button does (or N). On phones a tap on the bar still opens it.
 - The shuffle button of an album, playlist, artist or the favorites no longer starts them over while they play (or are paused): it only switches shuffle, like the one in Now Playing, and the current track plays on. It shows whether shuffle is on. On a list that is not playing it still starts it in random order.

@@ -114,3 +114,22 @@ test("with a mouse an icon button still gets its circle on hover", async ({ page
   await queue.hover();
   await expect.poll(() => queue.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
 });
+
+test.describe("back button on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  /** The alpha of a computed colour: rgba(…, a), color(srgb … / a), or 1. */
+  const alpha = (c: string) => Number(/[,/]\s*([\d.]+)\)$/.exec(c)?.[1] ?? (c.startsWith("rgba") ? 0 : 1));
+
+  test("is a bubble at the top and nearly opaque as soon as the page scrolls", async ({ page }) => {
+    const [album] = await twoAlbums(page);
+    await ready(page, `albums/${album}`, "main .row .title");
+    const back = page.locator("header.top").getByRole("button", { name: "Zurück", exact: true });
+    const bg = () => back.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect.poll(async () => alpha(await bg())).toBeLessThan(0.5);
+
+    await page.locator(".page").first().evaluate((el) => el.scrollTo(0, 40));
+    await expect.poll(async () => alpha(await bg())).toBeGreaterThanOrEqual(0.96);
+    await scan(page, "phone-album-scrolled", "header.top");
+  });
+});

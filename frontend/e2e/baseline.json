@@ -5,6 +5,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-album-shuffle-on": {
+  "name": "a11y-desktop-album-shuffle-on",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-artist": {
   "name": "a11y-desktop-artist",
   "kind": "a11y",
@@ -143,12 +149,6 @@
   "violations": {},
   "impact": {}
  },
- "a11y-desktop-album-shuffle-on": {
-  "name": "a11y-desktop-album-shuffle-on",
-  "kind": "a11y",
-  "violations": {},
-  "impact": {}
- },
  "a11y-desktop-menu-track": {
   "name": "a11y-desktop-menu-track",
   "kind": "a11y",
@@ -181,6 +181,12 @@
  },
  "a11y-phone-album": {
   "name": "a11y-phone-album",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-album-scrolled": {
+  "name": "a11y-phone-album-scrolled",
   "kind": "a11y",
   "violations": {},
   "impact": {}

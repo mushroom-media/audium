@@ -367,6 +367,7 @@
       data-tauri-drag-region={ownFrame || undefined}
       class:searching={router.route.name === "search"}
       class:solid={backTo && solid}
+      class:scrolled={pageScroll > 0}
       class:titled={headerTitle.shown && !searchFocused}
       bind:clientHeight={topHeight}
       style:transform={lift ? `translateY(${-lift}px)` : undefined}
@@ -832,11 +833,22 @@
         background-color 0.25s ease,
         color 0.25s ease;
     }
+    /* Once the page moves, content would show through the bubble: it gets the solid bar's
+       background until the bar itself turns solid. */
+    .overlay .top.scrolled:not(.solid) .back {
+      color: var(--text);
+      background: color-mix(in srgb, var(--bg) 96%, transparent);
+    }
     .overlay .top.solid .back {
       color: var(--text);
       background: transparent;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .overlay .back {
+        transition: none;
+      }
     }
     /* Phones reach the profile through the tab bar. */
     .me {
