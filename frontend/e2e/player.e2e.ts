@@ -30,6 +30,8 @@ test.describe("shuffle button on an album page", () => {
     await shuffle.click();
     await expect(shuffle).toHaveAttribute("aria-pressed", "true");
     await expect(barTitle(page)).toHaveText(first);
+    // on shows as a dot under the icon too, not only in the colour
+    expect(await shuffle.evaluate((el) => getComputedStyle(el, "::after").content)).not.toBe("none");
     // the player bar shows the same mode
     await expect(page.locator("footer.bar").getByRole("button", { name: "Zufallswiedergabe", exact: true })).toHaveAttribute("aria-pressed", "true");
     // the page's controls only: the bar shows "playback failed" here (no audio files)
@@ -131,6 +133,15 @@ test.describe("icon buttons on a touch screen", () => {
     // a short flash while pressed is fine, nothing that stays
     await expect.poll(() => shuffle.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
     expect(await colour()).not.toBe(off);
+    // and not only in the colour: a dot under the icon while it is on
+    const dot = () => shuffle.evaluate((el) => {
+      const d = getComputedStyle(el, "::after");
+      return d.content !== "none" && d.display !== "none" && parseFloat(d.width) > 0;
+    });
+    expect(await dot()).toBe(true);
+    await shuffle.tap();
+    await expect(shuffle).toHaveAttribute("aria-pressed", "false");
+    expect(await dot()).toBe(false);
   });
 });
 

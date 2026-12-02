@@ -15,7 +15,7 @@
 </script>
 
 <button
-  class="btn square"
+  class="btn square toggle"
   class:on
   disabled={disabled && !current}
   onclick={() => (current ? player.toggleShuffle() : start())}

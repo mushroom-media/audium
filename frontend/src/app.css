@@ -193,6 +193,25 @@ button {
   cursor: pointer;
   flex: none;
 }
+/* A switched-on icon button (shuffle, repeat, queue, ...) gets a dot under its icon: the accent
+   colour alone is too close to the grey of "off" to tell them apart without good colour vision.
+   A filled heart shows its state in the icon itself. */
+.icon-btn.on:not(.heart),
+.btn.toggle.on {
+  position: relative;
+}
+.icon-btn.on:not(.heart)::after,
+.btn.toggle.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
 /* Touch browsers keep :hover on the last tapped element until the next tap, which left a circle
    behind a tapped icon button. So the circle only follows a mouse; a tap gets a short flash. */
 @media (hover: hover) {
