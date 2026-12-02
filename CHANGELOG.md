@@ -9,6 +9,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Added
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
 
+### Changed
+- Number-one playlists have a shorter name that fits on tiles and in the sidebar: "Nr.1 Hits Deutschland: 80er" / "No.1 Hits Germany: 1980s" instead of "Nummer-eins-Hits …", also on their covers. Existing ones are renamed with the next update of the auto-playlists, unless you renamed them yourself.
+
 ### Fixed
 - Android app and installed web apps: the tab bar at the bottom no longer squeezes its icons against its top edge. It grows by the height of the gesture bar below it instead of losing that height.
 - Phones: in Now Playing the title, seek bar and buttons sit at the bottom, within reach of the thumb, instead of in the middle with empty space below; the cover stays centred above them.

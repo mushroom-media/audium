@@ -59,7 +59,7 @@ EN: dict[str, str] = {
     "{name} aus den Jahren {start} bis {end}.": "{name} from the years {start} to {end}.",
     "Vom Klang her als {name} erkannt.": "Recognized as {name} by its sound.",
     # covers of the playlists from a list (analysis/chart_covers.py)
-    "Nr.-1-Hits": "No. 1 hits",
+    "Nr.1 Hits": "No.1 Hits",
     "{d}er": "{d}s",
     "Österreich": "Austria",
     "Spanien": "Spain",
