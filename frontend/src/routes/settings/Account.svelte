@@ -3,7 +3,7 @@
   import { AVATAR_COLORS, avatarInitial, avatarStyle } from "../../lib/avatar";
   import Icon from "../../lib/components/Icon.svelte";
   import { navigate } from "../../lib/router.svelte";
-  import { logout, session } from "../../lib/session.svelte";
+  import { isDemo, logout, session } from "../../lib/session.svelte";
   import { toast } from "../../lib/ui.svelte";
   import { t } from "../../lib/i18n.svelte";
 
@@ -81,6 +81,8 @@
         <small>@{session.user?.username}{session.user?.role === "admin" ? " · Admin" : ""}</small>
       </div>
     </div>
+    <!-- Demo mode: the shared account cannot be changed, so only who is logged in and the logout show. -->
+    {#if !isDemo()}
     <div class="set-row">
       <div class="set-label">
         <strong>{t("Farbe des Profilbilds")}</strong>
@@ -113,9 +115,11 @@
         <button class="btn" disabled={!usernameChanged}>{t("Ändern")}</button>
       </div>
     </form>
+    {/if}
   </div>
 </section>
 
+{#if !isDemo()}
 <section class="set-group">
   <h2>{t("Passwort")}</h2>
   <form class="set-card" onsubmit={changePassword}>
@@ -142,6 +146,7 @@
     </div>
   </form>
 </section>
+{/if}
 
 <section class="set-group">
   <div class="set-card">

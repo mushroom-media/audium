@@ -296,8 +296,10 @@
  "bundle": {
   "name": "bundle",
   "kind": "bundle",
-  "js_gzip_bytes": 170758,
-  "css_gzip_bytes": 17678
+  "js_gzip_bytes": 110458,
+  "css_gzip_bytes": 9745,
+  "all_css_gzip_bytes": 25739,
+  "all_js_gzip_bytes": 202003
  },
  "perf-album": {
   "name": "perf-album",
@@ -306,7 +308,7 @@
   "budget_ms": 1500,
   "requests": 7,
   "covers": 3,
-  "dom_nodes": 322
+  "dom_nodes": 307
  },
  "perf-artist-heavy": {
   "name": "perf-artist-heavy",
@@ -315,7 +317,7 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 32,
-  "dom_nodes": 2739
+  "dom_nodes": 2724
  },
  "perf-artist-heavy-appears-on": {
   "name": "perf-artist-heavy-appears-on",
@@ -324,7 +326,7 @@
   "budget_ms": 800,
   "requests": 0,
   "covers": 22,
-  "dom_nodes": 2641
+  "dom_nodes": 2626
  },
  "perf-discover": {
   "name": "perf-discover",
@@ -333,7 +335,7 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 30,
-  "dom_nodes": 396
+  "dom_nodes": 381
  },
  "perf-home": {
   "name": "perf-home",
@@ -342,7 +344,7 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 14,
-  "dom_nodes": 293
+  "dom_nodes": 278
  },
  "perf-library-albums": {
   "name": "perf-library-albums",
@@ -351,7 +353,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 26,
-  "dom_nodes": 555
+  "dom_nodes": 540
  },
  "perf-library-artists": {
   "name": "perf-library-artists",
@@ -360,7 +362,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 28,
-  "dom_nodes": 397
+  "dom_nodes": 382
  },
  "perf-library-tracks": {
   "name": "perf-library-tracks",
@@ -369,7 +371,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 18,
-  "dom_nodes": 676
+  "dom_nodes": 661
  },
  "perf-library-tracks-jump": {
   "name": "perf-library-tracks-jump",
@@ -378,7 +380,7 @@
   "budget_ms": 800,
   "requests": 1,
   "covers": 20,
-  "dom_nodes": 826
+  "dom_nodes": 811
  },
  "perf-playlist-2000": {
   "name": "perf-playlist-2000",
@@ -387,7 +389,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 19,
-  "dom_nodes": 816
+  "dom_nodes": 801
  },
  "perf-playlist-20000": {
   "name": "perf-playlist-20000",
@@ -396,7 +398,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 18,
-  "dom_nodes": 819
+  "dom_nodes": 804
  },
  "perf-playlist-20000-end": {
   "name": "perf-playlist-20000-end",
@@ -405,7 +407,7 @@
   "budget_ms": 800,
   "requests": 1,
   "covers": 18,
-  "dom_nodes": 813
+  "dom_nodes": 798
  },
  "perf-search": {
   "name": "perf-search",
@@ -414,6 +416,6 @@
   "budget_ms": 1000,
   "requests": 2,
   "covers": 17,
-  "dom_nodes": 831
+  "dom_nodes": 816
  }
 }

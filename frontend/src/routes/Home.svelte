@@ -3,6 +3,9 @@
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
   import RecentCard from "../lib/components/RecentCard.svelte";
+  import CardSkeleton from "../lib/components/CardSkeleton.svelte";
+  import EagerCovers from "../lib/components/EagerCovers.svelte";
+  import { homeSections, SECTION_WAIT_MS } from "../lib/homeSections";
   import Icon from "../lib/components/Icon.svelte";
   import { plural } from "../lib/format";
   import { mine, newPlaylistFlow } from "../lib/mine.svelte";
@@ -13,9 +16,20 @@
   import { t } from "../lib/i18n.svelte";
 
   let recent = $state<Album[] | null>(recallEntry("home:recent") ?? null);
-  let played = $state<RecentItem[]>(recallEntry("home:played") ?? []);
+  // null while loading.
+  let played = $state<RecentItem[] | null>(recallEntry("home:played") ?? null);
   // Stations that fit what was played lately (artists, an album, favourite tracks)
-  let radios = $state<RecentItem[]>(recallEntry("home:radios") ?? []);
+  let radios = $state<RecentItem[] | null>(recallEntry("home:radios") ?? null);
+
+  let waited = $state(false);
+  // Sections top to bottom, each once the ones above have their data (no layout shift, see there).
+  const show = $derived(homeSections({ played, radios, playlistsLoaded: mine.playlistsLoaded, waited }));
+  const placeholders = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+  $effect(() => {
+    const timer = setTimeout(() => (waited = true), SECTION_WAIT_MS);
+    return () => clearTimeout(timer);
+  });
 
   $effect(() => {
     const ctrl = new AbortController();
@@ -24,7 +38,8 @@
         radios = r;
         rememberEntry("home:radios", r);
       })
-      .catch(() => {});
+      // Failed: no section, and the ones below still show.
+      .catch(() => (radios ??= []));
     get<Page<Album>>("/albums", { sort: "added", limit: 12 }, ctrl.signal)
       .then((p) => {
         recent = p.items;
@@ -36,7 +51,7 @@
         played = r;
         rememberEntry("home:played", r);
       })
-      .catch(() => {});
+      .catch(() => (played ??= []));
     return () => ctrl.abort();
   });
 
@@ -54,57 +69,77 @@
 <div class="page" use:keepScroll>
   <div class="toolbar"><h1>{greeting}, {session.user?.display_name}</h1></div>
 
-  {#if played.length}
+  {#if show.played}
     <div class="section-head"><h2>{t("Zuletzt gehört")}</h2></div>
-    <div class="grid played">
-      {#each played as item (`${item.type}:${item.radio_of}:${item.id}`)}<RecentCard {item} compact />{/each}
+    <div class="grid played" aria-busy={!played}>
+      <!-- The top of the page: its covers load at once (largest image, LCP), not lazily. -->
+      <EagerCovers>
+        {#if played}
+          {#each played as item (`${item.type}:${item.radio_of}:${item.id}`)}<RecentCard {item} compact />{/each}
+        {:else}
+          {#each placeholders(6) as i (i)}<CardSkeleton compact />{/each}
+        {/if}
+      </EagerCovers>
     </div>
   {/if}
 
-  {#if radios.length}
+  {#if show.radios}
     <div class="section-head"><h2>{t("Radios für dich")}</h2></div>
-    <div class="grid">
-      <!-- Without the reason the server sends along ("Oft gehört"): the cards show only the name. -->
-      {#each radios as item (`${item.radio_of}:${item.id}`)}<RecentCard item={{ ...item, subtitle: null }} />{/each}
+    <div class="grid" aria-busy={!radios}>
+      {#if radios}
+        <!-- Without the reason the server sends along ("Oft gehört"): the cards show only the name. -->
+        {#each radios as item (`${item.radio_of}:${item.id}`)}<RecentCard item={{ ...item, subtitle: null }} />{/each}
+      {:else}
+        {#each placeholders(6) as i (i)}<CardSkeleton />{/each}
+      {/if}
     </div>
   {/if}
 
-  <div class="section-head">
-    <h2>{t("Playlists")}</h2>
-    <span class="head-actions">
-      {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
-    </span>
-  </div>
-  <div class="lists">
-    <a class="list" href={href("/favorites")}>
-      <span class="art fav" aria-hidden="true"><Icon name="heart" size={22} filled /></span>
-      <span class="meta"><strong>{t("Lieblingssongs")}</strong><small>{plural(mine.favoriteTracks.size, "Titel", "Titel")}</small></span>
-    </a>
-    {#each mine.playlists.slice(0, 11) as p (p.id)}
-      <a class="list" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
-        <span class="art"><PlaylistCover playlist={p} size={64} /></span>
-        <span class="meta">
-          <strong>{p.name}</strong>
-          <small>{p.role === "owner" ? plural(p.item_count, "Titel", "Titel") : t("von {name}", { name: p.owner.display_name })}</small>
-        </span>
-      </a>
-    {/each}
-  </div>
-
-  <div class="section-head">
-    <h2>{t("Neu hinzugefügt")}</h2>
-    <a href={href("/library?tab=albums&sort=added")}>{t("Alle Alben")}</a>
-  </div>
-  {#if recent && recent.length === 0}
-    <p class="empty">
-      {session.user?.role === "admin"
-        ? t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund – den Fortschritt siehst du in den Einstellungen.")
-        : t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund.")}
-    </p>
-  {:else}
-    <div class="grid">
-      {#each recent ?? Array(12).fill(undefined) as album, i (album?.id ?? `p${i}`)}<AlbumCard {album} />{/each}
+  {#if show.lists}
+    <div class="section-head">
+      <h2>{t("Playlists")}</h2>
+      <span class="head-actions">
+        {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
+      </span>
     </div>
+    <div class="lists">
+      <a class="list" href={href("/favorites")}>
+        <span class="art fav" aria-hidden="true"><Icon name="heart" size={22} filled /></span>
+        <span class="meta"><strong>{t("Lieblingssongs")}</strong><small>{plural(mine.favoriteTracks.size, "Titel", "Titel")}</small></span>
+      </a>
+      {#each mine.playlists.slice(0, 11) as p (p.id)}
+        <a class="list" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
+          <span class="art"><PlaylistCover playlist={p} size={64} /></span>
+          <span class="meta">
+            <strong>{p.name}</strong>
+            <small>{p.role === "owner" ? plural(p.item_count, "Titel", "Titel") : t("von {name}", { name: p.owner.display_name })}</small>
+          </span>
+        </a>
+      {/each}
+      {#if !mine.playlistsLoaded && !waited}
+        {#each placeholders(3) as i (i)}
+          <span class="list skeleton" aria-hidden="true"><span class="art ph"></span><span class="bar"></span></span>
+        {/each}
+      {/if}
+    </div>
+  {/if}
+
+  {#if show.recent}
+    <div class="section-head">
+      <h2>{t("Neu hinzugefügt")}</h2>
+      <a href={href("/library?tab=albums&sort=added")}>{t("Alle Alben")}</a>
+    </div>
+    {#if recent && recent.length === 0}
+      <p class="empty">
+        {session.user?.role === "admin"
+          ? t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund – den Fortschritt siehst du in den Einstellungen.")
+          : t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund.")}
+      </p>
+    {:else}
+      <div class="grid">
+        {#each recent ?? Array(12).fill(undefined) as album, i (album?.id ?? `p${i}`)}<AlbumCard {album} />{/each}
+      </div>
+    {/if}
   {/if}
 </div>
 
@@ -165,6 +200,20 @@
   .art {
     width: 48px;
     flex: none;
+  }
+  .list.skeleton {
+    height: 64px;
+  }
+  .art.ph {
+    height: 48px;
+    border-radius: 6px;
+    background: var(--surface-2);
+  }
+  .list .bar {
+    height: 0.8em;
+    width: 50%;
+    border-radius: 4px;
+    background: var(--surface-2);
   }
   .art.fav {
     height: 48px;

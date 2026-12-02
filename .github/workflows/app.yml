@@ -1,8 +1,10 @@
 name: App
 
-# The apps (app/, Tauri) have their own versions and tags: app-v0.1.0 builds the desktop app for
-# Windows (NSIS installer), macOS (universal .dmg for Apple silicon and Intel) and Linux (AppImage
-# and .deb) and the Android app (APK, job "android"), and puts them into a draft GitHub release.
+# The apps (app/, Tauri) have the server's version (scripts/version.mjs) and their own tag, set
+# together with the server's (v0.2.1 and app-v0.2.1, docs/development.md): app-v0.2.1 builds the
+# desktop app for Windows (NSIS installer), macOS (universal .dmg for Apple silicon and Intel) and
+# Linux (AppImage and .deb) and the Android app (APK, job "android"), and puts them into a draft
+# GitHub release.
 # Changes to the app also build it on pull requests and main, without a release. Server releases
 # (v*) are ci.yml.
 #
@@ -45,15 +47,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # A tag app-v0.2.0 must match the version in tauri.conf.json, else the downloads would be
-      # named after another version than the release.
+      # A tag app-v0.2.1 must match the version of the app, and the app that of the server
+      # (scripts/version.mjs): else the downloads would be named after another version than the
+      # release, or Settings > About would show two versions for one release.
       - name: Check version
-        run: |
-          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
-          if [ "app-v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in app/src-tauri/tauri.conf.json"
-            exit 1
-          fi
+        run: node scripts/version.mjs check "$GITHUB_REF_NAME"
 
       # Without the key a release could not update itself, and the next one could not update it.
       - name: Signing key for updates
@@ -133,10 +131,14 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             app/package-lock.json
-      - uses: dtolnay/rust-toolchain@stable
+      # Third-party actions are pinned to a commit: this job holds the update signing key on tag
+      # builds. rust-toolchain has no releases, only the branch "stable", so Dependabot cannot
+      # update its pin; move it by hand now and then.
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
+          toolchain: stable
           targets: ${{ matrix.rust-targets }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: app/src-tauri -> target
 
@@ -232,10 +234,10 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             app/package-lock.json
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: aarch64-linux-android
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: app/src-tauri -> target
 

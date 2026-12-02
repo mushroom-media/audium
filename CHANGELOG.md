@@ -9,6 +9,19 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Added
 - Android app (Android 8 or newer, arm64) as an APK with the app releases: connects to your audium server like the desktop app. Music keeps playing with the screen off, with controls on the lock screen, in the notification and on headsets and Bluetooth; it pauses when headphones are unplugged. Plain `http://` in the home network works; Android 17 asks once for access to the local network.
 
+## [0.2.2] - 2026-12-01
+
+### Changed
+- The web interface starts faster, above all on phones: other pages load when first needed (and in the background right after the start), so the start page needs about a third less JavaScript.
+
+### Fixed
+- Start page: the sections no longer jump down while they load. They appear from top to bottom, each once the ones above it are complete, and the covers at the top load first.
+- Demo mode: visitors can log out again. Settings > Account was hidden in the demo, and the logout button is on that page. It now shows there with only the logout.
+
+### Security
+- Turning off "audium apps and API tokens" now also stops API tokens used as an OpenSubsonic `apiKey` and the media tokens of the apps (stream and cover links). Before, both kept working until they expired or were revoked.
+- The Subsonic API refuses form bodies larger than 1 MB. They are read before the login is checked, so before this anyone who could reach the server could make it hold very large requests in memory.
+
 ## [0.2.1] - 2026-12-01
 
 ### Added
@@ -18,6 +31,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Changed
 - Settings on wide screens: the menu and the settings page scroll separately, so a long page no longer moves the menu out of view.
+- Desktop app 0.2.1 (after 0.1.3): the app now has the same version as the server and is released with it, so Settings > About shows at a glance whether the app or the server is behind. It brings what the web UI gained since app 0.1.3: Charts & classics, the context menu, endless playback, the list of devices and the rest of 0.2.0 and 0.2.1. Installed apps update themselves to it.
 
 ### Fixed
 - A right-click on a track opens the menu where the mouse is, not at the row's … button. Near the screen's edges it opens to the left or upwards.
@@ -130,7 +144,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/mushroom-media/audium/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mushroom-media/audium/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/mushroom-media/audium/compare/v0.1.2...v0.1.3

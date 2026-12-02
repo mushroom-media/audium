@@ -16,7 +16,7 @@
   import { localPlayer, player } from "./lib/player.svelte";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu } from "./lib/ui.svelte";
-  import { disconnectEvents, loadMine, mine, newPlaylistFlow } from "./lib/mine.svelte";
+  import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
@@ -27,24 +27,36 @@
   import { startSwipeNav } from "./lib/swipeNav.svelte";
   import { startExternalLinks } from "./lib/externalLinks";
   import SwipeHint from "./lib/components/SwipeHint.svelte";
-  import Album from "./routes/Album.svelte";
-  import AutoPlaylist from "./routes/AutoPlaylist.svelte";
-  import Discover from "./routes/Discover.svelte";
-  import Genres from "./routes/Genres.svelte";
-  import Similar from "./routes/Similar.svelte";
-  import Radio from "./routes/Radio.svelte";
-  import Artist from "./routes/Artist.svelte";
+  // The start page and the login are what a visit opens with: in the main bundle. Every other page
+  // loads when it is needed (see lazyRoute).
   import Auth from "./routes/Auth.svelte";
-  import Profile from "./routes/Profile.svelte";
-  import FavoriteAlbums from "./routes/FavoriteAlbums.svelte";
-  import Favorites from "./routes/Favorites.svelte";
   import Home from "./routes/Home.svelte";
-  import Library from "./routes/Library.svelte";
-  import Playlist from "./routes/Playlist.svelte";
-  import Search from "./routes/Search.svelte";
-  import Settings from "./routes/Settings.svelte";
-  import Setup from "./routes/Setup.svelte";
+  import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { t } from "./lib/i18n.svelte";
+
+  const pages = {
+    album: lazyRoute(() => import("./routes/Album.svelte")),
+    artist: lazyRoute(() => import("./routes/Artist.svelte")),
+    auto: lazyRoute(() => import("./routes/AutoPlaylist.svelte")),
+    discover: lazyRoute(() => import("./routes/Discover.svelte")),
+    favoriteAlbums: lazyRoute(() => import("./routes/FavoriteAlbums.svelte")),
+    favorites: lazyRoute(() => import("./routes/Favorites.svelte")),
+    genres: lazyRoute(() => import("./routes/Genres.svelte")),
+    library: lazyRoute(() => import("./routes/Library.svelte")),
+    playlist: lazyRoute(() => import("./routes/Playlist.svelte")),
+    profile: lazyRoute(() => import("./routes/Profile.svelte")),
+    radio: lazyRoute(() => import("./routes/Radio.svelte")),
+    search: lazyRoute(() => import("./routes/Search.svelte")),
+    settings: lazyRoute(() => import("./routes/Settings.svelte")),
+    setup: lazyRoute(() => import("./routes/Setup.svelte")),
+    similar: lazyRoute(() => import("./routes/Similar.svelte")),
+  };
+  // The current route's lazy page, for the message when it cannot load (settingsPage is settings).
+  const lazyPage = $derived(
+    (pages as Record<string, { failed: boolean; retry(): void }>)[
+      router.route.name === "settingsPage" ? "settings" : router.route.name
+    ],
+  );
 
   defineRoutes({
     home: "/",
@@ -97,6 +109,7 @@
     watchLink();
     startSession();
     watchAppUpdate();
+    preloadRoutes(Object.values(pages));
     if (desktopApp) {
       startSwipeNav(); // browsers swipe back and forward themselves
       startExternalLinks();
@@ -140,7 +153,10 @@
       loadMine().catch(() => {});
       loadRecentSearches();
     }
-    else disconnectEvents();
+    else {
+      disconnectEvents();
+      forgetPlaylists();
+    }
   });
 
   async function newPlaylist() {
@@ -275,6 +291,15 @@
 
 <svelte:window onkeydown={onKey} />
 
+{#snippet loadFailed(page: { retry(): void })}
+  <div class="page">
+    <p class="empty" role="alert">
+      {t("Diese Seite konnte nicht geladen werden.")}
+      <button class="btn small" onclick={() => page.retry()}>{t("Erneut versuchen")}</button>
+    </p>
+  </div>
+{/snippet}
+
 {#if desktopApp}<SwipeHint />{/if}
 {#if ownFrame && !appFullscreen.on}<WindowFrame strip={!inShell || phone || player.nowPlayingOpen} />{/if}
 
@@ -286,7 +311,8 @@
     {/if}
   </div>
 {:else if session.user && router.route.name === "setup"}
-  <Setup />
+  {@const Setup = pages.setup.component}
+  {#if Setup}<Setup />{:else if pages.setup.failed}{@render loadFailed(pages.setup)}{/if}
 {:else if !session.user || PUBLIC.has(router.route.name)}
   {#if router.route.name === "invite"}
     <Auth mode="invite" token={router.route.params.token} />
@@ -387,25 +413,27 @@
 
     <main class="content" onscrollcapture={onPageScroll}>
       <!-- link.epoch: the server is back, the page loads again what it missed meanwhile. -->
+      <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
       {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + link.epoch}
         {#if router.route.name === "home"}<Home />
-        {:else if router.route.name === "library"}<Library />
-        {:else if router.route.name === "album"}<Album id={router.route.params.id} />
-        {:else if router.route.name === "artist"}<Artist id={router.route.params.id} />
-        {:else if router.route.name === "search"}<Search />
-        {:else if router.route.name === "settings" || router.route.name === "settingsPage"}<Settings section={router.route.params.section} />
-        {:else if router.route.name === "playlist"}<Playlist id={router.route.params.id} />
-        {:else if router.route.name === "favorites"}<Favorites />
-        {:else if router.route.name === "favoriteAlbums"}<FavoriteAlbums />
-        {:else if router.route.name === "profile"}<Profile />
-        {:else if router.route.name === "discover"}<Discover />
-        {:else if router.route.name === "genres"}<Genres />
-        {:else if router.route.name === "auto"}<AutoPlaylist id={router.route.params.id} />
-        {:else if router.route.name === "similar"}<Similar id={router.route.params.id} />
-        {:else if router.route.name === "radio"}<Radio kind={router.route.params.kind} id={router.route.params.id} />
+        {:else if router.route.name === "library"}{@const Library = pages.library.component}{#if Library}<Library />{/if}
+        {:else if router.route.name === "album"}{@const Album = pages.album.component}{#if Album}<Album id={router.route.params.id} />{/if}
+        {:else if router.route.name === "artist"}{@const Artist = pages.artist.component}{#if Artist}<Artist id={router.route.params.id} />{/if}
+        {:else if router.route.name === "search"}{@const Search = pages.search.component}{#if Search}<Search />{/if}
+        {:else if router.route.name === "settings" || router.route.name === "settingsPage"}{@const Settings = pages.settings.component}{#if Settings}<Settings section={router.route.params.section} />{/if}
+        {:else if router.route.name === "playlist"}{@const Playlist = pages.playlist.component}{#if Playlist}<Playlist id={router.route.params.id} />{/if}
+        {:else if router.route.name === "favorites"}{@const Favorites = pages.favorites.component}{#if Favorites}<Favorites />{/if}
+        {:else if router.route.name === "favoriteAlbums"}{@const FavoriteAlbums = pages.favoriteAlbums.component}{#if FavoriteAlbums}<FavoriteAlbums />{/if}
+        {:else if router.route.name === "profile"}{@const Profile = pages.profile.component}{#if Profile}<Profile />{/if}
+        {:else if router.route.name === "discover"}{@const Discover = pages.discover.component}{#if Discover}<Discover />{/if}
+        {:else if router.route.name === "genres"}{@const Genres = pages.genres.component}{#if Genres}<Genres />{/if}
+        {:else if router.route.name === "auto"}{@const AutoPlaylist = pages.auto.component}{#if AutoPlaylist}<AutoPlaylist id={router.route.params.id} />{/if}
+        {:else if router.route.name === "similar"}{@const Similar = pages.similar.component}{#if Similar}<Similar id={router.route.params.id} />{/if}
+        {:else if router.route.name === "radio"}{@const Radio = pages.radio.component}{#if Radio}<Radio kind={router.route.params.kind} id={router.route.params.id} />{/if}
         {:else if router.route.name === "albums" || router.route.name === "tracks"}<!-- redirecting -->
         {:else}<div class="page"><p class="empty">{t("Diese Seite gibt es nicht.")} <a href={href("/")}>{t("Zur Startseite")}</a></p></div>
         {/if}
+        {#if lazyPage?.failed}{@render loadFailed(lazyPage)}{/if}
       {/key}
     </main>
     {#if link.offline}

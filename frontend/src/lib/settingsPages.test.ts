@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { visibleSettingsPages } from "./settingsPages";
+
+const ids = (isAdmin: boolean, demo: boolean) => visibleSettingsPages(isAdmin, demo).map((p) => p.id);
+
+describe("visibleSettingsPages", () => {
+  it("keeps the account page in demo mode, since logging out lives there", () => {
+    expect(ids(false, true)).toContain("account");
+  });
+
+  it("hides the pages that only change things in demo mode", () => {
+    expect(ids(false, true)).not.toContain("devices");
+    expect(ids(false, true)).not.toContain("apps");
+  });
+
+  it("shows server pages to admins only", () => {
+    expect(ids(false, false)).not.toContain("users");
+    expect(ids(true, false)).toContain("users");
+    expect(ids(false, false)).toEqual(expect.arrayContaining(["account", "devices", "apps"]));
+  });
+});
