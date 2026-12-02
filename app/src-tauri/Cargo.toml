@@ -16,7 +16,10 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
-tauri-plugin-window-state = "2"
+# Links to other sites open in the system browser (frontend/src/lib/externalLinks.ts).
+tauri-plugin-opener = "2"
+# tauri::generate_context!() refers to it on every platform, src/update.rs uses it too.
+serde_json = "1"
 
 [target.'cfg(windows)'.dependencies]
 # The version Tauri itself uses (see Cargo.lock), for the WebView2 events in src/recover.rs.
@@ -32,9 +35,8 @@ tauri-plugin-single-instance = "2"
 # Updates of the desktop app (src/update.rs): the NSIS installer on Windows, the app bundle on
 # macOS, the AppImage on Linux.
 tauri-plugin-updater = "2"
-serde_json = "1"
-# Links to other sites open in the system browser (frontend/src/lib/externalLinks.ts).
-tauri-plugin-opener = "2"
+# Size and position of the window: a phone has no window to place.
+tauri-plugin-window-state = "2"
 
 [profile.release]
 codegen-units = 1

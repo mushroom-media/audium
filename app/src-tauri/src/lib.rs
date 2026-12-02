@@ -40,21 +40,22 @@ pub fn run() {
     }));
 
     // Links to other sites (the repository in Settings > About) open in the system browser.
-    #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_opener::init());
 
+    // Size and position of the window as they were when it was closed. Not the title bar: that
+    // comes from the config (none of the system's), and a saved state of an older version would
+    // bring the system title bar back. A phone has no window to place.
+    #[cfg(desktop)]
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::default()
+            .with_state_flags(
+                tauri_plugin_window_state::StateFlags::all()
+                    - tauri_plugin_window_state::StateFlags::DECORATIONS,
+            )
+            .build(),
+    );
+
     builder
-        // Size and position of the window as they were when it was closed. Not the title bar: that
-        // comes from the config (none of the system's), and a saved state of an older version would
-        // bring the system title bar back.
-        .plugin(
-            tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::all()
-                        - tauri_plugin_window_state::StateFlags::DECORATIONS,
-                )
-                .build(),
-        )
         .setup(|_app| {
             #[cfg(windows)]
             {
