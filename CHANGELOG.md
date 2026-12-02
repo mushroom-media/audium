@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Android app (Android 8 or newer, arm64) as an APK with the app releases: connects to your audium server like the desktop app. Music keeps playing with the screen off, with controls on the lock screen, in the notification and on headsets and Bluetooth; it pauses when headphones are unplugged. Plain `http://` in the home network works; Android 17 asks once for access to the local network.
+
 ## [0.2.1] - 2026-12-01
 
 ### Added

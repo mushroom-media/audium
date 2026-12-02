@@ -1,11 +1,11 @@
-# audium app (desktop)
+# audium app (desktop and Android)
 
 The audium web interface as a desktop app, built with [Tauri 2](https://tauri.app). It connects to an
 audium server you enter on the first start, logs in with a bearer token and plays from there. The
 app has no music, database or audio analysis of its own: everything comes from the server.
 
-Status: Windows, macOS (Apple silicon and Intel, one universal app) and Linux (AppImage, .deb).
-Windows is tested in daily use; macOS and Linux are new. Android follows.
+Status: Windows, macOS (Apple silicon and Intel, one universal app), Linux (AppImage, .deb) and
+Android 8 or newer (APK for arm64). Windows is tested in daily use; macOS, Linux and Android are new.
 
 License: MIT (like `frontend/`), see [LICENSE](LICENSE).
 
@@ -79,9 +79,62 @@ For development, `npm run dev` starts the frontend in app mode (Vite, port 5173)
 the app window with hot reload. A local server to connect to: `docker compose -f
 docker-compose.dev.yml up app` in the repository root, then `http://localhost:8080` in the app.
 
+## Android
+
+The same Tauri app, built for Android: `src-tauri/gen/android/` is the Android project (Gradle,
+Kotlin), created by `tauri android init` and changed by hand where noted. What only Android needs:
+
+- **Home network:** plain `http://` is allowed (`usesCleartextTraffic` in `app/build.gradle.kts`),
+  because most servers are reached as `http://192.168.x.x:8091`. Android 17 also asks for the
+  permission "devices on the local network" at the first start (`LocalNetwork.kt`); without it the
+  login times out.
+- **Playing in the background:** the music plays in the WebView, as in a browser. `Playback.kt`
+  adds what Android needs around it: a foreground service of the type "media playback" (without it
+  Android stops the app shortly after the screen goes off), a MediaSession for the lock screen,
+  headsets and Bluetooth, and the notification with its buttons. It pauses when headphones are
+  unplugged. The page talks to it through `window.audiumAndroid`
+  (`frontend/src/lib/nativeMedia.ts`), which stands in for `navigator.mediaSession`.
+- **Screen:** the app draws edge to edge; the page keeps clear of the status bar with
+  `env(safe-area-inset-*)`, and `MainActivity.kt` makes the page shorter while the keyboard is open.
+- **Updates:** Android apps from outside the Play Store do not update themselves. A new APK is
+  installed over the old one; that only works when both are signed with the same key.
+
+### Building for Android
+
+You need, once, besides Node.js and Rust:
+
+1. **Android Studio**, and in its SDK Manager: an Android SDK platform, the "Android SDK Command-line
+   Tools" and the **NDK (Side by side)**, version 30.0.16248370 like the CI (tick "Show Package Details").
+2. Environment variables (Windows: System > Advanced > Environment variables, then a new terminal):
+   `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr`, `ANDROID_HOME` =
+   `%LOCALAPPDATA%\Android\Sdk`, `NDK_HOME` = `%ANDROID_HOME%\ndk\<version>`.
+3. The Rust targets: `rustup target add aarch64-linux-android x86_64-linux-android`.
+4. On Windows, **developer mode** (Settings > System > For developers): the build links the Rust
+   library into the Android project, which needs it.
+
+Then, in this folder:
+
+```powershell
+npx tauri android build --apk --target aarch64
+```
+
+The APK ends up in `src-tauri/gen/android/app/build/outputs/apk/`. Without a release key it is
+unsigned and a phone refuses it; for trying it out use `npx tauri android dev` (an emulator from
+Android Studio's Device Manager, or a phone with USB debugging) instead. In the emulator, the
+development server on your computer is `http://10.0.2.2:8080`.
+
+The Kotlin unit tests (`src-tauri/gen/android/app/src/test/`), after a first build:
+
+```powershell
+cd src-tauri/gen/android; ./gradlew :app:testUniversalDebugUnitTest -x rustBuildUniversalDebug
+```
+
+The workflow `.github/workflows/app.yml` builds the APK on every pull request that changes `app/`
+(unsigned, on the run's page) and, for an app tag, a signed one for the release.
+
 ## Updates
 
-The installed app updates itself from the GitHub releases: it downloads a new version in the
+The installed desktop app updates itself from the GitHub releases: it downloads a new version in the
 background. Windows installs it when you close the app; macOS and the Linux AppImage put it in
 place right away, for the next start. The .deb package and a Mac app outside a folder of the user's
 (still on the disk image, say) do not update themselves; Settings > About links to the downloads. How it works and how to release:
