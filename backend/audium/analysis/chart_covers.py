@@ -72,6 +72,11 @@ class Label:
     period: int | None  # the year or the decade's first year
 
 
+def _decade(year: int) -> str:
+    """ "70" for the 1970s; the decades at a turn of the century keep it: "2000", never "00"."""
+    return str(year) if year % 100 == 0 else f"{year % 100:02d}"
+
+
 def is_chart_key(key: str) -> bool:
     return key.startswith(PREFIX)
 
@@ -83,7 +88,7 @@ def label(chart: charts.ChartList, lang: str) -> Label:
         country = _COUNTRIES.get(cc)
         return Label(
             kicker=tr(lang, "Nr.-1-Hits"),
-            title=tr(lang, "{d}er", d=f"{year % 100:02d}") if decade else str(year),
+            title=tr(lang, "{d}er", d=_decade(year)) if decade else str(year),
             subtitle=tr(lang, country[0]) if country else cc.upper(),
             country=cc if country else None,
             period=year,
@@ -332,18 +337,17 @@ def _wanted(key: str, lists: dict[str, charts.ChartList]) -> dict[str, str]:
 
 
 def stored(conn: Connection, key: str) -> tuple[str | None, str | None]:
-    """The stored (German, English) cover of a chart playlist, as far as made yet."""
-    wanted = _wanted(key, _lists())
-    if not wanted:
-        return None, None
-    saved = dict(
-        conn.execute(
-            select(auto_playlist_covers.c.key, auto_playlist_covers.c.hash).where(
-                auto_playlist_covers.c.key.in_(wanted.values())
-            )
-        ).all()
+    """The stored (German, English) cover of a chart playlist, as far as made yet.
+    Called once per playlist while the generation writes: one query by prefix, without reading
+    the list files for the fingerprint. A cover of an older text may still be returned; refresh
+    replaces it in the same generation."""
+    rows = conn.execute(
+        select(auto_playlist_covers.c.key, auto_playlist_covers.c.hash)
+        .where(auto_playlist_covers.c.key.startswith(f"{key}@", autoescape=True))
+        .order_by(auto_playlist_covers.c.created_at)
     )
-    return saved.get(wanted["de"]), saved.get(wanted["en"])
+    by_lang = {r.key[len(key) + 1 :].split(":", 1)[0]: r.hash for r in rows}  # the newest wins
+    return by_lang.get("de"), by_lang.get("en")
 
 
 def _playlist_keys(conn: Connection) -> list[str]:

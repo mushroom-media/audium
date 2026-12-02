@@ -41,7 +41,10 @@ def test_label_of_a_number_one_list_names_country_and_decade():
     de, en = chart_covers.label(chart, "de"), chart_covers.label(chart, "en")
     assert (de.kicker, de.title, de.subtitle, de.country) == ("Nr.-1-Hits", "70er", "Deutschland", "de")
     assert (en.kicker, en.title, en.subtitle) == ("No. 1 hits", "70s", "Germany")
-    assert chart_covers.label(_chart("nr1-us-2000s"), "de").title == "00er"
+    # The turn of a century keeps it: "2000er", never "00er".
+    assert chart_covers.label(_chart("nr1-us-2000s"), "de").title == "2000er"
+    assert chart_covers.label(_chart("nr1-us-2000s"), "en").title == "2000s"
+    assert chart_covers.label(_chart("nr1-us-2010s"), "de").title == "10er"
     # A single year shows the year; a country without colours of its own still gets its code.
     year = chart_covers.label(_chart("nr1-at-1975"), "en")
     assert (year.title, year.subtitle, year.period) == ("1975", "Austria", 1975)
@@ -233,3 +236,21 @@ def test_the_font_has_umlauts_and_falls_back_without_it(monkeypatch):
         assert _img(chart_covers.render(chart.id, chart_covers.label(chart, "de"))).size == (600, 600)
     finally:
         chart_covers._font.cache_clear()
+
+
+def test_stored_takes_the_newest_cover_per_language_of_exactly_that_playlist(db):
+    rows = [
+        ("chart:a@de:old", "h-old", 1),
+        ("chart:a@de:new", "h-de", 2),
+        ("chart:a@en:x", "h-en", 1),
+        ("chart:ab@de:y", "h-other", 3),  # another playlist whose key starts the same
+        ("chart:a_b@en:z", "h-wild", 3),
+        ("chart:aXb@de:w", "h-x", 9),  # "_" is a LIKE wildcard: "chart:a_b" must not find this one
+    ]
+    with db.write() as conn:
+        for key, digest, ts in rows:
+            conn.execute(auto_playlist_covers.insert().values(key=key, hash=digest, created_at=ts))
+        assert chart_covers.stored(conn, "chart:a") == ("h-de", "h-en")
+        assert chart_covers.stored(conn, "chart:ab") == ("h-other", None)
+        assert chart_covers.stored(conn, "chart:a_b") == (None, "h-wild")
+        assert chart_covers.stored(conn, "chart:aXb") == ("h-x", None)
