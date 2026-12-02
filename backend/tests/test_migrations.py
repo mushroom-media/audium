@@ -190,3 +190,28 @@ def test_tables_without_revision_but_with_accounts_are_not_touched(tmp_path):
         migrate(f"sqlite:///{db}")
     assert _tables(db) == {"users"}
     assert not list(tmp_path.glob("audium.db.unfinished-*"))
+
+
+def test_upgrade_from_0021_adds_the_english_cover(tmp_path):
+    """0022: existing auto-playlists keep their cover and have no English one until the next run."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0021")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO auto_playlists (id, key, generator, name, name_locked, status, access, track_count, "
+                "duration_ms, cover_hash, created_at, updated_at) "
+                "VALUES (1, 'chart:x', 'chart', 'X', 0, 'published', 'all', 0, 0, 'abc', 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT cover_hash, cover_hash_en FROM auto_playlists")).one() == ("abc", None)
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0021")
+    assert "cover_hash_en" not in {c["name"] for c in inspect(create_engine(url)).get_columns("auto_playlists")}

@@ -8,6 +8,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Added
 - Android app (Android 8 or newer, arm64) as an APK with the app releases: connects to your audium server like the desktop app. Music keeps playing with the screen off, with controls on the lock screen, in the notification and on headsets and Bluetooth; it pauses when headphones are unplugged. Plain `http://` in the home network works; Android 17 asks once for access to the local network.
+- Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
 
 ## [0.2.2] - 2026-12-01
 
