@@ -448,7 +448,8 @@ AWARDS = [
 def decade_label(decade: int, lang: str) -> str:
     if lang == "en":
         return f"{decade}s"
-    return f"{decade % 100:02d}er" if decade < 2000 else f"{decade}er"
+    # The 1900s keep their century like the 2000s: "00er" would mean either.
+    return f"{decade % 100:02d}er" if decade < 2000 and decade % 100 else f"{decade}er"
 
 
 def unique(items: list[tuple[Entry, int | None]]) -> list[dict]:

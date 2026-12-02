@@ -314,6 +314,11 @@ def analysed(settings, db):
 def test_decade_names_keep_the_century_at_its_turn(decade, de, en):
     # "00er" could be 1900-1909 or 2000-2009, so both carry the century.
     assert autoplaylists._both("Die {d}er", d=autoplaylists._short(decade)) == (de, en)
+    d = de.removeprefix("Die ")
+    assert autoplaylists._both("{name} der {d}er", name="Jazz", d=autoplaylists._short(decade)) == (
+        f"Jazz der {d}",
+        f"Jazz of the {en.removeprefix('The ')}",
+    )
 
 
 def test_generation_creates_all_kinds_as_suggestions(analysed, db):

@@ -95,3 +95,8 @@ def test_older_german_pages_list_the_singles_as_bullets():
         ("Roy Orbison", "Oh, Pretty Woman"),
         ("Ronny", "Kenn ein Land"),
     ]
+
+
+def test_decade_label_keeps_the_century_at_its_turn():
+    assert [fl.decade_label(d, "de") for d in (1900, 1970, 2000, 2010)] == ["1900er", "70er", "2000er", "2010er"]
+    assert fl.decade_label(1900, "en") == "1900s"
