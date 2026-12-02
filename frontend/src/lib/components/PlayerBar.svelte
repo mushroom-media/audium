@@ -146,7 +146,12 @@
                 {/if}
               </div>
               <div class="meta">
-                <button class="title" title={s.track.title} onclick={openNowPlaying}>{s.track.title}</button>
+                {#if isPhone}
+                  <button class="title" title={s.track.title} onclick={openNowPlaying}>{s.track.title}</button>
+                {:else}
+                  <!-- On wider screens only the "Jetzt läuft" button opens it (N on the keyboard). -->
+                  <span class="title" title={s.track.title}>{s.track.title}</span>
+                {/if}
                 <div class="artist"><ArtistLinks track={s.track} /></div>
               </div>
             </div>
@@ -299,7 +304,6 @@
     background: none;
     color: inherit;
     text-align: left;
-    cursor: pointer;
     font-weight: 550;
     white-space: nowrap;
     overflow: hidden;

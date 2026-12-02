@@ -55,3 +55,34 @@ test.describe("shuffle button on an album page", () => {
     expect(titles).toContain((await barTitle(page).textContent())!.trim());
   });
 });
+
+test.describe("title in the player bar", () => {
+  const nowPlaying = (page: Page) => page.getByRole("dialog", { name: "Jetzt läuft" });
+  const nextFrame = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+  async function startAlbum(page: Page) {
+    const [album] = await twoAlbums(page);
+    await ready(page, `albums/${album}`, "main .row .title");
+    await page.locator("main").getByRole("button", { name: "Abspielen", exact: true }).click();
+    await expect(barTitle(page)).not.toBeEmpty();
+  }
+
+  test("on a desktop a click on it does not open Now Playing, the button does", async ({ page }) => {
+    await startAlbum(page);
+    await barTitle(page).click();
+    await nextFrame(page);
+    await expect(nowPlaying(page)).toHaveCount(0);
+    await page.locator("footer.bar").getByRole("button", { name: "Jetzt läuft öffnen" }).click();
+    await expect(nowPlaying(page)).toBeVisible();
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+    test("a tap on it opens Now Playing", async ({ page }) => {
+      await startAlbum(page);
+      await barTitle(page).tap();
+      await expect(nowPlaying(page)).toBeVisible();
+    });
+  });
+});
