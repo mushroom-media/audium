@@ -8,6 +8,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Added
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
+- Discover: "Noch nie gehört" ("Never heard"), every user's weekly playlist of 30 tracks from the library they have never played, around one theme: a genre, a sound mix (after the audio analysis) or artists like one they play a lot (while similar artists come from ListenBrainz), e.g. "Never heard: Jazz". Themes close to your taste come more often, and the same theme never twice in a row. A new one is there every Monday early in the morning (server time); during the week it stays the same, also while you play it. It is a card at the top of Discover and a page of its own. Nothing is stored for it; Subsonic apps do not show it yet.
 
 ### Fixed
 - Android app and installed web apps: the tab bar at the bottom no longer squeezes its icons against its top edge. It grows by the height of the gesture bar below it instead of losing that height.

@@ -399,6 +399,12 @@ export const en: Record<string, string> = {
   "Automatisch zusammengestellt aus deiner Bibliothek – ohne Cloud.": "Put together from your library automatically – no cloud.",
   "Verwalten": "Manage",
   "Wieder reinhören": "Listen again",
+  "Diese Woche": "This week",
+  "Jede Woche neu": "New every week",
+  "{n} Titel, die du noch nie gehört hast": "{n} tracks you have never played",
+  "Die nächste kommt {day}": "The next one comes on {day}",
+  "Gerade gibt es kein Thema mit genug Titeln, die du noch nie gehört hast. Schau nächste Woche wieder rein.":
+    "Right now no theme has enough tracks you have never played. Look again next week.",
   "zuletzt {when}": "last {when}",
   "Alle Genres": "All genres",
   "Playlists filtern": "Filter playlists",

@@ -539,6 +539,17 @@ export interface GenreOverview {
 }
 
 /** "Wieder reinhören": an album or artist you have not played for a while. */
+/** "Noch nie gehört": this week's tracks you never played, around one theme (null: none fits yet). */
+export interface NeverHeard {
+  theme: { key: string; kind: "genre" | "sound" | "similar"; name: string } | null;
+  name: string;
+  description: string;
+  cover: string | null;
+  week_start: number;
+  next_at: number;
+  tracks: Track[];
+}
+
 export interface Rediscover {
   type: "album" | "artist";
   id: number;
