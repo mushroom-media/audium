@@ -38,6 +38,8 @@ for (const screen of SCREENS) {
         ["discover", "discover", "h1"],
         ["genres", "genres", "h1"],
         ["never-heard", "discover/never-heard", "main .row .title"],
+        ["discover-decade", "discover/decade/1980", "main a.card"],
+        ["discover-group", "discover/group/genre-decades", "main a.card"],
         ["profile", "profile", "h1"],
         ["favorites", "favorites", "h1, .empty"],
         ["settings", "settings", "h1"],

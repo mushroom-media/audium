@@ -39,6 +39,7 @@
     artist: lazyRoute(() => import("./routes/Artist.svelte")),
     auto: lazyRoute(() => import("./routes/AutoPlaylist.svelte")),
     neverHeard: lazyRoute(() => import("./routes/NeverHeard.svelte")),
+    discoverBrowse: lazyRoute(() => import("./routes/DiscoverBrowse.svelte")),
     discover: lazyRoute(() => import("./routes/Discover.svelte")),
     favoriteAlbums: lazyRoute(() => import("./routes/FavoriteAlbums.svelte")),
     favorites: lazyRoute(() => import("./routes/Favorites.svelte")),
@@ -71,6 +72,7 @@
     discover: "/discover",
     genres: "/genres",
     neverHeard: "/discover/never-heard",
+    discoverBrowse: "/discover/:kind/:value",
     auto: "/discover/:id",
     similar: "/tracks/:id/similar",
     radio: "/radio/:kind/:id",
@@ -242,6 +244,7 @@
     favoriteAlbums: "/profile",
     auto: "/discover",
     neverHeard: "/discover",
+    discoverBrowse: "/discover",
     genres: "/discover",
     similar: "/library?tab=tracks",
     radio: "/",
@@ -287,7 +290,7 @@
   const active = (name: string) =>
     router.route.name === name ||
     (name === "library" && (router.route.name === "album" || router.route.name === "artist")) ||
-    (name === "discover" && ["auto", "genres", "neverHeard"].includes(router.route.name)) ||
+    (name === "discover" && ["auto", "genres", "neverHeard", "discoverBrowse"].includes(router.route.name)) ||
     (name === "profile" && (router.route.name === "favorites" || router.route.name === "favoriteAlbums")) ||
     (name === "settings" && router.route.name === "settingsPage");
 </script>
@@ -418,7 +421,7 @@
     <main class="content" onscrollcapture={onPageScroll}>
       <!-- link.epoch: the server is back, the page loads again what it missed meanwhile. -->
       <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
-      {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + link.epoch}
+      {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + (router.route.params.value ?? "") + link.epoch}
         {#if router.route.name === "home"}<Home />
         {:else if router.route.name === "library"}{@const Library = pages.library.component}{#if Library}<Library />{/if}
         {:else if router.route.name === "album"}{@const Album = pages.album.component}{#if Album}<Album id={router.route.params.id} />{/if}
@@ -431,6 +434,7 @@
         {:else if router.route.name === "profile"}{@const Profile = pages.profile.component}{#if Profile}<Profile />{/if}
         {:else if router.route.name === "discover"}{@const Discover = pages.discover.component}{#if Discover}<Discover />{/if}
         {:else if router.route.name === "genres"}{@const Genres = pages.genres.component}{#if Genres}<Genres />{/if}
+        {:else if router.route.name === "discoverBrowse"}{@const DiscoverBrowse = pages.discoverBrowse.component}{#if DiscoverBrowse}<DiscoverBrowse kind={router.route.params.kind} value={router.route.params.value} />{/if}
         {:else if router.route.name === "neverHeard"}{@const NeverHeard = pages.neverHeard.component}{#if NeverHeard}<NeverHeard />{/if}
         {:else if router.route.name === "auto"}{@const AutoPlaylist = pages.auto.component}{#if AutoPlaylist}<AutoPlaylist id={router.route.params.id} />{/if}
         {:else if router.route.name === "similar"}{@const Similar = pages.similar.component}{#if Similar}<Similar id={router.route.params.id} />{/if}
