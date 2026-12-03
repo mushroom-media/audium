@@ -235,3 +235,25 @@ test("search as you type", async ({ page }) => {
 test("discover", async ({ page }) => {
   await measure(page, "discover", { before: blank, act: goto("discover"), ready: (p) => p.locator(".page h1, main h1"), budget_ms: 1500 });
 });
+
+test("never heard", async ({ page }) => {
+  // The server picks other tracks every week, and other tracks load other covers: the page is
+  // measured with fixed ones (the first 30 by title). The server's side is in backend/perf.
+  const tracks = (await apiJson<{ items: { cover: string | null }[] }>(page, "/tracks?sort=title&limit=30")).items;
+  const week = Date.UTC(2026, 10, 30, 3);
+  const fixed = {
+    theme: { key: "genre:jazz", kind: "genre", name: "Jazz" },
+    name: "Noch nie gehört: Jazz",
+    description: "Titel aus deiner Bibliothek, die du noch nie gehört hast – diese Woche: Jazz. Jeden Montag neu.",
+    cover: tracks[0].cover,
+    week_start: week,
+    next_at: week + 7 * 86_400_000,
+    tracks,
+  };
+  await page.route("**/api/v1/discover/never-heard", (route) => route.fulfill({ json: fixed }));
+  await measure(page, "never-heard", { before: blank, act: goto("discover/never-heard"), ready: (p) => p.locator("main .row .title"), budget_ms: 1500 });
+});
+
+test("discover, a decade", async ({ page }) => {
+  await measure(page, "discover-decade", { before: blank, act: goto("discover/decade/1980"), ready: (p) => p.locator("main a.card"), budget_ms: 1500 });
+});

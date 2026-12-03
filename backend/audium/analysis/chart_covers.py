@@ -1,5 +1,5 @@
 """A cover of its own for every playlist from a list (charts.py), with what is in it written on it:
-"Nr.-1-Hits / 70er / Deutschland" over a band in the country's flag colours, or "Grammy / Aufnahme
+"Nr.1 Hits / 70er / Deutschland" over a band in the country's flag colours, or "Grammy / Aufnahme
 des Jahres" for a list that is not a country's.
 
 The text follows the language, so there are two covers per playlist: auto_playlists.cover_hash
@@ -87,7 +87,7 @@ def label(chart: charts.ChartList, lang: str) -> Label:
         cc, year, decade = m.group(1), int(m.group(2)), bool(m.group(3))
         country = _COUNTRIES.get(cc)
         return Label(
-            kicker=tr(lang, "Nr.-1-Hits"),
+            kicker=tr(lang, "Nr.1 Hits"),
             title=tr(lang, "{d}er", d=_decade(year)) if decade else str(year),
             subtitle=tr(lang, country[0]) if country else cc.upper(),
             country=cc if country else None,

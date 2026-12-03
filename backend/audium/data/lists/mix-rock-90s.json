@@ -1,0 +1,444 @@
+{
+ "id": "mix-rock-90s",
+ "name": "Rock der 90er",
+ "name_en": "90s Rock",
+ "description": "Grunge, Britpop und Alternative: die Rock-Hits der 90er.",
+ "description_en": "Grunge, Britpop and alternative: the rock hits of the 90s.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "entries": [
+  {
+   "artist": "Nirvana",
+   "title": "Smells Like Teen Spirit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Goo Goo Dolls",
+   "title": "Iris",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Oasis",
+   "title": "Wonderwall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Red Hot Chili Peppers",
+   "title": "Under the Bridge",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Radiohead",
+   "title": "Creep",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "R.E.M.",
+   "title": "Losing My Religion",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nirvana",
+   "title": "Come As You Are",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Cranberries",
+   "title": "Zombie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Metallica",
+   "title": "Nothing Else Matters",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Verve",
+   "title": "Bitter Sweet Symphony - Remastered 2016",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aerosmith",
+   "title": "I Don't Want To Miss A Thing",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Green Day",
+   "title": "Basket Case",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Smash Mouth",
+   "title": "All Star",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "4 Non Blondes",
+   "title": "What's Up?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guns N' Roses",
+   "title": "November Rain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blur",
+   "title": "Song 2",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rage Against The Machine",
+   "title": "Killing In The Name",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sublime",
+   "title": "Santeria",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Counting Crows",
+   "title": "Mr. Jones",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "No Doubt",
+   "title": "Don't Speak",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Soundgarden",
+   "title": "Black Hole Sun",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Offspring",
+   "title": "Self Esteem",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eagle-Eye Cherry",
+   "title": "Save Tonight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Extreme",
+   "title": "More Than Words",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bon Jovi",
+   "title": "Always",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Scorpions",
+   "title": "Wind Of Change",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Depeche Mode, Daniel Miller, Phil Legg",
+   "title": "Enjoy the Silence - Single Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nirvana",
+   "title": "Heart-Shaped Box",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Cranberries",
+   "title": "Linger",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Spin Doctors",
+   "title": "Two Princes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Third Eye Blind",
+   "title": "Semi-Charmed Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Cure",
+   "title": "Friday I'm In Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Cardigans",
+   "title": "Lovefool",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bon Jovi",
+   "title": "Bed Of Roses",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Green Day",
+   "title": "When I Come Around",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guns N' Roses",
+   "title": "Don't Cry (Original)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fools Garden",
+   "title": "Lemon Tree",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Personal Jesus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "R.E.M.",
+   "title": "Everybody Hurts",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lenny Kravitz",
+   "title": "Are You Gonna Go My Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pearl Jam",
+   "title": "Last Kiss",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aerosmith",
+   "title": "Crazy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Marilyn Manson",
+   "title": "Sweet Dreams (Are Made Of This)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Deep Blue Something",
+   "title": "Breakfast At Tiffany's",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pearl Jam",
+   "title": "Jeremy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Meat Loaf",
+   "title": "I'd Do Anything For Love (But I Won't Do That) - Single Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sting",
+   "title": "Shape Of My Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Duran Duran",
+   "title": "Ordinary World",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "No Doubt",
+   "title": "Just A Girl",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Scorpions",
+   "title": "Send Me An Angel",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hole",
+   "title": "Celebrity Skin",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Cure",
+   "title": "Lullaby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blondie",
+   "title": "Maria",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "White Town",
+   "title": "Your Woman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "No Doubt",
+   "title": "Spiderwebs",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Suzanne Vega, DNA",
+   "title": "Tom's Diner",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bon Jovi",
+   "title": "This Ain't A Love Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nine Inch Nails",
+   "title": "Head Like A Hole",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Offspring",
+   "title": "The Kids Aren't Alright",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Smashing Pumpkins",
+   "title": "1979 - Remastered 2012",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guns N' Roses",
+   "title": "Knockin' On Heaven's Door",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "Everlong",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "blink-182",
+   "title": "All The Small Things",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Oasis",
+   "title": "Don't Look Back In Anger - Remastered",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Red Hot Chili Peppers",
+   "title": "Scar Tissue",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stone Temple Pilots",
+   "title": "Plush",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beck",
+   "title": "Loser",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Collective Soul",
+   "title": "Shine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Offspring",
+   "title": "Come Out and Play",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "My Hero",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blind Melon",
+   "title": "No Rain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "blink-182",
+   "title": "What's My Age Again?",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}

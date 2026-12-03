@@ -1,5 +1,8 @@
 """The table reader of the list builder (devtools/fetch_lists.py), on small hand-made pages."""
 
+import json
+from pathlib import Path
+
 from audium.devtools import fetch_lists as fl
 
 GERMAN = """
@@ -100,3 +103,32 @@ def test_older_german_pages_list_the_singles_as_bullets():
 def test_decade_label_keeps_the_century_at_its_turn():
     assert [fl.decade_label(d, "de") for d in (1900, 1970, 2000, 2010)] == ["1900er", "70er", "2000er", "2010er"]
     assert fl.decade_label(1900, "en") == "1900s"
+
+
+class _OneYearWiki:
+    """A Wikipedia with just the German number-one page of 1985, six singles long."""
+
+    def existing(self, lang: str, titles: list[str]) -> dict[str, str]:
+        return {t: t for t in titles if "1985" in t}
+
+    def html(self, lang: str, title: str) -> str:
+        rows = "".join(f"<tr><td>{i}. Januar 1985</td><td>Band {i}</td><td>Song {i}</td></tr>" for i in range(1, 7))
+        return f'<table class="wikitable"><tbody><tr><th>Zeitraum</th><th>Interpret</th><th>Titel</th></tr>{rows}</tbody></table>'
+
+
+def test_number_one_lists_are_called_short_no1_hits():
+    germany = next(c for c in fl.COUNTRIES if c.code == "de")
+    lists = fl.build_country(_OneYearWiki(), germany, lambda _msg: None)
+    names = {x["id"]: (x["name"], x["name_en"]) for x in lists}
+    assert names == {
+        "nr1-de-1980s": ("Nr.1 Hits Deutschland: 80er", "No.1 Hits Germany: 1980s"),
+        "nr1-de-1985": ("Nr.1 Hits Deutschland 1985", "No.1 Hits Germany 1985"),
+    }
+
+
+def test_the_shipped_number_one_lists_have_the_short_name():
+    lists = Path(fl.__file__).parent.parent / "data" / "lists"
+    for path in lists.glob("nr1-*.json"):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        assert raw["name"].startswith("Nr.1 Hits "), path.name
+        assert raw["name_en"].startswith("No.1 Hits "), path.name

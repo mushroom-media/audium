@@ -35,6 +35,18 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-dark-discover-decade": {
+  "name": "a11y-desktop-dark-discover-decade",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-discover-group": {
+  "name": "a11y-desktop-dark-discover-group",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-dark-favorites": {
   "name": "a11y-desktop-dark-favorites",
   "kind": "a11y",
@@ -71,6 +83,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-dark-never-heard": {
+  "name": "a11y-desktop-dark-never-heard",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-dark-playlist": {
   "name": "a11y-desktop-dark-playlist",
   "kind": "a11y",
@@ -97,6 +115,18 @@
  },
  "a11y-desktop-discover": {
   "name": "a11y-desktop-discover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-discover-decade": {
+  "name": "a11y-desktop-discover-decade",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-discover-group": {
+  "name": "a11y-desktop-discover-group",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -155,6 +185,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-never-heard": {
+  "name": "a11y-desktop-never-heard",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-playlist": {
   "name": "a11y-desktop-playlist",
   "kind": "a11y",
@@ -203,6 +239,18 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-phone-discover-decade": {
+  "name": "a11y-phone-discover-decade",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-discover-group": {
+  "name": "a11y-phone-discover-group",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-phone-favorites": {
   "name": "a11y-phone-favorites",
   "kind": "a11y",
@@ -241,6 +289,12 @@
  },
  "a11y-phone-menu-track": {
   "name": "a11y-phone-menu-track",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-never-heard": {
+  "name": "a11y-phone-never-heard",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -345,9 +399,18 @@
   "kind": "perf",
   "ms": 119,
   "budget_ms": 1500,
-  "requests": 9,
-  "covers": 30,
-  "dom_nodes": 381
+  "requests": 10,
+  "covers": 31,
+  "dom_nodes": 404
+ },
+ "perf-discover-decade": {
+  "name": "perf-discover-decade",
+  "kind": "perf",
+  "ms": 238,
+  "budget_ms": 1500,
+  "requests": 7,
+  "covers": 5,
+  "dom_nodes": 153
  },
  "perf-home": {
   "name": "perf-home",
@@ -393,6 +456,15 @@
   "requests": 1,
   "covers": 20,
   "dom_nodes": 811
+ },
+ "perf-never-heard": {
+  "name": "perf-never-heard",
+  "kind": "perf",
+  "ms": 449,
+  "budget_ms": 1500,
+  "requests": 7,
+  "covers": 28,
+  "dom_nodes": 870
  },
  "perf-playlist-2000": {
   "name": "perf-playlist-2000",
