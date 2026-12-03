@@ -9,12 +9,14 @@ fetched at run time):
      "description": "...", "description_en": "...",
      "source": "Wikidata", "license": "CC0 1.0", "url": "https://www.wikidata.org/...",
      "min_found": 15,                               # optional, see min_found()
+     "season": {"from": "11-25", "to": "12-26"},    # optional, see Season
      "entries": [{"artist": "...", "title": "...", "mbid": "<recording mbid>", "note": "1985"}]}
 
 The order of the entries is the order of the playlist. A track matches by its MusicBrainz
 recording id (from the tags) or else by artist and title, with additions like "(Remastered)",
 "- Live" and "feat. ..." ignored. A playlist exists only while the library has at least
-min_found() of its entries; then it is published at once, like the genre playlists.
+min_found() of its entries; then it is published at once, like the genre playlists. A list with
+a season is suggested on Discover only in that time of the year; search finds it all year.
 """
 
 import json
@@ -23,6 +25,7 @@ import re
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import Connection, select
@@ -42,6 +45,49 @@ _FEAT = re.compile(r"\s+(feat\.?|ft\.?|featuring)\s+.*$")
 _SPLIT = re.compile(r"\s*(?:,|&|/|;|\+|\s+x\s+|\s+and\s+|\s+und\s+|\s+with\s+|\s+feat\.?\s+|\s+ft\.?\s+)\s*")
 
 
+@dataclass(frozen=True)
+class Season:
+    """A time of the year, both days included, as (month, day). It runs over New Year when it
+    starts later in the year than it ends (12-20 to 01-06)."""
+
+    start: tuple[int, int]
+    end: tuple[int, int]
+
+    def contains(self, day: date) -> bool:
+        d = (day.month, day.day)
+        if self.start <= self.end:
+            return self.start <= d <= self.end
+        return d >= self.start or d <= self.end
+
+    def out(self) -> dict[str, str]:
+        return {"from": f"{self.start[0]:02d}-{self.start[1]:02d}", "to": f"{self.end[0]:02d}-{self.end[1]:02d}"}
+
+
+def _month_day(value: object) -> tuple[int, int]:
+    """(12, 24) for "12-24"; ValueError for anything that is no day of the year."""
+    m = re.fullmatch(r"(\d{2})-(\d{2})", str(value))
+    if not m:
+        raise ValueError(f"season: {value!r} is not MM-DD")
+    month, day = int(m.group(1)), int(m.group(2))
+    date(2024, month, day)  # a leap year, so 02-29 counts as a day; raises ValueError otherwise
+    return month, day
+
+
+def season_of(raw: dict) -> Season | None:
+    """The list's "season": {"from": "MM-DD", "to": "MM-DD"}, or None without one."""
+    given = raw.get("season")
+    if given is None:
+        return None
+    if not isinstance(given, dict):
+        raise ValueError("season must be an object with from and to")
+    return Season(_month_day(given["from"]), _month_day(given["to"]))
+
+
+def today() -> date:
+    """The server's day (in its time zone, TZ). Tests replace it."""
+    return date.today()
+
+
 @dataclass
 class ChartList:
     id: str
@@ -54,6 +100,7 @@ class ChartList:
     url: str | None
     entries: list[dict]
     min_found: int
+    season: Season | None = None
 
 
 def _fold(s: str) -> str:
@@ -156,11 +203,18 @@ def _read(paths: list[Path]) -> list[ChartList]:
                     url=raw.get("url"),
                     entries=entries,
                     min_found=min_found(raw, len(entries)),
+                    season=season_of(raw),
                 )
             )
         except (OSError, ValueError, KeyError, TypeError) as e:
             log.warning("charts.list_broken", file=path.name, error=str(e))
     return out
+
+
+def seasons(directory: Path | None = None) -> dict[str, Season]:
+    """The seasons by playlist key ("chart:<id>") of the lists that have one. Taken from the lists
+    in memory, without a database query, so the pages listing playlists stay as fast as before."""
+    return {f"chart:{c.id}": c.season for c in load(directory) if c.season}
 
 
 class Library:

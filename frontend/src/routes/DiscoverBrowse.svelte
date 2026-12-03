@@ -4,7 +4,7 @@
   // belong where comes from their keys (lib/discoverGroups.ts); there is no endpoint of its own.
   import { get, type AutoPlaylist } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
-  import { GROUPS, facetLists, facetTitle } from "../lib/discoverGroups";
+  import { GROUPS, facetLists, facetTitle, suggested } from "../lib/discoverGroups";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -29,8 +29,10 @@
     return () => ctrl.abort();
   });
 
-  const title = $derived(facetTitle(kind, value, lists ?? [], locale()));
-  const found = $derived(lists ? facetLists(kind, value, lists) : []);
+  // Like Entdecken: lists out of their season are not suggested here either (search finds them).
+  const offered = $derived(lists ? suggested(lists) : null);
+  const title = $derived(facetTitle(kind, value, offered ?? [], locale()));
+  const found = $derived(offered ? facetLists(kind, value, offered) : []);
   // A way in shows its playlists by section (a decade: its charts, the decade, its genres).
   const sections = $derived(
     kind === "group"

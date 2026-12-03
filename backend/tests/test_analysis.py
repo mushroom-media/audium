@@ -4,11 +4,12 @@ import random
 import subprocess
 import time
 from collections import Counter
+from datetime import date
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, event, func, select, update
 
 from audium.analysis import autoplaylists, charts, explain, features, models, rules, similarity, sources, styles, taste
 from audium.analysis import tasks as analysis_tasks
@@ -1110,6 +1111,64 @@ def test_playlists_from_lists(analysed, db, users, tmp_path, monkeypatch):
     with db.write() as conn:
         autoplaylists.generate(conn)
         assert conn.execute(select(auto_playlists).where(auto_playlists.c.key == "chart:test")).first() is None
+
+
+def test_playlists_from_lists_with_a_season(analysed, db, users, tmp_path, monkeypatch):
+    with db.read() as conn:
+        rows = conn.execute(
+            select(tracks.c.id, tracks.c.title, tracks.c.artist_name).order_by(tracks.c.id).limit(10)
+        ).all()
+    entries = [{"artist": r.artist_name, "title": r.title} for r in rows]
+    lists = tmp_path / "lists"
+    lists.mkdir()
+    for list_id, season in [("xmas", {"from": "11-25", "to": "12-26"}), ("winter", {"from": "12-20", "to": "01-06"})]:
+        body = {"id": list_id, "name": list_id, "season": season, "entries": entries}
+        (lists / f"{list_id}.json").write_text(json.dumps(body))
+    (lists / "always.json").write_text(json.dumps({"id": "always", "name": "always", "entries": entries}))
+    monkeypatch.setattr(charts, "LISTS_DIR", lists)
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+
+    bob_c = users["bob"][1]
+
+    def seen_on(day):
+        monkeypatch.setattr(charts, "today", lambda: day)
+        listed = bob_c.get("/api/v1/autoplaylists").json()
+        return {a["key"]: (a["in_season"], a["season"]) for a in listed if a["generator"] == "chart"}
+
+    # Outside its season a playlist is still listed (search finds it), it is only not in season.
+    assert seen_on(date(2027, 1, 2)) == {
+        "chart:xmas": (False, {"from": "11-25", "to": "12-26"}),
+        "chart:winter": (True, {"from": "12-20", "to": "01-06"}),
+        "chart:always": (None, None),
+    }
+    assert {k: v[0] for k, v in seen_on(date(2026, 12, 24)).items()} == {
+        "chart:xmas": True,
+        "chart:winter": True,
+        "chart:always": None,
+    }
+    xmas = next(a for a in bob_c.get("/api/v1/autoplaylists").json() if a["key"] == "chart:xmas")
+    monkeypatch.setattr(charts, "today", lambda: date(2026, 7, 1))
+    assert bob_c.get(f"/api/v1/autoplaylists/{xmas['id']}").json()["in_season"] is False
+
+    # The seasons cost no SQL statement: as many as when no list had one.
+    statements = []
+
+    def count(*_args):
+        statements.append(1)
+
+    def counted():
+        statements.clear()
+        event.listen(db.engine, "before_cursor_execute", count)
+        try:
+            bob_c.get("/api/v1/autoplaylists")
+        finally:
+            event.remove(db.engine, "before_cursor_execute", count)
+        return len(statements)
+
+    with_seasons = counted()
+    monkeypatch.setattr(charts, "seasons", lambda directory=None: {})
+    assert with_seasons == counted()
 
 
 def test_decade_playlists_are_published_and_go_with_the_library(analysed, db):

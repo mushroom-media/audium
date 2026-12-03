@@ -12,6 +12,12 @@ export const SECTION_LIMIT_PHONE = 4;
 /** Genre playlists live in the genre tiles and under "Alle Genres", not in these sections. */
 export const isGenre = (a: AutoPlaylist) => a.key.startsWith("genre:") || a.key.startsWith("family:");
 
+/** A list with a season (Christmas songs, …) in its time of the year: "Gerade passend". */
+export const inSeason = (a: AutoPlaylist) => a.in_season === true;
+
+/** What Entdecken suggests: everything but lists out of their season. Search still finds those. */
+export const suggested = (lists: AutoPlaylist[]) => lists.filter((a) => a.in_season !== false);
+
 export interface Group {
   id: string;
   title: string;

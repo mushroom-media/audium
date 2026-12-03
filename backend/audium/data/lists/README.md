@@ -28,6 +28,13 @@ greyed out at their place. The files ship with the image; audium fetches nothing
   "- Live", "feat. ..." and the like. `note` is shown next to the track (year, place, ...).
 - `min_found` (optional): how many entries the library needs before the playlist appears.
   Default: 20 % of the list, at least 10.
+- `season` (optional): the time of the year in which Discover suggests the playlist, e.g.
+  `"season": {"from": "11-25", "to": "12-26"}` for Christmas songs. `MM-DD`, both days included;
+  a season that starts later in the year than it ends runs over New Year (`"12-20"` to `"01-06"`).
+  The server's time zone (`TZ`) decides the day. Outside its season the playlist is not
+  suggested, but it still exists and search finds it. Without `season` a list is suggested all
+  year. A date that is no day of the year (`"11-31"`) makes the file broken: it is logged and
+  left out.
 - Only data that may be shared: `source`, `license` and `url` say where a list comes from
   (`pages`: all source pages, when a list is built from several).
 
