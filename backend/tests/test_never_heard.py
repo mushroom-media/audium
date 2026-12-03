@@ -2,6 +2,7 @@
 
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import pytest
 from sqlalchemy import func, insert, select
@@ -40,6 +41,22 @@ def ms(*args) -> int:
 )
 def test_the_week_starts_monday_early_in_the_morning(now, start):
     assert never_heard.week_start(now, CET) == start
+
+
+@pytest.mark.parametrize(
+    ("now", "start"),
+    [
+        # Summer time begins Sunday 29 March 2026, ends Sunday 25 October.
+        (datetime(2026, 3, 29, 12, 0), datetime(2026, 3, 23, 4, 0)),
+        (datetime(2026, 3, 30, 4, 30), datetime(2026, 3, 30, 4, 0)),
+        (datetime(2026, 10, 25, 12, 0), datetime(2026, 10, 19, 4, 0)),
+        (datetime(2026, 10, 26, 3, 30), datetime(2026, 10, 19, 4, 0)),
+    ],
+)
+def test_the_week_start_over_the_clock_change(now, start):
+    berlin = ZoneInfo("Europe/Berlin")
+    at = lambda d: int(d.replace(tzinfo=berlin).timestamp() * 1000)  # noqa: E731
+    assert never_heard.week_start(at(now), berlin) == at(start)
 
 
 @pytest.fixture
@@ -103,6 +120,20 @@ def test_the_same_all_week_also_while_you_play_it(lib, bob):
     # What you played from it is "heard" from the next week on.
     played = {t["id"] for t in first["tracks"][:10]}
     assert not played & {t["id"] for t in next_week["tracks"]}
+
+
+def test_a_changed_library_changes_little_during_the_week():
+    """A scan in the week adds a track to the theme or takes another theme away: the week's
+    playlist stays as good as the same (a seeded shuffle of the new pool would be another one)."""
+    pool = [(i, i % 40) for i in range(200)]
+    before = never_heard._tracks(pool, "week")
+    after = never_heard._tracks([*pool, (999, 77)], "week")
+    assert len(set(before) - set(after)) <= 1
+
+    themes = [never_heard.Theme(f"genre:{i}", "genre", str(i), None, 1 + i % 3) for i in range(12)]
+    picked = never_heard._pick(themes, "week")
+    assert never_heard._pick([t for t in themes if t is picked or t.key != themes[3].key], "week") is picked
+    assert never_heard._pick(list(reversed(themes)), "week") is picked
 
 
 def test_another_theme_every_week(lib, bob):

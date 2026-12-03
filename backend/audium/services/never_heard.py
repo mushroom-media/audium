@@ -9,9 +9,14 @@ there on Monday morning without a scheduled job.
 
 Themes close to your taste are more likely: the share of your plays in the theme itself and in
 its broad genre (the "neighbourhood": Krautrock when you play a lot of Rock). Every theme keeps a
-chance, and the theme of the week before does not come again right away."""
+chance, and the theme of the week before does not come again right away.
 
-import random
+A genre or mix theme draws from the playlist's own tracks, which are at most
+autoplaylists.MAX_ITEMS (300) of a big genre: who has played those has that genre less often
+(or not at all) as a theme, though more of it is unheard. That keeps the request cheap and the
+admin's exclusions in force."""
+
+import hashlib
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta, tzinfo
@@ -172,18 +177,26 @@ def _similar_themes(conn: Connection, user: User, recent: Counter[int], played: 
     return out
 
 
+def _draw(seed: str, item: object) -> float:
+    """A random number in (0, 1] for each item, the same for the same seed whatever else there
+    is: a scan in the week that adds or removes tracks or themes changes the pick only where it
+    has to (a seeded shuffle of the whole pool would give another one)."""
+    digest = hashlib.sha256(f"{seed}:{item}".encode()).digest()
+    return (int.from_bytes(digest[:8], "big") + 1) / 2**64
+
+
 def _pick(themes: list[Theme], seed: str, avoid: str | None = None) -> Theme | None:
+    """A theme drawn by weight: the largest draw ** (1 / weight) (Efraimidis and Spirakis)."""
     choices = [t for t in themes if t.key != avoid] or themes
     if not choices:
         return None
-    return random.Random(seed).choices(choices, weights=[t.weight for t in choices])[0]
+    return max(choices, key=lambda t: (_draw(seed, t.key) ** (1 / t.weight), t.key))
 
 
 def _tracks(pool: list[tuple[int, int]], seed: str) -> list[int]:
     """SIZE tracks from the pool in a random order, at most PER_ARTIST by one artist (more only
     when there are not enough others)."""
-    pool = sorted(set(pool))
-    random.Random(seed).shuffle(pool)
+    pool = sorted(set(pool), key=lambda p: _draw(seed, p[0]))
     picked, spare, per_artist = [], [], Counter()
     for track_id, artist_id in pool:
         if per_artist[artist_id] < PER_ARTIST:
