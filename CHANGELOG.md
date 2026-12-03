@@ -6,6 +6,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-03
+
 ### Added
 - Lists can have a season, e.g. `"season": {"from": "11-25", "to": "12-26"}` for Christmas songs (also over New Year, e.g. `12-20` to `01-06`; see `backend/audium/data/lists/README.md`). Within it, Discover suggests the playlist at the top under "Right for now". Outside it, the playlist is not suggested on Discover but is still there and search finds it. Lists without a season stay as they were. The server's time zone (`TZ`) decides the day.
 - Charts & classics: two new mixes, "Old School Hip-Hop" and "90s Rock". Like the other lists they appear on Discover once the library has enough of their tracks.
@@ -15,8 +17,6 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Changed
 - Discover stays short with a big library: each section shows at most 8 playlists (4 on a phone), the rest behind "Show all", also the charts. The filter field at the top is gone; the ways in and search take its place.
-
-### Changed
 - Number-one playlists have a shorter name that fits on tiles and in the sidebar: "Nr.1 Hits Deutschland: 80er" / "No.1 Hits Germany: 1980s" instead of "Nummer-eins-Hits …", also on their covers. Existing ones are renamed with the next update of the auto-playlists, unless you renamed them yourself.
 
 ### Fixed
