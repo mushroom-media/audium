@@ -1,8 +1,9 @@
 <script lang="ts">
-  // Entdecken: what to listen to. "Wieder reinhören" (only when there is something), the broad
+  // Entdecken: what to listen to. "Noch nie gehört" (this week's theme), "Wieder reinhören" (only
+  // when there is something), the broad
   // genres as tiles (all of them under "Alle Genres"), then the published auto-playlists by kind.
   // The admin manages the suggestions in Einstellungen > Auto-Playlists.
-  import { get, type AutoPlaylist, type GenreOverview, type Rediscover } from "../lib/api";
+  import { get, type AutoPlaylist, type GenreOverview, type NeverHeard, type Rediscover } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
@@ -18,6 +19,7 @@
   const MAX_GENRE_TILES_PHONE = 6; // three rows of two; the rest under "Alle Genres"
   const isAdmin = $derived(session.user?.role === "admin");
 
+  let neverHeard = $state<NeverHeard | null>(recallEntry("discover:never-heard") ?? null);
   let rediscover = $state<Rediscover[]>(recallEntry("discover:rediscover") ?? []);
   let genres = $state<GenreOverview | null>(recallEntry("discover:genres") ?? null);
   let lists = $state<AutoPlaylist[] | null>(recallEntry("discover:lists") ?? null);
@@ -29,6 +31,13 @@
 
   $effect(() => {
     const ctrl = new AbortController();
+    get<NeverHeard>("/discover/never-heard", undefined, ctrl.signal).then(
+      (n) => {
+        neverHeard = n;
+        rememberEntry("discover:never-heard", n);
+      },
+      () => {},
+    );
     get<Rediscover[]>("/discover/rediscover", undefined, ctrl.signal).then(
       (r) => {
         rediscover = r;
@@ -103,6 +112,20 @@
       <a class="btn ghost" href={href("/settings/autoplaylists")}><Icon name="settings" size={18} /> {t("Verwalten")}</a>
     {/if}
   </div>
+
+  {#if neverHeard?.theme}
+    <section>
+      <div class="section-head"><h2>{t("Diese Woche")}</h2></div>
+      <a class="weekly" href={href("/discover/never-heard")}>
+        <span class="weekly-art"><Cover hash={neverHeard.cover} size={256} /></span>
+        <span class="weekly-text">
+          <span class="kicker"><Icon name="spark" size={13} /> {t("Jede Woche neu")}</span>
+          <span class="weekly-name">{neverHeard.name}</span>
+          <span class="sub">{t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}</span>
+        </span>
+      </a>
+    </section>
+  {/if}
 
   {#if rediscover.length}
     <section>
@@ -211,6 +234,48 @@
     overflow-x: auto;
     scrollbar-width: thin;
   }
+  /* "Noch nie gehört": one wide card. */
+  .weekly {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin: 0 24px;
+    padding: 12px;
+    max-width: 560px;
+    border-radius: 12px;
+    background: var(--surface-1);
+    color: inherit;
+    text-decoration: none;
+  }
+  .weekly:hover {
+    background: var(--surface-2);
+  }
+  .weekly-art {
+    width: 96px;
+    flex: none;
+  }
+  .weekly-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .kicker :global(svg) {
+    color: var(--accent);
+  }
+  .weekly-name {
+    font-weight: 650;
+    font-size: 1.1rem;
+  }
   .toolbar .btn {
     text-decoration: none;
   }
@@ -307,6 +372,12 @@
     }
     .section-head {
       margin: 20px 16px 10px;
+    }
+    .weekly {
+      margin: 0 16px;
+    }
+    .weekly-art {
+      width: 72px;
     }
     .filter {
       width: calc(100% - 32px);

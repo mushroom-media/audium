@@ -38,6 +38,7 @@
     album: lazyRoute(() => import("./routes/Album.svelte")),
     artist: lazyRoute(() => import("./routes/Artist.svelte")),
     auto: lazyRoute(() => import("./routes/AutoPlaylist.svelte")),
+    neverHeard: lazyRoute(() => import("./routes/NeverHeard.svelte")),
     discover: lazyRoute(() => import("./routes/Discover.svelte")),
     favoriteAlbums: lazyRoute(() => import("./routes/FavoriteAlbums.svelte")),
     favorites: lazyRoute(() => import("./routes/Favorites.svelte")),
@@ -69,6 +70,7 @@
     playlist: "/playlists/:id",
     discover: "/discover",
     genres: "/genres",
+    neverHeard: "/discover/never-heard",
     auto: "/discover/:id",
     similar: "/tracks/:id/similar",
     radio: "/radio/:kind/:id",
@@ -239,6 +241,7 @@
     favorites: "/profile",
     favoriteAlbums: "/profile",
     auto: "/discover",
+    neverHeard: "/discover",
     genres: "/discover",
     similar: "/library?tab=tracks",
     radio: "/",
@@ -284,7 +287,7 @@
   const active = (name: string) =>
     router.route.name === name ||
     (name === "library" && (router.route.name === "album" || router.route.name === "artist")) ||
-    (name === "discover" && (router.route.name === "auto" || router.route.name === "genres")) ||
+    (name === "discover" && ["auto", "genres", "neverHeard"].includes(router.route.name)) ||
     (name === "profile" && (router.route.name === "favorites" || router.route.name === "favoriteAlbums")) ||
     (name === "settings" && router.route.name === "settingsPage");
 </script>
@@ -428,6 +431,7 @@
         {:else if router.route.name === "profile"}{@const Profile = pages.profile.component}{#if Profile}<Profile />{/if}
         {:else if router.route.name === "discover"}{@const Discover = pages.discover.component}{#if Discover}<Discover />{/if}
         {:else if router.route.name === "genres"}{@const Genres = pages.genres.component}{#if Genres}<Genres />{/if}
+        {:else if router.route.name === "neverHeard"}{@const NeverHeard = pages.neverHeard.component}{#if NeverHeard}<NeverHeard />{/if}
         {:else if router.route.name === "auto"}{@const AutoPlaylist = pages.auto.component}{#if AutoPlaylist}<AutoPlaylist id={router.route.params.id} />{/if}
         {:else if router.route.name === "similar"}{@const Similar = pages.similar.component}{#if Similar}<Similar id={router.route.params.id} />{/if}
         {:else if router.route.name === "radio"}{@const Radio = pages.radio.component}{#if Radio}<Radio kind={router.route.params.kind} id={router.route.params.id} />{/if}

@@ -104,6 +104,16 @@ EN: dict[str, str] = {
     # Discover (services/discover.py)
     "Künstler": "Artist",
     "In Richtung von": "In the direction of",
+    # "Noch nie gehört" (services/never_heard.py)
+    "Noch nie gehört": "Never heard",
+    "Noch nie gehört: {theme}": "Never heard: {theme}",
+    "Ähnlich wie {name}": "Like {name}",
+    "Titel aus deiner Bibliothek, die du noch nie gehört hast. Jeden Montag neu.": (
+        "Tracks from your library you have never played. New every Monday."
+    ),
+    "Titel aus deiner Bibliothek, die du noch nie gehört hast – diese Woche: {theme}. Jeden Montag neu.": (
+        "Tracks from your library you have never played – this week: {theme}. New every Monday."
+    ),
     # rule fields (analysis/rules.py)
     "Genre": "Genre",
     "Stil (erkannt)": "Style (detected)",

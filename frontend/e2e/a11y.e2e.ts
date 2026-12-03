@@ -37,6 +37,7 @@ for (const screen of SCREENS) {
         ["search", "search?q=Heavy", "a[href*='albums/']"],
         ["discover", "discover", "h1"],
         ["genres", "genres", "h1"],
+        ["never-heard", "discover/never-heard", "main .row .title"],
         ["profile", "profile", "h1"],
         ["favorites", "favorites", "h1, .empty"],
         ["settings", "settings", "h1"],
