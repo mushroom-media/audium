@@ -1,6 +1,8 @@
 <script lang="ts">
   // Entdecken: what to listen to. "Noch nie gehört" (this week's theme), "Wieder reinhören" (only
-  // when there is something), the broad genres as tiles (all of them under "Alle Genres"), the
+  // when there is something), "Gerade passend" (lists in their season, e.g. Christmas songs; out
+  // of it they are left out here, search finds them all year), the broad genres as tiles (all of
+  // them under "Alle Genres"), the
   // ways in by country, decade and genre, then the published auto-playlists by kind: a few of
   // each, the rest on a page of its own (DiscoverBrowse.svelte). The admin manages the
   // suggestions in Einstellungen > Auto-Playlists.
@@ -10,7 +12,16 @@
   import GenreTile from "../lib/components/GenreTile.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
-  import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, isGenre, type FacetKind } from "../lib/discoverGroups";
+  import {
+    GROUPS,
+    SECTION_LIMIT,
+    SECTION_LIMIT_PHONE,
+    facets,
+    inSeason,
+    isGenre,
+    suggested,
+    type FacetKind,
+  } from "../lib/discoverGroups";
   import { ORIGINS } from "../lib/origin";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -62,8 +73,11 @@
     return () => ctrl.abort();
   });
 
-  const shown = $derived(lists?.filter((a) => !isGenre(a)) ?? null);
-  const ways = $derived(lists ? facets(lists, locale()) : null);
+  const offered = $derived(lists ? suggested(lists) : null);
+  // In their season up top, and not once more in their section below.
+  const now = $derived(offered?.filter(inSeason) ?? []);
+  const shown = $derived(offered?.filter((a) => !isGenre(a) && !inSeason(a)) ?? null);
+  const ways = $derived(offered ? facets(offered, locale()) : null);
   const WAYS: { kind: FacetKind; title: string }[] = [
     { kind: "country", title: msg("Länder") },
     { kind: "decade", title: msg("Jahrzehnte") },
@@ -121,6 +135,15 @@
             <div class="sub">{r.type === "album" ? r.subtitle : t("Künstler|einzeln")} · {t("zuletzt {when}", { when: ago(r.last_played) })}</div>
           </a>
         {/each}
+      </div>
+    </section>
+  {/if}
+
+  {#if now.length}
+    <section>
+      <div class="section-head"><h2>{t("Gerade passend")}</h2></div>
+      <div class="grid">
+        {#each now as a (a.id)}<AutoCard playlist={a} />{/each}
       </div>
     </section>
   {/if}

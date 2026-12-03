@@ -516,6 +516,11 @@ export interface AutoPlaylist {
   cover: string | null;
   generated_at: number | null;
   rule: Rule | null;
+  /** Playlists from a list with a season ("MM-DD", both days included; may run over New Year). */
+  season?: { from: string; to: string } | null;
+  /** Within its season today: suggested on Entdecken then, otherwise only found by search.
+   * null without a season. */
+  in_season?: boolean | null;
   status?: "suggested" | "published" | "dismissed" | null;
   access?: "all" | "restricted" | "admin_only" | null;
   user_ids?: number[] | null;
