@@ -7,9 +7,19 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Added
+- Charts & classics: two new mixes, "Old School Hip-Hop" and "90s Rock". Like the other lists they appear on Discover once the library has enough of their tracks.
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
+- Discover: "Noch nie gehört" ("Never heard"), every user's weekly playlist of 30 tracks from the library they have never played, around one theme: a genre, a sound mix (after the audio analysis) or artists like one they play a lot (while similar artists come from ListenBrainz), e.g. "Never heard: Jazz". Themes close to your taste come more often, and the same theme never twice in a row. A new one is there every Monday early in the morning (server time); during the week it stays the same, also while you play it. It is a card at the top of Discover and a page of its own. Nothing is stored for it; Subsonic apps do not show it yet.
+- Discover: ways in by country, decade and genre. A country opens all its charts in order of time, a decade all playlists of it (its charts, the decade itself, its genres), a genre the genre with its decades. A playlist is in each that fits, e.g. a German chart of the 80s under Germany and under the 80s. The pages have addresses of their own (`/discover/decade/1980`), so they can be bookmarked and shared.
+
+### Changed
+- Discover stays short with a big library: each section shows at most 8 playlists (4 on a phone), the rest behind "Show all", also the charts. The filter field at the top is gone; the ways in and search take its place.
+
+### Changed
+- Number-one playlists have a shorter name that fits on tiles and in the sidebar: "Nr.1 Hits Deutschland: 80er" / "No.1 Hits Germany: 1980s" instead of "Nummer-eins-Hits …", also on their covers. Existing ones are renamed with the next update of the auto-playlists, unless you renamed them yourself.
 
 ### Fixed
+- Playlists from a list find a track also when the list writes it as "Song - Remix" and the library as "Song (Remix)" or plain "Song", as they already did for "- Remastered" or "- Live".
 - Phones, tablets and the Android app: a tap on the artist or the album in a track list plays the track, like a tap anywhere else on the row, instead of opening the artist or album. The row's menu (…) leads to them; with a mouse they stay links.
 - Android app and installed web apps: the tab bar at the bottom no longer squeezes its icons against its top edge. It grows by the height of the gesture bar below it instead of losing that height.
 - Phones: in Now Playing the title, seek bar and buttons sit at the bottom, within reach of the thumb, instead of in the middle with empty space below; the cover stays centred above them.

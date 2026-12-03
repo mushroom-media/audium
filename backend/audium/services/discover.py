@@ -5,6 +5,7 @@ import math
 import random
 import time
 from collections import Counter, defaultdict
+from collections.abc import Callable
 
 from sqlalchemy import Connection, func, select
 
@@ -24,6 +25,43 @@ REDISCOVER_POOL = 24  # the best candidates; a few of them are picked per day
 SCAN = 10_000  # history entries looked at (the history keeps this many per user)
 
 
+def family_lookup(conn: Connection) -> Callable[[str], str | None]:
+    """The broad genre of a genre playlist by its key ("family:rock", "genre:krautrock")."""
+    # A genre playlist may gather smaller genres under a genre nobody tagged ("Rock" from
+    # "Krautrock" and "Classic Rock"): those are canonical names.
+    family_of_slug = {genre_norm.slug(n): genre_norm.family(n) for n in genre_norm.CANONICAL}
+    family_of_slug |= {r.slug: genre_norm.family(r.name) for r in conn.execute(select(genres.c.slug, genres.c.name))}
+    family_by_slug = {genre_norm.slug(f): f for f in genre_norm.FAMILIES}
+
+    def family_of(key: str) -> str | None:
+        kind, _, slug = key.partition(":")
+        return family_by_slug.get(slug) if kind == "family" else family_of_slug.get(slug) if kind == "genre" else None
+
+    return family_of
+
+
+def family_plays(conn: Connection, user: User, since: int, until: int | None = None) -> Counter[str]:
+    """A user's plays per broad genre in [since, until)."""
+    where = [play_history.c.user_id == user.id, play_history.c.played_at >= since]
+    if until is not None:
+        where.append(play_history.c.played_at < until)
+    plays: Counter[str] = Counter()
+    for name, n in conn.execute(
+        select(genres.c.name, func.count())
+        .select_from(
+            play_history.join(track_genres, track_genres.c.track_id == play_history.c.track_id).join(
+                genres, genres.c.id == track_genres.c.genre_id
+            )
+        )
+        .where(*where)
+        .group_by(genres.c.name)
+    ):
+        fam = genre_norm.family(name)
+        if fam:
+            plays[fam] += n
+    return plays
+
+
 def genre_overview(conn: Connection, user: User) -> dict:
     """The broad genres (family playlists) with the genre playlists inside, the ones you play
     most first, then by size; genre playlists without a family (or whose family the admin hid)
@@ -33,37 +71,18 @@ def genre_overview(conn: Connection, user: User) -> dict:
         for a in auto_service.list_auto(conn, user)
         if a.get("status", "published") == "published" and a["key"].startswith(("family:", "genre:"))
     ]
-    # A genre playlist may gather smaller genres under a genre nobody tagged ("Rock" from
-    # "Krautrock" and "Classic Rock"): those are canonical names.
-    family_of_slug = {genre_norm.slug(n): genre_norm.family(n) for n in genre_norm.CANONICAL}
-    family_of_slug |= {r.slug: genre_norm.family(r.name) for r in conn.execute(select(genres.c.slug, genres.c.name))}
-    family_by_slug = {genre_norm.slug(f): f for f in genre_norm.FAMILIES}
-
-    since = now_ms() - GENRE_PLAYS_DAYS * DAY_MS
-    plays: Counter[str] = Counter()
-    for name, n in conn.execute(
-        select(genres.c.name, func.count())
-        .select_from(
-            play_history.join(track_genres, track_genres.c.track_id == play_history.c.track_id).join(
-                genres, genres.c.id == track_genres.c.genre_id
-            )
-        )
-        .where(play_history.c.user_id == user.id, play_history.c.played_at >= since)
-        .group_by(genres.c.name)
-    ):
-        fam = genre_norm.family(name)
-        if fam:
-            plays[fam] += n
+    family_of_key = family_lookup(conn)
+    plays = family_plays(conn, user, now_ms() - GENRE_PLAYS_DAYS * DAY_MS)
 
     families: dict[str, dict] = {}
     for a in visible:
-        if a["key"].startswith("family:") and (fam := family_by_slug.get(a["key"].removeprefix("family:"))):
+        if a["key"].startswith("family:") and (fam := family_of_key(a["key"])):
             families[fam] = {"name": fam, "playlist": a, "genres": [], "plays": plays[fam]}
     others = []
     for a in visible:
         if not a["key"].startswith("genre:"):
             continue
-        fam = family_of_slug.get(a["key"].removeprefix("genre:"))
+        fam = family_of_key(a["key"])
         if fam in families:
             families[fam]["genres"].append(a)
         else:

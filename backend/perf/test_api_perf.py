@@ -116,6 +116,7 @@ SCENARIOS = {
     "search-short": (200, lambda i: (f"{API}/search", {"q": "ka", "limit": 20})),
     "home-albums": (150, lambda i: (f"{API}/albums", {"sort": "added", "limit": 12})),
     "discover": (250, lambda i: (f"{API}/autoplaylists", {})),
+    "discover-never-heard": (250, lambda i: (f"{API}/discover/never-heard", {})),
     # Subsonic apps
     "rest-getArtists": (400, lambda i: ("/rest/getArtists", {})),
     "rest-getAlbumList2": (

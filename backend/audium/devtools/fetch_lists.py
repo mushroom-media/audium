@@ -511,8 +511,8 @@ def build_country(wiki: Wiki, c: Country, log) -> list[dict]:
         out.append(
             {
                 "id": f"nr1-{c.code}-{decade}s",
-                "name": f"Nummer-eins-Hits {c.de}: {d_de}",
-                "name_en": f"Number-one hits {c.en}: {d_en}",
+                "name": f"Nr.1 Hits {c.de}: {d_de}",
+                "name_en": f"No.1 Hits {c.en}: {d_en}",
                 "description": f"Alle Singles, die in den {d_de}n {c.in_de} auf Platz 1 der Charts standen. "
                 "Quelle: Wikipedia.",
                 "description_en": f"Every single that reached number one {c.in_en} in the {d_en}. Source: Wikipedia.",
@@ -531,8 +531,8 @@ def build_country(wiki: Wiki, c: Country, log) -> list[dict]:
             out.append(
                 {
                     "id": f"nr1-{c.code}-{year}",
-                    "name": f"Nummer-eins-Hits {c.de} {year}",
-                    "name_en": f"Number-one hits {c.en} {year}",
+                    "name": f"Nr.1 Hits {c.de} {year}",
+                    "name_en": f"No.1 Hits {c.en} {year}",
                     "description": f"Alle Singles, die {year} {c.in_de} auf Platz 1 der Charts standen. "
                     "Quelle: Wikipedia.",
                     "description_en": f"Every single that reached number one {c.in_en} in {year}. Source: Wikipedia.",

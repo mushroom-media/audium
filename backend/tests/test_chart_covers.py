@@ -39,8 +39,8 @@ def _img(png: bytes) -> Image.Image:
 def test_label_of_a_number_one_list_names_country_and_decade():
     chart = _chart("nr1-de-1970s")
     de, en = chart_covers.label(chart, "de"), chart_covers.label(chart, "en")
-    assert (de.kicker, de.title, de.subtitle, de.country) == ("Nr.-1-Hits", "70er", "Deutschland", "de")
-    assert (en.kicker, en.title, en.subtitle) == ("No. 1 hits", "70s", "Germany")
+    assert (de.kicker, de.title, de.subtitle, de.country) == ("Nr.1 Hits", "70er", "Deutschland", "de")
+    assert (en.kicker, en.title, en.subtitle) == ("No.1 Hits", "70s", "Germany")
     # The turn of a century keeps it: "2000er", never "00er".
     assert chart_covers.label(_chart("nr1-us-2000s"), "de").title == "2000er"
     assert chart_covers.label(_chart("nr1-us-2000s"), "en").title == "2000s"
@@ -124,7 +124,7 @@ def lists(settings, db, tmp_path, monkeypatch):
     folder = tmp_path / "lists"
     folder.mkdir()
     (folder / "nr1-de-1970s.json").write_text(
-        json.dumps({"id": "nr1-de-1970s", "name": "Nummer-eins-Hits Deutschland: 70er", "entries": entries})
+        json.dumps({"id": "nr1-de-1970s", "name": "Nr.1 Hits Deutschland: 70er", "entries": entries})
     )
     award = {"id": "award", "name": "Preis: Lied des Jahres", "name_en": "Prize: Song of the Year", "entries": entries}
     (folder / "award.json").write_text(json.dumps(award))

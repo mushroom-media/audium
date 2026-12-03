@@ -1,34 +1,40 @@
 <script lang="ts">
-  // Entdecken: what to listen to. "Wieder reinhören" (only when there is something), the broad
-  // genres as tiles (all of them under "Alle Genres"), then the published auto-playlists by kind.
-  // The admin manages the suggestions in Einstellungen > Auto-Playlists.
-  import { get, type AutoPlaylist, type GenreOverview, type Rediscover } from "../lib/api";
+  // Entdecken: what to listen to. "Noch nie gehört" (this week's theme), "Wieder reinhören" (only
+  // when there is something), the broad genres as tiles (all of them under "Alle Genres"), the
+  // ways in by country, decade and genre, then the published auto-playlists by kind: a few of
+  // each, the rest on a page of its own (DiscoverBrowse.svelte). The admin manages the
+  // suggestions in Einstellungen > Auto-Playlists.
+  import { get, type AutoPlaylist, type GenreOverview, type NeverHeard, type Rediscover } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
+  import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, isGenre, type FacetKind } from "../lib/discoverGroups";
   import { ORIGINS } from "../lib/origin";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { session } from "../lib/session.svelte";
-  import { msg, t } from "../lib/i18n.svelte";
+  import { locale, msg, t, tn } from "../lib/i18n.svelte";
 
   const MAX_GENRE_TILES = 10;
   const MAX_GENRE_TILES_PHONE = 6; // three rows of two; the rest under "Alle Genres"
   const isAdmin = $derived(session.user?.role === "admin");
 
+  let neverHeard = $state<NeverHeard | null>(recallEntry("discover:never-heard") ?? null);
   let rediscover = $state<Rediscover[]>(recallEntry("discover:rediscover") ?? []);
   let genres = $state<GenreOverview | null>(recallEntry("discover:genres") ?? null);
   let lists = $state<AutoPlaylist[] | null>(recallEntry("discover:lists") ?? null);
-  let filter = $state(recallEntry<string>("discover:filter") ?? "");
-
-  $effect(() => {
-    rememberEntry("discover:filter", filter);
-  });
 
   $effect(() => {
     const ctrl = new AbortController();
+    get<NeverHeard>("/discover/never-heard", undefined, ctrl.signal).then(
+      (n) => {
+        neverHeard = n;
+        rememberEntry("discover:never-heard", n);
+      },
+      () => {},
+    );
     get<Rediscover[]>("/discover/rediscover", undefined, ctrl.signal).then(
       (r) => {
         rediscover = r;
@@ -56,28 +62,13 @@
     return () => ctrl.abort();
   });
 
-  // Genre playlists live in the tiles and under "Alle Genres".
-  const isGenre = (a: AutoPlaylist) => a.key.startsWith("genre:") || a.key.startsWith("family:");
-  const GROUPS: { title: string; test: (a: AutoPlaylist) => boolean }[] = [
-    { title: msg("Charts & Klassiker"), test: (a) => a.generator === "chart" },
-    { title: msg("Stimmung & Aktivität"), test: (a) => a.generator === "rule" },
-    { title: msg("Mixe aus deiner Bibliothek"), test: (a) => a.generator === "cluster" },
-    { title: "Klang-Mixe", test: (a) => a.generator === "sound" && !isGenre(a) },
-    { title: "Eigene Regeln", test: (a) => a.generator === "custom" },
-    { title: "Stile (Klangerkennung)", test: (a) => a.key.startsWith("style:") },
-    { title: "Jahrzehnte", test: (a) => a.key.startsWith("decade:") },
-    { title: "Genre & Jahrzehnt", test: (a) => a.key.startsWith("genre-decade:") },
+  const shown = $derived(lists?.filter((a) => !isGenre(a)) ?? null);
+  const ways = $derived(lists ? facets(lists, locale()) : null);
+  const WAYS: { kind: FacetKind; title: string }[] = [
+    { kind: "country", title: msg("Länder") },
+    { kind: "decade", title: msg("Jahrzehnte") },
+    { kind: "genre", title: msg("Genres nach Jahrzehnt") },
   ];
-  const grouped = (a: AutoPlaylist) => GROUPS.some((g) => g.test(a));
-
-  // Every word must appear in the name (case and accents ignored), like the library search.
-  const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const shown = $derived.by(() => {
-    const rest = lists?.filter((a) => !isGenre(a)) ?? null;
-    const words = fold(filter).split(/\s+/).filter(Boolean);
-    if (!rest || !words.length) return rest;
-    return rest.filter((a) => words.every((w) => fold(a.name).includes(w)));
-  });
 
   // The app's phone layout (see App.svelte).
   const phoneQuery = typeof matchMedia === "function" ? matchMedia("(max-width: 860px)") : null;
@@ -90,6 +81,7 @@
   });
 
   const tiles = $derived(genres?.families.slice(0, phone ? MAX_GENRE_TILES_PHONE : MAX_GENRE_TILES) ?? []);
+  const limit = $derived(phone ? SECTION_LIMIT_PHONE : SECTION_LIMIT);
   const allGenres = $derived((genres?.families.length ?? 0) + (genres?.others.length ?? 0));
 </script>
 
@@ -103,6 +95,20 @@
       <a class="btn ghost" href={href("/settings/autoplaylists")}><Icon name="settings" size={18} /> {t("Verwalten")}</a>
     {/if}
   </div>
+
+  {#if neverHeard?.theme}
+    <section>
+      <div class="section-head"><h2>{t("Diese Woche")}</h2></div>
+      <a class="weekly" href={href("/discover/never-heard")}>
+        <span class="weekly-art"><Cover hash={neverHeard.cover} size={256} /></span>
+        <span class="weekly-text">
+          <span class="kicker"><Icon name="spark" size={13} /> {t("Jede Woche neu")}</span>
+          <span class="weekly-name">{neverHeard.name}</span>
+          <span class="sub">{t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}</span>
+        </span>
+      </a>
+    </section>
+  {/if}
 
   {#if rediscover.length}
     <section>
@@ -133,12 +139,21 @@
     </section>
   {/if}
 
-  {#if lists?.some((a) => !isGenre(a))}
-    <label class="filter">
-      <Icon name="search" size={16} />
-      <span class="sr-only">{t("Playlists filtern")}</span>
-      <input type="search" placeholder={t("Filtern, z. B. Workout oder 90er")} bind:value={filter} autocomplete="off" autocapitalize="off" spellcheck="false" />
-    </label>
+  {#if ways && WAYS.some((w) => ways[w.kind].length)}
+    <section class="ways" aria-label={t("Stöbern")}>
+      {#each WAYS as w (w.kind)}
+        {#if ways[w.kind].length}
+          <div class="way">
+            <h2>{t(w.title)}</h2>
+            <ul class="chips">
+              {#each ways[w.kind] as f (f.value)}
+                <li><a class="chip" href={href(`/discover/${w.kind}/${f.value}`)}>{f.label} <span class="n">{f.count}<span class="sr-only"> {tn(f.count, "Playlist", "Playlists")}</span></span></a></li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
+      {/each}
+    </section>
   {/if}
 
   {#if lists === null || genres === null}
@@ -149,16 +164,19 @@
         ? t("Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse – und wenn du sie unter Einstellungen > Auto-Playlists veröffentlichst.")
         : t("Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse, sobald der Admin sie veröffentlicht.")}
     </p>
-  {:else if shown && filter.trim() && !shown.length}
-    <p class="empty">{t("Keine Playlist passt zu „{filter}“.", { filter: filter.trim() })}</p>
   {:else if shown?.length}
-    {#each [...GROUPS, { title: msg("Weitere"), test: (a: AutoPlaylist) => !grouped(a) }] as g (g.title)}
+    {#each GROUPS as g (g.id)}
       {@const items = shown.filter(g.test)}
       {#if items.length}
         <section>
-          <div class="section-head"><h2>{t(g.title)}</h2></div>
+          <div class="section-head">
+            <h2>{t(g.title)}</h2>
+            {#if items.length > limit}
+              <a href={href(`/discover/group/${g.id}`)}>{t("Alle anzeigen ({n})", { n: items.length })} <Icon name="chevron" size={14} /></a>
+            {/if}
+          </div>
           <div class="grid">
-            {#each items as a (a.id)}<AutoCard playlist={a} />{/each}
+            {#each items.slice(0, limit) as a (a.id)}<AutoCard playlist={a} />{/each}
           </div>
         </section>
       {/if}
@@ -211,6 +229,48 @@
     overflow-x: auto;
     scrollbar-width: thin;
   }
+  /* "Noch nie gehört": one wide card. */
+  .weekly {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin: 0 24px;
+    padding: 12px;
+    max-width: 560px;
+    border-radius: 12px;
+    background: var(--surface-1);
+    color: inherit;
+    text-decoration: none;
+  }
+  .weekly:hover {
+    background: var(--surface-2);
+  }
+  .weekly-art {
+    width: 96px;
+    flex: none;
+  }
+  .weekly-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .kicker :global(svg) {
+    color: var(--accent);
+  }
+  .weekly-name {
+    font-weight: 650;
+    font-size: 1.1rem;
+  }
   .toolbar .btn {
     text-decoration: none;
   }
@@ -244,31 +304,44 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .filter {
+  /* The ways in: countries, decades, genres as rows of links. */
+  .ways {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    width: min(360px, calc(100% - 48px));
-    height: 36px;
+    flex-direction: column;
+    gap: 14px;
     margin: 28px 24px 0;
-    padding: 0 12px;
-    border-radius: 18px;
-    background: var(--surface-1);
+  }
+  .way h2 {
+    font-size: 0.85rem;
     color: var(--text-muted);
+    margin: 0 0 8px;
   }
-  .filter:focus-within {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
-  .filter input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
     padding: 0;
-    background: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
+    background: var(--surface-1);
     color: var(--text);
-    font: inherit;
-    outline: none;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  .chip:hover {
+    background: var(--surface-2);
+  }
+  .chip .n {
+    color: var(--text-muted);
+    font-size: 0.8rem;
   }
   .legend {
     display: flex;
@@ -308,8 +381,13 @@
     .section-head {
       margin: 20px 16px 10px;
     }
-    .filter {
-      width: calc(100% - 32px);
+    .weekly {
+      margin: 0 16px;
+    }
+    .weekly-art {
+      width: 72px;
+    }
+    .ways {
       margin: 24px 16px 0;
     }
     .legend {
