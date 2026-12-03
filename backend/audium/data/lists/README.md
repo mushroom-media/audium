@@ -31,6 +31,19 @@ greyed out at their place. The files ship with the image; audium fetches nothing
 - Only data that may be shared: `source`, `license` and `url` say where a list comes from
   (`pages`: all source pages, when a list is built from several).
 
+## Lists from a playlist export
+
+A playlist exported as CSV (Exportify and similar, with "Track Name" and "Artist Name(s)"
+columns) becomes a list file with
+
+```bash
+docker compose -f docker-compose.dev.yml run --rm dev python -m audium.devtools.import_list_csv \
+    .import/playlist.csv --id mix-rock-90s --name "Rock der 90er" --name-en "90s Rock"
+```
+
+Only artist and title are kept, without repeats. Put the CSV into `backend/.import/` (ignored by
+git, as exports contain account names) and pass `.import/playlist.csv`.
+
 ## Generated lists
 
 The number-one hits per country (decades; Germany also per year: `nr1-<country>-<decade>s`,

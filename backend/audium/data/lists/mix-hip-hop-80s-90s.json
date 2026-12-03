@@ -1,0 +1,5131 @@
+{
+ "id": "mix-hip-hop-80s-90s",
+ "name": "Oldschool Hip-Hop",
+ "name_en": "Old School Hip-Hop",
+ "description": "Ein großer Mix aus Hip-Hop der 80er und 90er, mit Abstechern in Trip-Hop und Neueres.",
+ "description_en": "A big mix of 80s and 90s hip-hop, with detours into trip-hop and newer tracks.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "min_found": 40,
+ "entries": [
+  {
+   "artist": "Blackalicious",
+   "title": "Deception",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guts, The School Voices NYC, Patrice",
+   "title": "Want It Back (feat. Patrice & The School Voices NYC)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dead Prez",
+   "title": "Hip Hop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Camp Lo",
+   "title": "Luchini AKA This Is It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest",
+   "title": "Can I Kick It?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Handsome Boy Modeling School, Róisín, J-Live",
+   "title": "The Truth",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Public Enemy, Stephen Stills",
+   "title": "He Got Game",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Buckshot LeFonque",
+   "title": "Music Evolution",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Del The Funky Homosapien",
+   "title": "Mistadobalina",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cypress Hill",
+   "title": "Hits from the Bong",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pharcyde",
+   "title": "Passin' Me By",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Souls Of Mischief",
+   "title": "93 'Til Infinity",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jungle Brothers",
+   "title": "Doin' Our Own Dang",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pete Rock, InI",
+   "title": "Grown Man Sport",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr",
+   "title": "Full Clip",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cypress Hill",
+   "title": "Insane in the Brain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Skee-Lo",
+   "title": "I Wish",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Intergalactic - Remastered 2009",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Artifacts",
+   "title": "C'Mon wit da Git Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pharcyde",
+   "title": "Runnin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest",
+   "title": "Electric Relaxation",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr",
+   "title": "Work",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ol' Dirty Bastard",
+   "title": "Shimmy Shimmy Ya",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric B. & Rakim",
+   "title": "Don't Sweat The Technique",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Halftime",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blackalicious",
+   "title": "Swan Lake",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "C.R.E.A.M. (Cash Rules Everything Around Me)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest",
+   "title": "Check the Rhime",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Large Professor",
+   "title": "I Juswanna Chill",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guru, Angie Stone",
+   "title": "Keep Your Worries",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fugees",
+   "title": "Fu-Gee-La",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "ATLiens",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pharcyde",
+   "title": "Drop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "Hard Knock Life (Ghetto Anthem)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pharoahe Monch",
+   "title": "Simon Says",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mos Def",
+   "title": "Ms. Fat Booty",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "M.O.P.",
+   "title": "Ante Up (Robbin Hoodz Theory)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "N.Y. State of Mind",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jeru The Damaja",
+   "title": "Me Or The Papes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "De La Soul",
+   "title": "Breakadawn",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Limp Bizkit, Method Man",
+   "title": "N 2 Gether Now",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "So What'Cha Want",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Geto Boys",
+   "title": "Damn It Feels Good to Be a Gangsta",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Arrested Development",
+   "title": "People Everyday - Metamorphosis Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Afu-Ra",
+   "title": "Whirlwind Thru Cities",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wyclef Jean, Ms. Lauryn Hill, Celia Cruz, Jeni Fujita",
+   "title": "Guantanamera (feat. Ms. Lauryn Hill, Celia Cruz & Jeni Fujita)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest, Trugoy The Dove",
+   "title": "Award Tour (feat. Trugoy The Dove)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "House Of Pain",
+   "title": "Jump Around",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Poor Righteous Teachers",
+   "title": "Word Iz Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mobb Deep",
+   "title": "Shook Ones, Pt. II",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Roots, Erykah Badu",
+   "title": "You Got Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lords Of The Underground",
+   "title": "Chief Rocka",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rakim",
+   "title": "Guess Who's Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fugees, Salaam Remi",
+   "title": "Nappy Heads - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lootpack",
+   "title": "Whenimondamic",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Artifacts",
+   "title": "Wrong Side of da Tracks",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Q-Tip",
+   "title": "Let's Ride",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mobb Deep",
+   "title": "Survival of the Fittest",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "Wu-Tang Clan Ain't Nuthing ta F' Wit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "O.C.",
+   "title": "Time's Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Will Smith",
+   "title": "Miami",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fugees",
+   "title": "Ready or Not",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dilated Peoples",
+   "title": "Work The Angles",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "Protect Ya Neck",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pete Rock & C.L. Smooth",
+   "title": "They Reminisce Over You (T.R.O.Y.)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Black Star",
+   "title": "Definition",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slum Village",
+   "title": "Fall in Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Rosa Parks",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Das EFX",
+   "title": "Real Hip-Hop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KRS-One",
+   "title": "MC's Act Like They Don't Know",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lords Of The Underground",
+   "title": "Funky Child",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr",
+   "title": "You Know My Steez",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "My Name Is",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "EPMD",
+   "title": "Da Joint",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "It Ain't Hard to Tell",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Player's Ball",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jeru The Damaja",
+   "title": "Ya Playin' Yaself",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Smif-N-Wessun",
+   "title": "Wreckonize - Remix Vocal",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Janet Jackson, Q-Tip, Joni Mitchell",
+   "title": "Got 'Til It's Gone",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "It Was A Good Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Roots",
+   "title": "What They Do",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GZA, Method Man",
+   "title": "Shadowboxin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blackstreet, Dr. Dre, Queen Pen",
+   "title": "No Diggity",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Busta Rhymes",
+   "title": "Gimme Some More",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grand Puba",
+   "title": "I Like It (I Wanna Be Where You Are)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lord Finesse",
+   "title": "Hip 2 Da Game",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ms. Lauryn Hill",
+   "title": "Doo Wop (That Thing)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Digable Planets",
+   "title": "Rebirth Of Slick (Cool Like Dat)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ol' Dirty Bastard, Kelis",
+   "title": "Got Your Money (feat. Kelis)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Goodie Mob",
+   "title": "Cell Therapy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blahzay Blahzay",
+   "title": "Danger - Original Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Busta Rhymes",
+   "title": "Woo Hah!! Got You All in Check",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Common",
+   "title": "Resurrection",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric B. & Rakim",
+   "title": "Know The Ledge",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube, Das EFX",
+   "title": "Check Yo Self - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Hypnotize - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Nas Is Like",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Smif-N-Wessun",
+   "title": "Bucktown",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ol' Dirty Bastard",
+   "title": "Brooklyn Zoo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Das EFX",
+   "title": "They Want EFX",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Elton John",
+   "title": "Ghetto Gospel - (Explicit)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Snoop Dogg",
+   "title": "Still D.R.E.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Talent",
+   "title": "Changes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Montell Jordan, Wino",
+   "title": "This Is How We Do It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Roger, Dr. Dre",
+   "title": "California Love - Original Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Dear Mama",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MC Hammer",
+   "title": "U Can't Touch This",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem, Nate Dogg",
+   "title": "'Till I Collapse",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Juicy - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Daz Dillinger",
+   "title": "Gin And Juice (feat. Dat Nigga Daz)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KRS-One",
+   "title": "Sound of da Police",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Coolio, L.V.",
+   "title": "Gangsta's Paradise (feat. L.V.)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Craig Mack",
+   "title": "Flava in Ya Ear",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pharcyde",
+   "title": "Ya Mama",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest",
+   "title": "The Hop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fugees, Ms. Lauryn Hill, Wyclef Jean, Pras",
+   "title": "How Many Mics",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan, Ol' Dirty Bastard, Inspectah Deck, Method Man, Cappadonna, U-God, RZA, GZA, Masta Killa, Ghostface Killah, Raekwon",
+   "title": "Triumph (feat. Ol' Dirty Bastard, Inspectah Deck, Method Man, Cappadonna, U-God, RZA, GZA, Masta Killa, Ghostface Killah & Raekwon)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan, RZA, Method Man, Ghostface Killah, Raekwon, U-God",
+   "title": "Gravel Pit (feat. RZA, Method Man, Ghostface Killah, Raekwon & U-God)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "Shame On a Nigga",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "Da Mystery of Chessboxin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Get Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Roses",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West",
+   "title": "Can't Tell Me Nothing",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Snoop Dogg",
+   "title": "The Next Episode",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Without Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eve, Gwen Stefani",
+   "title": "Let Me Blow Ya Mind",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cam'ron, Juelz Santana, Freekey Zeekey, Toya",
+   "title": "Hey Ma",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Missy Elliott",
+   "title": "Get Ur Freak On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Pharrell Williams",
+   "title": "Drop It Like It's Hot",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Ms. Jackson",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mary J. Blige",
+   "title": "Family Affair",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jennifer Lopez, Jadakiss, Styles P",
+   "title": "Jenny from the Block (feat. Jadakiss & Styles P.) - Track Masters Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kelis",
+   "title": "Milkshake",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Missy Elliott",
+   "title": "Work It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "50 Cent",
+   "title": "P.I.M.P.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rick Ross",
+   "title": "Hustlin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly, City Spud",
+   "title": "Ride Wit Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Hey Ya! - Radio Mix / Club Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West, Syleena Johnson",
+   "title": "All Falls Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MiMS",
+   "title": "This Is Why I'm Hot",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shaggy, Rik Rok",
+   "title": "It Wasn't Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast, Sleepy Brown",
+   "title": "The Way You Move (feat. Sleepy Brown)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly",
+   "title": "Hot In Herre",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West, Jamie Foxx",
+   "title": "Gold Digger",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sean Paul",
+   "title": "Get Busy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "J-Kwon",
+   "title": "Tipsy - Radio Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Terror Squad, Fat Joe, Remy Ma, remy",
+   "title": "Lean Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly",
+   "title": "Country Grammar (Hot Shit)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Wayne",
+   "title": "A Milli",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Destiny's Child",
+   "title": "Survivor",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fat Joe, Ja Rule, Ashanti",
+   "title": "What's Luv? (feat. Ja-Rule & Ashanti)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Missy Elliott, Ciara, Fatman Scoop",
+   "title": "Lose Control (feat. Ciara & Fat Man Scoop)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "50 Cent",
+   "title": "In Da Club",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "TLC",
+   "title": "No Scrubs",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sean Paul",
+   "title": "Temperature",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Jon & The East Side Boyz, Ying Yang Twins",
+   "title": "Get Low",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Murphy Lee, Nelly, Diddy",
+   "title": "Shake Ya Tailfeather - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Destiny's Child",
+   "title": "Jumpin', Jumpin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bubba Sparxxx, Ying Yang Twins, Mr. Collipark",
+   "title": "Ms. New Booty",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chingy",
+   "title": "Right Thurr",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beyoncé, JAŸ-Z",
+   "title": "Crazy In Love (feat. JAŸ-Z)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "T.I.",
+   "title": "Bring Em Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ja Rule, Ashanti",
+   "title": "Always On Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Destiny's Child",
+   "title": "Say My Name",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg",
+   "title": "Who Am I (What's My Name)?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "So Fresh, So Clean",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cam'ron, Juelz Santana",
+   "title": "Oh Boy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Redman",
+   "title": "Da Rockwilder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Diddy, Black Rob, Mark Curry",
+   "title": "Bad Boy for Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Onyx",
+   "title": "Slam",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, UGK",
+   "title": "Big Pimpin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wyclef Jean, John Forte, Pras",
+   "title": "We Trying to Stay Alive (feat. John Forté & Pras)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KRS-One",
+   "title": "Step into a World (Rapture's Delight)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Naughty By Nature",
+   "title": "Hip Hop Hooray",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Naughty By Nature",
+   "title": "O.P.P",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Naughty By Nature",
+   "title": "Feel Me Flow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa",
+   "title": "Shoop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa",
+   "title": "Push It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Geto Boys",
+   "title": "Mind Playing Tricks on Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony",
+   "title": "Tha Crossroads",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX",
+   "title": "Party Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., Mase, Diddy",
+   "title": "Mo Money Mo Problems (feat. Puff Daddy & Mase) - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Ambitionz Az A Ridah",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., Junior M.A.F.I.A.",
+   "title": "Get Money (feat. Junior M.A.F.I.A.) - 2007 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eazy-E",
+   "title": "Real Muthaphuckkin' G's",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Snoop Dogg",
+   "title": "2 Of Amerikaz Most Wanted",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Eminem, Xzibit",
+   "title": "What's The Difference",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony",
+   "title": "1st of Tha Month",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Notorious Thugs - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man",
+   "title": "Bring The Pain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX",
+   "title": "X Gon' Give It To Ya",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Can't C Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony",
+   "title": "Thuggish Ruggish Bone",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Mary J. Blige",
+   "title": "I'll Be There For You/You're All I Need To Get By - Puff Daddy Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Ten Crack Commandments - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX",
+   "title": "Where The Hood At",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre",
+   "title": "Keep Their Heads Ringin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Going Back to Cali - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Hail Mary",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kurupt",
+   "title": "We Can Freak It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony, Eazy-E",
+   "title": "Foe Tha Love of $",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Pun, Joe",
+   "title": "Still Not a Player (feat. Joe) - Radio Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., 112",
+   "title": "Sky's the Limit (feat. 112) - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Gimme the Loot - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Big Poppa - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., Lil' Kim, Diddy",
+   "title": "Notorious B.I.G. (feat. Lil' Kim & Puff Daddy) - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "One More Chance / Stay with Me - Remix; 2007 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Who Shot Ya? - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Warren G, Nate Dogg",
+   "title": "Regulate",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big L",
+   "title": "Put It On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big L",
+   "title": "MVP",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big L",
+   "title": "Street Struck",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Got My Mind Made Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "How Do You Want It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Life Goes On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Heartz Of Men",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Only God Can Judge Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Picture Me Rollin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "All Eyez On Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Dramacydal",
+   "title": "Me Against The World",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "So Many Tears",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Old School",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "If I Die 2Nite",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Keep Ya Head Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Digital Underground",
+   "title": "I Get Around",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Brenda's Got A Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Makaveli",
+   "title": "Toss It Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "No Vaseline",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "The Nigga Ya Love To Hate",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "Steady Mobbin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube, George Clinton",
+   "title": "Bop Gun (One Nation) - Remastered",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "You Know How We Do It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tha Dogg Pound",
+   "title": "New York, New York",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Quik",
+   "title": "Tonite",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Quik",
+   "title": "Dollaz + Sense",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Quik",
+   "title": "Born and Raised In Compton",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "WC, Nate Dogg, Snoop Dogg",
+   "title": "The Streets",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mack 10, Tha Dogg Pound",
+   "title": "Nothin' But The Cavi Hit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MC Eiht",
+   "title": "Straight Up Menace",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Daz Dillinger",
+   "title": "Murder Was The Case (Death After Visualizing Eternity) (feat. Dat Nigga Daz)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg",
+   "title": "Tha Shiznit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Kurupt, Nate Dogg, Warren G",
+   "title": "Ain't No Fun (If the Homies Cant Have None) (feat. Nate Dogg, Warren G & Kurupt)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, The Dramatics, Tha Dogg Pound",
+   "title": "Doggy Dogg World (feat. The Dramatics & Tha Dogg Pound)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Eminem",
+   "title": "Forgot About Dre",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Hittman, Six-Two, Nate Dogg, Kurupt",
+   "title": "Xxplosive",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Eminem, Knoc-Turn'al",
+   "title": "The Watcher",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Thug Life, Natasha Walker",
+   "title": "Bury Me A G",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Thug Life, Nate Dogg",
+   "title": "How Long Will They Mourn Me?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Thug Life",
+   "title": "Pour Out A Little Liquor",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kurupt, Tray Dee, Slip Capone",
+   "title": "C-Walk",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Luniz, Michael Marshall",
+   "title": "I Got 5 On It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Diddy, Mase",
+   "title": "Can't Nobody Hold Me Down (feat. Mase)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Street Dreams",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas, Ms. Lauryn Hill",
+   "title": "If I Ruled the World (Imagine That) (feat. Lauryn Hill)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas, Dr. Dre",
+   "title": "Nas Is Coming (feat. Dr. Dre)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas, AZ, Cormega, Foxy Brown",
+   "title": "Affirmative Action (feat. AZ, Cormega & Foxy Brown)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas, Diddy",
+   "title": "Hate Me Now (feat. Diddy)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, The LOX, Sauce Money, Beanie Sigel",
+   "title": "Reservoir Dogs",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, Jermaine Dupri",
+   "title": "Money Ain't A Thang",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "UGK, Mr. 3-2, Ronnie Spencer",
+   "title": "One Day (feat. Mr. 3-2 & Ronnie Spencer)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "UGK",
+   "title": "Pinky Ring",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "UGK, Smoke D",
+   "title": "Diamonds & Wood (feat. Smoke D)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "UGK, C-Note, Big Smokin' Mitch",
+   "title": "3 In The Mornin' (feat. C-Note & Big Smokin' Mitch)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "UGK",
+   "title": "Good Stuff",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "UGK",
+   "title": "Front, Back & Side to Side",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Scarface, Johnny P., 2Pac",
+   "title": "Smile",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Scarface",
+   "title": "On My Block",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Scarface",
+   "title": "I Seen a Man Die",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "Bring Da Ruckus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "Method Man",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GZA",
+   "title": "Liquid Swords",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GZA, Masta Killa, Dreddy Kruger, Inspectah Deck, Ol' Dirty Bastard",
+   "title": "Duel Of The Iron Mic",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GZA, RZA, Ghostface Killah, Killah Priest",
+   "title": "4th Chamber",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Raekwon, Ghostface Killah, Method Man, Cappadonna",
+   "title": "Ice Cream (feat. Ghostface Killah, Method Man & Cappadonna)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Raekwon, Ghostface Killah",
+   "title": "Criminology (feat. Ghostface Killah)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Raekwon, Ghostface Killah, Inspectah Deck, GZA",
+   "title": "Guillotine (Swordz) (feat. Ghostface Killah, Inspectah Deck & GZA (Genius))",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Capone-N-Noreaga",
+   "title": "Invincible",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mobb Deep",
+   "title": "Quiet Storm",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Common",
+   "title": "I Used to Love H.E.R.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Southernplayalisticadillacmuzik",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Ain't No Thang",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast, Goodie Mob",
+   "title": "Git Up, Git Out (feat. Goodie Mob)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Crumblin' Erb",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Two Dope Boyz (In a Cadillac)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Wheelz of Steel",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Elevators (Me & You)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Aquemini",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Slump",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "West Savannah",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Da Art of Storytellin' (Pt. 1)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "SpottieOttieDopaliscious",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ms. Lauryn Hill",
+   "title": "Lost Ones",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fugees, Ms. Lauryn Hill",
+   "title": "Killing Me Softly With His Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JUVENILE, Lil Wayne, Mannie Fresh",
+   "title": "Back That Azz Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Biz Markie",
+   "title": "Just a Friend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Q-Tip",
+   "title": "Vivrant Thing - Club Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Da Brat",
+   "title": "Funkdafied",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil' Troy",
+   "title": "Wanna Be A Baller",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slum Village",
+   "title": "Climax",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Outlawz",
+   "title": "Hit 'Em Up - Single Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil' Kim",
+   "title": "Crush on You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Black Sheep",
+   "title": "The Choice Is Yours (Revisited)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "Dead Presidents II",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Pun, Fat Joe",
+   "title": "Twinz (Deep Cover 98) (feat. Fat Joe)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Pun",
+   "title": "You Ain't a Killer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Pun",
+   "title": "Beware",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony",
+   "title": "Days Of Our Livez",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Redman",
+   "title": "Tonight's Da Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mos Def",
+   "title": "Mathematics",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Redman",
+   "title": "Time 4 Sumaksion",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr",
+   "title": "Moment Of Truth",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jeru The Damaja",
+   "title": "You Can't Stop The Prophet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony, 2Pac",
+   "title": "Thug Luv (feat. 2pac)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan, Raekwon, U-God, RZA, Inspectah Deck, Ghostface Killah",
+   "title": "It's Yourz (feat. Raekwon, U-God, RZA, Inspectah Deck & Ghostface Killah)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Jazzy Jeff & The Fresh Prince",
+   "title": "Summertime",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa, En Vogue",
+   "title": "Whatta Man",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Master P, Silkk The Shocker, Lil' Gotti",
+   "title": "Burbons And Lacs",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "Mama Said Knock You Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mobb Deep, Big Noyd",
+   "title": "Give Up the Goods (Just Step) (feat. Big Noyd)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Troublesome '96",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Diddy, Faith Evans, 112",
+   "title": "I'll Be Missing You (feat. Faith Evans, 112)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr, Inspectah Deck",
+   "title": "Above The Clouds",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr",
+   "title": "Mass Appeal",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gravediggaz",
+   "title": "1-800 Suicide",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "EPMD",
+   "title": "It's My Thing",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gravediggaz",
+   "title": "Deathtrap",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Too $hort",
+   "title": "Cocktales",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Queen Latifah",
+   "title": "U.N.I.T.Y.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The LOX, DMX, Lil' Kim",
+   "title": "Money, Power & Respect (feat. DMX & Lil' Kim)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J, Keith Murray, Prodigy, Fat Joe, Foxy Brown",
+   "title": "I Shot Ya - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "Doin' It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Main Source",
+   "title": "Looking At The Front Door",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Kick in the Door - 2008 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Snoop Dogg",
+   "title": "Nuthin' But A \"G\" Thang",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "Politics As Usual",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, The Notorious B.I.G.",
+   "title": "Brooklyn's Finest",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "D'evils",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "Can I Live",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "Regrets",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "Medley: Intro",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "Where I'm From",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, DMX",
+   "title": "Money, Cash, Hoes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.O.R.E., Big Pun, Cam'ron, Jadakiss, Nature, Styles P",
+   "title": "Banned From TV",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM, Pebbles The Invisible Girl",
+   "title": "Doomsday",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM, DJ Cucumber Slice",
+   "title": "Rhymes Like Dimes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Too $hort",
+   "title": "So You Want to Be a Gangster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "8Ball & MJG",
+   "title": "Space Age Pimpin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Xzibit",
+   "title": "Bitch Please",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slick Rick, Outkast",
+   "title": "Street Talkin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Warren G, O.G.L.B.",
+   "title": "This D.J.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Warning - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., Method Man",
+   "title": "The What - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX",
+   "title": "Slippin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX",
+   "title": "Ruff Ryders' Anthem",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX",
+   "title": "Stop Being Greedy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX, Sisqo",
+   "title": "What These Bitches Want",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Black Rob",
+   "title": "Whoa!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Yani Hadati, Snoop Dogg, Nate Dogg, Fatal",
+   "title": "All About U (ft. Nate Dogg, Snoop Dogg, Fatal, Yani Hadati)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rakim",
+   "title": "When I B On Tha Mic",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Digable Planets",
+   "title": "Where I'm From",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Erykah Badu",
+   "title": "On & On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bell Biv DeVoe",
+   "title": "Poison",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jurassic 5",
+   "title": "Quality Control",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Westside Connection",
+   "title": "The Gangsta, The Killa And The Dope Dealer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "Around The Way Girl",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Arrested Development",
+   "title": "Tennessee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric B. & Rakim, Marley Marl",
+   "title": "Paid In Full",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Role Model",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dru Hill, Jermaine Dupri",
+   "title": "In My Bed - So So Def Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AZ",
+   "title": "Sugar Hill",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Common",
+   "title": "The Light",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lost Boyz",
+   "title": "Renee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Sabotage",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.W.A.",
+   "title": "Alwayz Into Somethin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem, Dr. Dre",
+   "title": "Guilty Conscience",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "EPMD",
+   "title": "You Gots To Chill",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Heltah Skeltah",
+   "title": "Leflaur Leflah Eshkoshka",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest, Busta Rhymes, Dinco D, Charlie Brown",
+   "title": "Scenario (feat. Busta Rhymes, Dinco D & Charlie Brown) - LP Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ludacris, Nate Dogg",
+   "title": "Area Codes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Party and Bullshit - 2008 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slick Rick",
+   "title": "Children's Story",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mase",
+   "title": "Feel so Good",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Redman",
+   "title": "Pick It Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rakim",
+   "title": "It's Been A Long Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mobb Deep",
+   "title": "Hell on Earth (Front Lines)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Common",
+   "title": "Invocation",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bahamadia",
+   "title": "Uknowhowwedu",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pete Rock, InI",
+   "title": "Fakin Jax",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Brand Nubian",
+   "title": "Slow Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Jazzy Belle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Smif-N-Wessun",
+   "title": "Sound Bwoy Bureill",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Busta Rhymes, Jamal",
+   "title": "Put Your Hands Where My Eyes Could See (feat. Jamal)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Naughty By Nature, Zhané",
+   "title": "Jamboree (feat. Zhané)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Sticky Fingaz",
+   "title": "Buck 'Em",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nate Dogg",
+   "title": "So Fly (J. Period Remix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Game, 50 Cent",
+   "title": "Hate It Or Love It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Compton's Most Wanted",
+   "title": "Late Night Hype Including Will You Be Mine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shade Sheist, Nate Dogg, N.U.N.E.",
+   "title": "Wake Up (feat. Nate Dogg & N.U.N.E.)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wu-Tang Clan",
+   "title": "Tearz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem, Dina Rae",
+   "title": "Superman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Tradin War Stories",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big L, 2Pac",
+   "title": "Deadly Combination (feat. 2Pac)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Compton's Most Wanted",
+   "title": "Streiht Up Menace",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Busta Rhymes, Zhané",
+   "title": "It's a Party (feat. Zhane)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube, Krayzie Bone",
+   "title": "Until We Rich",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foxy Brown, JAŸ-Z",
+   "title": "I'll Be",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "Supreme Hustle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube, Jayo Felony, Gangsta, Squeak Ru",
+   "title": "The Gutter Shit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "Roll All Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "50 Cent",
+   "title": "Many Men (Wish Death)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Craig Mack, Busta Rhymes, LL COOL J, Rampage, The Notorious B.I.G.",
+   "title": "Flava in Ya Ear Remix (feat. The Notorious B.I.G., LL Cool J, Busta Rhymes, Rampage)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly, Kelly Rowland",
+   "title": "Dilemma",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "It Ain't Easy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mark Morrison",
+   "title": "Return of the Mack",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Will Smith",
+   "title": "Men In Black - From \"Men In Black\" Soundtrack",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Will Smith",
+   "title": "Gettin' Jiggy Wit It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Infinite",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest",
+   "title": "Go Ahead In the Rain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "The Message",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg",
+   "title": "G Funk (Intro)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foxy Brown, Spragga Benz",
+   "title": "Oh Yeah",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Obie Trice, Dr. Dre",
+   "title": "Shit Hits The Fan",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "50 Cent",
+   "title": "Best Friend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg",
+   "title": "I Love My Momma",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shade Sheist, Nate Dogg, Kurupt",
+   "title": "Where I Wanna Be",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Daz Dillinger",
+   "title": "Gin N Juice (feat. Dat Nigga Daz)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eazy-E",
+   "title": "Boyz-N-The-Hood",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Raekwon, Ghostface Killah",
+   "title": "Heaven & Hell (feat. Ghostface Killah)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Raekwon, Ghostface Killah",
+   "title": "Wisdom Body (feat. Ghostface Killah)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.W.A.",
+   "title": "Chin Check",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young MC",
+   "title": "Bust A Move",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ja Rule, Vita",
+   "title": "Put It On Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Hittman, Ms. Roq, Kurupt",
+   "title": "Let's Get High",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Homeliss Derilex",
+   "title": "Its Cool Baby (ft. Encore)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nate Dogg, Warren G",
+   "title": "Nobody Does It Better",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Redman, Snoop Dogg",
+   "title": "We Some Dogs",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "When I Get To Heaven - Remastered",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "What Can I Do? - Remastered",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Game",
+   "title": "Higher",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem, Dr. Dre, Snoop Dogg, Xzibit, Nate Dogg",
+   "title": "Bitch Please II",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Ready to Die - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lords Of The Underground",
+   "title": "From Da Bricks",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lords Of The Underground",
+   "title": "Tic Toc",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil 1/2 Dead",
+   "title": "Still Rollin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil 1/2 Dead",
+   "title": "Steel On A Mission '96",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Twinz",
+   "title": "Round & Round",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lord Digga",
+   "title": "Brand Nu Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aesop Rock",
+   "title": "Daylight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Shootouts",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "215 Asasinz",
+   "title": "Guaranteed Hot Shit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MC Lyte, Xscape",
+   "title": "Keep On, Keepin' On (feat. Xscape)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alps Cru",
+   "title": "All Alone",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Boulevard Connection",
+   "title": "Haagen-Daz - Clean Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jigmastas",
+   "title": "Beyond Real",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Da Grassroots",
+   "title": "Price of Livin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "HDM",
+   "title": "Real MC's",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Outfit",
+   "title": "Rise & Shine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SINISTAR VOICEZ",
+   "title": "Do Or Die Rare",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Ballad Of A Dead Soulja",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Compton's Most Wanted",
+   "title": "Hood Took Me Under",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KRS-One",
+   "title": "A Friend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ghetto Concept",
+   "title": "E-Z on the Motion",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jedi Mind Tricks, Planetary of OuterSpace",
+   "title": "I Against I",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shaquille O'Neal, Def Jef",
+   "title": "(I Know I Got) Skillz (feat. Def Jef)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The B.U.M.S",
+   "title": "Non-Stoppin' The Groove",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KRS-One",
+   "title": "The MC",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fabolous, Tamia",
+   "title": "Into You (feat. Tamia) - Main Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg",
+   "title": "G'z And Hustlaz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Krumbsnatcha",
+   "title": "Gangsta Disease -Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "People Under The Stairs",
+   "title": "San Francisco Knights",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "L.A. Symphony",
+   "title": "Night After Night (Remix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The UMC's",
+   "title": "One To Grow On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Take It In Blood",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The UMC's",
+   "title": "Blue Cheese",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "Ghetto Vet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Quik",
+   "title": "Jus Lyke Compton",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Naughty By Nature",
+   "title": "Uptown Anthem",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Kokane",
+   "title": "Y'All Gone Miss Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Too $hort",
+   "title": "The Ghetto",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Too $hort, Parliament Funkadelic",
+   "title": "Gettin' It (feat. Parliament Funkadelic)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Craig Mack",
+   "title": "Get Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Death Around The Corner",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Represent",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big L",
+   "title": "No Endz, No Skinz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas, AZ, Olu Dara",
+   "title": "Life's a Bitch (feat. AZ & Olu Dara)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM, Megalon",
+   "title": "Operation: Greenbacks",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM",
+   "title": "Hey!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Redman",
+   "title": "Smoke Buddah",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eazy-E",
+   "title": "No More ?'s",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, Big Jaz, Sauce Money",
+   "title": "Bring It On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "O.G.C.",
+   "title": "Elite Fleet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "O.G.C.",
+   "title": "Hurricane Starang",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Brand Nubian",
+   "title": "Claimin' I'm a Criminal",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Citizen Kane",
+   "title": "Elements Of Mind Black Rain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Army Of The Pharaohs, Planetary, Chief Kamachi, King Syze, Reef The Lost Cauze, Doap Nixon, Demoz, Celph Titled, Vinnie Paz",
+   "title": "Seven",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mannish",
+   "title": "Mannish",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jaz-O",
+   "title": "The Originators",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Redman",
+   "title": "Blow Your Mind",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Raekwon, Method Man",
+   "title": "Fuck Them (feat. Method Man)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Raekwon",
+   "title": "Live From New York",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mood",
+   "title": "Karma",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Banner, Lil' Flip",
+   "title": "Like A Pimp",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Example",
+   "title": "Recollect",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Nonce",
+   "title": "Who Falls Apart?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Glad2Mecha, Ill Treats, Grand Puba",
+   "title": "Make It Happen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sticky Fingaz, X-1, Still Living",
+   "title": "Why",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Reef The Lost Cauze",
+   "title": "Sound of Philadelphia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Three 6 Mafia",
+   "title": "Stay Fly",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Three 6 Mafia, UGK, Project Pat",
+   "title": "Sippin On Some Syrup (feat. UGK (Underground Kingz) & Project Pat)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Three 6 Mafia",
+   "title": "Da Summa",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gangsta Pat",
+   "title": "Dead Presidents",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Zirk, Tha 2thick Family, Buckshotz, Lil Chris, Primo",
+   "title": "Supa Straight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AWOL One, Daddy Kev",
+   "title": "Rhythm",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Noyd",
+   "title": "It's On You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Noyd, Prodigy, Havoc",
+   "title": "Recognize & Realize Part 1 - prod. Havoc",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "K-Otix",
+   "title": "Intro",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "K-Otix",
+   "title": "World Renown",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr",
+   "title": "My Advice 2 You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Miilkbone",
+   "title": "Keep It Real",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Twinz, Warren G",
+   "title": "Sorry I Kept You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Miilkbone",
+   "title": "Where'z Da' Party At",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mr. Low Kash N Da Shady Bunch",
+   "title": "Down With Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lighter Shade ‎",
+   "title": "Time Capsule",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "S.U.N.",
+   "title": "Live And Direct (feat. Invincible & Browne)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Just Playing (Dreams) - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Statik Selektah",
+   "title": "Get Out The Way (Feat. Bun B & Corey Mo)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blahzay Blahzay",
+   "title": "Jackpot",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blahzay Blahzay",
+   "title": "Sendin' Dem Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "8Ball",
+   "title": "Put Tha House Onit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tony Yayo",
+   "title": "Live By The Gun",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Too $hort",
+   "title": "Just Another Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM",
+   "title": "THAT'S THAT",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Capone-N-Noreaga, Tragedy Khadafi",
+   "title": "Halfway Thugs",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pete Rock & C.L. Smooth",
+   "title": "All The Places",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Del The Funky Homosapien",
+   "title": "Sleepin' on My Couch",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Masta Ace, Apocalyspe",
+   "title": "Da Grind (Featuring Apocalypse)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Masta Ace",
+   "title": "Good Ol Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Xzibit",
+   "title": "Paparazzi",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mr. Low Kash N Da Shady Bunch",
+   "title": "Recognize The Low",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem, Dido",
+   "title": "Stan",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, The Notorious B.I.G.",
+   "title": "Runnin' (Dying To Live)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Street Poets",
+   "title": "Can't Find My Way (feat. Punch Spiked w/Poison)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Twista, Miri Ben-Ari",
+   "title": "Overnight Celebrity (feat. Miri Ben-Ari)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MC Ren",
+   "title": "Ruthless For Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MC Ren",
+   "title": "Keep It Real",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Street Poets",
+   "title": "Out Ta Flip (feat. Polecat)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Unbelievable - 2007 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Junior M.A.F.I.A.",
+   "title": "Get Money",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Do For Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr",
+   "title": "Next Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eazy-E",
+   "title": "Neighborhood Sniper",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "Suicidal Thoughts - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Resist The Temptation",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "To Live & Die In L.A.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.W.A.",
+   "title": "Fuck Tha Police",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.W.A.",
+   "title": "Straight Outta Compton",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bomfunk MC's",
+   "title": "Freestyler",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "Friday",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "The World Is Yours",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mobb Deep, Nate Dogg",
+   "title": "Dump (feat. Nate Dogg)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM, Mr. Fantastik",
+   "title": "Rapp Snitch Knishes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM",
+   "title": "Hoe Cakes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "Check Yo Self",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MF DOOM",
+   "title": "Go with the Flow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "Ghetto Bird",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.W.A.",
+   "title": "Dopeman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pharcyde",
+   "title": "Bullshit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "You're Nobody (Til Somebody Kills You) - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, K-Ci & JoJo",
+   "title": "How Do U Want It (ft. K-Ci & JoJo)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Pun",
+   "title": "I'm Not a Player",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big L, Fat Joe",
+   "title": "The Enemy (feat. Fat Joe)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guru, Donald Byrd",
+   "title": "Loungin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kris Kross",
+   "title": "Jump",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, Babyface, Foxy Brown",
+   "title": "Always Be My Sunshine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg",
+   "title": "Gz and Hustlas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fünf Sterne deluxe",
+   "title": "Dein Herz schlägt schneller",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lu, Wu-Tang Clan",
+   "title": "The Art of War",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Diamond D, Big L, A.G., Lord Finesse\\,, O.C",
+   "title": "Day One (feat. Big L, A.G., Lord Finesse, & O.C.)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Various Artists, Diddy, Nelly, Murphy Lee",
+   "title": "Shake Ya Tailfeather",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Redman",
+   "title": "Part II",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Xzibit",
+   "title": "X",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C., Pete Rock, C.L. Smooth",
+   "title": "Down With the King (feat. Pete Rock & C.L. Smooth)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Busta Rhymes",
+   "title": "Break Ya Neck",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "M.O.P., Busta Rhymes, Teflon, Remi Martin",
+   "title": "Ante Up Remix (feat. Busta Rhymes, Teflon & Remi Martin) - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run The Jewels, Zack De La Rocha",
+   "title": "Close Your Eyes (And Count to Fuck) [feat. Zack De La Rocha]",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pusha T, Tyler\\, The Creator",
+   "title": "Trouble on My Mind (feat. Tyler, The Creator)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Redman, LL COOL J, Ja Rule",
+   "title": "4 Seasons",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Game, 50 Cent",
+   "title": "How We Do",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Loyle Carner, Rebel Kleff",
+   "title": "NO CD",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "G-Unit",
+   "title": "Poppin' Them Thangs",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Redman",
+   "title": "Blackout",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mobb Deep",
+   "title": "Put 'Em In Their Place",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wiz Khalifa",
+   "title": "Black and Yellow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Redman, Cypress Hill, War",
+   "title": "Cisco Kid",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Master P, Nate Dogg, Butch Cassidy, Tha Eastsidaz",
+   "title": "Lay Low",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "EPMD, Redman, Method Man, Lady Luck",
+   "title": "Symphony 2000",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Game",
+   "title": "Let's Ride",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cypress Hill",
+   "title": "Lowrider",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dilated Peoples",
+   "title": "Worst Comes To Worst - Edited",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Saigon, JAŸ-Z, Swizz Beatz",
+   "title": "Come On Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grand Official, KRS-One",
+   "title": "Respect",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Terror Squad, Big Pun",
+   "title": "Watcha Gon Do? (feat. Big Pun)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vinnie Paz",
+   "title": "The Oracle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Edo. G, Pete Rock, Jaysa",
+   "title": "Just Call My Name",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sean Price",
+   "title": "Boom Bye Yeah",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Griselda",
+   "title": "DR BIRDS",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z",
+   "title": "DEAD PRESIDENTS (ALBUM VERSION)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "P.M. Dawn",
+   "title": "Set Adrift On Memory Bliss",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Missy Elliott",
+   "title": "The Rain (Supa Dupa Fly)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mase, Diddy",
+   "title": "Lookin' at Me (feat. Puff Daddy)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Danny Boy",
+   "title": "I Ain't Mad At Cha",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snoop Dogg, Nancy Fletcher",
+   "title": "Lodi Dodi (feat. Nancy Fletcher)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Diddy, The Notorious B.I.G., Lil' Kim, The LOX, Stevie J",
+   "title": "It's All About the Benjamins (feat. The Notorious B.I.G., Lil' Kim & The Lox) - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Master P, Fiend, Silkk The Shocker, Mia X, Mystikal",
+   "title": "Make 'Em Say Uhh - Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre",
+   "title": "Fuck Wit Dre Day (And Everybody's Celebratin')",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Makaveli",
+   "title": "Hail Mary",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Ice Cube",
+   "title": "Natural Born Killaz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sir Mix-A-Lot",
+   "title": "Baby Got Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony",
+   "title": "Mo'Murda",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube, Mack 10, Ms. Toi",
+   "title": "You Can Do It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G.",
+   "title": "What's Beef",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Diddy, The Notorious B.I.G., Busta Rhymes",
+   "title": "Victory (feat. The Notorious B.I.G. & Busta Rhymes)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JUVENILE",
+   "title": "400 Degreez",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Streetlife",
+   "title": "All I Need",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shyne, Barrington Levy",
+   "title": "Bad Boyz (feat. Barrington Levy)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JAŸ-Z, Amil, Ja Rule",
+   "title": "Can I Get A...",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Trick Daddy",
+   "title": "Still Ballin' - Nitty Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bone Thugs-N-Harmony",
+   "title": "East 1999",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Do Or Die",
+   "title": "Po Pimp",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube, Mr. Short Khop",
+   "title": "Pushin' Weight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Temptations",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Junior M.A.F.I.A.",
+   "title": "Player's Anthem",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Trick Daddy",
+   "title": "Nann Nigga",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nas",
+   "title": "Ether",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Silkk The Shocker",
+   "title": "It Ain't My Fault",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pras, Ol' Dirty Bastard, Mýa",
+   "title": "Ghetto Supastar (That is What You Are) (feat. Ol' Dirty Bastard & Mýa)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Jewell",
+   "title": "Let Me Ride",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., Avery Storm, Diddy, Jagged Edge, Nelly",
+   "title": "Nasty Girl (feat. Diddy, Nelly, Jagged Edge & Avery Storm) - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "We Be Clubbin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man, Redman",
+   "title": "How High (Remix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., Eminem",
+   "title": "Dead Wrong (feat. Eminem) - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Makaveli",
+   "title": "Me And My Girlfriend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Pun, Donnell Jones",
+   "title": "It's So Hard (feat. Donell Jones) (feat. Donnell Jones)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "Loungin (Who Do Ya Luv)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DMX",
+   "title": "What's My Name",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Westside Connection",
+   "title": "Gangsta Nation",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Nate Dogg",
+   "title": "Thugs Get Lonely Too",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube, Dr. Dre, MC Ren",
+   "title": "Hello",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, R.L. Hugger, Samuel J. \"Tone\" Barnes",
+   "title": "Until The End Of Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Funk Flex, Big Kap, DJ Mister Cee, The Notorious B.I.G., 2Pac",
+   "title": "Biggie/Tupac Live Freestyle (Funkmaster Flex & Big Kap Feat. DJ Mister Cee, Notorious B.I.G & Tupac)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.W.A.",
+   "title": "Express Yourself",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "My Adidas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "EPMD",
+   "title": "Strictly Business",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Jazzy Jeff & The Fresh Prince",
+   "title": "Boom! Shake the Room",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kris Kross",
+   "title": "Alright - Radio Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Body Head Bangerz, Roy Jones Jr., Mr Magic, Petey Pablo, Fiend",
+   "title": "Keep It Moving",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac, Nate Dogg",
+   "title": "Skandalouz (ft. Nate Dogg)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FU-Schnickens",
+   "title": "La Schmoove",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kris Kross",
+   "title": "Warm It Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pharcyde",
+   "title": "I'm That Type Of Nigga",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Skinny Boys",
+   "title": "Stylin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Color Me Badd",
+   "title": "CMB Postlude",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Public Enemy",
+   "title": "Fight The Power",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grandmaster Flash & The Furious Five",
+   "title": "It's Nasty",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Too $hort",
+   "title": "Blow the Whistle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jurassic 5",
+   "title": "What's Golden",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Paul Revere",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa",
+   "title": "Gitty Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "King of Rock",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cypress Hill",
+   "title": "How I Could Just Kill a Man",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J, Total",
+   "title": "Loungin (Who Do Ya Luv) - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gang Starr, Nice & Smooth",
+   "title": "DWYCK",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "D12, 50 Cent",
+   "title": "Rap Game",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Spaghetti Junction",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Biz Markie",
+   "title": "Vapors",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.O.R.E.",
+   "title": "Nothin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "The Real Slim Shady",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Digital Underground",
+   "title": "Same Song - Edit Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wreckx-N-Effect",
+   "title": "Rump Shaker",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Jazzy Jeff & The Fresh Prince",
+   "title": "The Fresh Prince of Bel-Air",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Digital Underground",
+   "title": "The Humpty Dance",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Skinny Boys",
+   "title": "Skinny (They Can't Get Enough)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Sugarhill Gang",
+   "title": "Sugarhill Groove",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SNAP!",
+   "title": "Keep It Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "No Sleep Till Brooklyn",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sir Mix-A-Lot",
+   "title": "My Hooptie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J, Boyz II Men",
+   "title": "Hey Lover",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Digital Underground",
+   "title": "The Way We Swing",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "D12",
+   "title": "Fight Music",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Jazzy Jeff & The Fresh Prince",
+   "title": "Parents Just Don't Understand - Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ICE-T",
+   "title": "6 'N the Mornin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Sugarhill Gang",
+   "title": "Apache - 45 Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vanilla Ice",
+   "title": "Ice Ice Baby - Radio Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ICE-T",
+   "title": "New Jack Hustler (Nino's Theme)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Public Enemy",
+   "title": "Bring The Noise",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Cube",
+   "title": "That New Funkadelic",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N2DEEP",
+   "title": "Back to the Hotel",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Daddy Kane",
+   "title": "Smooth Operator",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FU-Schnickens",
+   "title": "Ring the Alarm",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre, Daz, Snoop Dogg",
+   "title": "Lil' Ghetto Boy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Coolio, 40 Thevz",
+   "title": "C U When U Get There",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Digable Planets",
+   "title": "Jettin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Digable Planets",
+   "title": "Pacifics - From The Original Motion Picture Soundtrack “N.Y. Is Red Hot\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly, Paul Wall, Ali & Gipp",
+   "title": "Grillz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Camp Lo",
+   "title": "Black Connection",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rob Base & DJ EZ Rock",
+   "title": "It Takes Two",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Public Enemy",
+   "title": "Lost At Birth",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ahmad Lewis",
+   "title": "Touch the Ceiling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "B.G.",
+   "title": "Bling Bling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2Pac",
+   "title": "Nothin But Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J, Amerie",
+   "title": "Paradise",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cypress Hill",
+   "title": "Hand On the Pump",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chaka Demus & Pliers",
+   "title": "Murder She Wrote",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Camp Lo",
+   "title": "Black Nostaljack AKA Come On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Dre",
+   "title": "Bitches Ain't Shit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "50 Cent",
+   "title": "Disco Inferno",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young MC",
+   "title": "Principal's Office",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LSD",
+   "title": "Rowdy at the Party (As Heard in Orange Is the New Black)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tha Alkaholiks",
+   "title": "Daaam!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Skee-Lo",
+   "title": "The Burger Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Biz Markie, Marley Marl",
+   "title": "Nobody Beats the Biz (Best Of)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Coolio",
+   "title": "1, 2, 3, 4 (Sumpin' New)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "Mary, Mary",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Soul II Soul",
+   "title": "Get A Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Will Smith, Dru Hill, Kool Moe Dee",
+   "title": "Wild Wild West - Album Version - No Intro",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem, Nate Dogg",
+   "title": "Shake That",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Biz Markie",
+   "title": "Spring Again",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sir Mix-A-Lot",
+   "title": "Beepers",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Daddy Kane",
+   "title": "I Get the Job Done",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Brass Monkey",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Sugarhill Gang",
+   "title": "Rapper's Delight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tone-Loc",
+   "title": "Funky Cold Medina",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Marky Mark And The Funky Bunch, Loleatta Holloway",
+   "title": "Good Vibrations",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MC Hammer, Saja",
+   "title": "2 Legit 2 Quit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "YZ",
+   "title": "Kitty-Kitty",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "YZ",
+   "title": "Tootsee Roll (Dance Version)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dj Laz",
+   "title": "Mami El Negro",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "M.C. Luscious",
+   "title": "Boom I Got Your Boyfriend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tag Team",
+   "title": "Whoomp! There It Is - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "It's Tricky",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tone-Loc",
+   "title": "Wild Thing",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sir Mix-A-Lot",
+   "title": "Lockjaw",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "Pop That P--sy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "We Want Some Pu--y (Part 2)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kool Moe Dee",
+   "title": "I Go To Work (Re-Recorded / Remastered)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "L'Trimm",
+   "title": "Cars That Go Boom - 2008 Boomin' Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Poison Clan",
+   "title": "Shake Whatcha Mama Gave Ya'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "Shake A Lil' Somethin' (Original Street Mix Nasty)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Quad City DJ's",
+   "title": "C'mon N' Ride It (The Train) - Radio Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "69 Boyz",
+   "title": "Woof Woof",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "Going Back To Cali",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sir Mix-A-Lot",
+   "title": "Bark Like You Want It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Fight For Your Right",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Savage",
+   "title": "Swing",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Quad City DJ's",
+   "title": "Move to This",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Shadow, Run The Jewels",
+   "title": "Nobody Speak",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "I'm Bad",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sir Mix-A-Lot",
+   "title": "Posse On Broadway",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jennifer Lopez, LL COOL J",
+   "title": "All I Have (feat. LL Cool J)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "iNi Kamoze, Salaam Remi",
+   "title": "Here Comes the Hotstepper - Heartical Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Coolio",
+   "title": "Fantastic Voyage",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "K7",
+   "title": "Come Baby Come",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Petey Pablo",
+   "title": "Freek-A-Leek",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Petey Pablo",
+   "title": "Show Me The Money",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young MC",
+   "title": "Know How",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sir Mix-A-Lot",
+   "title": "The Jack Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Little Bruce, Savage Dragons",
+   "title": "Ghost Ride the Whip (feat. Savage Dragons)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snow",
+   "title": "Informer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slum Village",
+   "title": "The Look of Love - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "50 Cent, Olivia",
+   "title": "Candy Shop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa",
+   "title": "Let's Talk About Sex",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "Move Somethin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "We Want Some P--sy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "Hoochie Mama",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa",
+   "title": "Tramp - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa",
+   "title": "Shake Your Thang (It's Your Thing)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Trina",
+   "title": "Pull Over",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Geto Boys",
+   "title": "Still",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "J.J. Fad",
+   "title": "Supersonic",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mike Jones, Paul Wall, Slim Thug",
+   "title": "Still Tippin' (feat. Slim Thug and Paul Wall)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Project Pat, Namond Lumpkin, Edgar Fletcher",
+   "title": "Life We Live (feat. Namond Lumpkin & Edgar Fletcher)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Adventures Of Stevie V",
+   "title": "Dirty Cash (Money Talks) - Sold Out 7 Inch Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dorrough Music, E-40, Slim Thug, Jermaine Dupri, Jim Jones, Rich Boy, Soulja Boy",
+   "title": "Ice Cream Paint Job (remix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "Me So Horny",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 LIVE CREW",
+   "title": "Pop That Coochie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Scarface",
+   "title": "No Tears",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "De La Soul",
+   "title": "Me Myself and I",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blondie",
+   "title": "Rapture",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grandmaster Flash & The Furious Five",
+   "title": "The Message - Extended Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "De La Soul",
+   "title": "The Magic Number",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grandmaster Flash, Grandmaster Melle Mel, The Furious Five",
+   "title": "White Lines (Don't Do It)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Shake Your Rump",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "N.W.A.",
+   "title": "Express Yourself - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Herbie Hancock",
+   "title": "Rockit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stetsasonic",
+   "title": "Talkin' All That Jazz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grandmaster Flash & The Furious Five",
+   "title": "The Adventures of Grandmaster Flash on the Wheels of Steel",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "It's Like That",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric B. & Rakim",
+   "title": "Paid In Full - Seven Minutes Of Madness - The Coldcut Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shannon",
+   "title": "Let the Music Play",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Funky 4 + 1",
+   "title": "That's the Joint",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "Peter Piper",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ICE-T",
+   "title": "Colors - 2014 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Afrika Bambaataa, The Soulsonic Force",
+   "title": "Planet Rock",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric B. & Rakim",
+   "title": "I Know You Got Soul",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rammellzee, K-Rob",
+   "title": "Beat Bop - Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big Daddy Kane",
+   "title": "Ain't No Half-Steppin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boogie Down Productions",
+   "title": "9mm Goes Bang",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Public Enemy",
+   "title": "Don't Believe The Hype",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric B. & Rakim",
+   "title": "I Ain't No Joke",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Sugarhill Gang",
+   "title": "8th Wonder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Public Enemy",
+   "title": "Rebel Without A Pause",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric B. & Rakim",
+   "title": "Follow The Leader",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "Rock Box",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Malcolm McLaren",
+   "title": "Buffalo Gals",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "West Street Mob",
+   "title": "Break Dance - Electric Boogie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beastie Boys",
+   "title": "Hold It Now, Hit It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "I Need Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Spoonie Gee",
+   "title": "The Godfather",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DJ Jazzy Jeff & The Fresh Prince",
+   "title": "Girls Ain't Nothing But Trouble - 1988 Extended Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Sequence, Spoonie Gee",
+   "title": "Monster Jam (feat. Spoonie Gee)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Afrika Bambaataa, The Soulsonic Force",
+   "title": "Renegades Of Funk - The Latin Rascals Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Newcleus",
+   "title": "Jam On It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kurtis Blow",
+   "title": "The Breaks",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Trouble Funk",
+   "title": "Pump Me Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grand Wizard Theodore",
+   "title": "Subway Theme",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "JVC Force",
+   "title": "Strong Island",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Whodini",
+   "title": "Friends",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Special Ed",
+   "title": "I Got It Made",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LL COOL J",
+   "title": "Rock The Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Worlds Famous Supreme Team",
+   "title": "Hey DJ",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Afrika Bambaataa, The Soulsonic Force",
+   "title": "Looking for the Perfect Beat - Original 12\" Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "3rd Bass, Zev Love",
+   "title": "The Gas Face",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Steinski",
+   "title": "Lesson 1 (Double Dee & Steinski)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ultramagnetic MC's",
+   "title": "Ego Trippin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "YG, Nipsey Hussle",
+   "title": "FDT",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Utfo",
+   "title": "Roxanne, Roxanne",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rock Master Scott & The Dynamic Three",
+   "title": "The Roof Is on Fire (Re-Recorded)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Doug E. Fresh, Slick Rick",
+   "title": "The Show (feat. Slick Rick)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boogie Down Productions",
+   "title": "My Philosophy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Whodini",
+   "title": "Five Minutes of Funk",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kool Moe Dee",
+   "title": "Wild Wild West (Re-Recorded)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boogie Down Productions",
+   "title": "Criminal Minded",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slick Rick, Doug E. Fresh",
+   "title": "The Show",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rockwell",
+   "title": "Somebody's Watching Me - Single Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kool Moe Dee",
+   "title": "How Ya Like Me Now",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kid 'N Play",
+   "title": "Gittin' Funky",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cameo",
+   "title": "Word Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C.",
+   "title": "You Be Illin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Technotronic",
+   "title": "Pump Up The Jam",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kid 'N Play",
+   "title": "Rollin' With Kid 'N Play",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Heavy D & The Boyz",
+   "title": "Somebody For Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Too $hort",
+   "title": "Life Is ...Too $hort",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Quantic",
+   "title": "Sol Clap",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}
