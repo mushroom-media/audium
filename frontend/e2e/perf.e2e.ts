@@ -253,3 +253,7 @@ test("never heard", async ({ page }) => {
   await page.route("**/api/v1/discover/never-heard", (route) => route.fulfill({ json: fixed }));
   await measure(page, "never-heard", { before: blank, act: goto("discover/never-heard"), ready: (p) => p.locator("main .row .title"), budget_ms: 1500 });
 });
+
+test("discover, a decade", async ({ page }) => {
+  await measure(page, "discover-decade", { before: blank, act: goto("discover/decade/1980"), ready: (p) => p.locator("main a.card"), budget_ms: 1500 });
+});

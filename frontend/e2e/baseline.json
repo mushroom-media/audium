@@ -35,6 +35,18 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-dark-discover-decade": {
+  "name": "a11y-desktop-dark-discover-decade",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-discover-group": {
+  "name": "a11y-desktop-dark-discover-group",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-dark-favorites": {
   "name": "a11y-desktop-dark-favorites",
   "kind": "a11y",
@@ -103,6 +115,18 @@
  },
  "a11y-desktop-discover": {
   "name": "a11y-desktop-discover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-discover-decade": {
+  "name": "a11y-desktop-discover-decade",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-discover-group": {
+  "name": "a11y-desktop-discover-group",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -211,6 +235,18 @@
  },
  "a11y-phone-discover": {
   "name": "a11y-phone-discover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-discover-decade": {
+  "name": "a11y-phone-discover-decade",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-discover-group": {
+  "name": "a11y-phone-discover-group",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -365,7 +401,16 @@
   "budget_ms": 1500,
   "requests": 10,
   "covers": 31,
-  "dom_nodes": 394
+  "dom_nodes": 404
+ },
+ "perf-discover-decade": {
+  "name": "perf-discover-decade",
+  "kind": "perf",
+  "ms": 238,
+  "budget_ms": 1500,
+  "requests": 7,
+  "covers": 5,
+  "dom_nodes": 153
  },
  "perf-home": {
   "name": "perf-home",
