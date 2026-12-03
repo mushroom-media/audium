@@ -1008,8 +1008,13 @@ def _library(*versions: tuple) -> charts.Library:
             (1, "Bohemian Rhapsody (Remastered 2011)", "A Night at the Opera", 1975, False),
             (2, "Bohemian Rhapsody", "A Night at the Opera", 1975, False),
         ],
+        # (a remix by its album: with the same title and the closer year it would win)
         [
-            (1, "Bohemian Rhapsody - Remix", "X", 1975, False),
+            (1, "Bohemian Rhapsody", "The Remixes", 1975, False),
+            (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, False),
+        ],
+        [
+            (1, "Bohemian Rhapsody (Remix)", "X", 1975, False),
             (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, False),
         ],
         [
