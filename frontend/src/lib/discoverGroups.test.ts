@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AutoPlaylist } from "./api";
+import { i18n } from "./i18n.svelte";
 import {
   GROUPS,
   countryOf,
@@ -105,6 +106,21 @@ describe("Entdecken: ways in by country, decade and genre", () => {
     expect(facetTitle("group", "nope", LISTS, "de-DE")).toBeNull();
     expect(facetTitle("decade", "80", LISTS, "de-DE")).toBeNull();
     expect(facetTitle("planet", "mars", LISTS, "de-DE")).toBeNull();
+  });
+
+  it("titles the pages in the user's language", () => {
+    i18n.lang = "en";
+    try {
+      expect(facetTitle("group", "charts", LISTS, "en")).toBe("Charts & classics");
+      expect(facetTitle("decade", "1980", LISTS, "en")).toBe("The 80s");
+    } finally {
+      i18n.lang = "de";
+    }
+  });
+
+  it("knows no genre it has no playlist of, once the playlists are there", () => {
+    expect(facetTitle("genre", "xyz", LISTS, "de-DE")).toBeNull();
+    expect(facetTitle("genre", "xyz", [], "de-DE")).toBe("xyz"); // still loading
   });
 
   it("puts every playlist that is no genre in exactly one section", () => {

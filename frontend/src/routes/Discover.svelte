@@ -15,7 +15,7 @@
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { session } from "../lib/session.svelte";
-  import { locale, msg, t } from "../lib/i18n.svelte";
+  import { locale, msg, t, tn } from "../lib/i18n.svelte";
 
   const MAX_GENRE_TILES = 10;
   const MAX_GENRE_TILES_PHONE = 6; // three rows of two; the rest under "Alle Genres"
@@ -147,7 +147,7 @@
             <h2>{t(w.title)}</h2>
             <ul class="chips">
               {#each ways[w.kind] as f (f.value)}
-                <li><a class="chip" href={href(`/discover/${w.kind}/${f.value}`)}>{f.label} <span class="n">{f.count}</span></a></li>
+                <li><a class="chip" href={href(`/discover/${w.kind}/${f.value}`)}>{f.label} <span class="n">{f.count}<span class="sr-only"> {tn(f.count, "Playlist", "Playlists")}</span></span></a></li>
               {/each}
             </ul>
           </div>

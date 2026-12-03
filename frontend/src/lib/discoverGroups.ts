@@ -109,8 +109,15 @@ export function facets(lists: AutoPlaylist[], locale: string): Record<FacetKind,
 export function facetTitle(kind: string, value: string, lists: AutoPlaylist[], locale: string): string | null {
   if (kind === "country") return /^[a-z]{2}$/.test(value) ? countryName(value, locale) : null;
   if (kind === "decade") return /^\d{4}$/.test(value) ? t("Die {d}", { d: decadeLabel(Number(value)) }) : null;
-  if (kind === "genre") return lists.find((a) => a.key === `genre:${value}`)?.name ?? value;
-  if (kind === "group") return GROUPS.find((g) => g.id === value)?.title ?? null;
+  // While the playlists load, a genre is called by its address.
+  if (kind === "genre") {
+    const name = lists.find((a) => a.key === `genre:${value}`)?.name;
+    return name ?? (!lists.length || lists.some((a) => genreOf(a.key) === value) ? value : null);
+  }
+  if (kind === "group") {
+    const group = GROUPS.find((g) => g.id === value);
+    return group ? t(group.title) : null;
+  }
   return null;
 }
 
