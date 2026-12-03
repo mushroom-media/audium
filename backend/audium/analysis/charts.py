@@ -36,7 +36,7 @@ MIN_FOUND = 10  # never fewer, however short the list
 MIN_SHARE = 0.2  # and at least this share of a long list
 
 _BRACKETS = re.compile(r"\s*[(\[][^)\]]*[)\]]")
-_SUFFIX = re.compile(r"\s+-\s+.*\b(remaster\w*|version|edit|mix|live|mono|stereo|single|demo|take)\b.*$")
+_SUFFIX = re.compile(r"\s+-\s+.*\b(remaster\w*|version|edit|(?:re)?mix|live|mono|stereo|single|demo|take)\b.*$")
 _FEAT = re.compile(r"\s+(feat\.?|ft\.?|featuring)\s+.*$")
 _SPLIT = re.compile(r"\s*(?:,|&|/|;|\+|\s+x\s+|\s+and\s+|\s+und\s+|\s+with\s+|\s+feat\.?\s+|\s+ft\.?\s+)\s*")
 

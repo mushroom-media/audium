@@ -964,6 +964,11 @@ def test_chart_matching_ignores_additions():
     assert charts.norm_title("Bohemian Rhapsody (Remastered 2011)") == charts.norm_title("bohemian rhapsody")
     assert charts.norm_title("Hey Jude - 2015 Remaster") == charts.norm_title("Hey Jude")
     assert charts.norm_title("Déjà Vu [Live]") == charts.norm_title("Deja Vu")
+    # Remixes count as the song, written either way (as "(Remix)" already did).
+    assert charts.norm_title("Check Yo Self - Remix") == charts.norm_title("Check Yo Self (Remix)")
+    assert charts.norm_title("Wreckonize - Remix Vocal") == charts.norm_title("Wreckonize")
+    assert charts.norm_title("Still Ballin' - Nitty Remix") == charts.norm_title("Still Ballin'")
+    assert charts.norm_title("Remix to Ignition") != charts.norm_title("Ignition")  # only after " - "
     assert charts.norm_artist("Queen & David Bowie")[1] == charts.norm_artist("Queen")[1]
     assert charts.norm_artist("The Beatles") == charts.norm_artist("Beatles")
     assert charts.norm_artist("Simon & Garfunkel")[0] == charts.norm_artist("Simon and Garfunkel")[0]
