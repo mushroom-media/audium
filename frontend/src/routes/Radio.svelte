@@ -178,6 +178,7 @@
             note={shown[i].reason}
             onplay={() => play(i)}
             ondislike={kind === "track" && shown[i]?.id === +id ? undefined : () => dislike(i)}
+            dislikeSpace
           />
         {/if}
       </div>
