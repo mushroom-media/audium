@@ -11,6 +11,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
 
 ### Fixed
+- Playlists from a list find a track also when the list writes it as "Song - Remix" and the library as "Song (Remix)" or plain "Song", as they already did for "- Remastered" or "- Live".
 - Android app and installed web apps: the tab bar at the bottom no longer squeezes its icons against its top edge. It grows by the height of the gesture bar below it instead of losing that height.
 - Phones: in Now Playing the title, seek bar and buttons sit at the bottom, within reach of the thumb, instead of in the middle with empty space below; the cover stays centred above them.
 - Phones: the back arrow at the top no longer lets the page show through once you scroll. Until the bar turns solid with the page's title it gets the bar's nearly opaque background; at the very top it is still the bubble over the cover.

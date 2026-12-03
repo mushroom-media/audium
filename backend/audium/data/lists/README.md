@@ -24,7 +24,7 @@ greyed out at their place. The files ship with the image; audium fetches nothing
 - `id`: lower case, digits and dashes; the playlist key is `chart:<id>`. Do not rename it, or the
   playlist comes back as a new one (and the tracks the admin took out of it are forgotten).
 - `entries` in playlist order. `mbid` is the MusicBrainz recording id, if known: it matches
-  exactly; otherwise artist and title are compared, ignoring case, accents, "(Remastered)",
+  exactly; otherwise artist and title are compared, ignoring case, accents, "(Remastered)", "- Remix",
   "- Live", "feat. ..." and the like. `note` is shown next to the track (year, place, ...).
 - `min_found` (optional): how many entries the library needs before the playlist appears.
   Default: 20 % of the list, at least 10.
