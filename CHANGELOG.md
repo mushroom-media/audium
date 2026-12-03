@@ -20,6 +20,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Fixed
 - Playlists from a list find a track also when the list writes it as "Song - Remix" and the library as "Song (Remix)" or plain "Song", as they already did for "- Remastered" or "- Live".
+- Chart playlists take the original recording when the library has several versions of a hit: a live or unplugged take, a remix, a demo, a best-of or a remaster only when there is nothing better (a live take still beats a gap). A hit the list itself names as live keeps its live version. Existing chart playlists are corrected with the next update of the auto-playlists.
 - Android app and installed web apps: the tab bar at the bottom no longer squeezes its icons against its top edge. It grows by the height of the gesture bar below it instead of losing that height.
 - Phones: in Now Playing the title, seek bar and buttons sit at the bottom, within reach of the thumb, instead of in the middle with empty space below; the cover stays centred above them.
 - Phones: the back arrow at the top no longer lets the page show through once you scroll. Until the bar turns solid with the page's title it gets the bar's nearly opaque background; at the very top it is still the bubble over the cover.

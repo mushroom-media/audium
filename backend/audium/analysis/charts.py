@@ -21,12 +21,13 @@ import json
 import math
 import re
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 from sqlalchemy import Connection, select
 
-from audium.db.schema import tracks
+from audium.db.schema import albums, tracks
 from audium.logging import get_logger
 
 log = get_logger(__name__)
@@ -63,6 +64,35 @@ def _fold(s: str) -> str:
 def _alnum(s: str) -> str:
     s = re.sub(r"^the\s+", "", s)
     return re.sub(r"[\W_]+", "", s)
+
+
+# Hints that a track is not the original recording, in its title or its album's.
+_KINDS = {
+    "live": re.compile(r"\b(live|unplugged|in concert|acoustic|akustik)\b"),
+    "demo": re.compile(r"\b(demo|outtake|rehearsal)s?\b"),
+    "remix": re.compile(r"\b(re-?mix\w*|mix|instrumental|karaoke)\b"),
+    "edit": re.compile(r"\b(edit|version|mono)\b"),
+    "remaster": re.compile(r"\b(remaster\w*|deluxe|anniversary)\b"),
+    "compilation": re.compile(
+        r"\b(greatest hits|best of|the best|very best|hits|collection|essential\w*|anthology"
+        r"|number ones|gold|singles)\b"
+    ),
+}
+_WORSE = ({"live", "demo", "remix"}, {"compilation"}, {"edit", "remaster"})
+
+
+def _kinds(folded: str) -> set[str]:
+    return {kind for kind, pattern in _KINDS.items() if pattern.search(folded)}
+
+
+def _rank(kinds: set[str], compilation: bool) -> int:
+    """0 for the original, more the further a version is from it."""
+    if compilation:
+        kinds = kinds | {"compilation"}
+    for i, worse in enumerate(_WORSE):
+        if kinds & worse:
+            return len(_WORSE) - i
+    return 0
 
 
 def norm_title(title: str) -> str:
@@ -137,19 +167,47 @@ class Library:
     """The present tracks, indexed for matching list entries (built once per generation)."""
 
     def __init__(self, conn: Connection) -> None:
-        self.by_mbid: dict[str, int] = {}
-        self.by_title: dict[str, list[tuple[int, str, str, str, int]]] = {}
-        rows = conn.execute(
-            select(tracks.c.id, tracks.c.title, tracks.c.artist_name, tracks.c.mb_recording_id, tracks.c.year)
-            .where(tracks.c.missing_since.is_(None))
-            .order_by(tracks.c.id)
+        self._index(
+            conn.execute(
+                select(
+                    tracks.c.id,
+                    tracks.c.title,
+                    tracks.c.artist_name,
+                    tracks.c.mb_recording_id,
+                    tracks.c.year,
+                    albums.c.title.label("album"),
+                    albums.c.compilation,
+                )
+                .join(albums, albums.c.id == tracks.c.album_id)
+                .where(tracks.c.missing_since.is_(None))
+                .order_by(tracks.c.id)
+            )
         )
+
+    @classmethod
+    def of(cls, rows: Iterable) -> "Library":
+        """A library of the given rows (id, title, artist_name, mb_recording_id, year, album, compilation)."""
+        library = cls.__new__(cls)
+        library._index(rows)
+        return library
+
+    def _index(self, rows: Iterable) -> None:
+        self.by_mbid: dict[str, int] = {}
+        self.by_title: dict[str, list[tuple[int, str, str, str, int, str, bool]]] = {}
         for r in rows:
             if r.mb_recording_id:
                 self.by_mbid.setdefault(r.mb_recording_id.lower(), r.id)
             whole, first = norm_artist(r.artist_name or "")
             self.by_title.setdefault(norm_title(r.title or ""), []).append(
-                (r.id, whole, first, (r.title or "").strip().lower(), r.year or 0)
+                (
+                    r.id,
+                    whole,
+                    first,
+                    (r.title or "").strip().lower(),
+                    r.year or 0,
+                    _fold(f"{r.title or ''} / {r.album or ''}"),
+                    bool(r.compilation),
+                )
             )
 
     def find(self, artist: str, title: str, mbid: str | None = None, year: int | None = None) -> int | None:
@@ -160,11 +218,19 @@ class Library:
         if not candidates:
             return None
         exact = title.strip().lower()
+        named = _kinds(_fold(title))  # what the list itself says, e.g. a hit that was a live take
 
-        # The plain version first (same title as in the list), then the year closest to the
-        # list's (the original rather than a later compilation), then the oldest.
+        # The original first (no live, remix or demo, not from a best-of, no remaster note), then
+        # the plain version (same title as in the list), then the year closest to the list's,
+        # then the oldest. A live take still beats a gap.
         def score(c):
-            return (c[3] != exact, abs(c[4] - year) if year and c[4] else 9999, c[4] or 9999, c[0])
+            return (
+                _rank(_kinds(c[5]) - named, c[6] and "compilation" not in named),
+                c[3] != exact,
+                abs(c[4] - year) if year and c[4] else 9999,
+                c[4] or 9999,
+                c[0],
+            )
 
         return min(candidates, key=score)[0]
 
