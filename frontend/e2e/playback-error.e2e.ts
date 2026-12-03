@@ -29,3 +29,13 @@ test("a track that fails shows play again, is not marked as playing and the queu
   await page.waitForTimeout(1500);
   await expect(barTitle(page)).toHaveText(first);
 });
+
+test("play after a failure tries the stream again", async ({ page }) => {
+  await ready(page, `albums/${await firstAlbum(page)}`, "main .row .title");
+  await page.locator("main").getByRole("button", { name: "Abspielen", exact: true }).click();
+  await expect(bar(page).getByRole("status")).toBeVisible();
+
+  const again = page.waitForRequest((r) => r.url().includes("/stream"), { timeout: 5000 });
+  await bar(page).getByRole("button", { name: "Abspielen", exact: true }).click();
+  await again;
+});

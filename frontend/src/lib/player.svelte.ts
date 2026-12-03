@@ -313,7 +313,8 @@ class Player {
   toggle() {
     const a = this.#audio;
     if (!a || !this.current) return;
-    if (this.#loadedId !== this.current.id) this.#load(true, this.position);
+    // After an error the element would not fetch the stream again by itself: load it anew.
+    if (this.#loadedId !== this.current.id || a.error) this.#load(true, this.position);
     else if (a.paused) a.play().catch((e) => this.#playFailed(e));
     else this.pause();
   }
