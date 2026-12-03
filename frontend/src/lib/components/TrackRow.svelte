@@ -20,6 +20,7 @@
     onremove,
     removeLabel,
     ondislike,
+    dislikeSpace = false,
     unavailable = false,
     note,
     count,
@@ -35,6 +36,8 @@
     removeLabel?: string;
     /** Radio stations: the track doesn't fit, take it out. */
     ondislike?: () => void;
+    /** Without ondislike: keep its button's space empty, so the columns line up with rows that have one. */
+    dislikeSpace?: boolean;
     unavailable?: boolean;
     /** Shown instead of the album, e.g. why the track is in an auto-playlist. */
     note?: string | null;
@@ -143,6 +146,8 @@
         <button class="icon-btn dislike" title={t("Mag ich nicht")} aria-label={t("{title}: Mag ich nicht", { title: track.title })} onclick={(e) => (e.stopPropagation(), ondislike())}>
           <Icon name="dislike" size={17} />
         </button>
+      {:else if dislikeSpace}
+        <span class="dislike space" aria-hidden="true"></span>
       {/if}
       <Heart {track} size={17} />
       {#if onremove}
@@ -343,6 +348,11 @@
     .actions > :global(*) {
       opacity: 1;
     }
+  }
+  /* As wide as the .icon-btn it stands in for (app.css). */
+  .space {
+    width: 36px;
+    flex: none;
   }
   .bar {
     height: 0.8em;
