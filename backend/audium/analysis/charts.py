@@ -211,10 +211,17 @@ def _read(paths: list[Path]) -> list[ChartList]:
     return out
 
 
+_seasons: dict[Path, dict[str, Season]] = {}
+
+
 def seasons(directory: Path | None = None) -> dict[str, Season]:
-    """The seasons by playlist key ("chart:<id>") of the lists that have one. Taken from the lists
-    in memory, without a database query, so the pages listing playlists stay as fast as before."""
-    return {f"chart:{c.id}": c.season for c in load(directory) if c.season}
+    """The seasons by playlist key ("chart:<id>") of the lists that have one. Read once per
+    process: the lists ship with the image and change only with it, and looking at all files on
+    every request (as load() does) made Discover a hundred times slower. No database query."""
+    directory = directory or LISTS_DIR
+    if directory not in _seasons:
+        _seasons[directory] = {f"chart:{c.id}": c.season for c in load(directory) if c.season}
+    return _seasons[directory]
 
 
 class Library:
