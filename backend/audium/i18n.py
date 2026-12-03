@@ -59,7 +59,7 @@ EN: dict[str, str] = {
     "{name} aus den Jahren {start} bis {end}.": "{name} from the years {start} to {end}.",
     "Vom Klang her als {name} erkannt.": "Recognized as {name} by its sound.",
     # covers of the playlists from a list (analysis/chart_covers.py)
-    "Nr.-1-Hits": "No. 1 hits",
+    "Nr.1 Hits": "No.1 Hits",
     "{d}er": "{d}s",
     "Österreich": "Austria",
     "Spanien": "Spain",
@@ -104,6 +104,16 @@ EN: dict[str, str] = {
     # Discover (services/discover.py)
     "Künstler": "Artist",
     "In Richtung von": "In the direction of",
+    # "Noch nie gehört" (services/never_heard.py)
+    "Noch nie gehört": "Never heard",
+    "Noch nie gehört: {theme}": "Never heard: {theme}",
+    "Ähnlich wie {name}": "Like {name}",
+    "Titel aus deiner Bibliothek, die du noch nie gehört hast. Jeden Montag neu.": (
+        "Tracks from your library you have never played. New every Monday."
+    ),
+    "Titel aus deiner Bibliothek, die du noch nie gehört hast – diese Woche: {theme}. Jeden Montag neu.": (
+        "Tracks from your library you have never played – this week: {theme}. New every Monday."
+    ),
     # rule fields (analysis/rules.py)
     "Genre": "Genre",
     "Stil (erkannt)": "Style (detected)",

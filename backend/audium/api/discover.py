@@ -24,7 +24,7 @@ from audium.errors import BadRequest, Conflict, NotFound
 from audium.i18n import tr, user_language
 from audium.services import auto as auto_service
 from audium.services import discover as discover_service
-from audium.services import similar_artists
+from audium.services import never_heard, similar_artists
 from audium.services.library import track_item, track_select
 from audium.services.users import User
 
@@ -383,6 +383,32 @@ def discover_rediscover(
         lang = user_language(conn, user.id)
         items = discover_service.rediscover(conn, user, limit)
     return [{**item, "subtitle": tr(lang, item["subtitle"])} if item["type"] == "artist" else item for item in items]
+
+
+class NeverHeardThemeOut(BaseModel):
+    key: str = Field(description='The playlist it comes from ("genre:jazz", "sound:ambient") or "like:<artist id>"')
+    kind: Literal["genre", "sound", "similar"]
+    name: str
+
+
+class NeverHeardOut(BaseModel):
+    theme: NeverHeardThemeOut | None = Field(description="null: nothing you have never played fits a theme yet")
+    name: str
+    description: str
+    cover: str | None
+    week_start: int = Field(description="This week began (ms): Monday early in the morning, server time")
+    next_at: int = Field(description="The next playlist comes then (ms)")
+    tracks: list[TrackOut]
+
+
+@router.get(
+    "/discover/never-heard",
+    response_model=NeverHeardOut,
+    summary="Your weekly playlist of tracks you have never played, around one theme",
+)
+def discover_never_heard(user: User = Depends(current_user), db: Database = Depends(get_db)):
+    with db.read() as conn:
+        return never_heard.weekly(conn, user)
 
 
 @router.get("/autoplaylists", response_model=list[AutoPlaylistOut], summary="Auto-playlists you can see")

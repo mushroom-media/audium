@@ -27,3 +27,6 @@ frontend/e2e/.results/
 # local load test (scripts/perf-local.sh)
 .perf-local/
 backend/perf/.report.json
+
+# Playlist exports for devtools/import_list_csv.py (contain account names)
+backend/.import/
