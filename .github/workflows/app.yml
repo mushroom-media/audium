@@ -195,7 +195,7 @@ jobs:
         run: gh release upload "$GITHUB_REF_NAME" out/* --clobber
 
       # Every build, also without a tag: the packages to try out from the run's page.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: out/*

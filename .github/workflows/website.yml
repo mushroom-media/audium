@@ -51,7 +51,7 @@ jobs:
       - run: node website/build.mjs
         env:
           SITE_URL: ${{ vars.WEBSITE_URL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: website
           path: website/dist

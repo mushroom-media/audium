@@ -106,7 +106,7 @@ jobs:
         working-directory: frontend
         run: node e2e/gate.mjs
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quality-results
           path: frontend/e2e/.results
