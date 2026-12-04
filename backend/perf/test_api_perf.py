@@ -117,6 +117,8 @@ SCENARIOS = {
     "home-albums": (150, lambda i: (f"{API}/albums", {"sort": "added", "limit": 12})),
     "discover": (250, lambda i: (f"{API}/autoplaylists", {})),
     "discover-never-heard": (250, lambda i: (f"{API}/discover/never-heard", {})),
+    # Settings > Library folders: the library counts (kept until the library changes)
+    "admin-stats": (100, lambda i: (f"{API}/admin/stats", {})),
     # Subsonic apps
     "rest-getArtists": (400, lambda i: ("/rest/getArtists", {})),
     "rest-getAlbumList2": (

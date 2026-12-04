@@ -47,6 +47,7 @@
     --text-muted: #5c5c62;
     --text-faint: #69696e;
     --accent: #a3630e;
+    --danger: #b93a32; /* 4.5:1 on the light surfaces too (#d9534f is 3.96:1 on white) */
     --accent-contrast: #ffffff;
     color-scheme: light;
   }
@@ -62,6 +63,7 @@
   --text-muted: #5c5c62;
   --text-faint: #69696e;
   --accent: #a3630e;
+  --danger: #b93a32;
   --accent-contrast: #ffffff;
   color-scheme: light;
 }
