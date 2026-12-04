@@ -123,14 +123,15 @@ def _old_db(tmp_path):
             (11, "Workout", "Schnell."),  # matches, but a track was added by hand: stays
             (12, "Gibt es nicht", None),  # no auto-playlist of that name: stays
             (13, "Party", None),  # anna may not see it: stays
+            (14, "Workout", "Schnell."),  # tracks removed or moved since (version 3): stays
         ]
         for pid, name, desc in playlists:
             conn.execute(
                 text(
                     "INSERT INTO playlists (id, owner_id, name, description, visibility, kind, version, item_count, "
-                    "duration_ms, created_at, updated_at) VALUES (:id, 1, :n, :d, 'private', 'frozen_auto', 1, 0, 0, 5, 5)"
+                    "duration_ms, created_at, updated_at) VALUES (:id, 1, :n, :d, 'private', 'frozen_auto', :v, 0, 0, 5, 5)"
                 ),
-                {"id": pid, "n": name, "d": desc},
+                {"id": pid, "n": name, "d": desc, "v": 3 if pid == 14 else 2},
             )
     engine.dispose()
     return url
@@ -155,7 +156,7 @@ def test_migration_turns_untouched_copies_into_subscriptions(tmp_path):
         left = sorted(r[0] for r in conn.execute(text("SELECT id FROM playlists")))
     engine.dispose()
     assert subs == [(1, "rule:workout", "Workout")]
-    assert left == [11, 12, 13]
+    assert left == [11, 12, 13, 14]
 
 
 def test_migration_on_an_empty_database(tmp_path):
@@ -165,3 +166,13 @@ def test_migration_on_an_empty_database(tmp_path):
     with engine.connect() as conn:
         assert conn.execute(text("SELECT count(*) FROM auto_playlist_subscriptions")).scalar() == 0
     engine.dispose()
+
+
+def test_a_saved_copy_is_at_version_2_until_it_changes(settings, db, admin_client):
+    """What migration 0023 relies on: a copy is made at version 1, its tracks raise it once."""
+    auto = _library(settings, db)
+    copy = admin_client.post(f"{API}/autoplaylists/{auto.id}/freeze", json={}).json()
+    assert admin_client.get(f"{API}/playlists/{copy['id']}").json()["version"] == 2
+    first = admin_client.get(f"{API}/playlists/{copy['id']}/items", params={"limit": 1}).json()["items"][0]
+    admin_client.post(f"{API}/playlists/{copy['id']}/items/remove", json={"item_ids": [first["item_id"]]})
+    assert admin_client.get(f"{API}/playlists/{copy['id']}").json()["version"] > 2

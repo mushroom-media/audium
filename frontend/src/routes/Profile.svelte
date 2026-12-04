@@ -11,7 +11,7 @@
   import { player } from "../lib/player.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { openMenu } from "../lib/ui.svelte";
+  import { openMenu, toast } from "../lib/ui.svelte";
   import { isDemo, session } from "../lib/session.svelte";
   import { avatarInitial, avatarStyle } from "../lib/avatar";
   import { locale, msg, t } from "../lib/i18n.svelte";
@@ -209,7 +209,7 @@
           <div class="list gone">
             <span class="art" aria-hidden="true"><Icon name="spark" size={18} /></span>
             <span class="meta"><strong>{s.name}</strong><small>{t("nicht mehr verfügbar")}</small></span>
-            <button class="btn small" onclick={() => unsubscribe(s.key)}>{t("Entfernen")}</button>
+            <button class="btn small" onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}>{t("Entfernen")}</button>
           </div>
         {/if}
       {/each}

@@ -15,7 +15,7 @@
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
-  import { openMenu } from "./lib/ui.svelte";
+  import { openMenu, toast } from "./lib/ui.svelte";
   import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
@@ -368,7 +368,7 @@
             <span class="pl gone" title={t("{name} ist nicht mehr verfügbar", { name: s.name })}>
               <span class="pl-art" aria-hidden="true"><Icon name="spark" size={14} /></span>
               <span class="pl-name">{s.name} <small>{t("nicht mehr verfügbar")}</small></span>
-              <button class="icon-btn small" aria-label={t("{name} entfernen", { name: s.name })} title={t("Entfernen")} onclick={() => unsubscribe(s.key)}><Icon name="close" size={13} /></button>
+              <button class="icon-btn small" aria-label={t("{name} entfernen", { name: s.name })} title={t("Entfernen")} onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}><Icon name="close" size={13} /></button>
             </span>
           {/if}
         {/each}

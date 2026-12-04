@@ -3,7 +3,8 @@ its tracks (services/auto.py). The saved playlist follows the auto-playlist and 
 
 Playlists saved before (kind "frozen_auto", copies) become subscriptions where that is safe: a
 private copy whose name and description are those of exactly one auto-playlist its owner can see,
-untouched since (no track added by hand, no cover of its own, not shared). Those copies go; every
+untouched since (still at the version it was saved with: no track added, removed or moved, no
+rename; no cover of its own; not shared). Those copies go; every
 other one stays an ordinary playlist of its owner. Nothing is lost: a database copy is made before
 every migration (db/migrate.py).
 
@@ -43,6 +44,10 @@ def _convert_copies(conn: sa.Connection) -> None:
             "SELECT p.id, p.owner_id, p.name, p.description, p.created_at, u.role FROM playlists p "
             "JOIN users u ON u.id = p.owner_id "
             "WHERE p.kind = 'frozen_auto' AND p.visibility = 'private' "
+            # As saved: a copy is made at version 1 and its tracks raise it once (2). Any change
+            # since (a track added, removed or moved, renamed, another description) raised it
+            # further (services/playlists.py).
+            "AND p.version <= 2 "
             "AND p.cover_id IS NULL AND p.cover_preset IS NULL "
             "AND NOT EXISTS (SELECT 1 FROM playlist_shares s WHERE s.playlist_id = p.id) "
             # A track added by hand (auto = 0, migration 0019) means the copy was changed.
