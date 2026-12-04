@@ -504,6 +504,19 @@ export interface Playlist {
   updated_at: number;
 }
 
+/** An auto-playlist or mix the user saved: it follows the playlist audium makes and cannot be
+ * edited. Not available any more (hidden, deleted, empty): only key and its last name are known. */
+export interface Subscription {
+  kind: "subscription";
+  key: string;
+  auto_id: number | null;
+  available: boolean;
+  name: string;
+  cover: string | null;
+  item_count: number;
+  duration_ms: number;
+}
+
 export interface PlaylistItem {
   item_id: number;
   added_by: number | null;

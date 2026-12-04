@@ -79,6 +79,11 @@
   "ms_measured": 25.6,
   "budget_ms": 200
  },
+ "playlists-sidebar": {
+  "statements": 7,
+  "ms_measured": 18.5,
+  "budget_ms": 150
+ },
  "rest-getAlbumList2": {
   "statements": 17,
   "ms_measured": 27.9,

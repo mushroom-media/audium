@@ -4,7 +4,8 @@ Visibility (decided in phase 0):
 - the admin sees everything: suggestions, published and dismissed playlists
 - users see published playlists with access "all", or "restricted" when they are listed
 - "admin_only" and unpublished playlists are invisible to users (404)
-Users cannot change auto-playlists; they can save a copy ("freeze") as their own playlist.
+Users cannot change auto-playlists; saving one subscribes to it (services/subscriptions.py), and
+its tracks can be added to a playlist of their own. "freeze" (a copy) stays for older apps.
 """
 
 import json
@@ -62,6 +63,17 @@ def _get(conn: Connection, user: User, auto_id: int):
     if row is None or not _can_view(user, row, _access_lists(conn, [auto_id])):
         raise NotFound("auto-playlist not found")
     return row
+
+
+def get_visible(conn: Connection, user: User, auto_id: int):
+    """The playlist row if the user can see it, else NotFound."""
+    return _get(conn, user, auto_id)
+
+
+def visible_ids(conn: Connection, user: User, rows: list) -> set[int]:
+    """The ids among the given auto_playlists rows that the user can see."""
+    access = _access_lists(conn, [r.id for r in rows])
+    return {r.id for r in rows if _can_view(user, r, access)}
 
 
 def require(conn: Connection, auto_id: int):

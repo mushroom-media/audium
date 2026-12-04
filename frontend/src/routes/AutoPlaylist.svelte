@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Playlist, type Rule,
-    type Track, type UserRef } from "../lib/api";
+  import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Rule, type Track,
+    type UserRef } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { pageTitle } from "../lib/headerTitle.svelte";
@@ -13,11 +13,11 @@
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
   import { ORIGINS, originText } from "../lib/origin";
-  import { loadPlaylists } from "../lib/mine.svelte";
+  import { isSubscribed, subscribe, unsubscribe } from "../lib/mine.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
-  import { promptText, toast } from "../lib/ui.svelte";
+  import { openTrackMenu, promptText, toast } from "../lib/ui.svelte";
   import { msg, t } from "../lib/i18n.svelte";
 
   let { id }: { id: string } = $props();
@@ -59,13 +59,26 @@
     if (playable.length) player.playTracks(playable, start, shuffle, auto && { kind: "Playlist", name: auto.name, path: `/discover/${id}`, ref: `auto:${id}` });
   }
 
-  async function freeze() {
-    const name = await promptText(t("Als eigene Playlist speichern"), auto?.name ?? "", t("Speichern"));
-    if (!name) return;
-    const pl = await post<Playlist>(`/autoplaylists/${id}/freeze`, { name });
-    await loadPlaylists();
-    toast(t("Gespeichert – du kannst sie jetzt bearbeiten und teilen"));
-    navigate(`/playlists/${pl.id}`);
+  // "Save" subscribes: the saved playlist follows this one and cannot be edited. To have the
+  // tracks in a playlist of one's own, the menu adds them to one ("…" next to it).
+  const saved = $derived(!!auto && isSubscribed(auto.key));
+  let saving = $state(false);
+  async function toggleSaved() {
+    if (!auto || saving) return;
+    saving = true;
+    try {
+      if (saved) {
+        await unsubscribe(auto.key);
+        toast(t("Nicht mehr gespeichert"));
+      } else {
+        await subscribe(auto.id);
+        toast(t("Bei deinen Playlists gespeichert – sie ändert sich mit"));
+      }
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : t("Fehlgeschlagen"));
+    } finally {
+      saving = false;
+    }
   }
 
   async function admin(changes: Record<string, unknown>, done?: string) {
@@ -163,7 +176,14 @@
           <div class="actions">
             <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play(0)} />
             <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
-            {#if !isDemo()}<button class="btn ghost" disabled={!playable.length} onclick={freeze}><Icon name="plus" size={18} /> {t("Als Playlist speichern")}</button>{/if}
+            {#if !isDemo()}
+              <button class="btn ghost" class:on={saved} aria-pressed={saved} disabled={saving || (!saved && !playable.length)} onclick={toggleSaved}
+                title={saved ? t("Nicht mehr speichern") : undefined}>
+                <Icon name={saved ? "check" : "plus"} size={18} /> {saved ? t("Gespeichert") : t("Als Playlist speichern")}
+              </button>
+            {/if}
+            <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: auto!.name })} aria-haspopup="menu" aria-expanded="false"
+              disabled={!playable.length} onclick={(e) => openTrackMenu(e, playable, auto!.name)}><Icon name="more" size={20} /></button>
           </div>
           {#if isAdmin}
             <div class="actions admin">

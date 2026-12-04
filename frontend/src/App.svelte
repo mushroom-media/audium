@@ -16,7 +16,7 @@
   import { localPlayer, player } from "./lib/player.svelte";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu } from "./lib/ui.svelte";
-  import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow } from "./lib/mine.svelte";
+  import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
@@ -356,6 +356,22 @@
             {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
           </a>
         {/each}
+        <!-- Saved auto-playlists and mixes: they follow audium's playlist (a spark marks them). -->
+        {#each mine.subscriptions as s (s.key)}
+          {#if s.auto_id !== null}
+            <a href={href(`/discover/${s.auto_id}`)} class="pl" class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)} title={s.name}>
+              <span class="pl-art"><Cover hash={s.cover} size={64} /></span>
+              <span class="pl-name">{s.name}</span>
+              <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
+            </a>
+          {:else}
+            <span class="pl gone" title={t("{name} ist nicht mehr verfügbar", { name: s.name })}>
+              <span class="pl-art" aria-hidden="true"><Icon name="spark" size={14} /></span>
+              <span class="pl-name">{s.name} <small>{t("nicht mehr verfügbar")}</small></span>
+              <button class="icon-btn small" aria-label={t("{name} entfernen", { name: s.name })} title={t("Entfernen")} onclick={() => unsubscribe(s.key)}><Icon name="close" size={13} /></button>
+            </span>
+          {/if}
+        {/each}
       </div>
       {#if sideCover.open && player.current}
         {@const now = player.current}
@@ -632,6 +648,23 @@
   .pl-shared {
     color: var(--text-faint);
     display: grid;
+  }
+  /* A saved mix that is not there any more: shown, so it does not vanish silently, and removable. */
+  .side .pl.gone {
+    display: flex;
+    align-items: center;
+    padding: 6px 8px;
+    gap: 10px;
+    color: var(--text-muted);
+  }
+  .pl.gone .pl-art {
+    height: 32px;
+    display: grid;
+    place-items: center;
+  }
+  .pl.gone small {
+    display: block;
+    color: var(--text-faint);
   }
   .top {
     grid-area: top;
