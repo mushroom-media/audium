@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { byAudium } from "../lib/owner";
   import { untrack } from "svelte";
   import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Rule, type Track,
     type UserRef } from "../lib/api";
@@ -172,7 +173,7 @@
           <h1 use:pageTitle={auto!.name}>{auto!.name}</h1>
           {#if auto!.description}<p class="desc">{auto!.description}</p>{/if}
           <p class="origin">{originText(auto!)}</p>
-          <p class="by">{#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", { n: auto!.track_count, total: auto!.list_size })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}</p>
+          <p class="by">{byAudium()} · {#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", { n: auto!.track_count, total: auto!.list_size })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}</p>
           <div class="actions">
             <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play(0)} />
             <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />

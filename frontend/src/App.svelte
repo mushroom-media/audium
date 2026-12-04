@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { byAudium, byLine } from "./lib/owner";
   import { onMount, tick, untrack } from "svelte";
   import { setUnauthorizedHandler } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
@@ -350,7 +351,7 @@
           <span class="pl-art fav" aria-hidden="true"><Icon name="heart" size={14} filled /></span><span class="pl-name">{t("Lieblingssongs")}</span>
         </a>
         {#each mine.playlists as p (p.id)}
-          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title={p.role === "owner" ? p.name : t("{name} – von {owner}", { name: p.name, owner: p.owner.display_name })}>
+          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title="{p.name} · {byLine(p)}">
             <span class="pl-art"><PlaylistCover playlist={p} size={64} /></span>
             <span class="pl-name">{p.name}</span>
             {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
@@ -359,7 +360,7 @@
         <!-- Saved auto-playlists and mixes: they follow audium's playlist (a spark marks them). -->
         {#each mine.subscriptions as s (s.key)}
           {#if s.auto_id !== null}
-            <a href={href(`/discover/${s.auto_id}`)} class="pl" class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)} title={s.name}>
+            <a href={href(`/discover/${s.auto_id}`)} class="pl" class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)} title="{s.name} · {byAudium()}">
               <span class="pl-art"><Cover hash={s.cover} size={64} /></span>
               <span class="pl-name">{s.name}</span>
               <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>

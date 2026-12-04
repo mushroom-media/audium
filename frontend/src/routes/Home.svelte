@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { byLine, subLine } from "../lib/owner";
   import { get, type Album, type Page, type RecentItem } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
@@ -112,7 +113,7 @@
           <span class="art"><PlaylistCover playlist={p} size={64} /></span>
           <span class="meta">
             <strong>{p.name}</strong>
-            <small>{p.role === "owner" ? plural(p.item_count, "Titel", "Titel") : t("von {name}", { name: p.owner.display_name })}</small>
+            <small>{subLine(byLine(p), p.item_count)}</small>
           </span>
         </a>
       {/each}

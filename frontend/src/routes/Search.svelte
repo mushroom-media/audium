@@ -1,11 +1,11 @@
 <script lang="ts">
+  import { byLine, subLine } from "../lib/owner";
   import { untrack } from "svelte";
   import { get, type Album, type Artist, type AutoPlaylist, type SearchResult } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import AutoCard from "../lib/components/AutoCard.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
   import { mine } from "../lib/mine.svelte";
-  import { plural } from "../lib/format";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
@@ -124,7 +124,7 @@
           <a class="pl" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
             <PlaylistCover playlist={p} />
             <span class="name">{p.name}</span>
-            <span class="sub">{plural(p.item_count, "Titel", "Titel")} · {p.owner.display_name}</span>
+            <span class="sub">{subLine(byLine(p), p.item_count)}</span>
           </a>
         {/each}
         {#each autoLists as a (`a:${a.id}`)}
