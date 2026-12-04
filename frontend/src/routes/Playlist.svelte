@@ -95,12 +95,17 @@
   }
   const isOwner = $derived(meta?.role === "owner" && !isDemo());
 
+  // Each entry's place in the queue it was last played in (missing files are left out of it), so
+  // the row that plays is the one animated even when the playlist holds the track twice.
+  let queueIndex = $state(new Map<number, number>());
+
   /** `index` null: no particular track first (with `shuffle`, a random one). */
   async function play(index: number | null = 0, shuffle = false) {
     const items = await list.slice(0, Math.min(list.total ?? PLAY_LIMIT, PLAY_LIMIT));
     const playable = items.filter((i) => i.available);
     if (!playable.length) return;
     const start = index === null ? null : Math.max(0, playable.findIndex((i) => i.item_id === items[index]?.item_id));
+    queueIndex = new Map(playable.map((item, i) => [item.item_id, i]));
     player.playTracks(
       playable.map((i) => i.track),
       start,
@@ -256,7 +261,7 @@
           <TrackRow
             track={item?.track}
             source="playlist:{pid}"
-            index={i}
+            index={item ? queueIndex.get(item.item_id) : undefined}
             number={i + 1}
             unavailable={item ? !item.available : false}
             auto={!isSmart && !!item?.auto}

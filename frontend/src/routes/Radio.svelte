@@ -175,7 +175,7 @@
           <TrackRow
             track={shown[i]}
             source="radio:{kind}:{id}"
-            index={i}
+            index={live ? player.queue.order[i] : i}
             number={i + 1}
             note={shown[i].reason}
             onplay={() => play(i)}
