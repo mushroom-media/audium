@@ -11,6 +11,8 @@ export const link = $state({
   offline: false,
   /** Bumped when pages shown from a remembered session should load again (session.svelte.ts). */
   epoch: 0,
+  /** Counts the times the notice came up (a real gap, not a single failed request). */
+  downs: 0,
 });
 
 /** How long the server may stay silent before the notice shows (confirmed with users: 5 s). */
@@ -53,6 +55,7 @@ export function linkDown() {
     schedulePing(QUICK_PING_MS.length);
   }
   clearTimeout(graceTimer);
+  if (!link.offline) link.downs++;
   link.offline = true;
 }
 

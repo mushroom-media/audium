@@ -16,11 +16,13 @@ const { GRACE_MS, link, resetLink } = await import("./link.svelte");
 const { clearCache } = await import("./offlineCache");
 
 let serverUp = true;
+let proxyTimeout = false; // a proxy answers 504 for requests, the server itself (health) is fine
 const calls: string[] = [];
 
 function fakeFetch(url: string, init?: RequestInit) {
   calls.push(`${init?.method ?? "GET"} ${url}`);
   if (!serverUp) return Promise.reject(new TypeError("Failed to fetch"));
+  if (proxyTimeout && !url.endsWith("/health")) return Promise.resolve(new Response("", { status: 504 }));
   const body = url.endsWith("/health") ? { status: "ok" } : { url, n: calls.length };
   return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } }));
 }
@@ -29,6 +31,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", vi.fn(fakeFetch));
   serverUp = true;
+  proxyTimeout = false;
   calls.length = 0;
   resetLink();
   clearCache();
@@ -111,5 +114,25 @@ describe("cancelled", () => {
     await vi.advanceTimersByTimeAsync(1000);
     ctl.abort();
     await check;
+  });
+});
+
+describe("the server is there, one request fails", () => {
+  it("goes a few times, then fails instead of for ever", async () => {
+    proxyTimeout = true;
+    const pending = get("/albums/1");
+    const check = expect(pending).rejects.toMatchObject({ code: "unreachable" });
+    await vi.advanceTimersByTimeAsync(20_000);
+    await check;
+    expect(calls.filter((c) => c.endsWith("/albums/1")).length).toBe(4); // first try + 3
+    expect(link.offline).toBe(false);
+  });
+
+  it("does not send a change twice that a proxy may have passed on", async () => {
+    proxyTimeout = true;
+    const check = expect(post("/playlists/1/items", { track_ids: [1] })).rejects.toMatchObject({ code: "unreachable" });
+    await vi.advanceTimersByTimeAsync(5000);
+    await check;
+    expect(calls.filter((c) => c.startsWith("POST")).length).toBe(1);
   });
 });

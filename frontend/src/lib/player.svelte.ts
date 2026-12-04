@@ -38,6 +38,10 @@ const RADIO_SKIP_BEFORE_S = 30;
 const PRELOAD_BEFORE_END_S = 20; // plus the crossfade length
 /** "ended" this many seconds before the known end may be a broken stream (see #cutShort). */
 const CUT_SHORT_S = 5;
+/** A track whose stream broke goes on at most this often in a row (see #streamBroke). */
+const MAX_RESUMES = 3;
+/** Played this far past where it went on: the resume worked, the count starts over. */
+const RESUMED_OK_S = 10;
 const FADE_STEP_MS = 50;
 /** A radio station starts with this many tracks and grows by as many while it plays. */
 export const RADIO_BATCH = 20;
@@ -147,7 +151,10 @@ class Player {
   /** The reported play's id (from POST /history), for sending its final listened time. */
   #playId: Promise<number | null> | null = null;
   /** The stream broke off (no network): where to go on once the server answers again. */
-  #resume: { at: number; play: boolean } | null = null;
+  #resume: { id: number; at: number; play: boolean } | null = null;
+  /** Resumes of one track in a row: a stream that breaks again and again while the server is
+   * there (a broken file) ends in the error, not in a loop. */
+  #resumes: { id: number; at: number; n: number } | null = null;
   #station = 0; // counts queues started, so a late radio refill can tell it is out of date
   #refilling = false;
   #stationEnded = -1; // a station that had nothing more to add
@@ -192,6 +199,7 @@ class Player {
       });
     on("timeupdate", () => {
       this.position = this.#offset + a.currentTime;
+      if (this.#resumes && this.position - this.#resumes.at > RESUMED_OK_S) this.#resumes = null;
       this.#measure();
       this.#maybeReport();
       this.#maybePreload();
@@ -352,6 +360,7 @@ class Player {
   }
 
   pause() {
+    if (this.#resume) this.#resume.play = false; // paused during a gap: it stays paused once back
     this.#endFade();
     this.#audio?.pause();
   }
@@ -895,14 +904,24 @@ class Player {
   /** The stream broke off because the server is out of reach: wait for it, then go on at the same
    * place instead of skipping to the next track. */
   #streamBroke() {
-    if (!this.current) return;
-    if (!this.#resume) {
-      this.#resume = { at: this.position, play: this.playing || this.buffering };
+    const track = this.current;
+    if (!track) return;
+    // A gap that began on another track (skipped meanwhile): the one that plays now goes on.
+    if (this.#resume?.id !== track.id) {
+      const tries = this.#resumes?.id === track.id ? this.#resumes.n : 0;
+      if (tries >= MAX_RESUMES) {
+        this.buffering = false;
+        this.error = t("Wiedergabe fehlgeschlagen.");
+        return;
+      }
+      this.#resumes = { id: track.id, at: this.position, n: tries + 1 };
+      this.#resume = { id: track.id, at: this.position, play: this.playing || this.buffering };
       linkFailed();
       void whenOnline().then(() => {
         const r = this.#resume;
         this.#resume = null;
-        if (r && this.current) this.#load(r.play, r.at);
+        // Another track meanwhile (skipped during the gap): that one plays as it is.
+        if (r && this.current?.id === r.id) this.#load(r.play, r.at);
       });
     }
     this.buffering = true;

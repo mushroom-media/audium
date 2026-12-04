@@ -4,7 +4,7 @@ import type { Lang } from "./i18n.svelte";
 import { uiMessage } from "./errors";
 import { t } from "./i18n.svelte";
 import { failing, GRACE_MS, link, linkFailed, linkUp, whenOnline } from "./link.svelte";
-import { recall, remember, setCacheScope } from "./offlineCache";
+import { cacheGeneration, recall, remember, setCacheScope } from "./offlineCache";
 
 declare global {
   interface Window {
@@ -371,8 +371,13 @@ export function setWaitForServer(on: boolean) {
 
 const unreachable = () => new ApiError(0, "unreachable", t("Keine Verbindung zum Server."));
 
-/** One attempt: the answer, or null when the server did not answer at all (network, 502/504). */
-async function send(method: string, url: string, options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean }): Promise<Response | null> {
+/** How often a request goes again while the server itself answers (its pings do), e.g. a proxy
+ * that times out on one slow request: then the request fails instead of being sent for ever. */
+const RETRIES_WHILE_UP = 3;
+
+/** One attempt: the answer, "network" when nothing came back at all, "proxy" when a reverse
+ * proxy answered for a server that did not (502/504). */
+async function send(method: string, url: string, options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean }): Promise<Response | "network" | "proxy"> {
   // A Blob (an image upload) is sent as it is, everything else as JSON.
   const file = options.body instanceof Blob ? options.body : null;
   let res: Response;
@@ -393,10 +398,10 @@ async function send(method: string, url: string, options: { body?: unknown; sign
   } catch (e) {
     // Cancelled requests say nothing; anything else is no answer at all (not an error status).
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    return null;
+    return "network";
   }
   // 502/504: a reverse proxy (or the dev server) answers for a server that does not.
-  return res.status === 502 || res.status === 504 ? null : res;
+  return res.status === 502 || res.status === 504 ? "proxy" : res;
 }
 
 export async function request<T>(
@@ -408,13 +413,18 @@ export async function request<T>(
   const q = query(options.params);
   const url = `${apiBase()}${path}${q}`;
   setCacheScope(apiBase());
-  let res: Response | null;
+  const cacheEra = cacheGeneration(); // a logout meanwhile: the answer is not kept
+  let res: Response | "network" | "proxy";
+  let retriesWhileUp = 0;
   for (;;) {
     res = await send(method, url, options);
-    if (res) break;
+    if (res instanceof Response) break;
     linkFailed();
     // A request sent while the tab closes cannot wait; at start the caller decides (see above).
     if (!waitForServer || options.keepalive) throw unreachable();
+    // A change that a proxy may have passed on already is not sent twice (a track added twice).
+    if (res === "proxy" && method !== "GET") throw unreachable();
+    const downs = link.downs;
     const cached = method === "GET" ? recall<T>(path, q) : undefined;
     if (cached !== undefined && link.offline) return cached;
     if (cached !== undefined) {
@@ -424,6 +434,8 @@ export async function request<T>(
     } else {
       await whenOnline(options.signal);
     }
+    // Back without the notice ever showing: the server was there, this request is the problem.
+    if (link.downs === downs && ++retriesWhileUp > RETRIES_WHILE_UP) throw unreachable();
   }
   if (res.status !== 503) linkUp(); // 503: audium is starting, not back yet
   if (!res.ok) {
@@ -441,7 +453,7 @@ export async function request<T>(
     throw new ApiError(res.status, code, uiMessage(message), Number(res.headers.get("Retry-After")) || undefined, message);
   }
   const data = (res.status === 204 ? undefined : await res.json()) as T;
-  if (method === "GET" && data !== undefined) remember(path, q, data);
+  if (method === "GET" && data !== undefined) remember(path, q, data, cacheEra);
   return data;
 }
 

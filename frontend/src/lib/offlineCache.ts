@@ -26,6 +26,12 @@ const KEPT = [
 const memory = new Map<string, unknown>();
 let stored: Record<string, unknown> | null = null;
 let scope = "";
+let generation = 0;
+
+/** Changes on clearCache: an answer to a request started before it is not kept. */
+export function cacheGeneration(): number {
+  return generation;
+}
 
 /** The server the answers belong to (an app can switch servers). */
 export function setCacheScope(server: string) {
@@ -57,7 +63,8 @@ export function cacheKey(path: string, query: string): string {
   return path + query;
 }
 
-export function remember(path: string, query: string, value: unknown) {
+export function remember(path: string, query: string, value: unknown, era = generation) {
+  if (era !== generation) return; // the user logged out while it was on its way
   const key = cacheKey(path, query);
   memory.delete(key);
   memory.set(key, value);
@@ -107,6 +114,7 @@ export function recall<T>(path: string, query: string): T | undefined {
 
 /** On logout: nothing of this user stays on the device. */
 export function clearCache() {
+  generation++;
   memory.clear();
   stored = {};
   clearTimeout(persistTimer);
