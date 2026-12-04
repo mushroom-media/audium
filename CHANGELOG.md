@@ -13,6 +13,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Desktop app on Windows: the whole window could get a scrollbar of its own, right after the start too, and move the title bar, the window buttons and the player out of place. The window itself never scrolls now, only the page, lists and the queue do.
 - Settings > Library folders is ready at once with a big library: the folders, the scan button and the scan status no longer wait for the counts of tracks, albums and artists. The server keeps the counts until the library changes (a scan, a folder switched on or off, missing tracks removed) instead of counting all tracks on every visit, and the page asks for them every 10 seconds instead of every 1.5 seconds during a scan.
 - Warnings in the settings (e.g. "folder not found") had too little contrast in the light theme.
+- A short loss of the connection (a Wi-Fi change, a server restart) no longer turns the app black for a moment. Requests are retried quietly and wait for the server; only after 5 seconds without an answer does the notice "No connection to the server" show. The page stays as it was (scroll position, filters, open menus), loads what it missed once the server is back, and actions taken meanwhile (a favourite, a track added to a playlist, a play reported) are sent then. Pages opened during a longer gap show what they showed last time, also after restarting the app. A track whose stream broke off goes on at the same place instead of skipping to the next.
 
 ## [0.2.3] - 2026-12-03
 

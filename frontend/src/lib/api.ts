@@ -3,7 +3,8 @@ import type { Lang } from "./i18n.svelte";
 
 import { uiMessage } from "./errors";
 import { t } from "./i18n.svelte";
-import { linkDown, linkUp } from "./link.svelte";
+import { failing, GRACE_MS, link, linkFailed, linkUp, whenOnline } from "./link.svelte";
+import { recall, remember, setCacheScope } from "./offlineCache";
 
 declare global {
   interface Window {
@@ -358,17 +359,25 @@ function query(params?: Params): string {
   return s ? `?${s}` : "";
 }
 
-export async function request<T>(
-  method: string,
-  path: string,
-  // keepalive: the request outlives the page (sent while the tab closes).
-  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
-): Promise<T> {
+// Once the app runs (a session is there), a request without an answer does not fail: it waits for
+// the server and goes again, so a short gap (Wi-Fi change, server restart) costs nothing and an
+// action (a favourite, a track added to a playlist) is sent once the server is back instead of
+// being lost. A page opened meanwhile shows its last answer from the cache. Before that (at start)
+// requests fail at once, so the start can show the remembered session (session.svelte.ts).
+let waitForServer = false;
+export function setWaitForServer(on: boolean) {
+  waitForServer = on;
+}
+
+const unreachable = () => new ApiError(0, "unreachable", t("Keine Verbindung zum Server."));
+
+/** One attempt: the answer, or null when the server did not answer at all (network, 502/504). */
+async function send(method: string, url: string, options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean }): Promise<Response | null> {
   // A Blob (an image upload) is sent as it is, everything else as JSON.
   const file = options.body instanceof Blob ? options.body : null;
   let res: Response;
   try {
-    res = await fetch(`${apiBase()}${path}${query(options.params)}`, {
+    res = await fetch(url, {
       method,
       // Apps: the token, never cookies (the server allows the apps' origin only without them).
       credentials: usesToken() ? "omit" : "same-origin",
@@ -382,15 +391,39 @@ export async function request<T>(
       body: file ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
     });
   } catch (e) {
-    // No answer at all (not an error status): the server is out of reach. Cancelled requests say nothing.
+    // Cancelled requests say nothing; anything else is no answer at all (not an error status).
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    linkDown();
-    throw new ApiError(0, "unreachable", t("Keine Verbindung zum Server."));
+    return null;
   }
   // 502/504: a reverse proxy (or the dev server) answers for a server that does not.
-  if (res.status === 502 || res.status === 504) {
-    linkDown();
-    throw new ApiError(0, "unreachable", t("Keine Verbindung zum Server."));
+  return res.status === 502 || res.status === 504 ? null : res;
+}
+
+export async function request<T>(
+  method: string,
+  path: string,
+  // keepalive: the request outlives the page (sent while the tab closes).
+  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
+): Promise<T> {
+  const q = query(options.params);
+  const url = `${apiBase()}${path}${q}`;
+  setCacheScope(apiBase());
+  let res: Response | null;
+  for (;;) {
+    res = await send(method, url, options);
+    if (res) break;
+    linkFailed();
+    // A request sent while the tab closes cannot wait; at start the caller decides (see above).
+    if (!waitForServer || options.keepalive) throw unreachable();
+    const cached = method === "GET" ? recall<T>(path, q) : undefined;
+    if (cached !== undefined && link.offline) return cached;
+    if (cached !== undefined) {
+      // Within the grace period: wait for the server, but not longer than the notice would.
+      const gone = new Promise<"gone">((resolve) => setTimeout(() => resolve("gone"), GRACE_MS));
+      if ((await Promise.race([whenOnline(options.signal), gone])) === "gone" && failing()) return cached;
+    } else {
+      await whenOnline(options.signal);
+    }
   }
   if (res.status !== 503) linkUp(); // 503: audium is starting, not back yet
   if (!res.ok) {
@@ -407,7 +440,9 @@ export async function request<T>(
     if (res.status === 401 && onUnauthorized) onUnauthorized();
     throw new ApiError(res.status, code, uiMessage(message), Number(res.headers.get("Retry-After")) || undefined, message);
   }
-  return (res.status === 204 ? undefined : await res.json()) as T;
+  const data = (res.status === 204 ? undefined : await res.json()) as T;
+  if (method === "GET" && data !== undefined) remember(path, q, data);
+  return data;
 }
 
 export const get = <T>(path: string, params?: Params, signal?: AbortSignal) =>
