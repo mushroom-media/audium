@@ -102,3 +102,18 @@ describe("radio from the song that plays", () => {
     expect(player.current?.id).toBe(5);
   });
 });
+
+describe("radio from a song that is not loaded", () => {
+  it("loads it instead of playing what the element still holds", async () => {
+    player.endless = false;
+    player.playTracks([track(1), track(2)], 0, false, null);
+    player.next(); // track 2 plays
+    player.next(); // the queue ends: back at track 1, paused, not loaded; the element holds track 2
+    await Promise.resolve();
+    expect(player.current?.id).toBe(1);
+    const loads = FakeAudio.loads.length;
+    player.playRadio([track(1), track(9)], radio);
+    expect(FakeAudio.loads.length).toBe(loads + 1);
+    expect(FakeAudio.loads.at(-1)).toContain("/tracks/1/");
+  });
+});

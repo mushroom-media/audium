@@ -280,7 +280,9 @@ class Player {
       this.#clearSpare(); // what comes next changed
       this.queue = Q.create(tracks, start, { ...this.queue, shuffle: false });
       this.#refillRadio();
-      if (!this.playing) this.#audio?.play().catch((e) => this.#playFailed(e));
+      // play(), not the element: a track restored after a reload or at the end of the queue is not
+      // loaded yet, and play() loads it at its position first.
+      this.play();
       this.#scheduleSave();
       return;
     }
