@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Desktop app on Windows: the whole window could get a scrollbar of its own, right after the start too, and move the title bar, the window buttons and the player out of place. The window itself never scrolls now, only the page, lists and the queue do.
+
 ## [0.2.3] - 2026-12-03
 
 ### Added

@@ -474,6 +474,11 @@
     place-items: center;
     color: var(--text-muted);
   }
+  /* Desktop app: as tall as the window, see app.css. */
+  :global(html.own-frame) .boot,
+  :global(html.own-frame) .shell {
+    height: 100%;
+  }
   .shell {
     display: grid;
     grid-template-columns: var(--side-w) minmax(0, 1fr) auto;
