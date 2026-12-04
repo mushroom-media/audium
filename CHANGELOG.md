@@ -8,6 +8,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Fixed
 - Desktop app on Windows: the whole window could get a scrollbar of its own, right after the start too, and move the title bar, the window buttons and the player out of place. The window itself never scrolls now, only the page, lists and the queue do.
+### Changed
+- Radio from the song that plays: "Play" on its station no longer starts the song over. It goes on where it is (or where it was paused), now as the first track of the station, and the station follows. The same for the radio of an album or artist whose first track is the song that plays. Any other track of the station starts from the beginning as before.
 
 ## [0.2.3] - 2026-12-03
 

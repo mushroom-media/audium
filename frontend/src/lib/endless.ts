@@ -29,3 +29,9 @@ export function endlessStation(source: QueueSource | null, last: Track | null): 
     source: { kind: "Radio", name, path: radioPath(kind, id), ref: `radio:${kind}:${id}` },
   };
 }
+
+/** A station started on the track that is current already keeps playing it (radio from the
+ * song that plays: no reload, the position stays). Any other start begins anew. */
+export function keepsCurrent(tracks: readonly Track[], start: number, current: Track | null): boolean {
+  return !!current && tracks[start]?.id === current.id;
+}
