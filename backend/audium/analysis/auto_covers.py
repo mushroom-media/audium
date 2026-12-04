@@ -106,8 +106,9 @@ def spec(key: str, generator: str, name: str, lang: str) -> Spec | None:
     genre = None
     if kind == "genre-decade" and short:
         # "Rock der 90er" / "Rock of the 90s" (autoplaylists.py): the name without its decade part
-        suffix = tr(lang, "{name} der {d}er", name="", d=short)
-        genre = name[: -len(suffix)].strip() if name.endswith(suffix) else name
+        # (in either language: without an English name the German one stands in)
+        suffixes = {tr(other, "{name} der {d}er", name="", d=short) for other in LANGS}
+        genre = next((name[: -len(sfx)].strip() for sfx in suffixes if name.endswith(sfx)), name)
     return Spec(kind=kind, kicker=tr(lang, _KICKERS[kind]), title=name, decade=decade, genre=genre)
 
 

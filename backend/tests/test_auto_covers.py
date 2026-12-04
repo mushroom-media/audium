@@ -46,6 +46,8 @@ def test_decades_show_the_decade_large_and_the_genre_under_it():
     en = auto_covers.spec("genre-decade:rock:1990", "tag", "Rock of the 90s", "en")
     assert (en.decade, en.genre) == ("90s", "Rock")
     assert auto_covers.spec("decade:2000", "tag", "Die 2000er", "de").decade == "2000er"
+    # no English name yet: the German one, still split into genre and decade
+    assert auto_covers.spec("genre-decade:rock:1990", "tag", "Rock der 90er", "en").genre == "Rock"
 
 
 def test_one_cover_per_kind_stable_and_each_kind_looks_its_own():
