@@ -90,3 +90,17 @@ test("app: a few pixels too tall still do not scroll the window", async ({ page 
   expect(await page.evaluate(() => [window.scrollY, document.scrollingElement!.scrollTop])).toEqual([0, 0]);
   await expect(page.locator("footer.bar")).toBeInViewport({ ratio: 1 });
 });
+
+test.describe("app, logged out", () => {
+  test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 800, height: 300 } });
+
+  test("a login form taller than the window can be scrolled to its button", async ({ page }) => {
+    await watchOverflow(page, 32);
+    await page.goto("./");
+    const button = page.getByRole("button", { name: "Anmelden" });
+    await expect(button).toBeAttached();
+    await button.scrollIntoViewIfNeeded();
+    await expect(button).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0); // the form scrolled, not the window
+  });
+});
