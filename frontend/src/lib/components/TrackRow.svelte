@@ -2,6 +2,7 @@
   import type { Track } from "../api";
   import { duration } from "../format";
   import { player } from "../player.svelte";
+  import { rowPlaying } from "../playingRow";
   import { href } from "../router.svelte";
   import { swipe } from "../swipe";
   import { openTrackMenu, toast } from "../ui.svelte";
@@ -26,6 +27,8 @@
     note,
     count,
     auto = false,
+    source,
+    index,
   }: {
     track: Track | undefined;
     number?: number | null;
@@ -48,9 +51,17 @@
     count?: number | null;
     /** Playlists: the track was picked automatically, not added by hand. */
     auto?: boolean;
+    /** The list's source as the player knows it (source.ref, else source.path): only there the
+     * playing track is animated; elsewhere just its number is highlighted (playingRow.ts). */
+    source?: string;
+    /** The row's place in the list as it goes to the player (a track twice in a playlist). */
+    index?: number;
   } = $props();
 
-  const active = $derived(track && player.current?.id === track.id);
+  const playing = $derived(
+    rowPlaying({ current: player.current, sourceRef: player.source?.ref ?? player.source?.path, index: player.currentIndex }, track?.id, source, index),
+  );
+  const active = $derived(playing === "here");
   const touch = typeof matchMedia !== "undefined" && matchMedia("(hover: none)").matches;
 
   // Desktop: double-click plays (single click selects nothing, like other players).
@@ -112,6 +123,7 @@
     ontransitionend={() => (settling = false)}
     ontransitioncancel={() => (settling = false)}
     class:active
+    class:elsewhere={playing === "elsewhere"}
     class:unavailable
     title={unavailable ? t("Datei fehlt gerade in der Bibliothek") : undefined}
     oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike)}
@@ -290,6 +302,18 @@
   }
   .active .title {
     color: var(--accent);
+  }
+  /* The same track plays from another list: only its number says so (a click starts it from here). */
+  .elsewhere .num .n {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .elsewhere .num .n:empty::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
   }
   /* Picked automatically: a small spark before the title, quieter than the title itself. */
   .title .auto {

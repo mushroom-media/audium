@@ -255,6 +255,8 @@
         <div class="track">
           <TrackRow
             track={item?.track}
+            source="playlist:{pid}"
+            index={i}
             number={i + 1}
             unavailable={item ? !item.available : false}
             auto={!isSmart && !!item?.auto}

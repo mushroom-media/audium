@@ -148,6 +148,7 @@
           <div class="row-h">
             <TrackRow
               {track}
+              source="/search?q={encodeURIComponent(q)}"
               number={i + 1}
               onplay={() => {
                 if (!result) return;

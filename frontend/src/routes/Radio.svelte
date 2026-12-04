@@ -174,6 +174,8 @@
         {#if shown}
           <TrackRow
             track={shown[i]}
+            source="radio:{kind}:{id}"
+            index={i}
             number={i + 1}
             note={shown[i].reason}
             onplay={() => play(i)}

@@ -130,6 +130,12 @@ class Player {
   #replayGain: ReplayGainMode = "off";
 
   current = $derived(Q.current(this.queue));
+  /** The current track's place in the list the queue was started from (Q.create keeps that
+   * order in queue.tracks); null when a pool fills the queue bit by bit. */
+  get currentIndex(): number | null {
+    if (this.#pool || this.queue.pos < 0) return null;
+    return this.queue.order[this.queue.pos] ?? null;
+  }
 
   #audio: HTMLAudioElement | null = null; // the element that is playing
   #spare: HTMLAudioElement | null = null; // preloads the next track

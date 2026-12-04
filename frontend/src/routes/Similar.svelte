@@ -54,7 +54,7 @@
   {:else if tracks}
     <div class="list">
       {#each tracks as t, i (t.id)}
-        <div class="row-h"><TrackRow track={t} number={i + 1} note={t.reason} onplay={() => tracks && player.playTracks(tracks, i, undefined, seed && similarSource(seed))} /></div>
+        <div class="row-h"><TrackRow track={t} source={seed ? `/tracks/${seed.id}/similar` : undefined} index={i} number={i + 1} note={t.reason} onplay={() => tracks && player.playTracks(tracks, i, undefined, seed && similarSource(seed))} /></div>
       {/each}
     </div>
   {/if}
