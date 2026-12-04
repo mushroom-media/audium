@@ -17,6 +17,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - "Back" leaves out detours: opening a page that is already on the way back (playlist, artist, album, the same artist again) cuts the way back to it, so "back" from there leads to the playlist instead of through the album and the artist again. A way through different pages stays as it was. The arrow, the browser's and the phone's back button and the swipe all do the same, and the pages left out never show on the way.
 - The "playing" animation shows only in the list the music plays from, and there only on the entry that plays (a playlist may hold a track twice). Another list with the same track, e.g. its album while it plays from a playlist, only highlights the track's number; a click there plays it anew from that list instead of pausing it.
 - A track played from the search comes into the queue alone, without the other hits. With endless playback on, its radio follows right after it (preloaded, so there is no gap); tracks queued meanwhile come first. Without endless playback, playback ends after the track.
+- Covers of the country charts (e.g. "No. 1 hits · 70s · Germany"): the real flag, small in the top right corner, instead of a drawn band across the bottom; the text sits in the middle of the gradient, on all chart covers. Every country of a list gets its flag, also ones added later. The flags come from flag-icons (MIT). All chart covers are made once more, in German and English.
 
 ## [0.2.3] - 2026-12-03
 

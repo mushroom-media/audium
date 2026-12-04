@@ -91,19 +91,48 @@ def test_render_is_stable_and_differs_per_country_decade_and_language():
     assert _img(award).size == (chart_covers.SIZE, chart_covers.SIZE)
 
 
-def test_the_band_shows_the_flag():
-    def band(cc):
-        img = _img(chart_covers.render(f"nr1-{cc}-1990s", chart_covers.label(_chart(f"nr1-{cc}-1990s"), "de")))
-        return img, chart_covers.SIZE - chart_covers._BAND
+def _near(a: tuple, b: tuple) -> bool:
+    return all(abs(x - y) <= 4 for x, y in zip(a, b, strict=True))
 
-    de, top = band("de")  # black, red, gold from top to bottom
-    assert de.getpixel((300, top + 10)) == (0, 0, 0)
-    assert de.getpixel((300, chart_covers.SIZE - 10)) == (255, 206, 0)
-    fr, top = band("fr")  # blue, white, red from left to right
-    assert fr.getpixel((20, top + 50)) == (0, 38, 84) and fr.getpixel((580, top + 50)) == (206, 17, 38)
-    for cc in ("at", "es", "it", "ch", "jp", "kr", "ca", "us", "uk"):
-        img, top = band(cc)
-        assert len(img.crop((0, top, chart_covers.SIZE, chart_covers.SIZE)).getcolors(1 << 16)) >= 2
+
+def _cover(cc: str) -> Image.Image:
+    return _img(chart_covers.render(f"nr1-{cc}-1990s", chart_covers.label(_chart(f"nr1-{cc}-1990s"), "de")))
+
+
+def test_the_flag_sits_small_in_the_top_right_corner():
+    x0 = chart_covers.SIZE - chart_covers._MARGIN - chart_covers._FLAG_W
+    y0 = chart_covers._MARGIN
+    cx, h = x0 + chart_covers._FLAG_W // 2, chart_covers._FLAG_H
+    de = _cover("de")  # black, red, gold from top to bottom, from flag-icons
+    assert _near(de.getpixel((cx, y0 + h // 6)), (0, 0, 0))
+    assert _near(de.getpixel((cx, y0 + h * 5 // 6)), (255, 206, 0))
+    fr = _cover("fr")  # blue, white, red from left to right
+    blue, red = fr.getpixel((x0 + 15, y0 + h // 2)), fr.getpixel((x0 + chart_covers._FLAG_W - 15, y0 + h // 2))
+    assert blue[2] > 100 > blue[0] and red[0] > 200 > red[2]
+    # No band any more: the bottom is the plain gradient, without a flag's colours.
+    bottom = de.crop((0, chart_covers.SIZE - 60, chart_covers.SIZE, chart_covers.SIZE))
+    flag_colours = [(0, 0, 0), (255, 206, 0), (221, 0, 0)]
+    assert not any(_near(px, c) for _n, px in bottom.getcolors(1 << 16) for c in flag_colours)
+
+
+def test_a_list_without_a_country_has_no_flag():
+    award = _img(chart_covers.render("grammy-x", chart_covers.label(_chart("grammy-x", "Grammy: Song"), "de")))
+    corner = award.crop((chart_covers.SIZE - 160, 30, chart_covers.SIZE - 30, 140))
+    reds = [px for _n, px in corner.getcolors(1 << 16) if px[0] > 200 and px[1] < 60]
+    assert not reds  # only the gradient there
+
+
+def test_every_country_gets_a_flag_without_code_for_it():
+    # Also one audium has no name or colour for (Sweden): its code and its flag.
+    se = chart_covers.label(_chart("nr1-se-1970s"), "de")
+    assert (se.country, se.subtitle) == ("se", "SE")
+    img = _cover("se")
+    assert img.getpixel((chart_covers.SIZE - chart_covers._MARGIN - 10, chart_covers._MARGIN + 10))[2] > 100  # blue
+    # Every country of the shipped lists has its flag (uk is "gb" in flag-icons).
+    codes = {m.group(1) for c in charts.load() if (m := chart_covers._NR1.match(c.id))}
+    assert codes and all(chart_covers.flag_path(cc) for cc in codes)
+    assert chart_covers.flag_path("uk").name == "gb.png"
+    assert (chart_covers.FLAGS_DIR / "LICENSE").read_text().startswith("The MIT License")
 
 
 # --- made, stored and handed out ---------------------------------------------------------------
