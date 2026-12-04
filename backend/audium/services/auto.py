@@ -102,7 +102,7 @@ def _out(
         "description": (english and row.description_en) or row.description,
         "track_count": row.track_count,
         "duration_ms": row.duration_ms,
-        # Playlists from a list have their own cover in each language (analysis/chart_covers.py).
+        # Auto-playlists have their own cover in each language (analysis/auto_covers.py, chart_covers.py).
         "cover": (lang == "en" and row.cover_hash_en) or row.cover_hash,
         "generated_at": row.generated_at,
         "rule": json.loads(row.rule_json) if row.rule_json else None,

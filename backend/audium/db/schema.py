@@ -524,8 +524,8 @@ auto_playlist_items = Table(
     Index(None, "track_id"),
 )
 
-# The cover made once per genre or style playlist (analysis/genre_covers.py), by playlist key:
-# it stays when the playlist's tracks change, or when the playlist goes and comes back.
+# The covers made for auto-playlists (analysis/auto_covers.py, chart_covers.py), by playlist key,
+# language and fingerprint: they stay when the tracks change, or when the playlist comes back.
 # Only the image files exist in the cover store; there is no row in `covers` for it.
 auto_playlist_covers = Table(
     "auto_playlist_covers",

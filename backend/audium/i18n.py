@@ -58,6 +58,15 @@ EN: dict[str, str] = {
     "Musik aus den Jahren {start} bis {end}.": "Music from the years {start} to {end}.",
     "{name} aus den Jahren {start} bis {end}.": "{name} from the years {start} to {end}.",
     "Vom Klang her als {name} erkannt.": "Recognized as {name} by its sound.",
+    # what kind of playlist, on the covers of the auto-playlists (analysis/auto_covers.py)
+    "Stimmung": "Mood",
+    "Mix": "Mix",
+    "Klang-Mix": "Sound mix",
+    "Eigene Regel": "Custom rule",
+    "Stil": "Style",
+    "Jahrzehnt": "Decade",
+    "Genre & Jahrzehnt": "Genre & decade",
+    "Playlist": "Playlist",
     # covers of the playlists from a list (analysis/chart_covers.py)
     "Nr.1 Hits": "No.1 Hits",
     "{d}er": "{d}s",
