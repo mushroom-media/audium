@@ -153,7 +153,8 @@
               onplay={() => {
                 if (!result) return;
                 rememberSearch({ kind: "query", q });
-                player.playTracks(result.tracks, i, undefined, { kind: t("Suche"), name: t("„{filter}“", { filter: q }), path: `/search?q=${encodeURIComponent(q)}` });
+                // The track alone, not the other hits: with endless playback its radio follows.
+                player.playTracks([track], 0, false, { kind: t("Suche"), name: t("„{filter}“", { filter: q }), path: `/search?q=${encodeURIComponent(q)}` });
               }}
             />
           </div>
