@@ -1,4 +1,9 @@
 {
+ "admin-stats": {
+  "statements": 4,
+  "ms_measured": 16.2,
+  "budget_ms": 100
+ },
  "album": {
   "statements": 6,
   "ms_measured": 16.2,

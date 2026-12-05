@@ -11,6 +11,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Fixed
 - Desktop app on Windows: the whole window could get a scrollbar of its own, right after the start too, and move the title bar, the window buttons and the player out of place. The window itself never scrolls now, only the page, lists and the queue do.
+- Settings > Library folders is ready at once with a big library: the folders, the scan button and the scan status no longer wait for the counts of tracks, albums and artists. The server keeps the counts until the library changes (a scan, a folder switched on or off, missing tracks removed) instead of counting all tracks on every visit, and the page asks for them every 10 seconds instead of every 1.5 seconds during a scan.
+- Warnings in the settings (e.g. "folder not found") had too little contrast in the light theme.
 
 ## [0.2.3] - 2026-12-03
 

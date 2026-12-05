@@ -43,6 +43,7 @@ for (const screen of SCREENS) {
         ["profile", "profile", "h1"],
         ["favorites", "favorites", "h1, .empty"],
         ["settings", "settings", "h1"],
+        ["settings-library", "settings/library", ".tiles"],
       ];
       for (const [name, path, locator] of pages) {
         await ready(page, path, locator);
