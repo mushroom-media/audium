@@ -70,6 +70,8 @@ def build(text: str, args: argparse.Namespace) -> dict:
         "source": args.source,
         "license": args.license,
         "url": args.url,
+        # An export is a mix of one's own: only the tracks the library has, unlike charts.
+        "show_missing": args.show_missing,
     }
     if args.min_found:
         item["min_found"] = args.min_found
@@ -89,6 +91,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--license", default="")
     parser.add_argument("--url")
     parser.add_argument("--min-found", type=int, help="entries the library needs (default: 20 %%, at least 10)")
+    parser.add_argument(
+        "--show-missing",
+        action="store_true",
+        help="grey out the entries the library lacks, like charts (default: a mix shows only what one has)",
+    )
     parser.add_argument("--out", type=Path, default=LISTS_DIR)
     args = parser.parse_args(argv)
     if not ID.fullmatch(args.id):

@@ -329,11 +329,13 @@ def _family_specs(conn: Connection, detected_only: bool) -> list[dict]:
         items = _capped(((t, a, ids[g]) for t, a, g in rows), total)
         if len(items) < MIN_GENRE_TRACKS:  # mostly one or two artists: not much of a broad genre
             continue
-        names = sorted(set(ids.values()), key=lambda n: (n != fam, n))
+        # The genres in it besides the one in its name, which the name already says.
+        names = sorted(set(ids.values()) - {fam})
         listed = ", ".join(names[:5])
-        description, description_en = (
-            _both("{names} und mehr.", names=listed) if len(names) > 5 else (f"{listed}.",) * 2
-        )
+        if len(names) > 5:
+            description, description_en = _both("{names} und mehr.", names=listed)
+        else:
+            description, description_en = (f"{listed}.", f"{listed}.") if names else (None, None)
         specs.append(
             {
                 "key": key,
@@ -367,9 +369,9 @@ def _tag_specs(conn: Connection) -> list[dict]:
         others = [n for n in g["names"] if n != g["name"]]
         if others:
             listed = ", ".join(sorted(others, key=lambda n: -sum(1 for m in members.values() if m[2] == n))[:4])
-            description, description_en = _both("{name}, dazu {names}.", name=g["name"], names=listed)
+            description, description_en = _both("Mit {names}.", names=listed)
         else:
-            description, description_en = _both("Alles aus dem Genre {name}.", name=g["name"])
+            description, description_en = None, None  # the name says it all
         specs.append(
             {
                 "key": key,
@@ -397,7 +399,7 @@ def _tag_specs(conn: Connection) -> list[dict]:
         stmt = select(tracks.c.id, tracks.c.year).where(_present(), tracks.c.year.between(d, d + 9))
         rows = conn.execute(stmt.order_by(rules.shuffle_key(seed_of(key))).limit(MAX_CANDIDATES)).all()
         name, name_en = _both("Die {d}er", d=_short(d))
-        description, description_en = _both("Musik aus den Jahren {start} bis {end}.", start=d, end=d + 9)
+        description, description_en = None, None  # "Die 70er" says it all
         specs.append(
             {
                 "key": key,
@@ -427,9 +429,7 @@ def _tag_specs(conn: Connection) -> list[dict]:
         order = _shuffled_members(members, key)
         rows = _capped(((t, members[t][0], f"{genre_name} · {members[t][1]}") for t in order), len(members))
         name, name_en = _both("{name} der {d}er", name=genre_name, d=_short(d))
-        description, description_en = _both(
-            "{name} aus den Jahren {start} bis {end}.", name=genre_name, start=d, end=d + 9
-        )
+        description, description_en = None, None  # "Rock der 70er" says it all
         specs.append(
             {
                 "key": key,
@@ -464,11 +464,8 @@ def _style_specs(conn: Connection, genre_playlists: set[str]) -> list[dict]:
             .where(track_styles.c.style_id == s.id, track_styles.c.prob >= MIN_STYLE_PROB, _present())
         )
         ids = [r[0] for r in conn.execute(_shuffled(stmt, key))]
-        description, description_en = (
-            _both("Vom Klang her als {name} erkannt (gehört zu {genre}).", name=s.name, genre=s.genre)
-            if s.genre
-            else _both("Vom Klang her als {name} erkannt.", name=s.name)
-        )
+        # That the sound decided it, the origin ("Klangerkennung") says already.
+        description, description_en = _both("Gehört zu {genre}.", genre=s.genre) if s.genre else (None, None)
         specs.append(
             {
                 "key": key,
@@ -584,7 +581,7 @@ def _cluster_specs(conn: Connection, analyzed: int) -> list[dict]:
             name += " +"
             name_en += " +"
         used_names.add(name)
-        description, description_en = _both("Ähnlich klingende Titel aus deiner Bibliothek, automatisch gruppiert.")
+        description, description_en = _both("Ähnlich klingende Titel.")
         track_ids = [int(ids[i]) for i in nearest]
         specs.append(
             {
@@ -652,7 +649,7 @@ def _sound_cluster_specs(conn: Connection) -> list[dict]:
         if n > 1:
             name += f" ({n})"
             name_en += f" ({n})"
-        description, description_en = _both("Titel mit ähnlichem Klang-Fingerabdruck, automatisch gruppiert.")
+        description, description_en = _both("Ähnlich klingende Titel.")
         track_ids = [int(ids[i]) for i in nearest]
         specs.append(
             {

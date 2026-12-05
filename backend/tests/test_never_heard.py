@@ -91,7 +91,8 @@ def test_thirty_tracks_you_never_played_around_one_theme(lib, bob):
         got = never_heard.weekly(conn, user, now, CET)
     assert got["theme"] and got["theme"]["kind"] == "genre"
     assert got["name"] == f"Noch nie gehört: {got['theme']['name']}"
-    assert got["theme"]["name"] in got["description"]
+    # The theme is in the name only, not again in the description.
+    assert got["description"] == "Aus deiner Bibliothek, bisher nie gespielt."
     assert got["week_start"] == start and got["next_at"] == ms(2026, 12, 7, 4, 0)
     ids = [t["id"] for t in got["tracks"]]
     assert len(ids) == never_heard.SIZE == len(set(ids))

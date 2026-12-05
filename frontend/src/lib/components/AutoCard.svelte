@@ -17,7 +17,7 @@
 <a class="card" href={href(`/discover/${playlist.id}`)}>
   <div class="art">
     <Cover hash={playlist.cover} size={256} />
-    <span class="badge" role="img" title="{t(origin.label)}: {t(origin.hint)}" aria-label="{t(origin.label)}: {t(origin.hint)}"><Icon name={origin.icon} size={14} /></span>
+    <span class="badge" role="img" title={t(origin.label)} aria-label={t(origin.label)}><Icon name={origin.icon} size={14} /></span>
   </div>
   <div class="title">{playlist.name}</div>
   <!-- Where the tracks come from: the badge on the cover says it. -->

@@ -8,6 +8,7 @@ test.describe("Noch nie gehört", () => {
     await ready(page, "discover", "h1");
     const card = page.locator("a.weekly");
     await expect(card).toContainText("Noch nie gehört: ");
+    await expect(card.locator(".kicker")).toHaveText("Jeden Montag neu");
     await expect(card).toContainText("30 Titel, die du noch nie gehört hast");
     const name = (await card.locator(".weekly-name").textContent())!.trim();
 
@@ -16,7 +17,11 @@ test.describe("Noch nie gehört", () => {
     await expect(page.locator("main h1")).toHaveText(name);
     await expect(page.locator("main .row .title")).toHaveCount(30);
     await expect(page.locator("main").getByRole("button", { name: "Abspielen", exact: true })).toBeEnabled();
-    await expect(page.locator("main .by")).toContainText("Die nächste kommt Montag");
+    // Every piece of information once: "Jeden Montag neu" on top, the theme in the name only.
+    await expect(page.locator("main .kind")).toHaveText("Jeden Montag neu");
+    await expect(page.locator("main .desc")).toHaveText("Aus deiner Bibliothek, bisher nie gespielt.");
+    await expect(page.locator("main .by")).toHaveText(/^30 Titel, /);
+    await expect(page.locator("main .by")).not.toContainText("nächste");
   });
 
   test("the same playlist on every visit this week", async ({ page }) => {

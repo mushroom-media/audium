@@ -36,18 +36,18 @@
     const source = { kind: "Playlist", name, path, ref };
     if (type === "album") {
       const detail = await get<AlbumDetail>(`/albums/${id}`);
-      player.playTracks(detail.tracks, 0, undefined, { ...source, kind: "Album", name: detail.title });
+      player.playTracks(detail.tracks, 0, false, { ...source, kind: "Album", name: detail.title }); // an album: in order
     } else if (type === "playlist") {
       const page = await get<{ items: PlaylistItem[] }>(`/playlists/${id}/items`, { limit: 1000 });
       const tracks = page.items.filter((i) => i.available).map((i) => i.track);
-      if (tracks.length) player.playTracks(tracks, 0, undefined, source);
+      if (tracks.length) player.playTracks(tracks, null, null, source);
     } else if (type === "auto") {
       const page = await get<{ items: AutoItem[] }>(`/autoplaylists/${id}/items`, { limit: 1000 });
       const tracks = page.items.flatMap((i) => (i.track ? [i.track] : []));
-      if (tracks.length) player.playTracks(tracks, 0, undefined, source);
+      if (tracks.length) player.playTracks(tracks, null, null, source);
     } else if (type === "favorites") {
       const page = await get<Page<Track>>("/favorites/track", { limit: 500 });
-      if (page.items.length) player.playTracks(page.items, 0, undefined, source);
+      if (page.items.length) player.playTracks(page.items, null, null, source);
     } else if (item.radio_of === "track") {
       await startRadio(await get<Track>(`/tracks/${id}`));
     } else if (id !== null) {
