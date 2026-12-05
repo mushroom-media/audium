@@ -6,6 +6,13 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-05
+
+### Updating from 0.2.3
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself).
+- One database migration runs at the first start (saved auto-playlists). Playlists saved from an auto-playlist or mix before become saved mixes that follow it, but only when they were not changed since; all others stay your own playlists. audium copies the database to `data/backups/` first.
+- After the update, audium makes the new covers of the auto-playlists and charts once in the background. Until then the old covers show.
+
 ### Changed
 - Radio from the song that plays: "Play" on its station no longer starts the song over. It goes on where it is (or where it was paused), now as the first track of the station, and the station follows. The same for the radio of an album or artist whose first track is the song that plays. Any other track of the station starts from the beginning as before.
 - Settings > Library folders is ready at once with a big library: the folders, the scan button and the scan status no longer wait for the counts of tracks, albums and artists. The server keeps the counts until the library changes (a scan, a folder switched on or off, missing tracks removed) instead of counting all tracks on every visit, and the page asks for them every 10 seconds instead of every 1.5 seconds during a scan.
@@ -181,7 +188,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/mushroom-media/audium/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/mushroom-media/audium/compare/v0.2.0...v0.2.1
