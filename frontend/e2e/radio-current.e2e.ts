@@ -1,5 +1,7 @@
-// Radio from the song that plays: "Abspielen" on its station keeps the song (no new stream, no
-// restart) and the queue becomes the station. Another track of the station starts anew.
+// Radio from the song that plays: "Abspielen" on its station keeps the song and the queue becomes
+// the station; another track of the station starts anew. That the audio is not loaded again is
+// checked in player.radio.test.ts: the synthetic library has no audio files, so here the browser
+// keeps trying the failing stream on its own and the stream requests say nothing.
 import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./axe";
 
@@ -21,19 +23,15 @@ test("the station of the song that plays keeps it, another track of it starts an
   const first = await apiJson<{ tracks: { id: number }[] }>(page, `/albums/${album}`);
   const song = first.tracks[0].id;
 
-  const streams: string[] = [];
-  page.on("request", (r) => {
-    if (r.url().includes("/stream")) streams.push(r.url());
-  });
   await ready(page, `radio/track/${song}`, "[role=listitem] .row .title");
   await page.locator("main").getByRole("button", { name: "Abspielen", exact: true }).click();
   await expect.poll(async () => (await saved(page)).source?.ref).toBe(`radio:track:${song}`);
   const state = await saved(page);
   expect(state.radio).toBe(true);
   expect(state.tracks[state.pos].id).toBe(song);
-  expect(streams.filter((u) => u.includes(`/tracks/${song}/`))).toEqual([]);
 
-  // another track of the station: it starts (a stream of its own)
+  // another track of the station: it becomes the current one
+  const other = state.tracks[state.pos + 1].id;
   await page.locator("[role=listitem] .row").nth(1).locator("button.num").click();
-  await expect.poll(() => streams.length).toBeGreaterThan(0);
+  await expect.poll(async () => { const s = await saved(page); return s.tracks[s.pos].id; }).toBe(other);
 });
