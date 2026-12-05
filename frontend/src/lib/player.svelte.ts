@@ -431,7 +431,8 @@ class Player {
       this.queue = Q.setShuffle(this.queue, !this.queue.shuffle);
     }
     this.shufflePref = this.queue.shuffle;
-    this.#scheduleSave();
+    // A setting: saved at once, not after the usual delay, so a reload right after keeps it.
+    this.#save();
   }
 
   cycleRepeat() {

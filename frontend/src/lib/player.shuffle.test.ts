@@ -119,6 +119,15 @@ describe("the remembered shuffle setting", () => {
     expect(player.shufflePref).toBe(true);
   });
 
+  it("is saved at once, also when the page is left right after switching", () => {
+    playAlbum();
+    vi.runOnlyPendingTimers(); // saved with shuffle off
+    player.toggleShuffle(); // on, and no time passes: a reload follows at once
+    player.shufflePref = false;
+    player.reloadSaved();
+    expect(player.shufflePref).toBe(true);
+  });
+
   it("is the playing device's own when another device starts a list", () => {
     player.shufflePref = true;
     runCommand({ action: "play_tracks", args: { tracks: PLAYLIST, start: null, shuffle: null, source: null } });
