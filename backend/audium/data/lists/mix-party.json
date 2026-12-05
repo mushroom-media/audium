@@ -1,0 +1,2137 @@
+{
+ "id": "mix-party",
+ "name": "Party",
+ "name_en": "Party",
+ "description": "Partyhits von Disco und 90er-Dance bis Deutschrap und Techno von heute.",
+ "description_en": "Party hits from disco and 90s dance to today's German rap and techno.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "min_found": 30,
+ "entries": [
+  {
+   "artist": "Marteria, Yasha, Miss Platnum",
+   "title": "Lila Wolken",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ski Aggu, makko",
+   "title": "IMMER (MIT MAKKO)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tinlicker, Helsloot",
+   "title": "Because You Move Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ace of Base, UNLOGIX",
+   "title": "All That She Wants - UNLOGIX Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "BUNT., Nate Traveller",
+   "title": "Clouds",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blasterjaxx, Kate Ryan",
+   "title": "Désenchantée 3000",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Miksu / Macloud, makko",
+   "title": "Nachts wach (Lila Wolken Bootleg)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Niklas Dee, Tom Twers",
+   "title": "DER LETZTE SONG (ALLES WIRD GUT)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alcazar",
+   "title": "Crying at the Discoteque - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "999999999, FLKN",
+   "title": "No Limit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Seeed",
+   "title": "Ding",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Luude, Colin Hay",
+   "title": "Down Under - feat. Colin Hay",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "CRIMSN, Calvin Haze, Netherworld",
+   "title": "BIR (Atlantis)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Campbell, Alcemist",
+   "title": "Would You (go to bed with me?)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Engel & Charlie",
+   "title": "tanz tanz tanz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ikkimel",
+   "title": "WHO'S THAT",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ritter Lean",
+   "title": "Outfit Check",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "southstar",
+   "title": "Miss You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "01099, Paul, Ski Aggu",
+   "title": "Anders",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KaaCee, ISO 3000",
+   "title": "Rambazamba",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ikkimel, Barré",
+   "title": "KETA UND KRAWALL",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Luude, Mattafix",
+   "title": "Big City Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drunken Masters, Ikkimel",
+   "title": "Kein Kokain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nicolas Binder",
+   "title": "Moment",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "BENNETT",
+   "title": "Vois sur ton chemin - Techno Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ikkimel, Robbensohn",
+   "title": "BIKINI GRELL",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ski Aggu, Endzone, Ericson",
+   "title": "Party Sahne",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kid Cudi, Crookers",
+   "title": "Day 'N' Nite - Crookers Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FiNCH",
+   "title": "TANKE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chase & Status, Bou, Flowdan, IRAH, Trigga, Takura",
+   "title": "Baddadan (feat. IRAH, Flowdan, Trigga & Takura)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ikkimel, Barré",
+   "title": "GIFTMORD",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ski Aggu, SIRA",
+   "title": "mietfrei",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Empire Of The Sun, southstar",
+   "title": "We Are The People - southstar Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Restricted",
+   "title": "Big Jet Plane",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gala, Molella, Phil Jay",
+   "title": "Freed From Desire",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ely Oaks",
+   "title": "Running Around",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Brutalismus 3000",
+   "title": "DIE LIEBE KOMMT NICHT AUS BERLIN",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nina Chuba",
+   "title": "Mangos mit Chili",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chrystal, NOTION",
+   "title": "The Days - NOTION Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "PA69",
+   "title": "Komplett Blau",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "BHZ, SIRA, Ion Miles",
+   "title": "Powerade",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "cassö, RAYE, D-Block Europe",
+   "title": "Prada",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AVAION, PaulWetz, Nu Aspect, YUMA",
+   "title": "Sleepless",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Filow",
+   "title": "BASS IST GEIL",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ski Aggu",
+   "title": "MAXIMUM RIZZ",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Roy Bianco & Die Abbrunzati Boys",
+   "title": "Bella Napoli",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gotye, FISHER, Chris Lake, Kimbra, Sante Sansone",
+   "title": "Somebody (2024)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nicolas Binder",
+   "title": "Berlin",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "$OHO BANI, Ericson",
+   "title": "BERGSTEIGEN",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "BUNT., Elley Duhé",
+   "title": "Lost My Mind (Wake Up)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SIRA, Themba, Monk, Longus Mongus",
+   "title": "Secco Maracuja",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "$ONO$ CLIQ, Jonko2x, Radrik Gee",
+   "title": "Vielleicht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mehnersmoos, Drunken Masters",
+   "title": "Nachteule",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Amaru, Gringo Bamba",
+   "title": "Blonde Chaya - Sped Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tobiahs",
+   "title": "Lifetime",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "OSWALD",
+   "title": "nachts wach",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Odymel",
+   "title": "My Favourite Game",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ikkimel, The Cratez",
+   "title": "MAMI",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "PA69",
+   "title": "Biertornado",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drunken Masters, Nico K.I.Z, K.I.Z",
+   "title": "Undertheker",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Contec, Lina Maly",
+   "title": "Als du gingst - edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Amaru",
+   "title": "Weinbrand",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Paula Hartmann, Domiziana",
+   "title": "Babyblau - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "PA69, Ikkimel",
+   "title": "RAN AN DIE BULETTEN",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Creeds",
+   "title": "Push Up - Main Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Zara Larsson",
+   "title": "Lush Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jaxomy, Agatino Romero, Raffaella Carrà",
+   "title": "Pedro",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stickle, YUNG SAINT PAUL",
+   "title": "Wunderschön",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Zsá Zsá, Replay Okay",
+   "title": "bad bunnies",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Whitey en vogue, Ikkimel",
+   "title": "ZOOM CALL",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "VICKY, Robbensohn",
+   "title": "FKK",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Morgan Seatree, Florence + The Machine",
+   "title": "Say My Name - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SSIO",
+   "title": "Alles oder Nix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ski Aggu",
+   "title": "WILMERSDORFS KIND",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Miksu / Macloud, t-low",
+   "title": "Sehnsucht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "VICKY",
+   "title": "Katz & Maus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lucky Luke",
+   "title": "Cooler Than Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "badmómzjay, Domiziana",
+   "title": "Auf die Party",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Max + Johann",
+   "title": "Bongo Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jaden Bojsen, Sami Brielle",
+   "title": "LET'S GO",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jazzy",
+   "title": "Giving Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SXTN",
+   "title": "Von Party zu Party",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Longus Mongus, BHZ",
+   "title": "UGG BOOTS",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Girl On Couch, Billen Ted",
+   "title": "Man In Finance (G6 Trust Fund)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "nand, Paul Seul",
+   "title": "Dachlatte - Paul Seul Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "BL3SS, CamrinWatsin, bbyclose",
+   "title": "Kisses (feat. bbyclose)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Löhlein, VELA",
+   "title": "Traum",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elley Duhé, Whethan",
+   "title": "MONEY ON THE DASH - SPED UP",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Endzone, TM",
+   "title": "61 Grad (Deep House RMX)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Niklas Dee, Old Jim, Enny-Mae",
+   "title": "Not Fair",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mehnersmoos, Cosmic Hamza",
+   "title": "Wahnsinn",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "01099, Paul, Gustav, Zachi",
+   "title": "Tempo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Indila, BENNETT",
+   "title": "Dernière danse - Techno Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "6PM RECORDS, Ski Aggu, Haaland936, SIRA",
+   "title": "JUNGE BALLER",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MilleniumKid, JBS, HOLY PRIEST, elMefti",
+   "title": "Vielleicht Vielleicht - Holy Priest & elMefti Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Baby B3ns",
+   "title": "Schmetterling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ian Asher, Olly Alexander (Years & Years)",
+   "title": "Desire",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "BHZ, Ion Miles, Monk, Dead Dawg, Big Pat, Longus Mongus",
+   "title": "ATZENMODUS",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "VICKY",
+   "title": "aufwachen blaumachen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Culcha Candela",
+   "title": "Monsta",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Deee-Lite",
+   "title": "Groove Is in the Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Technotronic",
+   "title": "Pump Up The Jam",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Crystal Waters",
+   "title": "Gypsy Woman (She's Homeless) (La Da Dee La Da Da) - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Bucketheads",
+   "title": "The Bomb (These Sounds Fall Into My Mind)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stardust, Benjamin Diamond, Alan Braxe, Thomas Bangalter",
+   "title": "Music Sounds Better With You - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Robert Miles",
+   "title": "Children",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Scatman John",
+   "title": "Scatman (ski-ba-bop-ba-dop-bop)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ace of Base",
+   "title": "The Sign",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Corona",
+   "title": "The Rhythm Of The Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Darude",
+   "title": "Sandstorm - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Alban",
+   "title": "Sing Hallelujah!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "U96",
+   "title": "Club Bizarre",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alice Deejay",
+   "title": "Better Off Alone",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Haddaway",
+   "title": "What Is Love - 7\" Mix\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "La Bouche",
+   "title": "Be My Lover",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Robin S",
+   "title": "Show Me Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GIGI D'AGOSTINO",
+   "title": "The Riddle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eiffel 65, Gabry Ponte",
+   "title": "Blue (Da Ba Dee) - Gabry Ponte Ice Pop Radio",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Reel 2 Real, Erick Morillo, The Mad Stuntman",
+   "title": "I Like to Move It (feat. The Mad Stuntman) - Erick \"More\"\" Album Mix\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "C & C Music Factory, Freedom Williams",
+   "title": "Gonna Make You Sweat (Everybody Dance Now) (feat. Freedom Williams)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ann Lee",
+   "title": "2 Times - Original",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GIGI D'AGOSTINO",
+   "title": "L'amour Toujours (Small Mix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ATB",
+   "title": "9Pm (Till I Come)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gillette, 20 Fingers",
+   "title": "Short Dick Man - Club Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Real McCoy",
+   "title": "Another Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Everything But The Girl, Todd Terry",
+   "title": "Missing - Todd Terry Club Mix / US Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GIGI D'AGOSTINO",
+   "title": "Bla Bla Bla",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sash!, Future Breeze",
+   "title": "Encore Une Fois - Future Breeze Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "La Bouche",
+   "title": "Sweet Dreams",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ace of Base",
+   "title": "Beautiful Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vengaboys",
+   "title": "Boom, Boom, Boom, Boom!!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rednex",
+   "title": "Cotton Eye Joe",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "U96",
+   "title": "Das Boot",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Unlimited",
+   "title": "No Limit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Whigfield",
+   "title": "Saturday Night - Radio Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vengaboys",
+   "title": "We Like To Party! (The Vengabus)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nightcrawlers, MK",
+   "title": "Push The Feeling On - Mk Dub Revisited Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mr. President",
+   "title": "Coco Jamboo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ice Mc",
+   "title": "Think About the Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Urban Cookie Collective",
+   "title": "The Key, The Secret",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Black Box",
+   "title": "Everybody Everybody",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "No Mercy",
+   "title": "Where Do You Go",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dr. Alban",
+   "title": "It's My Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Culture Beat",
+   "title": "Mr. Vain - Original Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Charly Lownoise & Mental Theo",
+   "title": "Wonderful Days",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Paradisio",
+   "title": "Bailando - Video Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Maxx",
+   "title": "Get A Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dune",
+   "title": "Hardcore Vibes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jaydee",
+   "title": "Plastic Dreams - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sash!",
+   "title": "Ecuador - Original Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aqua",
+   "title": "Doctor Jones",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Prince Ital Joe, Marky Mark",
+   "title": "Happy People (feat. Marky Mark)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Brothers On The 4th Floor",
+   "title": "Dreams (Will Come Alive)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Outhere Brothers",
+   "title": "Boom Boom Boom",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pandora",
+   "title": "Trust Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aqua",
+   "title": "Barbie Girl",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Captain Hollywood Project",
+   "title": "More And More - Single Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Amber",
+   "title": "This Is Your Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vengaboys",
+   "title": "We're Going To Ibiza!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SNAP!",
+   "title": "Rhythm Is a Dancer (12'' Version)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dune",
+   "title": "Can't Stop Raving - Video Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Livin' Joy",
+   "title": "Don't Stop Movin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Leila K",
+   "title": "Open Sesame - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "French Affair",
+   "title": "Sexy - Radio Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "E-Rotic",
+   "title": "Max Don't Have Sex with Your Ex",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Captain Jack",
+   "title": "Captain Jack - Short Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jam & Spoon, PLAVKA",
+   "title": "Right in the Night (Fall in Love with Music)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "M People",
+   "title": "One Night in Heaven",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fatboy Slim",
+   "title": "The Rockafeller Skank",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dexys Midnight Runners",
+   "title": "Come On Eileen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Soft Cell",
+   "title": "Tainted Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Prince",
+   "title": "Kiss",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Baccara",
+   "title": "Yes Sir, I Can Boogie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fatboy Slim",
+   "title": "Praise You (Radio Edit)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chumbawamba",
+   "title": "Tubthumping",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Human League",
+   "title": "Don't You Want Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Bowie",
+   "title": "Let's Dance - 2018 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jamiroquai",
+   "title": "Little L",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "George Harrison",
+   "title": "Got My Mind Set on You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wheatus",
+   "title": "Teenage Dirtbag",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Spin Doctors",
+   "title": "Two Princes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Junior Senior",
+   "title": "Move Your Feet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Billy Ocean",
+   "title": "Love Really Hurts Without You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Hey Ya!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Depeche Mode",
+   "title": "Just Can't Get Enough",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stevie Wonder",
+   "title": "Sir Duke",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Beach Boys",
+   "title": "Kokomo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blackstreet, Dr. Dre, Queen Pen",
+   "title": "No Diggity",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wild Cherry",
+   "title": "Play That Funky Music",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KC & The Sunshine Band",
+   "title": "Give It Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elton John, Kiki Dee",
+   "title": "Don't Go Breaking My Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Outkast",
+   "title": "Ms. Jackson",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "iNi Kamoze, Salaam Remi",
+   "title": "Here Comes the Hotstepper - Heartical Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Philip Bailey, Phil Collins",
+   "title": "Easy Lover",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Will Smith",
+   "title": "Miami",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Diana Ross",
+   "title": "Upside Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Sembello",
+   "title": "Maniac - From \"Flashdance\"\"\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Earth\\, Wind & Fire, The Emotions",
+   "title": "Boogie Wonderland (with The Emotions)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "House Of Pain",
+   "title": "Jump Around - 30 Years Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Madonna",
+   "title": "Like a Prayer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Modjo",
+   "title": "Lady (Hear Me Tonight)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Daddy Cool",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ABBA",
+   "title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Will Smith",
+   "title": "Gettin' Jiggy Wit It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Billy Joel",
+   "title": "Uptown Girl",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Salt-N-Pepa",
+   "title": "Push It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The B-52's",
+   "title": "Love Shack",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Four Seasons",
+   "title": "December, 1963 (Oh What a Night!)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frankie Goes To Hollywood",
+   "title": "Relax (Come Fighting)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lipps Inc.",
+   "title": "Funkytown",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ABBA",
+   "title": "Take A Chance On Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Jacksons",
+   "title": "Blame It on the Boogie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Night Fever - From \"Saturday Night Fever\"\" Soundtrack\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "CHIC",
+   "title": "Good Times",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Katrina & The Waves",
+   "title": "Walking On Sunshine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dolly Parton",
+   "title": "9 to 5",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pointer Sisters",
+   "title": "Jump (Original Mix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "CHIC",
+   "title": "Le Freak - 2018 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Daft Punk",
+   "title": "One More Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Phil Collins",
+   "title": "You Can't Hurry Love - 2016 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mark Morrison",
+   "title": "Return of the Mack",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Earth\\, Wind & Fire",
+   "title": "September",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bob Sinclar, Gary Pine",
+   "title": "Love Generation - Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run–D.M.C., Jason Nevins",
+   "title": "It's Like That",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Barry White",
+   "title": "Can't Get Enough Of Your Love, Babe",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kylie Minogue",
+   "title": "Can't Get You out of My Head",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Earth\\, Wind & Fire",
+   "title": "Let's Groove",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Stayin' Alive",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Joan Jett & the Blackhearts",
+   "title": "I Love Rock 'N Roll",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Daft Punk, Pharrell Williams, Nile Rodgers",
+   "title": "Get Lucky (Radio Edit) [feat. Pharrell Williams and Nile Rodgers]",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eurythmics, Annie Lennox, Dave Stewart",
+   "title": "Sweet Dreams (Are Made of This) - 2005 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "a-ha",
+   "title": "Take on Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kool & The Gang",
+   "title": "Get Down On It - Single Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pointer Sisters",
+   "title": "I'm So Excited",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Patrick Hernandez",
+   "title": "Born to Be Alive - The Original",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lionel Richie",
+   "title": "All Night Long (All Night)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cher",
+   "title": "Believe",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Culture Club",
+   "title": "Karma Chameleon",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Belinda Carlisle",
+   "title": "Heaven Is a Place on Earth - Promo 7\" Edit\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Thelma Houston",
+   "title": "Don't Leave Me This Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Justin Timberlake",
+   "title": "Señorita",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Madonna",
+   "title": "Vogue",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Miami Sound Machine, Gloria Estefan",
+   "title": "Conga!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Robin Schulz, Francesco Yates",
+   "title": "Sugar (feat. Francesco Yates)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West, Jamie Foxx",
+   "title": "Gold Digger",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Roxette",
+   "title": "The Look",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "Stayin' Alive - From \"Saturday Night Fever\"\" Soundtrack\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kungs, Cookin' On 3 Burners",
+   "title": "This Girl (Kungs Vs. Cookin' On 3 Burners)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lou Bega",
+   "title": "Mambo No. 5 (a Little Bit of...)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Justin Timberlake",
+   "title": "Rock Your Body",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Timbaland, Justin Timberlake, Nelly Furtado",
+   "title": "Give It To Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stromae",
+   "title": "Alors on danse - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Icona Pop, Charli xcx",
+   "title": "I Love It (feat. Charli XCX)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Irene Cara",
+   "title": "Fame",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gloria Gaynor",
+   "title": "I Will Survive - Single Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Timbaland, Keri Hilson, D.O.E.",
+   "title": "The Way I Are",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vanilla Ice",
+   "title": "Ice Ice Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "How Will I Know",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Madonna, Justin Timberlake, Timbaland",
+   "title": "4 Minutes (feat. Justin Timberlake & Timbaland)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric Prydz",
+   "title": "Call on Me - Radio Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Emotions",
+   "title": "Best of My Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ABBA",
+   "title": "Mamma Mia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kool & The Gang",
+   "title": "Celebration",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Duck Sauce, A-Trak, Armand Van Helden",
+   "title": "Barbra Streisand - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wham!",
+   "title": "Wake Me Up Before You Go-Go",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Phats & Small, Toney Lee",
+   "title": "Turn Around - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kenny Loggins",
+   "title": "Footloose",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Robin Thicke, T.I., Pharrell Williams",
+   "title": "Blurred Lines",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly, City Spud",
+   "title": "Ride Wit Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Roger Sanchez",
+   "title": "Another Chance",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Disclosure, Sam Smith",
+   "title": "Latch",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Jackson 5",
+   "title": "I Want You Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KC & The Sunshine Band",
+   "title": "That's the Way (I Like It) - 2004 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly",
+   "title": "Hot In Herre",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West",
+   "title": "Stronger",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "I Wanna Dance with Somebody (Who Loves Me)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Macklemore, Ryan Lewis, Macklemore & Ryan Lewis, Ray Dalton",
+   "title": "Can't Hold Us (feat. Ray Dalton)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bill Medley, Jennifer Warnes",
+   "title": "(I've Had) The Time Of My Life - From \"Dirty Dancing\"\" Soundtrack\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sister Sledge",
+   "title": "We Are Family - 1995 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Olivia Newton-John, John Travolta",
+   "title": "You're The One That I Want - Remastered 2022",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Christina Aguilera, Lil' Kim, Mýa, P!nk",
+   "title": "Lady Marmalade - From \"Moulin Rouge\"\" Soundtrack\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Guetta, Kid Cudi",
+   "title": "Memories (feat. Kid Cudi)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "Don't Stop 'Til You Get Enough",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ABBA",
+   "title": "Dancing Queen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "George Thorogood & The Destroyers",
+   "title": "Bad To The Bone",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Freddie Mercury, Serge Ramaekers, Carl Ward, Colin Peter",
+   "title": "Living On My Own - No More Brothers Radio Mix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mary J. Blige",
+   "title": "Family Affair",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "P!nk",
+   "title": "Get the Party Started",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Clean Bandit, Jess Glynne",
+   "title": "Rather Be (feat. Jess Glynne)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Baltimora",
+   "title": "Tarzan Boy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MC Hammer",
+   "title": "U Can't Touch This",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bruce Springsteen",
+   "title": "Born in the U.S.A.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cher",
+   "title": "The Shoop Shoop Song (It's In His Kiss)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yolanda Be Cool, DCup",
+   "title": "We No Speak Americano - Original Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tavares",
+   "title": "Heaven Must Be Missing An Angel - Pt. 1",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Barry White",
+   "title": "You're The First, The Last, My Everything - Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Jackson",
+   "title": "The Way You Make Me Feel - 2012 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bryan Adams",
+   "title": "Summer Of '69",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rihanna",
+   "title": "Disturbia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Touch Of Class",
+   "title": "Around the World (La La La La La)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Opus",
+   "title": "Live Is Life (Digitally Remastered) - Single Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Bowie, Mick Jagger",
+   "title": "Dancing in the Street - 2002 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rose Royce",
+   "title": "Car Wash - Single Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rihanna",
+   "title": "Pon de Replay",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Madcon, Ray Dalton",
+   "title": "Don't Worry (with Ray Dalton) - Radio Edit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Guetta, Kelly Rowland",
+   "title": "When Love Takes Over (feat. Kelly Rowland)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "HUGEL, Ultra Naté",
+   "title": "Movin' To The Sun",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LUM!X",
+   "title": "Self Aware",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bebe Rexha, Faithless",
+   "title": "New Religion",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Armin van Buuren, Silver Panda",
+   "title": "Here in My Arms (Enjoy the Silence)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Justė, Jaxstyle, Jon",
+   "title": "Turn The Lights Off",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ARTBAT, David Guetta, Gotye, Kimbra",
+   "title": "Somebody That I Used To Know (ARTBAT x David Guetta Mix) (feat. Gotye & Kimbra)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "D'Angello & Francis",
+   "title": "Blade",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Armin van Buuren, Pete Tong, Poppy Baskcomb",
+   "title": "Toca's Miracle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dimitri Vegas, Sylver, Pat B",
+   "title": "Turn The Tide (ft. Sylver)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ely Oaks, sirinens",
+   "title": "F_ck It (I don't want you back)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "HUGEL, SOLTO (FR)",
+   "title": "Jamaican (Bam Bam)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Guetta, Marten Hørger, Men Machine",
+   "title": "The Past, The Present, The Future",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Olly James, Panteros666, Evil Twiin",
+   "title": "Berlin '99",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Niklas Dee",
+   "title": "arm um mich - Niklas Dee Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Topic, Becky G",
+   "title": "Sorry Papi",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Neptunica",
+   "title": "What If?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dimitri Vegas & Like Mike, Maddix, The Rocketman, Dimitri Vegas, Like Mike",
+   "title": "Feel Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LUM!X",
+   "title": "I'm Alright",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ordinary Kid",
+   "title": "call me back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Marlon Hoffstadt, Niko Rubio",
+   "title": "Water",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tiscore, TRIIIPL3 INC., Discotronic",
+   "title": "Freak (Tricky Disco)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tiscore",
+   "title": "So verdammt kaputt",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aaron Smith, Luvli, southstar",
+   "title": "Dancin (feat. Luvli) - southstar Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Marlon Hoffstadt, David Guetta",
+   "title": "Caught Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tiësto, Reflekt, delline bass",
+   "title": "Need To Feel Loved",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Disco Lines, Maesic, Mason, Princess Superstar",
+   "title": "Push It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Oxia, Space 92",
+   "title": "Domino - Space 92 Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MORTEN, David Guetta, Tinie Tempah",
+   "title": "London (feat. Tinie Tempah)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dimitri Vegas & Like Mike, Marlon Hoffstadt, Dj Konik, Dimitri Vegas, Like Mike",
+   "title": "Makina Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KUKO, Tiësto",
+   "title": "Voicemail (Tiësto Remix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tiësto, Cleopard2000, CH4YN",
+   "title": "Hard To be Around",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bebe Rexha, David Guetta",
+   "title": "Sad Girls",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Blasterjaxx",
+   "title": "Unfaithful",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Klaas",
+   "title": "In The Heat Of The Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Juju, Henning May, Nachtigaller",
+   "title": "Vermissen - Nachtigaller Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "BUNT., JBS",
+   "title": "LIEBE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Paul Keen, LIMIC",
+   "title": "Skies of Love (David's Song)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Notorious B.I.G., Bone Thugs-N-Harmony, Solomun",
+   "title": "Notorious Thugs (Solomun Remix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "David Guetta, Hypaton, Europe",
+   "title": "The Final Countdown 2025",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KLANGSPIEL",
+   "title": "Ist es zu spät",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Swedish House Mafia, Lykke Li",
+   "title": "Happiness Is So Sad",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Levi, Christina Aguilera",
+   "title": "Genie in a Bottle (Levi Mix)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dynoro",
+   "title": "All Good Things (Come To An End)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gordo, Reinier Zonneveld",
+   "title": "Loco Loco",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Maddix, Bassjackers",
+   "title": "Rave Therapy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Armin van Buuren, SACHA",
+   "title": "Everlasting",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LAVINIA, Ely Oaks",
+   "title": "Reasons",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "James Hype",
+   "title": "Seratonin",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}

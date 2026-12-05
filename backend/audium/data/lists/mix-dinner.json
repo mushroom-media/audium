@@ -1,0 +1,2503 @@
+{
+ "id": "mix-dinner",
+ "name": "Dinner",
+ "name_en": "Dinner",
+ "description": "Soul, Neo-Soul und Jazziges für einen langen Abend am Tisch.",
+ "description_en": "Soul, neo-soul and jazzy grooves for a long evening at the table.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "min_found": 30,
+ "entries": [
+  {
+   "artist": "Mamas Gun",
+   "title": "This Is the Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Olivia Dean",
+   "title": "So Easy (To Fall In Love)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LEISURE",
+   "title": "Sundown",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Parcels",
+   "title": "Tieduprightnow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tiger Lewis",
+   "title": "Mr. Right Now",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tom Misch",
+   "title": "Slow Tonight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LEISURE",
+   "title": "Lonely Nights",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rikas",
+   "title": "Strangers",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hajaj",
+   "title": "High No More",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "James Tutson",
+   "title": "Late Bloomer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jalen Ngonda",
+   "title": "If You Don't Want My Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Family Company, Shea Givens",
+   "title": "Maybe I'm A Fool (But I'm In Love Again)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gotts Street Park, Olive Jones",
+   "title": "Wake Me Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Allen Stone",
+   "title": "Dreams",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Richard Rourke",
+   "title": "Skip Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jordan Rakei",
+   "title": "Enemies",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alexander IV, Redenius",
+   "title": "Always",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Uknow, cløse2u, LESKY, Rindue",
+   "title": "Superstar",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alexander IV, IYAMAH",
+   "title": "About Us",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Leon Bridges",
+   "title": "Talk It Over",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lola Louii",
+   "title": "lOvE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Uknow, cløse2u, LESKY, Rindue",
+   "title": "Easy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eli \"Paperboy\"\" Reed",
+   "title": "One Man’s Trash (Is Another Man’s Treasure)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ZYHH, Mitchell Yard",
+   "title": "Call Me Up 'N Drive",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Richard Cejer, m. demian",
+   "title": "Demo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stefan Sands",
+   "title": "Recipe",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Family Company, Sam Pounds",
+   "title": "Need Ya Loven",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vulfpeck, Theo Katzman, Christine Hucal, Mark Dover",
+   "title": "Back Pocket",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Family Company, Sam Pounds, Shea Givens",
+   "title": "Right Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hannah Sopacuwa",
+   "title": "All Okay",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nic Hanson",
+   "title": "PLAYA",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alexander IV, Redenius",
+   "title": "Only One",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bakar",
+   "title": "Hell N Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MT Jones",
+   "title": "I Don't Understand",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dojo Cuts, Sarsha Simone",
+   "title": "Loving You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alexander IV, Alfie Neale",
+   "title": "All This Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FAKE SUEDE",
+   "title": "Too Late To Change",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ezra Collective, Olivia Dean",
+   "title": "No One's Watching Me (feat. Olivia Dean)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GoldFord",
+   "title": "Only You Do",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sūn Byrd",
+   "title": "Could We Just Pretend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Reuben James",
+   "title": "So Cool",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jae Jin",
+   "title": "Crayons",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rindue, Two Scents",
+   "title": "Easier",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nic Hanson",
+   "title": "DOWN FOR REAL",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yazmin Lacey",
+   "title": "Ain't I Good For You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Family Company, Sam Pounds",
+   "title": "Let's Love, Be Love, Spread Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Loaded Honey, Lydia Kitto, J Lloyd",
+   "title": "Don't Speak",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jungle, Full Crate",
+   "title": "Back On 74 - Full Crate Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jalen Ngonda",
+   "title": "Hang It On The Shelf",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Durand Jones & The Indications, Aaron Frazer",
+   "title": "The Way That I Do",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LEISURE",
+   "title": "Let It All Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Benny Sings",
+   "title": "Sunny Afternoon",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Family Company, Sam Pounds",
+   "title": "Pieces Of Us",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yazmin Lacey",
+   "title": "Summer Haze",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Durand Jones & The Indications, Aaron Frazer",
+   "title": "Flower Moon",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Family Company, Sam Pounds",
+   "title": "By Our Self (Just Us)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ivana June",
+   "title": "Bloom",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Durand Jones & The Indications, Durand Jones",
+   "title": "Circles",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sam Pounds, Family Company",
+   "title": "Queen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aaron Frazer",
+   "title": "If I Got It (Your Love Brought It)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bruno Mars, Anderson .Paak, Silk Sonic",
+   "title": "Leave The Door Open",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pale Jay",
+   "title": "In Your Corner",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Masego, FKJ",
+   "title": "Tadow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dojo Cuts, Roxie Ray",
+   "title": "Easy to Come Home",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DARGZ",
+   "title": "The Only Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sam Pounds, Family Company",
+   "title": "One In A Million",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ships & Hardships, ZYHH",
+   "title": "Rocket Science",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jordan Rakei, Jalen Ngonda",
+   "title": "What It Gave Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Leon Bridges",
+   "title": "Beyond",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "K.ZIA",
+   "title": "Call for Change",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jungle",
+   "title": "Carry On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sūn Byrd",
+   "title": "Is This What Love Is",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rory Sturgeon, Sarah Kang, Awon",
+   "title": "I'm Not Sure",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jermaine Fleur",
+   "title": "Can't Walk Away",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lorrèn",
+   "title": "Make It A Better Place",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nic Hanson",
+   "title": "DIMMING MY LIGHT",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Uknow, Rindue, cløse2u, LESKY",
+   "title": "Things",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Noa Lauryn, Maddy Moreah, DAVIES",
+   "title": "Ringing With Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Omar, India.Arie",
+   "title": "Love Is Like",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Uknow, Rindue, cløse2u, think less.",
+   "title": "Far Away",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MT Jones",
+   "title": "All I Do",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Uknow, Rindue, cløse2u, LESKY",
+   "title": "Feels Like",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DON WEST",
+   "title": "Send It Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sky Olson",
+   "title": "Can't Shake It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Felix Hien, Leonora",
+   "title": "Startin' Over",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Otis Kane, The Dreamers",
+   "title": "Sweet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Will Eason",
+   "title": "Find Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jared Grant",
+   "title": "Back To Your Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Otis Kane",
+   "title": "Scorpio",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Bamboos",
+   "title": "I Don't Wanna Stop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sabrina Starke",
+   "title": "Milly Tan",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The California Honeydrops",
+   "title": "365 Flavors",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GIVĒON",
+   "title": "JEZEBEL",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Corinne Bailey Rae",
+   "title": "Put Your Records On",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jessie Reyez",
+   "title": "**GOLIATH**",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Samm Henshaw",
+   "title": "Closer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MRCY, Yazmin Lacey",
+   "title": "Better Days",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GoldFord",
+   "title": "Got You Right",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Philip Lassiter",
+   "title": "Shoes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mica Millar",
+   "title": "A Little Bit of Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "K.ZIA",
+   "title": "Forcefield",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tom Misch, De La Soul",
+   "title": "It Runs Through Me (feat. De La Soul)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tom Misch",
+   "title": "Red Moon",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FKJ",
+   "title": "Skyline",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Flo Naegeli",
+   "title": "In My Mind",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Keys & Copper, Shanna Michelle",
+   "title": "Let's Stay Together",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aaron Childs",
+   "title": "Sunshine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bruno Mars, Anderson .Paak, Silk Sonic",
+   "title": "Skate",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Maddy Moreah, Kunuku",
+   "title": "Soul Shaking",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Olive Jones",
+   "title": "End of Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Samm Henshaw",
+   "title": "Hair Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "MT Jones",
+   "title": "Punchin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rory Sturgeon, Edits Project",
+   "title": "Did I Say That Loud Enough?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nic Hanson",
+   "title": "MAINTAIN",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Louis Baker",
+   "title": "Medicine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aaron Frazer",
+   "title": "Easy To Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dojo Cuts",
+   "title": "I Got You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sharon Jones & The Dap-Kings",
+   "title": "How Long Do I Have to Wait for You?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Parcels",
+   "title": "Overnight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Noa Lauryn",
+   "title": "Wasting Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FENNE",
+   "title": "Mediocre Woman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stephen Sanchez",
+   "title": "LOVE, LOVE, LOVE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Otis Kane",
+   "title": "Dance With You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Keys & Copper",
+   "title": "Pack It In",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Durand Jones & The Indications, Durand Jones, Aaron Frazer",
+   "title": "Sea Gets Hotter",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ZYHH, Flo Naegeli",
+   "title": "Love Potion",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rory Sturgeon, Edits Project",
+   "title": "Never Love Another",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hannah Sopacuwa",
+   "title": "I Wish That Things Could Always Stay the Same",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DON WEST",
+   "title": "Julia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gotts Street Park, Olive Jones",
+   "title": "Tell Me Why",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Otis Kane",
+   "title": "Heaven",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sedric Perry, Raven Iman",
+   "title": "DANCING IN THE SUN",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cas Heim",
+   "title": "Turned The Key",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sekou",
+   "title": "Catching Bodies",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Edward Rogers",
+   "title": "Dizzy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vulfpeck",
+   "title": "Wait for the Moment",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DON WEST",
+   "title": "Day To Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fingerprint, Nongnong Vane",
+   "title": "When I'm With You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "October London",
+   "title": "Make Me Wanna",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LEISURE",
+   "title": "Ride It Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "NEIL FRANCES",
+   "title": "Music Sounds Better with You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FKJ, Tom Bailey",
+   "title": "Drops",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gregory Porter",
+   "title": "Hey Laura",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Valvetronic, Louisa Aida",
+   "title": "Trustfall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jessie Reyez, Ari Lennox",
+   "title": "*****JUST LIKE THAT (with ARI LENNOX)*****",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Samm Henshaw",
+   "title": "Float",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Richard Cejer, m. demian",
+   "title": "Bella",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ZYHH, Mitchell Yard",
+   "title": "you like me, huh?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Busty and the Bass, Macy Gray",
+   "title": "Out Of Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sedric Perry",
+   "title": "NIGHTRIDER",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sacks",
+   "title": "Laser Skies",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hajaj",
+   "title": "Maybe It's You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snazzy",
+   "title": "Silhouettes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Laufey",
+   "title": "From The Start",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yazmin Lacey",
+   "title": "Morning Matters",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Allen Stone",
+   "title": "Sweet Little Rainbows",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jacob Banks",
+   "title": "Sugarcoat",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jordan Rakei, STUTS",
+   "title": "Celebrate",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FKJ",
+   "title": "Instant Need",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sacks",
+   "title": "Nobody Believes Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Felix Hien, K.ZIA",
+   "title": "I Wish",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SOPH, Thyme Flies",
+   "title": "Over & Over",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "strongboi",
+   "title": "special",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Leon Bridges",
+   "title": "Ain't Got Nothing On You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tom Misch",
+   "title": "Sisters With Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jonathan Jeremiah",
+   "title": "Happiness",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Thee Sacred Souls",
+   "title": "Will I See You Again?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jordan Rakei",
+   "title": "Selfish",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Flo Naegeli",
+   "title": "You’re My Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Khruangbin, Leon Bridges",
+   "title": "Texas Sun",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Amber Mark, Anderson .Paak",
+   "title": "Don't Remind Me (with Anderson .Paak)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jordan Rakei",
+   "title": "Say Something",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jessy Yasmeen",
+   "title": "Eyes On The Prize",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "GoldFord",
+   "title": "Stay",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stirmouth, Säm Wilder, Soul Food Horns",
+   "title": "Just One Night On The Weekend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Kiwanuka",
+   "title": "Home Again",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Noa Lauryn, FENNE, Mitchell Yard",
+   "title": "Galaxy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Otis Kane",
+   "title": "Morning Sun",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cas Heim",
+   "title": "Woke Up In Fall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "K.ZIA",
+   "title": "Hold of Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sekou",
+   "title": "Never Gunna Give You Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cleo Sol",
+   "title": "Life Will Be",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cas Heim",
+   "title": "Simple Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FENNE",
+   "title": "Guy From Outer Space",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Durand Jones & The Indications, Aaron Frazer",
+   "title": "Been So Long",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alain Clark, Marc Broussard",
+   "title": "Friend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "PJ Morton, Yebba",
+   "title": "How Deep Is Your Love (feat. Yebba) - Live",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sabrina Carpenter",
+   "title": "Espresso",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Two Another",
+   "title": "Keeping Me Under",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alain Clark",
+   "title": "Pressed Out Emotions",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "K.ZIA, Zap Mama",
+   "title": "Déjà",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mel Blue",
+   "title": "Wake Up Call",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "TOINE",
+   "title": "Cruisin’",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Flo Naegeli",
+   "title": "Loving You Is Easy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Two Another",
+   "title": "Coming Alive",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alain Clark",
+   "title": "Love Is Alive",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jared Grant",
+   "title": "Better Than Ever",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FENNE",
+   "title": "Manifestation",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Felix Hien, GINGE, dennisivnvc",
+   "title": "Show Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Allen Stone, PJ Morton",
+   "title": "Mystery",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eloise",
+   "title": "Subside",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Snazzy",
+   "title": "Head First",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jacob Banks",
+   "title": "A Tree Never Waters Itself",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "India.Arie",
+   "title": "Video",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sedric Perry",
+   "title": "CHARDONNAY",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stefan Sands",
+   "title": "Butter",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FENNE",
+   "title": "Boy & Girl",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Felix Hien, TOS, Sorvina",
+   "title": "On My Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tom Misch, Jordan Rakei",
+   "title": "Wake Up This Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FENNE, Mitchell Yard",
+   "title": "You Make Me Wanna Be A Woman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Richard Cejer, m. demian",
+   "title": "30",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sabrina Starke",
+   "title": "Prove Me Wrong",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Liam Bailey",
+   "title": "Summer Rain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Noa Lauryn, Säm Wilder",
+   "title": "You Might Like It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DON WEST",
+   "title": "Never Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cas Heim, FENNE",
+   "title": "Never Felt The Rain (feat. FENNE)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Darrel Walls, PJ Morton",
+   "title": "MOVE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aaron Childs",
+   "title": "Butterflies & Benefits",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Braye",
+   "title": "Bring You Home",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alain Clark, Dane Clark",
+   "title": "Father & Friend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jared Grant",
+   "title": "Rise",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FKJ",
+   "title": "Better Give U Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stefan Sands",
+   "title": "Weight Of The World",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alain Clark",
+   "title": "Magic",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "XXJULÍA, Säm Wilder",
+   "title": "One Way Love Affair",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FKJ, Tom Misch",
+   "title": "Losing My Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "TOINE",
+   "title": "True Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jordan Rakei",
+   "title": "Trust",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tom Misch, Poppy Ajudha",
+   "title": "Disco Yes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LYMA, Pleij",
+   "title": "Colors",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jungle",
+   "title": "Let's Go Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sedric Perry",
+   "title": "HEART OF THE MATTER",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stefan Sands",
+   "title": "Good Right Now",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stefan Sands",
+   "title": "Weird World",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "EASY FREAK",
+   "title": "Old School Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ezra Collective, Yazmin Lacey",
+   "title": "God Gave Me Feet For Dancing - feat. Yazmin Lacey",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "RAYE",
+   "title": "Worth It.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sacha T",
+   "title": "SO HARD",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "FKJ, WAYNE SNOW, Crayon, The NightBirds, Darius, Roche Musique",
+   "title": "U & I",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Richard Cejer, m. demian",
+   "title": "Sapphires",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "José James",
+   "title": "Trouble",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Danny Kuttner, Roy Reemy",
+   "title": "Getaway",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LEISURE",
+   "title": "Take You Higher",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ZYHH, Mitchell Yard",
+   "title": "Solar Eclipse",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Olivia Dean",
+   "title": "Dive",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Parcels",
+   "title": "Lightenup",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LEISURE",
+   "title": "Slipping Away",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Thee Sacred Souls",
+   "title": "Live For You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "LIKEMINDS, LYMA, Rebiere",
+   "title": "Highway Of Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "WILSN",
+   "title": "Weightless",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Beach Boys",
+   "title": "God Only Knows",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elton John",
+   "title": "Tiny Dancer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Don McLean",
+   "title": "American Pie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Kiwanuka",
+   "title": "Cold Little Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Journey",
+   "title": "Don't Stop Believin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Weeknd",
+   "title": "Save Your Tears",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sufjan Stevens",
+   "title": "Mystery of Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sufjan Stevens",
+   "title": "For the Widows in Paradise, For the Fatherless in Ypsilanti",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mogli",
+   "title": "Road Holes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mogli",
+   "title": "Earth",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mogli",
+   "title": "Alaska",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mogli",
+   "title": "Patience",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Patrice",
+   "title": "Soulstorm",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Patrick Park",
+   "title": "Something Pretty",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Edward Sharpe & The Magnetic Zeros",
+   "title": "Home",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shiny Toy Guns",
+   "title": "Season of Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sia, David Guetta",
+   "title": "Floating Through Space",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lost Frequencies, Zonderling, Kelvin Jones",
+   "title": "Love to Go",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "José González",
+   "title": "Stay Alive - From \"The Secret Life of Walter Mitty\"\" Soundtrack\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "TRAN VAN THANH",
+   "title": "Bronze Blueprint",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Protassov",
+   "title": "I Wonder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Teskey Brothers",
+   "title": "Hold Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nina Simone",
+   "title": "Suzanne",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pohlmann.",
+   "title": "Wenn jetzt Sommer wär",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aretha Franklin",
+   "title": "A Rose Is Still a Rose",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jono McCleery",
+   "title": "Darkest Light",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tracy Chapman",
+   "title": "Crossroads",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lou Reed",
+   "title": "Walk On the Wild Side",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Taj Mahal",
+   "title": "Lovin' in My Baby's Eyes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nina Simone",
+   "title": "Ain't Got No - I Got Life (From the musical production \"Hair\"\")\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Method Man",
+   "title": "Say",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pink Martini, China Forbes",
+   "title": "Hey Eugene!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mark Ronson, Amy Winehouse",
+   "title": "Valerie (feat. Amy Winehouse) - Version Revisited",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Soap&Skin",
+   "title": "Me and the Devil",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cocoon",
+   "title": "Chase The Devil",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "L'aupaire",
+   "title": "Dancing In The Moonlight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lukas Nelson and Promise of the Real",
+   "title": "Find Yourself",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Féloche",
+   "title": "Silbo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Black Pumas",
+   "title": "Colors",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Joss Stone, Common",
+   "title": "Tell Me What We're Gonna Do Now",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "John Legend, Joss Stone, Van Hunt, Nikki Costa",
+   "title": "Family Affair",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Adele",
+   "title": "Hello",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Amy Winehouse",
+   "title": "Cupid - Deluxe Edition Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Joss Stone",
+   "title": "Super Duper Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bob Dylan",
+   "title": "Knockin' On Heaven's Door",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hozier",
+   "title": "Take Me To Church",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Moriarty",
+   "title": "Jimmy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Florence + The Machine",
+   "title": "Dog Days Are Over",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Stranglers",
+   "title": "Golden Brown",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "4 Non Blondes",
+   "title": "What's Up?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Beyoncé",
+   "title": "TEXAS HOLD 'EM",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Oasis",
+   "title": "Wonderwall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Toploader",
+   "title": "Dancing in the Moonlight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Allison Russell",
+   "title": "Demons",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Anna Ash",
+   "title": "Righteously",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jacob Collier",
+   "title": "Little Blue - Mahogany Sessions",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eagle-Eye Cherry",
+   "title": "Save Tonight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sam Cooke",
+   "title": "(What A) Wonderful World - Mono",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "KT Tunstall",
+   "title": "Suddenly I See",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "George Michael",
+   "title": "Faith - Remastered",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fine Young Cannibals",
+   "title": "She Drives Me Crazy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Everlast",
+   "title": "What It's Like",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Phoebe Killdeer, The Short Straws",
+   "title": "The Fade Out Line",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Etta James",
+   "title": "At Last",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Otis Redding",
+   "title": "Stand by Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alphaville",
+   "title": "Big in Japan",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "America, George Martin",
+   "title": "A Horse with No Name",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Macy Gray",
+   "title": "I Try",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "OMC",
+   "title": "How Bizarre",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A Tribe Called Quest",
+   "title": "Can I Kick It?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "TLC",
+   "title": "Waterfalls",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Knocks, SOFI TUKKER",
+   "title": "Brazilian Soul (feat. Sofi Tukker) - Acoustic Bossa Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SOFI TUKKER, Amadou & Mariam",
+   "title": "Mon Cheri",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Walk off the Earth",
+   "title": "Hello",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Norah Jones",
+   "title": "Sunrise",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Marvin Gaye, Tammi Terrell",
+   "title": "Ain't No Mountain High Enough",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sona Jobarteh",
+   "title": "Jarabi",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sona Jobarteh",
+   "title": "Gambia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alicia Keys",
+   "title": "Gramercy Park",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Staple Singers",
+   "title": "I'll Take You There",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Everlast",
+   "title": "Smokin & Drinkin",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Everlast",
+   "title": "Lonely Road",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "ICH, AM STRAND",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Maroon 5",
+   "title": "She Will Be Loved",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DakhaBrakha",
+   "title": "Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mine",
+   "title": "MEIN HERZ",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SOFFIE",
+   "title": "Für immer Frühling - Akustik Version",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hozier",
+   "title": "Angel Of Small Death & The Codeine Scene",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Van Morrison",
+   "title": "Days Like This",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Roseaux, Aloe Blacc",
+   "title": "Walking on the Moon",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sia",
+   "title": "Elastic Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Joss Stone",
+   "title": "4 And 20",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mine",
+   "title": "ICH WEISS ES NICHT",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Doobie Brothers",
+   "title": "Listen to the Music",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Stevie Wonder",
+   "title": "Master Blaster (Jammin')",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ray LaMontagne",
+   "title": "You Are The Best Thing",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lou Doillon",
+   "title": "Where To Start",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Meltdown",
+   "title": "Better Days",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frazey Ford",
+   "title": "Done",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tocotronic",
+   "title": "Im Zweifel für den Zweifel",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grossstadtgeflüster",
+   "title": "Blaues Wunder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jimi Hendrix",
+   "title": "All Along the Watchtower",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "America, George Martin",
+   "title": "Ventura Highway",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Paul Simon",
+   "title": "50 Ways to Leave Your Lover",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Seeed",
+   "title": "Tide Is High",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sido, Helge Schneider",
+   "title": "Arbeit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Liedfett",
+   "title": "Kommst du mit?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Doja Cat",
+   "title": "Go To Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rod Stewart",
+   "title": "Ooh La La",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Tecca",
+   "title": "Love Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Tecca",
+   "title": "Ransom",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Doja Cat",
+   "title": "Paint The Town Red",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SOFI TUKKER, Kah-Lo",
+   "title": "Woof (butter version)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Talking Heads",
+   "title": "Psycho Killer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ami Warning, Fatoni",
+   "title": "war dabei",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jonathan Bree",
+   "title": "You're So Cool",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jay Stacks Beats",
+   "title": "Talking The Hardest (1960s Motown & Soul)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ren, Eden Nash",
+   "title": "Humble",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Vernons",
+   "title": "White Wine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Big Push, Ren",
+   "title": "It's Alright",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ren",
+   "title": "Diazepam",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Zahed Sultan, Mariem Hassan",
+   "title": "Ana",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Buffalo Springfield",
+   "title": "For What It's Worth",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elen, Ina Müller",
+   "title": "Liegen ist Frieden (feat. Ina Müller & Band) - Live bei Inas Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jack Johnson",
+   "title": "Better Together",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fleetwood Mac",
+   "title": "Landslide",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Feist",
+   "title": "1234",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jack Johnson",
+   "title": "Banana Pancakes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rusted Root",
+   "title": "Send Me on My Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jack Johnson",
+   "title": "Upside Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Commodores",
+   "title": "Easy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fleetwood Mac",
+   "title": "Dreams - 2004 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jason Mraz",
+   "title": "I'm Yours",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Natalie Cole",
+   "title": "This Will Be (An Everlasting Love)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Four Tops",
+   "title": "I Can't Help Myself (Sugar Pie, Honey Bunch)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Temptations",
+   "title": "My Girl",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elton John",
+   "title": "Bennie And The Jets - Remastered 2014",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Percy Sledge",
+   "title": "You Really Got a Hold on Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Norah Jones",
+   "title": "Come Away With Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Norah Jones",
+   "title": "Don't Know Why",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jason Mraz, Colbie Caillat",
+   "title": "Lucky",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Terry Jacks",
+   "title": "Seasons in the Sun",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Police",
+   "title": "Every Breath You Take",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Carole King",
+   "title": "You've Got a Friend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jamie Cullum",
+   "title": "Don't Stop The Music",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Israel Kamakawiwo'ole",
+   "title": "Somewhere Over The Rainbow/What A Wonderful World",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ed Sheeran",
+   "title": "I See Fire - From \"The Hobbit - The Desolation Of Smaug\"\"\"",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dido",
+   "title": "White Flag",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Camille, Michael Giacchino",
+   "title": "Le Festin",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Baseballs",
+   "title": "Umbrella",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ms. Lauryn Hill",
+   "title": "Can't Take My Eyes Off of You - (I Love You Baby)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Postmodern Jukebox, Haley Reinhart",
+   "title": "Habits",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Postmodern Jukebox, KENTON",
+   "title": "Closer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Édith Piaf",
+   "title": "La Vie en rose",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Israel Kamakawiwo'ole",
+   "title": "Over the Rainbow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bobby McFerrin",
+   "title": "Don't Worry Be Happy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eric Clapton",
+   "title": "Tears in Heaven - Acoustic; Live at MTV Unplugged, Bray Film Studios, Windsor, England, UK, 1/16/1992; 2013 Remaster",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Extreme",
+   "title": "More Than Words",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Phil Collins",
+   "title": "You'll Be In My Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bob Marley & The Wailers",
+   "title": "Three Little Birds",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Monty Python",
+   "title": "Always Look On The Bright Side Of Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bee Gees",
+   "title": "How Deep Is Your Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Katie Melua",
+   "title": "Nine Million Bicycles",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bright Eyes",
+   "title": "First Day Of My Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Hollow Coves",
+   "title": "The Woods",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}
