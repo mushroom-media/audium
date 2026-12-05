@@ -81,7 +81,8 @@ export type Args = Record<string, unknown>;
 const num = (v: unknown, fallback = 0) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
 const tracksOf = (v: unknown) => (Array.isArray(v) ? (v as Track[]).filter((t) => t && typeof t.id === "number") : []);
 const sourceOf = (v: unknown) => (v && typeof v === "object" && typeof (v as QueueSource).name === "string" ? (v as QueueSource) : null);
-const shuffleOf = (v: unknown) => (typeof v === "boolean" ? v : localPlayer.queue.shuffle);
+// Not said (null): as the device that plays remembers it.
+const shuffleOf = (v: unknown) => (typeof v === "boolean" ? v : null);
 
 export function runCommand({ action, args }: { action: string; args: Args }) {
   const p = localPlayer;

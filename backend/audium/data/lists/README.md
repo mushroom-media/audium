@@ -2,7 +2,7 @@
 
 Every `*.json` file here becomes a playlist on the Discover page once the library has enough of
 its entries (`analysis/charts.py`). Entries the library does not have stay in the playlist,
-greyed out at their place. The files ship with the image; audium fetches nothing at run time.
+greyed out at their place, unless the list says `"show_missing": false` (curated mixes). The files ship with the image; audium fetches nothing at run time.
 
 ```json
 {
@@ -35,6 +35,11 @@ greyed out at their place. The files ship with the image; audium fetches nothing
   suggested, but it still exists and search finds it. Without `season` a list is suggested all
   year. A date that is no day of the year (`"11-31"`) makes the file broken: it is logged and
   left out.
+- `show_missing` (optional, default `true`): charts and classics show the entries the library
+  lacks, greyed out at their place, and "34 of 50 tracks in your library". Curated mixes
+  (`mix-*`) set it to `false`: they list only the tracks one has, numbered without gaps. The
+  CSV importer writes `false` (`--show-missing` for `true`); `fetch_lists` builds charts and
+  leaves the default.
 - Only data that may be shared: `source`, `license` and `url` say where a list comes from
   (`pages`: all source pages, when a list is built from several).
 

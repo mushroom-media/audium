@@ -116,7 +116,7 @@
       <a class="weekly" href={href("/discover/never-heard")}>
         <span class="weekly-art"><Cover hash={neverHeard.cover} size={256} /></span>
         <span class="weekly-text">
-          <span class="kicker"><Icon name="spark" size={13} /> {t("Jede Woche neu")}</span>
+          <span class="kicker"><Icon name="spark" size={13} /> {t("Jeden Montag neu")}</span>
           <span class="weekly-name">{neverHeard.name}</span>
           <span class="sub">{t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}</span>
         </span>
@@ -205,7 +205,7 @@
       {/if}
     {/each}
     <ul class="legend" aria-label={t("Herkunft")}>
-      {#each Object.values(ORIGINS) as o (o.label)}<li title={t(o.hint)}><Icon name={o.icon} size={14} /> {t(o.label)}</li>{/each}
+      {#each Object.values(ORIGINS) as o (o.label)}<li><Icon name={o.icon} size={14} /> {t(o.label)}</li>{/each}
     </ul>
   {/if}
 </div>

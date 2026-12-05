@@ -18,6 +18,8 @@ from audium.analysis.tasks import analysis_stats, make_handlers
 from audium.db.schema import (
     artist_similar,
     artists,
+    auto_playlist_items,
+    auto_playlist_missing,
     auto_playlists,
     favorites,
     genres,
@@ -1113,6 +1115,70 @@ def test_playlists_from_lists(analysed, db, users, tmp_path, monkeypatch):
         assert conn.execute(select(auto_playlists).where(auto_playlists.c.key == "chart:test")).first() is None
 
 
+def test_mixes_list_only_what_the_library_has(analysed, db, users, tmp_path, monkeypatch):
+    with db.read() as conn:
+        rows = conn.execute(
+            select(tracks.c.id, tracks.c.title, tracks.c.artist_name).order_by(tracks.c.id).limit(12)
+        ).all()
+    entries = []
+    for i, r in enumerate(rows):
+        entries.append({"artist": r.artist_name, "title": r.title})
+        entries.append({"artist": "Nobody Here", "title": f"Unknown Song {i}"})
+    lists = tmp_path / "lists"
+    lists.mkdir()
+    body = {"id": "mix-test", "name": "Mix", "source": "audium", "entries": entries}
+    (lists / "mix-test.json").write_text(json.dumps(body))
+    (lists / "chart.json").write_text(json.dumps({"id": "chart", "name": "Chart", "entries": entries}))
+    monkeypatch.setattr(charts, "LISTS_DIR", lists)
+    with db.write() as conn:
+        autoplaylists.generate(conn)  # without the field the mix still shows its gaps, as before
+    with db.read() as conn:
+        mix = conn.execute(select(auto_playlists).where(auto_playlists.c.key == "chart:mix-test")).one()
+        assert (
+            conn.execute(select(func.count()).where(auto_playlist_missing.c.auto_playlist_id == mix.id)).scalar() == 12
+        )
+
+    body["show_missing"] = False
+    (lists / "mix-test.json").write_text(json.dumps(body))
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+    with db.read() as conn:
+        made = {r.key: r for r in conn.execute(select(auto_playlists).where(auto_playlists.c.generator == "chart"))}
+        missing = dict(
+            conn.execute(
+                select(auto_playlist_missing.c.auto_playlist_id, func.count()).group_by(
+                    auto_playlist_missing.c.auto_playlist_id
+                )
+            ).all()
+        )
+        ranks = list(
+            conn.execute(
+                select(auto_playlist_items.c.rank)
+                .where(auto_playlist_items.c.auto_playlist_id == made["chart:mix-test"].id)
+                .order_by(auto_playlist_items.c.rank)
+            ).scalars()
+        )
+    mix, chart = made["chart:mix-test"], made["chart:chart"]
+    # The mix: no greyed-out entries (the ones from before are gone), no "12 of 24", ranks 0, 1, 2 ...
+    assert mix.id not in missing and mix.list_size is None and ranks == list(range(12))
+    # The chart: unchanged, gaps at their place.
+    assert missing[chart.id] == 12 and chart.list_size == 24
+
+    bob_c = users["bob"][1]
+    page = bob_c.get(f"/api/v1/autoplaylists/{mix.id}/items", params={"limit": 1000}).json()
+    assert page["total"] == 12 and [i["track"]["id"] for i in page["items"]] == [r.id for r in rows]
+    assert bob_c.get(f"/api/v1/autoplaylists/{mix.id}").json()["list_size"] is None
+    page = bob_c.get(f"/api/v1/autoplaylists/{chart.id}/items", params={"limit": 1000}).json()
+    assert page["total"] == 24 and page["items"][1]["track"] is None
+
+    # Too few tracks: the mix does not appear at all, as before.
+    body["min_found"] = 13
+    (lists / "mix-test.json").write_text(json.dumps(body))
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+        assert conn.execute(select(auto_playlists).where(auto_playlists.c.key == "chart:mix-test")).first() is None
+
+
 def test_playlists_from_lists_with_a_season(analysed, db, users, tmp_path, monkeypatch):
     with db.read() as conn:
         rows = conn.execute(
@@ -1519,7 +1585,7 @@ def test_genre_playlists_need_variety(analysed, db, users):
             ]
 
         assert "genre:krautrock" not in lists
-        assert "genre:shoegaze" in lists and "Shoegaze" in lists["genre:shoegaze"].description
+        assert "genre:shoegaze" in lists and lists["genre:shoegaze"].description is None  # the name says it
         rock = reasons("genre:rock")
         assert any(r == "Krautrock" for _, r in rock)  # one artist's Krautrock counts for Rock
         assert "Krautrock" in lists["genre:rock"].description

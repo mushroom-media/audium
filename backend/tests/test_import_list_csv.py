@@ -58,6 +58,14 @@ def test_writes_a_list_file_that_loads(tmp_path):
     assert "someone" not in json.dumps(raw)  # nothing but artist and title from the export
     (chart,) = charts.load(out)
     assert (chart.id, chart.min_found, len(chart.entries)) == ("mix-test", 1, 2)
+    assert raw["show_missing"] is False and chart.show_missing is False  # a mix: only what one has
+
+
+def test_show_missing_can_be_asked_for(tmp_path):
+    src = tmp_path / "export.csv"
+    src.write_text(EXPORT, encoding="utf-8")
+    imp.main([str(src), "--id", "top", "--name", "T", "--name-en", "T", "--show-missing", "--out", str(tmp_path / "l")])
+    assert charts.load(tmp_path / "l")[0].show_missing is True
 
 
 def test_without_min_found_the_default_applies(tmp_path):
@@ -82,3 +90,5 @@ def test_every_shipped_list_loads():
     assert [c.id for c in loaded] == [f.stem for f in files]  # none broken, id = file name
     for chart in loaded:
         assert chart.entries and chart.name and chart.name_en, chart.id
+        # Mixes list only what one has; charts, awards and Eurovision keep their gaps.
+        assert chart.show_missing is not chart.id.startswith("mix-"), chart.id

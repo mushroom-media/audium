@@ -79,7 +79,7 @@
   }
 
   function playTop(i: number) {
-    if (stats) player.playTracks(stats.tracks.map((e) => e.track), i, false);
+    if (stats) player.playTracks(stats.tracks.map((e) => e.track), i);
   }
 
   // The newest favorite albums; all of them are on their own page.

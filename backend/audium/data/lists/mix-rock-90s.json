@@ -7,6 +7,7 @@
  "source": "audium",
  "license": "",
  "url": null,
+ "show_missing": false,
  "entries": [
   {
    "artist": "Nirvana",

@@ -7,6 +7,7 @@
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { openTrackMenu } from "../lib/ui.svelte";
   import { longDuration, plural } from "../lib/format";
   import { pageTitle } from "../lib/headerTitle.svelte";
@@ -66,6 +67,7 @@
       </div>
     </header>
     <div class="tracks">
+      <TrackListHead showCover={false} showAlbum={false} sticky />
       {#each album.tracks as track, i (track.id)}
         {#if multiDisc && (i === 0 || (album.tracks[i - 1].disc_no ?? 1) !== (track.disc_no ?? 1))}
           <h2 class="disc">
