@@ -17,6 +17,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-auto-saved": {
+  "name": "a11y-desktop-auto-saved",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-dark-album": {
   "name": "a11y-desktop-dark-album",
   "kind": "a11y",
