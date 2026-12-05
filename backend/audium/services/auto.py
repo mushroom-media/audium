@@ -8,10 +8,11 @@ Users cannot change auto-playlists; they can save a copy ("freeze") as their own
 """
 
 import json
+from datetime import date
 
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from audium.analysis import autoplaylists, rules
+from audium.analysis import autoplaylists, charts, rules
 from audium.db.schema import (
     auto_playlist_access,
     auto_playlist_items,
@@ -83,7 +84,9 @@ def _origin(row) -> str:
     return "styles" if row.generator == "sound" or row.key.startswith("style:") else "tags"
 
 
-def _out(row, admin: bool, access: dict[int, list[int]], lang: str) -> dict:
+def _out(
+    row, admin: bool, access: dict[int, list[int]], lang: str, seasons: dict[str, charts.Season], today: date
+) -> dict:
     # The generator writes name and description in German and English; a name the admin gave
     # (name_locked) and the admin's own playlists have one text for everybody.
     english = lang == "en" and not row.name_locked
@@ -104,6 +107,10 @@ def _out(row, admin: bool, access: dict[int, list[int]], lang: str) -> dict:
         "generated_at": row.generated_at,
         "rule": json.loads(row.rule_json) if row.rule_json else None,
     }
+    # A list with a season (Christmas songs, ...) is suggested only then; search finds it all year.
+    season = seasons.get(row.key)
+    out["season"] = season.out() if season else None
+    out["in_season"] = season.contains(today) if season else None
     if admin:
         out["status"] = row.status
         out["access"] = row.access
@@ -124,11 +131,14 @@ def list_auto(conn: Connection, user: User, status: str | None = None) -> list[d
     rows = [r for r in conn.execute(q) if _can_view(user, r, access)]
     rows.sort(key=lambda r: (order.get(r.generator, 9), r.key.startswith("genre-decade"), -r.track_count, r.name))
     lang = user_language(conn, user.id)
-    return [_out(r, user.is_admin, access, lang) for r in rows]
+    seasons, today = charts.seasons(), charts.today()
+    return [_out(r, user.is_admin, access, lang, seasons, today) for r in rows]
 
 
 def get_auto(conn: Connection, user: User, auto_id: int) -> dict:
-    return _out(_get(conn, user, auto_id), user.is_admin, _access_lists(conn, [auto_id]), user_language(conn, user.id))
+    row = _get(conn, user, auto_id)
+    lang = user_language(conn, user.id)
+    return _out(row, user.is_admin, _access_lists(conn, [auto_id]), lang, charts.seasons(), charts.today())
 
 
 def list_items(conn: Connection, user: User, auto_id: int, limit: int, offset: int):

@@ -10,12 +10,14 @@ import {
   patch,
   post,
   refreshMediaToken,
+  setWaitForServer,
   type Theme,
   type User,
   type UserSettings,
 } from "./api";
 import { browserLanguage, setLanguage, type Lang } from "./i18n.svelte";
 import { link, linkDown } from "./link.svelte";
+import { clearCache } from "./offlineCache";
 
 interface SetupStatus {
   needs_setup: boolean;
@@ -114,6 +116,7 @@ export async function loadSession() {
   // Pages shown from the remembered session load again, now with the media token for covers.
   if (session.remembered) link.epoch++;
   session.remembered = false;
+  setWaitForServer(!!session.user);
   session.ready = true;
 }
 
@@ -138,6 +141,7 @@ function remember() {
 }
 
 function forget() {
+  clearCache(); // nothing of this account stays on the device
   try {
     localStorage.removeItem(rememberKey());
   } catch {
@@ -160,6 +164,7 @@ function useRemembered(): boolean {
   applyTheme(session.settings.theme);
   applyLanguage(session.settings);
   session.remembered = true;
+  setWaitForServer(true);
   session.ready = true;
   linkDown();
   return true;
@@ -192,6 +197,7 @@ export async function login(username: string, password: string, server?: string)
 }
 
 export async function logout() {
+  setWaitForServer(false); // logging out must not wait for a server that is away
   try {
     await post("/auth/logout"); // in an app this revokes its token on the server
   } finally {

@@ -113,6 +113,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-dark-settings-library": {
+  "name": "a11y-desktop-dark-settings-library",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-discover": {
   "name": "a11y-desktop-discover",
   "kind": "a11y",
@@ -211,6 +217,12 @@
  },
  "a11y-desktop-settings": {
   "name": "a11y-desktop-settings",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-settings-library": {
+  "name": "a11y-desktop-settings-library",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -319,6 +331,12 @@
  },
  "a11y-phone-settings": {
   "name": "a11y-phone-settings",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-settings-library": {
+  "name": "a11y-phone-settings-library",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -501,5 +519,14 @@
   "requests": 2,
   "covers": 17,
   "dom_nodes": 816
+ },
+ "perf-settings-library": {
+  "name": "perf-settings-library",
+  "kind": "perf",
+  "ms": 549,
+  "budget_ms": 1500,
+  "requests": 11,
+  "covers": 2,
+  "dom_nodes": 339
  }
 }

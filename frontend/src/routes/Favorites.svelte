@@ -42,7 +42,7 @@
     {#if list.total === 0}<p class="empty">{t("Markiere Titel mit dem Herz, dann erscheinen sie hier.")}</p>{/if}
   {/snippet}
   {#snippet row(i)}
-    <div class="pad"><TrackRow track={list.get(i)} number={i + 1} onplay={() => playFrom(i)} /></div>
+    <div class="pad"><TrackRow track={list.get(i)} source="favorites" number={i + 1} onplay={() => playFrom(i)} /></div>
   {/snippet}
 </VirtualList>
 

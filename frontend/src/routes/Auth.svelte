@@ -153,6 +153,12 @@
     place-items: center;
     padding: 24px 16px;
   }
+  /* Desktop app: the document does not scroll (app.css), so a form taller than the window scrolls here. */
+  :global(html.own-frame) .auth {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
   .card {
     width: min(380px, 100%);
     display: flex;

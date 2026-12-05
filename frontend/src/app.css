@@ -47,6 +47,7 @@
     --text-muted: #5c5c62;
     --text-faint: #69696e;
     --accent: #a3630e;
+    --danger: #b93a32; /* 4.5:1 on the light surfaces too (#d9534f is 3.96:1 on white) */
     --accent-contrast: #ffffff;
     color-scheme: light;
   }
@@ -62,6 +63,7 @@
   --text-muted: #5c5c62;
   --text-faint: #69696e;
   --accent: #a3630e;
+  --danger: #b93a32;
   --accent-contrast: #ffffff;
   color-scheme: light;
 }
@@ -89,6 +91,18 @@ body {
 /* Room for the desktop app's own title bar strip, when it has one (WindowFrame.svelte). */
 #app {
   padding-top: var(--frame-top, 0px);
+}
+
+/* Desktop app (WindowFrame.svelte sets .own-frame): the document itself never scrolls. 100dvh in
+   the WebView could come out a few pixels taller than the window (scaling over 100 %, the first
+   layout before the window had its size), and then the whole window got a scrollbar that moved
+   the title bar, the window buttons and the player. Here the height comes from the window. */
+html.own-frame,
+html.own-frame body {
+  overflow: hidden;
+}
+html.own-frame #app {
+  height: 100%;
 }
 
 a {

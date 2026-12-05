@@ -6,7 +6,21 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Changed
+- Radio from the song that plays: "Play" on its station no longer starts the song over. It goes on where it is (or where it was paused), now as the first track of the station, and the station follows. The same for the radio of an album or artist whose first track is the song that plays. Any other track of the station starts from the beginning as before.
+
+### Fixed
+- Desktop app on Windows: the whole window could get a scrollbar of its own, right after the start too, and move the title bar, the window buttons and the player out of place. The window itself never scrolls now, only the page, lists and the queue do.
+- Settings > Library folders is ready at once with a big library: the folders, the scan button and the scan status no longer wait for the counts of tracks, albums and artists. The server keeps the counts until the library changes (a scan, a folder switched on or off, missing tracks removed) instead of counting all tracks on every visit, and the page asks for them every 10 seconds instead of every 1.5 seconds during a scan.
+- Warnings in the settings (e.g. "folder not found") had too little contrast in the light theme.
+- A short loss of the connection (a Wi-Fi change, a server restart) no longer turns the app black for a moment. Requests are retried quietly and wait for the server; only after 5 seconds without an answer does the notice "No connection to the server" show. The page stays as it was (scroll position, filters, open menus), loads what it missed once the server is back, and actions taken meanwhile (a favourite, a track added to a playlist, a play reported) are sent then. Pages opened during a longer gap show what they showed last time, also after restarting the app. A track whose stream broke off goes on at the same place instead of skipping to the next.
+- "Back" leaves out detours: opening a page that is already on the way back (playlist, artist, album, the same artist again) cuts the way back to it, so "back" from there leads to the playlist instead of through the album and the artist again. A way through different pages stays as it was. The arrow, the browser's and the phone's back button and the swipe all do the same, and the pages left out never show on the way.
+- The "playing" animation shows only in the list the music plays from, and there only on the entry that plays (a playlist may hold a track twice). Another list with the same track, e.g. its album while it plays from a playlist, only highlights the track's number; a click there plays it anew from that list instead of pausing it.
+
+## [0.2.3] - 2026-12-03
+
 ### Added
+- Lists can have a season, e.g. `"season": {"from": "11-25", "to": "12-26"}` for Christmas songs (also over New Year, e.g. `12-20` to `01-06`; see `backend/audium/data/lists/README.md`). Within it, Discover suggests the playlist at the top under "Right for now". Outside it, the playlist is not suggested on Discover but is still there and search finds it. Lists without a season stay as they were. The server's time zone (`TZ`) decides the day.
 - Charts & classics: two new mixes, "Old School Hip-Hop" and "90s Rock". Like the other lists they appear on Discover once the library has enough of their tracks.
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
 - Discover: "Noch nie gehört" ("Never heard"), every user's weekly playlist of 30 tracks from the library they have never played, around one theme: a genre, a sound mix (after the audio analysis) or artists like one they play a lot (while similar artists come from ListenBrainz), e.g. "Never heard: Jazz". Themes close to your taste come more often, and the same theme never twice in a row. A new one is there every Monday early in the morning (server time); during the week it stays the same, also while you play it. It is a card at the top of Discover and a page of its own. Nothing is stored for it; Subsonic apps do not show it yet.
@@ -14,8 +28,6 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Changed
 - Discover stays short with a big library: each section shows at most 8 playlists (4 on a phone), the rest behind "Show all", also the charts. The filter field at the top is gone; the ways in and search take its place.
-
-### Changed
 - Number-one playlists have a shorter name that fits on tiles and in the sidebar: "Nr.1 Hits Deutschland: 80er" / "No.1 Hits Germany: 1980s" instead of "Nummer-eins-Hits …", also on their covers. Existing ones are renamed with the next update of the auto-playlists, unless you renamed them yourself.
 
 ### Fixed
@@ -165,7 +177,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/mushroom-media/audium/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/mushroom-media/audium/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mushroom-media/audium/compare/v0.1.3...v0.2.0

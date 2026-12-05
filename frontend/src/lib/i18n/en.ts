@@ -399,6 +399,7 @@ export const en: Record<string, string> = {
   "Automatisch zusammengestellt aus deiner Bibliothek – ohne Cloud.": "Put together from your library automatically – no cloud.",
   "Verwalten": "Manage",
   "Wieder reinhören": "Listen again",
+  "Gerade passend": "Right for now",
   "Diese Woche": "This week",
   "Jede Woche neu": "New every week",
   "{n} Titel, die du noch nie gehört hast": "{n} tracks you have never played",

@@ -186,7 +186,7 @@
     {#snippet row(i)}
       <div class="pad">
         {#if items[i].track}
-          <TrackRow track={items[i].track!} number={i + 1} note={items[i].reason} onplay={() => play(i)}
+          <TrackRow track={items[i].track!} source="auto:{id}" number={i + 1} note={items[i].reason} onplay={() => play(i)}
             onremove={isAdmin ? () => exclude(i) : undefined} removeLabel={t("Passt nicht – aus dieser Playlist entfernen")} />
         {:else if items[i].missing}
           <!-- An entry of the list the library does not have: greyed out at its place. -->

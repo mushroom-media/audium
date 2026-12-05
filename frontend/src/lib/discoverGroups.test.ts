@@ -10,6 +10,8 @@ import {
   facetTitle,
   facets,
   genreOf,
+  inSeason,
+  suggested,
 } from "./discoverGroups";
 
 const auto = (key: string, generator: AutoPlaylist["generator"] = "tag", name = key): AutoPlaylist => ({
@@ -128,5 +130,29 @@ describe("Entdecken: ways in by country, decade and genre", () => {
       expect(GROUPS.filter((g) => g.test(a)).length, a.key).toBe(1);
     }
     expect(GROUPS.filter((g) => g.test(auto("genre:pop"))).length).toBe(0);
+  });
+});
+
+describe("Entdecken: lists with a season", () => {
+  const seasonal = (key: string, in_season: boolean | null): AutoPlaylist => ({
+    ...auto(key, "chart"),
+    season: in_season === null ? null : { from: "11-25", to: "12-26" },
+    in_season,
+  });
+  const xmas = seasonal("chart:xmas", true);
+  const summer = seasonal("chart:summer", false);
+  const always = seasonal("chart:always", null);
+  const old = auto("chart:nr1-de-1980s", "chart"); // from a server before seasons: no field at all
+
+  it("suggests lists in their season and those without one, not those out of it", () => {
+    expect(suggested([xmas, summer, always, old])).toEqual([xmas, always, old]);
+  });
+
+  it("puts only lists in their season up top", () => {
+    expect([xmas, summer, always, old].filter(inSeason)).toEqual([xmas]);
+  });
+
+  it("leaves lists out of their season out of the overview pages too", () => {
+    expect(facetLists("group", "charts", suggested([xmas, summer, always]))).toEqual([xmas, always]);
   });
 });

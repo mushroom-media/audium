@@ -57,6 +57,12 @@ class AutoPlaylistOut(BaseModel):
     cover: str | None
     generated_at: int | None
     rule: dict | None
+    season: dict[str, str] | None = Field(
+        None, description='Playlists from a list with a season: {"from": "MM-DD", "to": "MM-DD"}, both days included'
+    )
+    in_season: bool | None = Field(
+        None, description="Within its season today (then suggested on Discover); null without a season"
+    )
     status: str | None = Field(None, description="Admins only: suggested | published | dismissed")
     access: str | None = Field(None, description="Admins only: all | restricted | admin_only")
     user_ids: list[int] | None = Field(None, description="Admins only: users with access when restricted")
