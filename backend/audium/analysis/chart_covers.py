@@ -10,11 +10,10 @@ and Subsonic's coverArt load them without knowing anything about them.
 
 They are kept in auto_playlist_covers under "<playlist key>@<lang>:<fingerprint>"; the
 fingerprint changes with the text and the design, so a new list name or a new DESIGN makes a
-new cover and the old one is dropped. Like the genre covers (genre_covers.py) a cover is only
+new cover and the old one is dropped. Like the other auto-playlist covers (auto_covers.py) a cover is only
 made when there is none yet or its files are gone.
 """
 
-import colorsys
 import functools
 import io
 import re
@@ -23,11 +22,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 from sqlalchemy import Connection, delete, select, update
 
 from audium.analysis import charts
+from audium.analysis.cover_text import MARGIN, SIZE, background, draw_text, text_lines
 from audium.db.dialect import insert_for
 from audium.db.engine import Database
 from audium.db.schema import auto_playlist_covers, auto_playlists
@@ -40,15 +39,11 @@ log = get_logger(__name__)
 
 PREFIX = "chart:"
 DESIGN = 2  # raise when the look changes: every chart cover is made again (2: real flags, no band)
-SIZE = 600
-_MARGIN = 44
 FLAGS_DIR = Path(__file__).resolve().parent.parent / "data" / "flags"
 _FLAG_W, _FLAG_H = 112, 84  # 4:3, top right; still a recognisable flag in a 64 px tile
 _FLAG_RADIUS = 9
 # audium's list ids use "uk" (charts.py), flag-icons the ISO code "gb".
 _FLAG_FILE = {"uk": "gb"}
-_WHITE = (255, 255, 255)
-_SOFT = (232, 232, 236)
 
 _NR1 = re.compile(r"^nr1-([a-z]{2})-(\d{4})(s?)$")
 
@@ -119,72 +114,10 @@ def cover_key(key: str, chart: charts.ChartList, lang: str) -> str:
 # --- drawing -------------------------------------------------------------------------------
 
 
-# A bold font from the system if there is one (the image installs it); else Pillow's own, which
-# has no umlauts. Nothing is fetched at run time.
-FONT_PATHS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",)
-
-
-@functools.lru_cache(maxsize=64)
-def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for path in FONT_PATHS:
-        try:
-            return ImageFont.truetype(path, size)
-        except OSError:
-            continue
-    return ImageFont.load_default(size)
-
-
-def _stroke(size: int) -> int:
-    # DejaVu Sans Bold is bold already; Pillow's own font has one weight: a stroke in the text's colour
-    # makes it bold.
-    return 0 if getattr(_font(size), "path", None) else max(1, size // 26)
-
-
-def _width(text: str, size: int) -> float:
-    return _font(size).getlength(text) + 2 * _stroke(size)
-
-
-def _fit(text: str, max_size: int, width: int) -> int:
-    size = max_size
-    while size > 14 and _width(text, size) > width:
-        size = int(size * 0.94)
-    return size
-
-
-def _wrap(text: str, max_size: int, width: int, max_lines: int) -> tuple[list[str], int]:
-    """The text in at most `max_lines` lines of `width`, as big as that allows (up to max_size)."""
-    size = max_size
-    while True:
-        lines: list[str] = []
-        for word in text.split():
-            if lines and _width(f"{lines[-1]} {word}", size) <= width:
-                lines[-1] = f"{lines[-1]} {word}"
-            else:
-                lines.append(word)
-        if size <= 14 or (len(lines) <= max_lines and all(_width(line, size) <= width for line in lines)):
-            return lines, size
-        size = int(size * 0.94)
-
-
-def _rgb(hue: float, lightness: float, saturation: float) -> np.ndarray:
-    return np.array(colorsys.hls_to_rgb(hue % 1, lightness, saturation)) * 255
-
-
 def _hue(chart_id: str, lab: Label) -> float:
     if lab.country in _COUNTRIES:
         return _COUNTRIES[lab.country][1] / 360
     return (zlib.crc32(chart_id.encode()) % 360) / 360
-
-
-def _background(hue: float, turn: float) -> Image.Image:
-    """A diagonal gradient from the hue to a darker, slightly shifted one. Dark enough for white text."""
-    start, end = _rgb(hue, 0.32, 0.55), _rgb(hue + 0.06, 0.14, 0.6)
-    angle = np.pi / 4 + 2 * np.pi * turn
-    ramp = np.linspace(-1, 1, SIZE)
-    t = ramp[None, :] * np.cos(angle) + ramp[:, None] * np.sin(angle)
-    t = ((t - t.min()) / (t.max() - t.min()))[..., None]
-    pixels = start * (1 - t) + end * t
-    return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8), "RGB")
 
 
 def flag_path(country: str) -> Path | None:
@@ -221,7 +154,7 @@ def _place_flag(img: Image.Image, country: str | None) -> int:
     if made is None:
         return 0
     flag, shadow = made
-    x, y = SIZE - _MARGIN - _FLAG_W, _MARGIN
+    x, y = SIZE - MARGIN - _FLAG_W, MARGIN
     pad = (shadow.width - _FLAG_W) // 2
     img.alpha_composite(shadow, (x - pad, y - pad))
     img.alpha_composite(flag, (x, y))
@@ -233,40 +166,12 @@ def render(chart_id: str, lab: Label) -> bytes:
     hue = _hue(chart_id, lab)
     # Decades of one country also differ in the gradient's direction.
     turn = ((lab.period or 0) // 10 % 8) / 8 if lab.period else (zlib.crc32(chart_id.encode()) % 8) / 8
-    img = _background(hue, turn).convert("RGBA")
+    img = background(hue, turn).convert("RGBA")
     flag_bottom = _place_flag(img, lab.country)
-    draw = ImageDraw.Draw(img)
-
-    width = SIZE - 2 * _MARGIN
-    # The text stays clear of the flag: a line that could reach up to it ends before it.
-    beside_flag = width - (_FLAG_W + 24 if flag_bottom else 0)
-    lines: list[tuple[str, int, tuple[int, int, int]]] = []  # (text, size, colour)
-    gap_after: list[int] = []
-    if lab.kicker:
-        lines.append((lab.kicker, _fit(lab.kicker, 50 if lab.period else 64, beside_flag), _SOFT))
-        gap_after.append(18)
-    if lab.period:
-        lines.append((lab.title, _fit(lab.title, 230, width), _WHITE))
-        gap_after.append(22)
-    else:
-        title_lines, size = _wrap(lab.title, 130, width, 3)
-        lines += [(t, size, _WHITE) for t in title_lines]
-        gap_after += [10] * (len(title_lines) - 1) + [22]
-    if lab.subtitle:
-        lines.append((lab.subtitle, _fit(lab.subtitle, 66, width), _WHITE))
-        gap_after.append(22)
-
-    # Each line from the top of its letters to the baseline, the block centred on the cover.
-    boxes = [_font(size).getbbox(text, anchor="ls", stroke_width=_stroke(size)) for text, size, _ in lines]
-    heights = [-b[1] for b in boxes]
-    total = sum(heights) + sum(gap_after[:-1])
-    y = max(_MARGIN, (SIZE - total) // 2)
-    for (text, size, color), height, gap in zip(lines, heights, gap_after, strict=True):
-        y += height
-        draw.text(
-            (_MARGIN, y), text, font=_font(size), fill=color, anchor="ls", stroke_width=_stroke(size), stroke_fill=color
-        )
-        y += gap
+    # The kicker, the line next to the flag, ends before it.
+    kicker_width = SIZE - 2 * MARGIN - (_FLAG_W + 24 if flag_bottom else 0)
+    lines, gaps = text_lines(lab.kicker, lab.title, lab.subtitle, big_title=bool(lab.period), kicker_width=kicker_width)
+    draw_text(img, lines, gaps)
 
     buf = io.BytesIO()
     img.convert("RGB").save(buf, "PNG")

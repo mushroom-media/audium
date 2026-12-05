@@ -36,7 +36,7 @@ from collections import Counter
 import numpy as np
 from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
-from audium.analysis import chart_covers, charts, explain, genre_covers, rules, sources
+from audium.analysis import auto_covers, chart_covers, charts, explain, rules, sources
 from audium.analysis import genres as genre_norm
 from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerprints_of
 from audium.analysis.styles import MIN_STYLE_PROB
@@ -771,14 +771,6 @@ def exclude(conn: Connection, auto_id: int, track_id: int) -> int:
     ids = [t for t, _ in kept]
     duration = conn.execute(select(func.sum(tracks.c.duration_ms)).where(tracks.c.id.in_(ids))).scalar() if ids else 0
     values = {"track_count": len(kept), "duration_ms": duration or 0, "updated_at": now_ms()}
-    if not _own_cover(row.key):
-        values["cover_hash"] = (
-            conn.execute(
-                select(covers.c.hash).join(tracks, tracks.c.cover_id == covers.c.id).where(tracks.c.id == ids[0])
-            ).scalar()
-            if ids
-            else None
-        )
     conn.execute(update(auto_playlists).where(auto_playlists.c.id == auto_id).values(**values))
     return len(items) - len(kept)
 
@@ -801,11 +793,6 @@ def include_again(conn: Connection, auto_id: int, track_id: int) -> bool:
 # --- writing -------------------------------------------------------------------------------
 
 
-def _own_cover(key: str) -> bool:
-    """Genre, style and chart playlists show a cover made for them, not their first track's."""
-    return genre_covers.is_genre_key(key) or chart_covers.is_chart_key(key)
-
-
 def _store(conn: Connection, spec: dict, ts: int) -> str:
     existing = conn.execute(select(auto_playlists).where(auto_playlists.c.key == spec["key"])).first()
     if existing is not None and existing.status == "dismissed":
@@ -820,13 +807,12 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
     items = [(t, reason) for t, reason in items if t in durations]
     track_ids = [t for t, _ in items]
     stats = (len(track_ids), sum(durations[t] or 0 for t in track_ids))
-    # Genre, style and chart playlists keep the cover made for them once (genre_covers,
-    # chart_covers); a new one shows its first track's cover until refresh has made its own.
-    cover = cover_en = None
-    if genre_covers.is_genre_key(spec["key"]):
-        cover = genre_covers.stored(conn, spec["key"])
-    elif chart_covers.is_chart_key(spec["key"]):
+    # Every auto-playlist keeps the cover made for it (chart_covers for the charts, auto_covers for
+    # all others); a new one shows its first track's cover until refresh has made its own.
+    if chart_covers.is_chart_key(spec["key"]):
         cover, cover_en = chart_covers.stored(conn, spec["key"])
+    else:
+        cover, cover_en = auto_covers.stored(conn, spec["key"])
     if cover is None and track_ids:
         cover = conn.execute(
             select(covers.c.hash).join(tracks, tracks.c.cover_id == covers.c.id).where(tracks.c.id == track_ids[0])
@@ -957,7 +943,7 @@ def _remove_gone(conn: Connection, produced: set[str]) -> int:
 
 def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     """Recompute all auto-playlists in one transaction (the worker uses generate_in).
-    With `store`, genre, style and chart playlists also get their own cover (genre_covers,
+    With `store`, every auto-playlist also gets its own cover (auto_covers,
     chart_covers)."""
     ts = now_ms()
     src, analyzed, specs = _specs(conn)
@@ -967,7 +953,7 @@ def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
     stats["smart"] = refresh_smart_playlists(conn)
     if store is not None:
-        stats["covers"] = genre_covers.refresh(conn, store) + chart_covers.refresh(conn, store)
+        stats["covers"] = auto_covers.refresh(conn, store) + chart_covers.refresh(conn, store)
     log.info("autoplaylists.generated", source=src, analyzed=analyzed, **stats)
     return stats
 
@@ -999,7 +985,7 @@ def generate_in(db: Database, store: CoverStore | None = None) -> dict:
             if store_smart_items(conn, playlist_id, [t for t in track_ids if t in present]):
                 stats["smart"] += 1
     if store is not None:
-        stats["covers"] = genre_covers.refresh_in(db, store) + chart_covers.refresh_in(db, store)
+        stats["covers"] = auto_covers.refresh_in(db, store) + chart_covers.refresh_in(db, store)
     log.info("autoplaylists.generated", source=src, analyzed=analyzed, **stats)
     return stats
 
