@@ -13,11 +13,12 @@
 // Endless playback (a user setting) fetches a radio station while the last track still plays, at
 // the time the next one would preload, and queues it behind; so it follows like any next track.
 
-import { coverUrl, get, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
+import { coverUrl, get, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
 import * as Q from "./queue";
 import { endlessStation, keepsCurrent, runsOut } from "./endless";
 import { closeOverlay, openOverlay, router } from "./router.svelte";
+import { failing, linkFailed, onReturn, whenOnline } from "./link.svelte";
 import { msg, t } from "./i18n.svelte";
 
 const STORAGE_KEY = "audium.player";
@@ -35,6 +36,12 @@ const SCROBBLE_AFTER_S = 30;
 // A radio track skipped before this ranks lower in stations like this one (backend analysis/taste.py).
 const RADIO_SKIP_BEFORE_S = 30;
 const PRELOAD_BEFORE_END_S = 20; // plus the crossfade length
+/** "ended" this many seconds before the known end may be a broken stream (see #cutShort). */
+const CUT_SHORT_S = 5;
+/** A track whose stream broke goes on at most this often in a row (see #streamBroke). */
+const MAX_RESUMES = 3;
+/** Played this far past where it went on: the resume worked, the count starts over. */
+const RESUMED_OK_S = 10;
 const FADE_STEP_MS = 50;
 /** A radio station starts with this many tracks and grows by as many while it plays. */
 export const RADIO_BATCH = 20;
@@ -143,6 +150,11 @@ class Player {
   #lastClock = 0;
   /** The reported play's id (from POST /history), for sending its final listened time. */
   #playId: Promise<number | null> | null = null;
+  /** The stream broke off (no network): where to go on once the server answers again. */
+  #resume: { id: number; at: number; play: boolean } | null = null;
+  /** Resumes of one track in a row: a stream that breaks again and again while the server is
+   * there (a broken file) ends in the error, not in a loop. */
+  #resumes: { id: number; at: number; n: number } | null = null;
   #station = 0; // counts queues started, so a late radio refill can tell it is out of date
   #refilling = false;
   #stationEnded = -1; // a station that had nothing more to add
@@ -162,6 +174,12 @@ class Player {
     this.#audio = this.#wire(new Audio());
     this.#spare = this.#wire(new Audio());
     this.#restore();
+    // The server is back after a gap: a stream that stalled meanwhile goes on where it stopped, and a
+    // next track that could not be preloaded is loaded again.
+    onReturn(() => {
+      if (this.#spare?.error) this.#clearSpare();
+      if (!this.#resume && this.buffering && this.playing && this.current) this.#load(true, this.position);
+    });
     phoneLayout?.addEventListener("change", () => (this.#phone = phoneLayout.matches));
     // A tab may be closed or frozen without warning: send what has sounded so far (it only grows).
     addEventListener("pagehide", () => this.#sendListened());
@@ -181,6 +199,7 @@ class Player {
       });
     on("timeupdate", () => {
       this.position = this.#offset + a.currentTime;
+      if (this.#resumes && this.position - this.#resumes.at > RESUMED_OK_S) this.#resumes = null;
       this.#measure();
       this.#maybeReport();
       this.#maybePreload();
@@ -199,6 +218,7 @@ class Player {
       this.blocked = false;
     });
     on("ended", () => {
+      if (this.#cutShort()) return;
       this.#maybeReport(true); // a track that played to the end always counts
       this.#advance(true);
     });
@@ -340,6 +360,7 @@ class Player {
   }
 
   pause() {
+    if (this.#resume) this.#resume.play = false; // paused during a gap: it stays paused once back
     this.#endFade();
     this.#audio?.pause();
   }
@@ -880,9 +901,54 @@ class Player {
     this.duration = this.#format === "raw" && a && Number.isFinite(a.duration) ? a.duration : known;
   }
 
+  /** The stream broke off because the server is out of reach: wait for it, then go on at the same
+   * place instead of skipping to the next track. */
+  #streamBroke() {
+    const track = this.current;
+    if (!track) return;
+    // A gap that began on another track (skipped meanwhile): the one that plays now goes on.
+    if (this.#resume?.id !== track.id) {
+      const tries = this.#resumes?.id === track.id ? this.#resumes.n : 0;
+      if (tries >= MAX_RESUMES) {
+        this.buffering = false;
+        this.error = t("Wiedergabe fehlgeschlagen.");
+        return;
+      }
+      this.#resumes = { id: track.id, at: this.position, n: tries + 1 };
+      this.#resume = { id: track.id, at: this.position, play: this.playing || this.buffering };
+      linkFailed();
+      void whenOnline().then(() => {
+        const r = this.#resume;
+        this.#resume = null;
+        // Another track meanwhile (skipped during the gap): that one plays as it is.
+        if (r && this.current?.id === r.id) this.#load(r.play, r.at);
+      });
+    }
+    this.buffering = true;
+  }
+
+  /** "ended" well before the track's end: a transcoded stream whose connection broke looks like
+   * that. If the server does not answer, it was the network, not the end of the track. */
+  #cutShort(): boolean {
+    const known = (this.current?.duration_ms ?? 0) / 1000;
+    if (!this.current || this.#resume || known - this.position < CUT_SHORT_S) return !!this.#resume;
+    const at = this.position;
+    void ping().then((ok) => {
+      if (!ok) {
+        this.position = at;
+        this.#streamBroke();
+        return;
+      }
+      this.#maybeReport(true);
+      this.#advance(true);
+    });
+    return true;
+  }
+
   #onError() {
     const a = this.#audio;
     if (!a?.src || !this.current) return;
+    if (a.error?.code === MediaError.MEDIA_ERR_NETWORK || failing()) return this.#streamBroke();
     // The browser claimed it could play the original but cannot decode it: transcode instead.
     if (this.#format === "raw" && !this.#fallbackTried) {
       this.#fallbackTried = true;

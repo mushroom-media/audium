@@ -419,7 +419,7 @@
     </header>
 
     <main class="content" onscrollcapture={onPageScroll}>
-      <!-- link.epoch: the server is back, the page loads again what it missed meanwhile. -->
+      <!-- link.epoch: the real session replaced the remembered one, the page loads again with it. -->
       <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
       {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + (router.route.params.value ?? "") + link.epoch}
         {#if router.route.name === "home"}<Home />
