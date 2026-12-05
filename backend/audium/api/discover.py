@@ -25,6 +25,7 @@ from audium.i18n import tr, user_language
 from audium.services import auto as auto_service
 from audium.services import discover as discover_service
 from audium.services import never_heard, similar_artists
+from audium.services import subscriptions as subscription_service
 from audium.services.library import track_item, track_select
 from audium.services.users import User
 
@@ -425,6 +426,28 @@ def list_auto(
 ):
     with db.read() as conn:
         return auto_service.list_auto(conn, user, status if user.is_admin else None)
+
+
+@router.put(
+    "/autoplaylists/{auto_id}/subscription",
+    response_model=Ok,
+    summary="Save an auto-playlist or mix: it shows with your playlists and follows audium's playlist",
+)
+def subscribe(auto_id: int, user: User = Depends(current_user), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        subscription_service.subscribe(conn, user, auto_id)
+    return Ok()
+
+
+@router.delete(
+    "/autoplaylists/subscriptions/{key}",
+    response_model=Ok,
+    summary="Stop saving an auto-playlist (also one that is not available any more), by its key",
+)
+def unsubscribe(key: str, user: User = Depends(current_user), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        subscription_service.unsubscribe(conn, user, key)
+    return Ok()
 
 
 @router.get("/autoplaylists/{auto_id}", response_model=AutoPlaylistOut)

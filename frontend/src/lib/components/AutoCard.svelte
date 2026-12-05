@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { byAudium, subLine } from "../owner";
   // An auto-playlist as a cover card (Discover, "Alle Genres", the admin page). `actions`: extra
   // buttons below, e.g. publish or restore for the admin.
   import type { Snippet } from "svelte";
   import type { AutoPlaylist } from "../api";
-  import { plural } from "../format";
   import { ORIGINS } from "../origin";
   import { href } from "../router.svelte";
   import Cover from "./Cover.svelte";
@@ -17,10 +17,11 @@
 <a class="card" href={href(`/discover/${playlist.id}`)}>
   <div class="art">
     <Cover hash={playlist.cover} size={256} />
-    <span class="badge" title="{t(origin.label)}: {t(origin.hint)}"><Icon name={origin.icon} size={14} /></span>
+    <span class="badge" role="img" title="{t(origin.label)}: {t(origin.hint)}" aria-label="{t(origin.label)}: {t(origin.hint)}"><Icon name={origin.icon} size={14} /></span>
   </div>
   <div class="title">{playlist.name}</div>
-  <div class="sub">{plural(playlist.track_count, "Titel", "Titel")} · {t(origin.label)}</div>
+  <!-- Where the tracks come from: the badge on the cover says it. -->
+  <div class="sub">{subLine(byAudium(), playlist.track_count)}</div>
   {#if actions}{@render actions()}{/if}
 </a>
 

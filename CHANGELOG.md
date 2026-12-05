@@ -6,15 +6,30 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Charts & classics: five new mixes for every mood, "Party", "Calm", "Good Feelings", "Indie" and "Dinner". Like the other lists they appear on Discover once the library has enough of their tracks.
+
+## [0.2.4] - 2026-12-05
+
+### Updating from 0.2.3
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself).
+- One database migration runs at the first start (saved auto-playlists). Playlists saved from an auto-playlist or mix before become saved mixes that follow it, but only when they were not changed since; all others stay your own playlists. audium copies the database to `data/backups/` first.
+- After the update, audium makes the new covers of the auto-playlists and charts once in the background. Until then the old covers show.
+
 ### Changed
 - Radio from the song that plays: "Play" on its station no longer starts the song over. It goes on where it is (or where it was paused), now as the first track of the station, and the station follows. The same for the radio of an album or artist whose first track is the song that plays. Any other track of the station starts from the beginning as before.
+- Settings > Library folders is ready at once with a big library: the folders, the scan button and the scan status no longer wait for the counts of tracks, albums and artists. The server keeps the counts until the library changes (a scan, a folder switched on or off, missing tracks removed) instead of counting all tracks on every visit, and the page asks for them every 10 seconds instead of every 1.5 seconds during a scan.
+- "Back" leaves out detours: opening a page that is already on the way back (playlist, artist, album, the same artist again) cuts the way back to it, so "back" from there leads to the playlist instead of through the album and the artist again. A way through different pages stays as it was. The arrow, the browser's and the phone's back button and the swipe all do the same, and the pages left out never show on the way.
+- A track played from the search comes into the queue alone, without the other hits. With endless playback on, its radio follows right after it (preloaded, so there is no gap); tracks queued meanwhile come first. Without endless playback, playback ends after the track.
+- Covers of the country charts (e.g. "No. 1 hits · 70s · Germany"): the real flag, small in the top right corner, instead of a drawn band across the bottom; the text sits in the middle of the gradient, on all chart covers. Every country of a list gets its flag, also ones added later. The flags come from flag-icons (MIT). All chart covers are made once more, in German and English.
+- Every playlist audium makes has a cover of its own with its name in your language, no longer the album cover of its first track. A small line on top says what kind it is ("Mood", "Mix", "Sound mix", "Custom rule", "Genre", "Style", "Decade", "Genre & decade"), and each kind has its own look: a glow for moods, rings for mixes, waves for sound mixes, a frame for custom rules, stripes in their own colour for genres and styles (the colour of their albums, as before), the decade large over a dot grid. A cover only changes with the name or the design, not with the tracks. Genres and styles lose their blurred collage of album covers. The web player, the apps and Subsonic apps show the covers without doing anything.
+- "Save as playlist" on an auto-playlist or mix no longer makes a copy: it saves the playlist audium makes, which then shows with your playlists (in the sidebar and on your profile, marked with a small spark) and changes along with it: name, cover and tracks. The button then says "Saved"; a click on it stops saving it. A saved playlist cannot be edited; to have its tracks in a playlist of your own, the new "…" menu next to it adds them to one. If audium hides, deletes or empties the playlist, it stays in your list as "no longer available" until you remove it. Playlists saved before are turned into such subscriptions when that is safe (unchanged, private, matching exactly one auto-playlist you can see); all others stay your own playlists. Subsonic apps show them as before, read-only.
+- Every playlist says who it is by: "by you" for your own, "by Anna" for one shared with you, "by audium" for every playlist audium makes (auto-playlists, mixes, charts, saved mixes). On the playlist's page and in the line under its name on the start page, your profile, Discover and in the search, e.g. "by audium · 50 tracks"; the sidebar says it when you point at a playlist.
 
 ### Fixed
 - Desktop app on Windows: the whole window could get a scrollbar of its own, right after the start too, and move the title bar, the window buttons and the player out of place. The window itself never scrolls now, only the page, lists and the queue do.
-- Settings > Library folders is ready at once with a big library: the folders, the scan button and the scan status no longer wait for the counts of tracks, albums and artists. The server keeps the counts until the library changes (a scan, a folder switched on or off, missing tracks removed) instead of counting all tracks on every visit, and the page asks for them every 10 seconds instead of every 1.5 seconds during a scan.
 - Warnings in the settings (e.g. "folder not found") had too little contrast in the light theme.
 - A short loss of the connection (a Wi-Fi change, a server restart) no longer turns the app black for a moment. Requests are retried quietly and wait for the server; only after 5 seconds without an answer does the notice "No connection to the server" show. The page stays as it was (scroll position, filters, open menus), loads what it missed once the server is back, and actions taken meanwhile (a favourite, a track added to a playlist, a play reported) are sent then. Pages opened during a longer gap show what they showed last time, also after restarting the app. A track whose stream broke off goes on at the same place instead of skipping to the next.
-- "Back" leaves out detours: opening a page that is already on the way back (playlist, artist, album, the same artist again) cuts the way back to it, so "back" from there leads to the playlist instead of through the album and the artist again. A way through different pages stays as it was. The arrow, the browser's and the phone's back button and the swipe all do the same, and the pages left out never show on the way.
 - The "playing" animation shows only in the list the music plays from, and there only on the entry that plays (a playlist may hold a track twice). Another list with the same track, e.g. its album while it plays from a playlist, only highlights the track's number; a click there plays it anew from that list instead of pausing it.
 
 ## [0.2.3] - 2026-12-03
@@ -33,6 +48,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Fixed
 - Playlists from a list find a track also when the list writes it as "Song - Remix" and the library as "Song (Remix)" or plain "Song", as they already did for "- Remastered" or "- Live".
 - Chart playlists take the original recording when the library has several versions of a hit: a live or unplugged take, a remix, a demo, a best-of or a remaster only when there is nothing better (a live take still beats a gap). A hit the list itself names as live keeps its live version. Existing chart playlists are corrected with the next update of the auto-playlists.
+- A track that cannot be played no longer leaves the player saying it plays: the play button shows play again, the track is not marked as playing in lists and the queue stays on it. Pressing play tries the track again.
 - Phones, tablets and the Android app: a tap on the artist or the album in a track list plays the track, like a tap anywhere else on the row, instead of opening the artist or album. The row's menu (…) leads to them; with a mouse they stay links.
 - Android app and installed web apps: the tab bar at the bottom no longer squeezes its icons against its top edge. It grows by the height of the gesture bar below it instead of losing that height.
 - Phones: in Now Playing the title, seek bar and buttons sit at the bottom, within reach of the thumb, instead of in the middle with empty space below; the cover stays centred above them.
@@ -177,7 +193,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/mushroom-media/audium/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/mushroom-media/audium/compare/v0.2.0...v0.2.1

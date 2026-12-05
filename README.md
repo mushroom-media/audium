@@ -87,3 +87,6 @@ See [docs/development.md](docs/development.md). To run your own build of the ima
 
 The server (`backend/`, the Docker image) is [AGPL-3.0-or-later](LICENSE).
 The web frontend (`frontend/`), which the audium apps are built from, is [MIT](frontend/LICENSE).
+
+Third-party parts: the country flags on the chart playlist covers (`backend/audium/data/flags/`) are
+made from [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis, [MIT](backend/audium/data/flags/LICENSE).

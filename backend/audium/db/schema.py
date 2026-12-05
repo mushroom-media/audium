@@ -524,8 +524,8 @@ auto_playlist_items = Table(
     Index(None, "track_id"),
 )
 
-# The cover made once per genre or style playlist (analysis/genre_covers.py), by playlist key:
-# it stays when the playlist's tracks change, or when the playlist goes and comes back.
+# The covers made for auto-playlists (analysis/auto_covers.py, chart_covers.py), by playlist key,
+# language and fingerprint: they stay when the tracks change, or when the playlist comes back.
 # Only the image files exist in the cover store; there is no row in `covers` for it.
 auto_playlist_covers = Table(
     "auto_playlist_covers",
@@ -558,6 +558,18 @@ auto_playlist_missing = Table(
     Column("title", Text, nullable=False),
     Column("note", Text),  # e.g. the year of a chart or award
     PrimaryKeyConstraint("auto_playlist_id", "rank"),
+)
+
+# Saved auto-playlists and mixes (services/subscriptions.py, migration 0023): by key, so a
+# subscription outlives its playlist going away and then shows as not available.
+auto_playlist_subscriptions = Table(
+    "auto_playlist_subscriptions",
+    metadata,
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("key", Text, nullable=False),
+    Column("name", Text, nullable=False),
+    Column("created_at", BigInteger, nullable=False),
+    PrimaryKeyConstraint("user_id", "key"),
 )
 
 auto_playlist_access = Table(

@@ -1,6 +1,7 @@
 """A cover of its own for every playlist from a list (charts.py), with what is in it written on it:
-"Nr.1 Hits / 70er / Deutschland" over a band in the country's flag colours, or "Grammy / Aufnahme
-des Jahres" for a list that is not a country's.
+"Nr.1 Hits / 70er / Deutschland" with the country's flag small in the top right corner, or "Grammy /
+Aufnahme des Jahres" for a list that is not a country's. The flags are PNGs made from flag-icons
+(MIT, data/flags/LICENSE) by scripts/make-flags.mjs: every country has one, none is drawn here.
 
 The text follows the language, so there are two covers per playlist: auto_playlists.cover_hash
 has the German one, cover_hash_en the English one, and services/auto.py hands out the one in the
@@ -9,23 +10,23 @@ and Subsonic's coverArt load them without knowing anything about them.
 
 They are kept in auto_playlist_covers under "<playlist key>@<lang>:<fingerprint>"; the
 fingerprint changes with the text and the design, so a new list name or a new DESIGN makes a
-new cover and the old one is dropped. Like the genre covers (genre_covers.py) a cover is only
+new cover and the old one is dropped. Like the other auto-playlist covers (auto_covers.py) a cover is only
 made when there is none yet or its files are gone.
 """
 
-import colorsys
 import functools
 import io
 import re
 import zlib
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 from sqlalchemy import Connection, delete, select, update
 
 from audium.analysis import charts
+from audium.analysis.cover_text import MARGIN, SIZE, background, draw_text, text_lines
 from audium.db.dialect import insert_for
 from audium.db.engine import Database
 from audium.db.schema import auto_playlist_covers, auto_playlists
@@ -37,17 +38,17 @@ from audium.util import now_ms
 log = get_logger(__name__)
 
 PREFIX = "chart:"
-DESIGN = 1  # raise when the look changes: every chart cover is made again
-SIZE = 600
-_MARGIN = 44
-_BAND = 112  # the colour band at the bottom
-_WHITE = (255, 255, 255)
-_SOFT = (232, 232, 236)
+DESIGN = 2  # raise when the look changes: every chart cover is made again (2: real flags, no band)
+FLAGS_DIR = Path(__file__).resolve().parent.parent / "data" / "flags"
+_FLAG_W, _FLAG_H = 112, 84  # 4:3, top right; still a recognisable flag in a 64 px tile
+_FLAG_RADIUS = 9
+# audium's list ids use "uk" (charts.py), flag-icons the ISO code "gb".
+_FLAG_FILE = {"uk": "gb"}
 
 _NR1 = re.compile(r"^nr1-([a-z]{2})-(\d{4})(s?)$")
 
-# German name (the key for i18n.tr), hue of the background (spread around the colour wheel so the
-# countries differ even in the smallest tile) and the flag drawn into the band.
+# German name (the key for i18n.tr) and hue of the background (spread around the colour wheel so the
+# countries differ even in the smallest tile). A country missing here still gets its flag.
 _COUNTRIES: dict[str, tuple[str, int]] = {
     "at": ("Österreich", 350),
     "es": ("Spanien", 20),
@@ -90,7 +91,7 @@ def label(chart: charts.ChartList, lang: str) -> Label:
             kicker=tr(lang, "Nr.1 Hits"),
             title=tr(lang, "{d}er", d=_decade(year)) if decade else str(year),
             subtitle=tr(lang, country[0]) if country else cc.upper(),
-            country=cc if country else None,
+            country=cc if (country or flag_path(cc)) else None,
             period=year,
         )
     # "Grammy: Song des Jahres": the part that tells the lists of one award apart is the big one.
@@ -113,162 +114,51 @@ def cover_key(key: str, chart: charts.ChartList, lang: str) -> str:
 # --- drawing -------------------------------------------------------------------------------
 
 
-# A bold font from the system if there is one (the image installs it); else Pillow's own, which
-# has no umlauts. Nothing is fetched at run time.
-FONT_PATHS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",)
-
-
-@functools.lru_cache(maxsize=64)
-def _font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for path in FONT_PATHS:
-        try:
-            return ImageFont.truetype(path, size)
-        except OSError:
-            continue
-    return ImageFont.load_default(size)
-
-
-def _stroke(size: int) -> int:
-    # DejaVu Sans Bold is bold already; Pillow's own font has one weight: a stroke in the text's colour
-    # makes it bold.
-    return 0 if getattr(_font(size), "path", None) else max(1, size // 26)
-
-
-def _width(text: str, size: int) -> float:
-    return _font(size).getlength(text) + 2 * _stroke(size)
-
-
-def _fit(text: str, max_size: int, width: int) -> int:
-    size = max_size
-    while size > 14 and _width(text, size) > width:
-        size = int(size * 0.94)
-    return size
-
-
-def _wrap(text: str, max_size: int, width: int, max_lines: int) -> tuple[list[str], int]:
-    """The text in at most `max_lines` lines of `width`, as big as that allows (up to max_size)."""
-    size = max_size
-    while True:
-        lines: list[str] = []
-        for word in text.split():
-            if lines and _width(f"{lines[-1]} {word}", size) <= width:
-                lines[-1] = f"{lines[-1]} {word}"
-            else:
-                lines.append(word)
-        if size <= 14 or (len(lines) <= max_lines and all(_width(line, size) <= width for line in lines)):
-            return lines, size
-        size = int(size * 0.94)
-
-
-def _rgb(hue: float, lightness: float, saturation: float) -> np.ndarray:
-    return np.array(colorsys.hls_to_rgb(hue % 1, lightness, saturation)) * 255
-
-
 def _hue(chart_id: str, lab: Label) -> float:
-    if lab.country:
+    if lab.country in _COUNTRIES:
         return _COUNTRIES[lab.country][1] / 360
     return (zlib.crc32(chart_id.encode()) % 360) / 360
 
 
-def _background(hue: float, turn: float) -> Image.Image:
-    """A diagonal gradient from the hue to a darker, slightly shifted one. Dark enough for white text."""
-    start, end = _rgb(hue, 0.32, 0.55), _rgb(hue + 0.06, 0.14, 0.6)
-    angle = np.pi / 4 + 2 * np.pi * turn
-    ramp = np.linspace(-1, 1, SIZE)
-    t = ramp[None, :] * np.cos(angle) + ramp[:, None] * np.sin(angle)
-    t = ((t - t.min()) / (t.max() - t.min()))[..., None]
-    pixels = start * (1 - t) + end * t
-    return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8), "RGB")
+def flag_path(country: str) -> Path | None:
+    """The country's flag (data/flags), or None when the set has none for the code."""
+    path = FLAGS_DIR / f"{_FLAG_FILE.get(country, country)}.png"
+    return path if path.is_file() else None
 
 
-Box = tuple[int, int, int, int]
+@functools.lru_cache(maxsize=64)
+def _flag(country: str) -> tuple[Image.Image, Image.Image] | None:
+    """The flag at its size on the cover with rounded corners, and its soft shadow (both RGBA)."""
+    path = flag_path(country)
+    if path is None:
+        return None
+    flag = Image.open(path).convert("RGBA").resize((_FLAG_W, _FLAG_H), Image.Resampling.LANCZOS)
+    mask = Image.new("L", flag.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, _FLAG_W - 1, _FLAG_H - 1), _FLAG_RADIUS, fill=255)
+    flag.putalpha(mask)
+    # A fine light edge, so a flag with dark or white parts stands apart from any background.
+    ImageDraw.Draw(flag).rounded_rectangle(
+        (0, 0, _FLAG_W - 1, _FLAG_H - 1), _FLAG_RADIUS, outline=(255, 255, 255, 110), width=2
+    )
+    pad = 16
+    shadow = Image.new("RGBA", (_FLAG_W + 2 * pad, _FLAG_H + 2 * pad), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        (pad, pad + 3, pad + _FLAG_W, pad + _FLAG_H + 3), _FLAG_RADIUS, fill=(0, 0, 0, 120)
+    )
+    return flag, shadow.filter(ImageFilter.GaussianBlur(6))
 
 
-def _stripes(draw: ImageDraw.ImageDraw, box: Box, colors: list[str], vertical: bool, weights=None) -> None:
-    x0, y0, x1, y1 = box
-    weights = weights or [1] * len(colors)
-    total, done = sum(weights), 0
-    for color, w in zip(colors, weights, strict=True):
-        if vertical:
-            a, b = x0 + (x1 - x0) * done // total, x0 + (x1 - x0) * (done + w) // total
-            draw.rectangle((a, y0, b, y1), fill=color)
-        else:
-            a, b = y0 + (y1 - y0) * done // total, y0 + (y1 - y0) * (done + w) // total
-            draw.rectangle((x0, a, x1, b), fill=color)
-        done += w
-
-
-def _disc(draw: ImageDraw.ImageDraw, box: Box, radius: float, fill: str) -> None:
-    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=fill)
-
-
-def _flag_ch(draw, box):
-    draw.rectangle(box, fill="#DA291C")
-    cx, cy, h = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box[3] - box[1]
-    arm, half = h * 0.3, h * 0.1
-    draw.rectangle((cx - arm, cy - half, cx + arm, cy + half), fill="#FFFFFF")
-    draw.rectangle((cx - half, cy - arm, cx + half, cy + arm), fill="#FFFFFF")
-
-
-def _flag_jp(draw, box):
-    draw.rectangle(box, fill="#FFFFFF")
-    _disc(draw, box, (box[3] - box[1]) * 0.3, "#BC002D")
-
-
-def _flag_kr(draw, box):
-    draw.rectangle(box, fill="#FFFFFF")
-    cx, cy, r = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, (box[3] - box[1]) * 0.3
-    draw.pieslice((cx - r, cy - r, cx + r, cy + r), 180, 360, fill="#CD2E3A")
-    draw.pieslice((cx - r, cy - r, cx + r, cy + r), 0, 180, fill="#0047A0")
-
-
-def _flag_ca(draw, box):
-    _stripes(draw, box, ["#D80621", "#FFFFFF", "#D80621"], vertical=True, weights=[1, 2, 1])
-    cx, cy, r = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, (box[3] - box[1]) * 0.3
-    draw.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill="#D80621")
-
-
-def _flag_us(draw, box):
-    _stripes(draw, box, ["#B22234", "#FFFFFF"] * 6 + ["#B22234"], vertical=False)
-    x0, y0, x1, y1 = box
-    draw.rectangle((x0, y0, x0 + (x1 - x0) * 0.4, y0 + (y1 - y0) * 7 / 13), fill="#3C3B6E")
-
-
-def _flag_uk(draw, box):
-    x0, y0, x1, y1 = box
-    h = y1 - y0
-    draw.rectangle(box, fill="#012169")
-    for width, color in ((h * 0.3, "#FFFFFF"), (h * 0.1, "#C8102E")):
-        draw.line((x0, y0, x1, y1), fill=color, width=int(width))
-        draw.line((x0, y1, x1, y0), fill=color, width=int(width))
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    for half, color in ((h * 0.17, "#FFFFFF"), (h * 0.1, "#C8102E")):
-        draw.rectangle((x0, cy - half, x1, cy + half), fill=color)
-        draw.rectangle((cx - half, y0, cx + half, y1), fill=color)
-
-
-_FLAGS: dict[str, Callable[[ImageDraw.ImageDraw, Box], None]] = {
-    "de": lambda d, b: _stripes(d, b, ["#000000", "#DD0000", "#FFCE00"], vertical=False),
-    "at": lambda d, b: _stripes(d, b, ["#C8102E", "#FFFFFF", "#C8102E"], vertical=False),
-    "es": lambda d, b: _stripes(d, b, ["#AA151B", "#F1BF00", "#AA151B"], vertical=False, weights=[1, 2, 1]),
-    "fr": lambda d, b: _stripes(d, b, ["#002654", "#FFFFFF", "#CE1126"], vertical=True),
-    "it": lambda d, b: _stripes(d, b, ["#008C45", "#F4F9FF", "#CD212A"], vertical=True),
-    "ch": _flag_ch,
-    "jp": _flag_jp,
-    "kr": _flag_kr,
-    "ca": _flag_ca,
-    "us": _flag_us,
-    "uk": _flag_uk,
-}
-
-
-def _band(draw: ImageDraw.ImageDraw, lab: Label, hue: float) -> None:
-    box = (0, SIZE - _BAND, SIZE, SIZE)
-    if lab.country in _FLAGS:
-        _FLAGS[lab.country](draw, box)
-    else:  # no country: a band in a lighter tone of the cover's own colour
-        draw.rectangle(box, fill=tuple(int(v) for v in _rgb(hue, 0.62, 0.55)))
+def _place_flag(img: Image.Image, country: str | None) -> int:
+    """Puts the flag into the top right corner; returns how far down it reaches (0: no flag)."""
+    made = _flag(country) if country else None
+    if made is None:
+        return 0
+    flag, shadow = made
+    x, y = SIZE - MARGIN - _FLAG_W, MARGIN
+    pad = (shadow.width - _FLAG_W) // 2
+    img.alpha_composite(shadow, (x - pad, y - pad))
+    img.alpha_composite(flag, (x, y))
+    return y + _FLAG_H
 
 
 def render(chart_id: str, lab: Label) -> bytes:
@@ -276,41 +166,15 @@ def render(chart_id: str, lab: Label) -> bytes:
     hue = _hue(chart_id, lab)
     # Decades of one country also differ in the gradient's direction.
     turn = ((lab.period or 0) // 10 % 8) / 8 if lab.period else (zlib.crc32(chart_id.encode()) % 8) / 8
-    img = _background(hue, turn)
-    draw = ImageDraw.Draw(img)
-    _band(draw, lab, hue)
-
-    width = SIZE - 2 * _MARGIN
-    lines: list[tuple[str, int, tuple[int, int, int]]] = []  # (text, size, colour)
-    gap_after: list[int] = []
-    if lab.kicker:
-        lines.append((lab.kicker, _fit(lab.kicker, 50 if lab.period else 64, width), _SOFT))
-        gap_after.append(18)
-    if lab.period:
-        lines.append((lab.title, _fit(lab.title, 230, width), _WHITE))
-        gap_after.append(22)
-    else:
-        title_lines, size = _wrap(lab.title, 130, width, 3)
-        lines += [(t, size, _WHITE) for t in title_lines]
-        gap_after += [10] * (len(title_lines) - 1) + [22]
-    if lab.subtitle:
-        lines.append((lab.subtitle, _fit(lab.subtitle, 66, width), _WHITE))
-        gap_after.append(22)
-
-    # Each line from the top of its letters to the baseline, the block centred above the band.
-    boxes = [_font(size).getbbox(text, anchor="ls", stroke_width=_stroke(size)) for text, size, _ in lines]
-    heights = [-b[1] for b in boxes]
-    total = sum(heights) + sum(gap_after[:-1])
-    y = max(_MARGIN, (SIZE - _BAND - total) // 2)
-    for (text, size, color), height, gap in zip(lines, heights, gap_after, strict=True):
-        y += height
-        draw.text(
-            (_MARGIN, y), text, font=_font(size), fill=color, anchor="ls", stroke_width=_stroke(size), stroke_fill=color
-        )
-        y += gap
+    img = background(hue, turn).convert("RGBA")
+    flag_bottom = _place_flag(img, lab.country)
+    # The kicker, the line next to the flag, ends before it.
+    kicker_width = SIZE - 2 * MARGIN - (_FLAG_W + 24 if flag_bottom else 0)
+    lines, gaps = text_lines(lab.kicker, lab.title, lab.subtitle, big_title=bool(lab.period), kicker_width=kicker_width)
+    draw_text(img, lines, gaps)
 
     buf = io.BytesIO()
-    img.save(buf, "PNG")
+    img.convert("RGB").save(buf, "PNG")
     return buf.getvalue()
 
 

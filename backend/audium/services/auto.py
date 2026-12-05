@@ -4,7 +4,8 @@ Visibility (decided in phase 0):
 - the admin sees everything: suggestions, published and dismissed playlists
 - users see published playlists with access "all", or "restricted" when they are listed
 - "admin_only" and unpublished playlists are invisible to users (404)
-Users cannot change auto-playlists; they can save a copy ("freeze") as their own playlist.
+Users cannot change auto-playlists; saving one subscribes to it (services/subscriptions.py), and
+its tracks can be added to a playlist of their own. "freeze" (a copy) stays for older apps.
 """
 
 import json
@@ -64,6 +65,17 @@ def _get(conn: Connection, user: User, auto_id: int):
     return row
 
 
+def get_visible(conn: Connection, user: User, auto_id: int):
+    """The playlist row if the user can see it, else NotFound."""
+    return _get(conn, user, auto_id)
+
+
+def visible_ids(conn: Connection, user: User, rows: list) -> set[int]:
+    """The ids among the given auto_playlists rows that the user can see."""
+    access = _access_lists(conn, [r.id for r in rows])
+    return {r.id for r in rows if _can_view(user, r, access)}
+
+
 def require(conn: Connection, auto_id: int):
     """The playlist row for the admin (any status), or NotFound."""
     row = conn.execute(select(auto_playlists).where(auto_playlists.c.id == auto_id)).first()
@@ -102,7 +114,7 @@ def _out(
         "description": (english and row.description_en) or row.description,
         "track_count": row.track_count,
         "duration_ms": row.duration_ms,
-        # Playlists from a list have their own cover in each language (analysis/chart_covers.py).
+        # Auto-playlists have their own cover in each language (analysis/auto_covers.py, chart_covers.py).
         "cover": (lang == "en" and row.cover_hash_en) or row.cover_hash,
         "generated_at": row.generated_at,
         "rule": json.loads(row.rule_json) if row.rule_json else None,
