@@ -16,7 +16,7 @@
 import { coverUrl, get, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
 import * as Q from "./queue";
-import { endlessStation, runsOut } from "./endless";
+import { endlessStation, keepsCurrent, runsOut } from "./endless";
 import { closeOverlay, openOverlay, router } from "./router.svelte";
 import { msg, t } from "./i18n.svelte";
 
@@ -269,6 +269,23 @@ class Player {
   /** A radio station already has its own order, so shuffle stays off while it plays. It grows
    * while it plays (see #refillRadio); `source.ref` ("radio:album:3") says where from. */
   playRadio(tracks: Track[], source: QueueSource | null = null, start = 0) {
+    if (keepsCurrent(tracks, start, this.current)) {
+      // The station starts with the track that plays (or is paused) already: it goes on where it
+      // is, now as part of the station, instead of starting over.
+      this.radio = true;
+      this.source = source;
+      this.#station++;
+      this.#pool = null;
+      this.#endless = null;
+      this.#clearSpare(); // what comes next changed
+      this.queue = Q.create(tracks, start, { ...this.queue, shuffle: false });
+      this.#refillRadio();
+      // play(), not the element: a track restored after a reload or at the end of the queue is not
+      // loaded yet, and play() loads it at its position first.
+      this.play();
+      this.#scheduleSave();
+      return;
+    }
     this.playTracks(tracks, start, false, source);
     this.radio = true;
     this.#refillRadio();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Track } from "./api";
-import { endlessStation, runsOut } from "./endless";
+import { endlessStation, keepsCurrent, runsOut } from "./endless";
 import * as Q from "./queue";
 
 const t = (id: number): Track => ({
@@ -72,5 +72,16 @@ describe("endlessStation", () => {
 
   it("nothing without a track to start from", () => {
     expect(endlessStation({ kind: "Playlist", name: "Mix", ref: "playlist:4" }, null)).toBeNull();
+  });
+});
+
+describe("radio from the track that plays", () => {
+  it("keeps the current track when the station starts with it", () => {
+    expect(keepsCurrent([t(3), t(4)], 0, t(3))).toBe(true);
+  });
+  it("starts anew from another track of the station, or when the station starts elsewhere", () => {
+    expect(keepsCurrent([t(3), t(4)], 1, t(3))).toBe(false);
+    expect(keepsCurrent([t(5), t(3)], 0, t(3))).toBe(false);
+    expect(keepsCurrent([t(3)], 0, null)).toBe(false);
   });
 });
