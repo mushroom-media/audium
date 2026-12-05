@@ -38,6 +38,20 @@ class PlaylistOut(BaseModel):
     updated_at: int
 
 
+class SubscriptionOut(BaseModel):
+    """A saved auto-playlist or mix (GET /playlists?include=subscriptions): it follows audium's
+    playlist and cannot be edited. Not available any more: only key and the last name."""
+
+    kind: Literal["subscription"] = "subscription"
+    key: str
+    auto_id: int | None = Field(description="Open it at /autoplaylists/{auto_id}; null when not available")
+    available: bool = Field(description="False: hidden, deleted or empty; it can only be removed")
+    name: str
+    cover: str | None
+    item_count: int
+    duration_ms: int
+
+
 class PlaylistCreate(BaseModel):
     name: str = Field(max_length=200)
     description: str | None = Field(None, max_length=2000)

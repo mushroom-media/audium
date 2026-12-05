@@ -15,8 +15,8 @@
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
-  import { openMenu } from "./lib/ui.svelte";
-  import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow } from "./lib/mine.svelte";
+  import { openMenu, toast } from "./lib/ui.svelte";
+  import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
@@ -356,6 +356,22 @@
             {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
           </a>
         {/each}
+        <!-- Saved auto-playlists and mixes: they follow audium's playlist (a spark marks them). -->
+        {#each mine.subscriptions as s (s.key)}
+          {#if s.auto_id !== null}
+            <a href={href(`/discover/${s.auto_id}`)} class="pl" class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)} title={s.name}>
+              <span class="pl-art"><Cover hash={s.cover} size={64} /></span>
+              <span class="pl-name">{s.name}</span>
+              <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
+            </a>
+          {:else}
+            <span class="pl gone" title={t("{name} ist nicht mehr verfügbar", { name: s.name })}>
+              <span class="pl-art" aria-hidden="true"><Icon name="spark" size={14} /></span>
+              <span class="pl-name">{s.name} · {t("nicht mehr verfügbar")}</span>
+              <button class="icon-btn small" aria-label={t("{name} entfernen", { name: s.name })} title={t("Entfernen")} onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}><Icon name="close" size={13} /></button>
+            </span>
+          {/if}
+        {/each}
       </div>
       {#if sideCover.open && player.current}
         {@const now = player.current}
@@ -528,7 +544,8 @@
     padding: 18px 12px;
     border-right: 1px solid var(--line);
   }
-  .side a {
+  .side a,
+  .side .pl.gone {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -605,7 +622,7 @@
   .cover-hide:hover {
     transform: scale(1.08);
   }
-  .side a.pl {
+  .side .pl {
     padding: 6px 8px;
     gap: 10px;
     font-weight: 450;

@@ -7,11 +7,11 @@
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import { plural } from "../lib/format";
-  import { mine, newPlaylistFlow } from "../lib/mine.svelte";
+  import { mine, newPlaylistFlow, unsubscribe } from "../lib/mine.svelte";
   import { player } from "../lib/player.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { openMenu } from "../lib/ui.svelte";
+  import { openMenu, toast } from "../lib/ui.svelte";
   import { isDemo, session } from "../lib/session.svelte";
   import { avatarInitial, avatarStyle } from "../lib/avatar";
   import { locale, msg, t } from "../lib/i18n.svelte";
@@ -193,9 +193,26 @@
     <h2>{t("Deine Playlists")}</h2>
     {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
   </div>
-  {#if own.length}
+  {#if own.length || mine.subscriptions.length}
     <div class="lists">
       {#each own as p (p.id)}{@render playlistLink(p)}{/each}
+      {#each mine.subscriptions as s (s.key)}
+        {#if s.auto_id !== null}
+          <a class="list" href={href(`/discover/${s.auto_id}`)}>
+            <span class="art"><Cover hash={s.cover} size={64} /></span>
+            <span class="meta">
+              <strong>{s.name} <span class="saved" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span></strong>
+              <small>{plural(s.item_count, "Titel", "Titel")}</small>
+            </span>
+          </a>
+        {:else}
+          <div class="list gone">
+            <span class="art" aria-hidden="true"><Icon name="spark" size={18} /></span>
+            <span class="meta"><strong>{s.name}</strong><small>{t("nicht mehr verfügbar")}</small></span>
+            <button class="btn small" onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}>{t("Entfernen")}</button>
+          </div>
+        {/if}
+      {/each}
     </div>
   {:else}
     <p class="empty">{t("Noch keine eigenen Playlists.")}</p>
@@ -393,6 +410,10 @@
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 10px;
     padding: 0 24px 24px;
+  }
+  .saved {
+    color: var(--text-faint);
+    vertical-align: -1px;
   }
   .list {
     display: flex;

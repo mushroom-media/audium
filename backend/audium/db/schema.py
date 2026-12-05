@@ -560,6 +560,18 @@ auto_playlist_missing = Table(
     PrimaryKeyConstraint("auto_playlist_id", "rank"),
 )
 
+# Saved auto-playlists and mixes (services/subscriptions.py, migration 0023): by key, so a
+# subscription outlives its playlist going away and then shows as not available.
+auto_playlist_subscriptions = Table(
+    "auto_playlist_subscriptions",
+    metadata,
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("key", Text, nullable=False),
+    Column("name", Text, nullable=False),
+    Column("created_at", BigInteger, nullable=False),
+    PrimaryKeyConstraint("user_id", "key"),
+)
+
 auto_playlist_access = Table(
     "auto_playlist_access",
     metadata,
