@@ -415,13 +415,6 @@
     color: var(--text-faint);
     vertical-align: -1px;
   }
-  .list.gone {
-    color: var(--text-muted);
-  }
-  .list.gone .art {
-    display: grid;
-    place-items: center;
-  }
   .list {
     display: flex;
     align-items: center;

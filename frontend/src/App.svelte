@@ -367,7 +367,7 @@
           {:else}
             <span class="pl gone" title={t("{name} ist nicht mehr verfügbar", { name: s.name })}>
               <span class="pl-art" aria-hidden="true"><Icon name="spark" size={14} /></span>
-              <span class="pl-name">{s.name} <small>{t("nicht mehr verfügbar")}</small></span>
+              <span class="pl-name">{s.name} · {t("nicht mehr verfügbar")}</span>
               <button class="icon-btn small" aria-label={t("{name} entfernen", { name: s.name })} title={t("Entfernen")} onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}><Icon name="close" size={13} /></button>
             </span>
           {/if}
@@ -544,7 +544,8 @@
     padding: 18px 12px;
     border-right: 1px solid var(--line);
   }
-  .side a {
+  .side a,
+  .side .pl.gone {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -621,7 +622,7 @@
   .cover-hide:hover {
     transform: scale(1.08);
   }
-  .side a.pl {
+  .side .pl {
     padding: 6px 8px;
     gap: 10px;
     font-weight: 450;
@@ -648,23 +649,6 @@
   .pl-shared {
     color: var(--text-faint);
     display: grid;
-  }
-  /* A saved mix that is not there any more: shown, so it does not vanish silently, and removable. */
-  .side .pl.gone {
-    display: flex;
-    align-items: center;
-    padding: 6px 8px;
-    gap: 10px;
-    color: var(--text-muted);
-  }
-  .pl.gone .pl-art {
-    height: 32px;
-    display: grid;
-    place-items: center;
-  }
-  .pl.gone small {
-    display: block;
-    color: var(--text-faint);
   }
   .top {
     grid-area: top;
