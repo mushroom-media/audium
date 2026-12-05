@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { byAudium, byLine, subLine } from "../lib/owner";
   import { untrack } from "svelte";
   import { get, type Album, type Page, type Playlist, type Stats } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
@@ -117,7 +118,7 @@
     <span class="art"><PlaylistCover playlist={p} size={64} /></span>
     <span class="meta">
       <strong>{p.name}</strong>
-      <small>{p.role === "owner" ? plural(p.item_count, "Titel", "Titel") : t("von {name}", { name: p.owner.display_name })}</small>
+      <small>{subLine(byLine(p), p.item_count)}</small>
     </span>
   </a>
 {/snippet}
@@ -202,7 +203,7 @@
             <span class="art"><Cover hash={s.cover} size={64} /></span>
             <span class="meta">
               <strong>{s.name} <span class="saved" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span></strong>
-              <small>{plural(s.item_count, "Titel", "Titel")}</small>
+              <small>{subLine(byAudium(), s.item_count)}</small>
             </span>
           </a>
         {:else}

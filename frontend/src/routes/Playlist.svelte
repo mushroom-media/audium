@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
   import { ApiError, del, get, patch, post, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
@@ -207,7 +208,7 @@
         {/if}
         <div class="info">
           <p class="kind">
-            {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"} {t("· für alle sichtbar")}{/if}{#if meta!.role !== "owner"} · {t("von {name}", { name: meta!.owner.display_name })}{/if}
+            {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"} {t("· für alle sichtbar")}{/if} · {byLine(meta!)}
           </p>
           <h1 use:pageTitle={meta!.name}>{meta!.name}</h1>
           {#if meta!.description}<p class="desc">{meta!.description}</p>{/if}
