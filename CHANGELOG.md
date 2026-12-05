@@ -6,6 +6,11 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-06
+
+### Updating from 0.2.4
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). No database migration.
+
 ### Added
 - Charts & classics: five new mixes for every mood, "Party", "Calm", "Good Feelings", "Indie" and "Dinner". Like the other lists they appear on Discover once the library has enough of their tracks.
 
@@ -195,7 +200,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/mushroom-media/audium/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/mushroom-media/audium/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
