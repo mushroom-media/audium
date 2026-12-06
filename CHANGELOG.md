@@ -6,14 +6,17 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-06
+
+### Updating from 0.2.4
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). No database migration.
+
 ### Added
-- Track lists on the desktop have a column head ("# · Title · Album · clock") that stays at the top while the list scrolls: albums, playlists, auto-playlists, "Never heard", Library > Tracks, favorite songs, radio and the tracks in the search. It sits on the same columns as the rows and is not shown on phones.
 - Charts & classics: five new mixes for every mood, "Party", "Calm", "Good Feelings", "Indie" and "Dinner". Like the other lists they appear on Discover once the library has enough of their tracks.
 
-### Changed
-- Shuffle is remembered on each device. "Play" on a playlist, auto-playlist, mix, favorite songs, the library or an artist plays shuffled when shuffle is on: the first track at random, or the track you clicked first and the rest at random. An album always plays in its order and leaves the setting as it is, so the next playlist plays shuffled again. Switching shuffle in the player (also during an album) changes the setting; the button in the player shows the mode of what plays now. Radio stays without shuffle. When you play on another device, its own setting counts.
-- Curated mixes (e.g. "Old School Hip-Hop", "90s Rock") list only the tracks in your library, numbered 1, 2, 3, without greyed-out entries and without "x of y tracks in your library". Charts and classics (number-one hits, Grammy, Eurovision) still show what you are missing at its place. Which kind a list is says the list file (`"show_missing": false`); the CSV importer writes it for new mixes.
-- Shorter heads on the playlists audium makes, with every piece of information once: "Never heard" says "New every Monday" on top and "From your library, never played yet." below the name, without the theme a second time and without "The next one comes on …". Genres, decades and "genre of the decade" lose descriptions that only repeated the name; styles say only which genre they belong to, mixes "Tracks that sound alike." The sentence on where the tracks come from ("From a published list …, matched against your library", "From the genre and year tags of your files", ...) is gone from the playlist pages, the cover badges and the legend on Discover. Tracks added by sound recognition are still counted, in the line with the length. Subsonic apps get the shorter descriptions too.
+### Fixed
+- A track that cannot be played no longer leaves the player saying it plays: the play button shows play again, the track is not marked as playing in lists and the queue stays on it. Pressing play tries the track again.
+- Phones, tablets and the Android app: a tap on the artist or the album in a track list plays the track, like a tap anywhere else on the row, instead of opening the artist or album. The row's menu (…) leads to them; with a mouse they stay links.
 
 ## [0.2.4] - 2026-12-05
 
@@ -54,7 +57,6 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Fixed
 - Playlists from a list find a track also when the list writes it as "Song - Remix" and the library as "Song (Remix)" or plain "Song", as they already did for "- Remastered" or "- Live".
 - Chart playlists take the original recording when the library has several versions of a hit: a live or unplugged take, a remix, a demo, a best-of or a remaster only when there is nothing better (a live take still beats a gap). A hit the list itself names as live keeps its live version. Existing chart playlists are corrected with the next update of the auto-playlists.
-- A track that cannot be played no longer leaves the player saying it plays: the play button shows play again, the track is not marked as playing in lists and the queue stays on it. Pressing play tries the track again.
 - Android app and installed web apps: the tab bar at the bottom no longer squeezes its icons against its top edge. It grows by the height of the gesture bar below it instead of losing that height.
 - Phones: in Now Playing the title, seek bar and buttons sit at the bottom, within reach of the thumb, instead of in the middle with empty space below; the cover stays centred above them.
 - Phones: the back arrow at the top no longer lets the page show through once you scroll. Until the bar turns solid with the page's title it gets the bar's nearly opaque background; at the very top it is still the bubble over the cover.
@@ -198,7 +200,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/mushroom-media/audium/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/mushroom-media/audium/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
