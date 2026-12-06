@@ -11,9 +11,10 @@
   import Modal from "../lib/components/Modal.svelte";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
-  import { ORIGINS, originText } from "../lib/origin";
+  import { ORIGINS, originNote } from "../lib/origin";
   import { isSubscribed, subscribe, unsubscribe } from "../lib/mine.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -54,7 +55,7 @@
   // A playlist from a list (charts) also shows the entries the library lacks; those don't play.
   const playable = $derived(items.flatMap((i) => (i.track ? [i.track] : [])));
 
-  function play(index: number | null = 0, shuffle = false) {
+  function play(index: number | null = null, shuffle: boolean | null = null) {
     // `index` counts rows; the queue holds only the tracks there are.
     const start = index == null ? null : items.slice(0, index).filter((i) => i.track).length;
     if (playable.length) player.playTracks(playable, start, shuffle, auto && { kind: "Playlist", name: auto.name, path: `/discover/${id}`, ref: `auto:${id}` });
@@ -172,10 +173,9 @@
           </p>
           <h1 use:pageTitle={auto!.name}>{auto!.name}</h1>
           {#if auto!.description}<p class="desc">{auto!.description}</p>{/if}
-          <p class="origin">{originText(auto!)}</p>
-          <p class="by">{byAudium()} · {#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", { n: auto!.track_count, total: auto!.list_size })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}</p>
+          <p class="by">{byAudium()} · {#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", { n: auto!.track_count, total: auto!.list_size })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}{#if originNote(auto!)} · {originNote(auto!)}{/if}</p>
           <div class="actions">
-            <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play(0)} />
+            <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play()} />
             <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
             {#if !isDemo()}
               <button class="btn ghost" class:on={saved} aria-pressed={saved} disabled={saving || (!saved && !playable.length)} onclick={toggleSaved}
@@ -203,6 +203,12 @@
         </div>
       </header>
       {#if !items.length}<p class="empty">{t("Gerade passt kein Titel.")}</p>{/if}
+    {/snippet}
+    {#snippet columns()}
+      {#if items.length}
+        <!-- Where a row has a note (the year in a chart, why it is there), it stands in the album's place. -->
+        <TrackListHead inset="0 16px" albumLabel={items.some((i) => i.reason) ? t("Info") : undefined} actions={isAdmin ? 3 : 2} />
+      {/if}
     {/snippet}
     {#snippet row(i)}
       <div class="pad">
@@ -269,11 +275,6 @@
 {/if}
 
 <style>
-  .origin {
-    margin: 4px 0 0;
-    color: var(--text-muted);
-    font-size: 0.82rem;
-  }
   .hero {
     display: flex;
     gap: 28px;

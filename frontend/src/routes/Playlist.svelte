@@ -11,6 +11,7 @@
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
   import { loadPlaylists, mine } from "../lib/mine.svelte";
@@ -101,7 +102,7 @@
   let queueIndex = $state(new Map<number, number>());
 
   /** `index` null: no particular track first (with `shuffle`, a random one). */
-  async function play(index: number | null = 0, shuffle = false) {
+  async function play(index: number | null = null, shuffle: boolean | null = null) {
     const items = await list.slice(0, Math.min(list.total ?? PLAY_LIMIT, PLAY_LIMIT));
     const playable = items.filter((i) => i.available);
     if (!playable.length) return;
@@ -217,7 +218,7 @@
             {#if meta!.role === "editor"} {t("· du kannst bearbeiten")}{:else if meta!.role === "viewer"} {t("· nur ansehen")}{/if}
           </p>
           <div class="actions">
-            <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(0, false)} />
+            <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play()} />
             <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
             {#if isOwner}
               <button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>
@@ -240,6 +241,12 @@
         <p class="empty">
           {t("Noch leer. Füge Titel über das")} <Icon name="more" size={14} />{t("-Menü bei einem Titel oder Album hinzu.")}
         </p>
+      {/if}
+    {/snippet}
+    {#snippet columns()}
+      {#if list.total}
+        <!-- The rows start after the grip (16px) where the playlist can be edited. -->
+        <TrackListHead inset={canEdit ? "0 16px 0 20px" : "0 16px 0 4px"} actions={canEdit ? 3 : 2} />
       {/if}
     {/snippet}
     {#snippet row(i)}

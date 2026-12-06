@@ -10,6 +10,7 @@
   import TrackRow from "../lib/components/TrackRow.svelte";
   import VirtualGrid from "../lib/components/VirtualGrid.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { plural } from "../lib/format";
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
@@ -258,6 +259,9 @@
     {:else if tracks}
       {#key tracks}
         <VirtualList count={tracks.total ?? 0} rowHeight={56} onrange={(s, e) => tracks.ensure(s, e)} label={t("Titel")} {letters} header={phone ? spacer : undefined} keep="library:tracks:{trackSort}:{filter}">
+          {#snippet columns()}
+            <TrackListHead inset="0 16px" />
+          {/snippet}
           {#snippet row(i)}
             <div class="pad"><TrackRow track={tracks.get(i)} source={playPath} number={i + 1} onplay={() => { const t = tracks.get(i); if (t) playAll(t); }} /></div>
           {/snippet}

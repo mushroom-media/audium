@@ -9,6 +9,7 @@
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { player } from "../lib/player.svelte";
   import { clearSearches, forgetSearch, recentSearches, rememberSearch, type RecentSearch } from "../lib/recentSearches.svelte";
   import { keepScroll } from "../lib/keepScroll";
@@ -144,6 +145,7 @@
     {#if result.tracks.length}
       <h2 class="section">{t("Titel")}</h2>
       <div class="tracks">
+        <TrackListHead sticky />
         {#each result.tracks as track, i (track.id)}
           <div class="row-h">
             <TrackRow
@@ -154,7 +156,7 @@
                 if (!result) return;
                 rememberSearch({ kind: "query", q });
                 // The track alone, not the other hits: with endless playback its radio follows.
-                player.playTracks([track], 0, false, { kind: t("Suche"), name: t("„{filter}“", { filter: q }), path: `/search?q=${encodeURIComponent(q)}` });
+                player.playTracks([track], 0, null, { kind: t("Suche"), name: t("„{filter}“", { filter: q }), path: `/search?q=${encodeURIComponent(q)}` });
               }}
             />
           </div>

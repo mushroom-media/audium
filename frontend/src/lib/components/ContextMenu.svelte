@@ -174,17 +174,17 @@
   }
 
   /** Plays an album or a playlist from the top, an artist's tracks by year (like their page). */
-  function play(s: MenuSubject, shuffle = false) {
+  function play(s: MenuSubject, shuffle: boolean | null = null) {
     if (s.kind === "artist") {
       done();
       const { id, name } = s.artist;
       player.playPool({ artist_id: id, sort: "year", order: "asc" }, null, shuffle, { kind: t("Künstler|einzeln"), name, path: `/artists/${id}` });
     } else if (s.kind === "album") {
       const { id, title } = s.album;
-      withTracks((list) => player.playTracks(list, 0, false, { kind: "Album", name: title, path: `/albums/${id}`, ref: `album:${id}` }));
+      withTracks((list) => player.playTracks(list, shuffle ? null : 0, shuffle ?? false, { kind: "Album", name: title, path: `/albums/${id}`, ref: `album:${id}` }));
     } else if (s.kind === "playlist") {
       const { id, name } = s.playlist;
-      withTracks((list) => player.playTracks(list, 0, false, { kind: "Playlist", name, path: `/playlists/${id}`, ref: `playlist:${id}` }));
+      withTracks((list) => player.playTracks(list, null, shuffle, { kind: "Playlist", name, path: `/playlists/${id}`, ref: `playlist:${id}` }));
     }
   }
 

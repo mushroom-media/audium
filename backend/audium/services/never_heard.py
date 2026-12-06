@@ -228,7 +228,8 @@ def weekly(conn: Connection, user: User, now: int | None = None, tz: tzinfo | No
     out = {
         "theme": None,
         "name": tr(lang, "Noch nie gehört"),
-        "description": tr(lang, "Titel aus deiner Bibliothek, die du noch nie gehört hast. Jeden Montag neu."),
+        # Short: the name says "never heard" and the theme, the page says "every Monday".
+        "description": tr(lang, "Aus deiner Bibliothek, bisher nie gespielt."),
         "cover": None,
         "week_start": start,
         "next_at": next_at,
@@ -239,11 +240,6 @@ def weekly(conn: Connection, user: User, now: int | None = None, tz: tzinfo | No
     ids = _tracks(theme.pool, f"never-heard:{user.id}:{start}:{theme.key}")
     out["theme"] = {"key": theme.key, "kind": theme.kind, "name": theme.name}
     out["name"] = tr(lang, "Noch nie gehört: {theme}", theme=theme.name)
-    out["description"] = tr(
-        lang,
-        "Titel aus deiner Bibliothek, die du noch nie gehört hast – diese Woche: {theme}. Jeden Montag neu.",
-        theme=theme.name,
-    )
     out["cover"] = theme.cover
     out["tracks"] = [track_item(r) for r in fetch_ordered(conn, track_select(), tracks.c.id, ids)]
     return out

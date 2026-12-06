@@ -108,10 +108,11 @@ export class RemotePlayer implements Controls {
     return this.link.mirror()?.queue?.offset ?? 0;
   }
 
-  playTracks(tracks: Track[], start: number | null = 0, shuffle = this.queue.shuffle, source: QueueSource | null = null) {
+  // shuffle null: the playing device decides by its own setting (shufflePref).
+  playTracks(tracks: Track[], start: number | null = 0, shuffle: boolean | null = null, source: QueueSource | null = null) {
     this.send("play_tracks", { tracks, start, shuffle, source });
   }
-  async playPool(query: TrackPool, startId: number | null = null, shuffle = this.queue.shuffle, source: QueueSource | null = null, _first: Track | null = null) {
+  async playPool(query: TrackPool, startId: number | null = null, shuffle: boolean | null = null, source: QueueSource | null = null, _first: Track | null = null) {
     this.send("play_pool", { query, start_id: startId, shuffle, source });
   }
   playRadio(tracks: Track[], source: QueueSource | null = null, start = 0) {

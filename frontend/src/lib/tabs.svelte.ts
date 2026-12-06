@@ -256,11 +256,11 @@ export class TabRemote extends RemotePlayer {
   }
 
   playTracks(...args: Parameters<RemotePlayer["playTracks"]>) {
-    const [tracks, start = 0, shuffle = this.queue.shuffle, source = null] = args;
+    const [tracks, start = 0, shuffle = null, source = null] = args;
     this.#here(() => localPlayer.playTracks(tracks, start, shuffle, source));
   }
   async playPool(...args: Parameters<RemotePlayer["playPool"]>) {
-    const [query, startId = null, shuffle = this.queue.shuffle, source = null, first = null] = args;
+    const [query, startId = null, shuffle = null, source = null, first = null] = args;
     this.#here(() => localPlayer.playPool(query, startId, shuffle, source, first).catch(() => {}));
   }
   playRadio(...args: Parameters<RemotePlayer["playRadio"]>) {

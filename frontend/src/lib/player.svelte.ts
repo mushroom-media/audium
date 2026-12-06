@@ -87,6 +87,10 @@ export interface QueueSource {
 
 class Player {
   queue = $state<Q.Queue>(Q.empty);
+  /** Shuffle as this device remembers it, apart from the queue: a list played without saying
+   * how (shuffle null) plays this way. An album plays in order (shuffle false) and leaves it as
+   * it is; switching shuffle in the player changes it, also during an album. */
+  shufflePref = $state(false);
   playing = $state(false);
   buffering = $state(false);
   position = $state(0);
@@ -100,6 +104,10 @@ class Player {
   seeks = $state(0);
   #queuePanel = $state(false);
   #phone = $state(phoneLayout?.matches ?? false);
+  /** The phone layout (up to 860px wide, as in App.svelte), also for others, e.g. TrackListHead. */
+  get phone() {
+    return this.#phone;
+  }
   /** The queue is shown: a side panel on wide screens, on phones a page of its own over the
    * current one (an overlay in the history, so "back" closes it). */
   get queueOpen(): boolean {
@@ -258,8 +266,10 @@ class Player {
 
   // --- starting playback -------------------------------------------------------------------
 
-  /** `start` null: no particular track first (with `shuffle`, a random one). */
-  playTracks(tracks: Track[], start: number | null = 0, shuffle = this.queue.shuffle, source: QueueSource | null = null) {
+  /** `start` null: no particular track first (with `shuffle`, a random one). `shuffle` null:
+   * as remembered (shufflePref). */
+  playTracks(tracks: Track[], start: number | null = 0, shuffle: boolean | null = null, source: QueueSource | null = null) {
+    shuffle ??= this.shufflePref;
     this.radio = false;
     this.source = source;
     this.#station++;
@@ -274,10 +284,11 @@ class Player {
   async playPool(
     query: TrackPool,
     startId: number | null = null,
-    shuffle = this.queue.shuffle,
+    shuffle: boolean | null = null,
     source: QueueSource | null = null,
     first: Track | null = null,
   ) {
+    shuffle ??= this.shufflePref;
     const station = ++this.#station;
     let track = first;
     if (!track && startId !== null) [track = null] = await this.#fetchTracks([startId]);
@@ -424,7 +435,9 @@ class Player {
     } else {
       this.queue = Q.setShuffle(this.queue, !this.queue.shuffle);
     }
-    this.#scheduleSave();
+    this.shufflePref = this.queue.shuffle;
+    // A setting: saved at once, not after the usual delay, so a reload right after keeps it.
+    this.#save();
   }
 
   cycleRepeat() {
@@ -1057,6 +1070,7 @@ class Player {
         pos: q.pos - from,
         queuedUntil: Math.max(0, (q.queuedUntil ?? 0) - from),
         shuffle: q.shuffle,
+        shufflePref: this.shufflePref,
         repeat: q.repeat,
         radio: this.radio,
         source: this.source,
@@ -1078,6 +1092,8 @@ class Player {
       const d = JSON.parse(raw);
       this.volume = typeof d.volume === "number" ? d.volume : this.volume;
       this.muted = !!d.muted;
+      // Stored before there was a setting of its own: the queue's mode was the one to keep.
+      this.shufflePref = typeof d.shufflePref === "boolean" ? d.shufflePref : !!d.shuffle && !d.radio;
       if (Array.isArray(d.tracks) && d.tracks.length) {
         this.queue = {
           tracks: d.tracks,

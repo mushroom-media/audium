@@ -9,6 +9,7 @@
   import Icon from "../lib/components/Icon.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
 
@@ -168,6 +169,9 @@
         </div>
       </header>
       {#if !live && tracks && !tracks.length}<p class="empty">{t("Für dieses Radio wurden keine Titel gefunden.")}</p>{/if}
+    {/snippet}
+    {#snippet columns()}
+      {#if count}<TrackListHead inset="0 16px" albumLabel={t("Info")} actions={3} />{/if}
     {/snippet}
     {#snippet row(i)}
       <div class="pad" class:fade-from={more && i === count - 2} class:fade-out={more && i === count - 1}>

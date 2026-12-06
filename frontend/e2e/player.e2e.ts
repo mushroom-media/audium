@@ -249,3 +249,57 @@ test.describe("edge to edge like the Android app", () => {
     }
   });
 });
+
+test.describe("shuffle is remembered", () => {
+  const barShuffle = (page: Page) => page.locator("footer.bar").getByRole("button", { name: "Zufallswiedergabe", exact: true });
+  const playButton = (page: Page) => page.locator("main").getByRole("button", { name: "Abspielen", exact: true });
+
+  async function playlistId(page: Page) {
+    return (await apiJson<{ id: number; name: string }[]>(page, "/playlists")).find((p) => p.name === "Perf 2000")!.id;
+  }
+
+  test("an album plays in order, the playlist after it shuffled again; it survives a reload", async ({ page }) => {
+    const [album] = await twoAlbums(page);
+    const playlist = await playlistId(page);
+    await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
+    await page.locator("main").getByRole("button", { name: "Zufällig abspielen", exact: true }).click();
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "true");
+    await barShuffle(page).click(); // off and on again in the player: remembered as on
+    await barShuffle(page).click();
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "true");
+
+    await ready(page, `albums/${album}`, "main .row .title");
+    await playButton(page).click();
+    const first = (await page.locator("main .row .title").first().textContent())!.trim();
+    await expect(barTitle(page)).toHaveText(first); // in album order
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "false");
+
+    await page.reload();
+    await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
+    await playButton(page).click();
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("switched on in the player during an album, off again: the playlist follows", async ({ page }) => {
+    const [album] = await twoAlbums(page);
+    const playlist = await playlistId(page);
+    await ready(page, `albums/${album}`, "main .row .title");
+    await playButton(page).click();
+    await expect(barTitle(page)).not.toBeEmpty();
+    await barShuffle(page).click();
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "true");
+
+    await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
+    await playButton(page).click();
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "true");
+
+    await barShuffle(page).click(); // off
+    await ready(page, `albums/${album}`, "main .row .title");
+    await playButton(page).click();
+    await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
+    await playButton(page).click();
+    const first = (await page.locator("[role=listitem] .title").first().textContent())!.trim();
+    await expect(barTitle(page)).toHaveText(first); // in order
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "false");
+  });
+});

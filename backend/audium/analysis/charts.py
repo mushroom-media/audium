@@ -1,5 +1,6 @@
 """Playlists from published lists (charts, award winners, "best of" lists), matched against the
-library. Entries the library does not have stay in the playlist, greyed out at their place.
+library. Entries the library does not have stay in the playlist, greyed out at their place,
+unless the list says "show_missing": false (curated mixes: only the tracks one has, numbered 1, 2, 3).
 
 Each list is a JSON file in LISTS_DIR (audium/data/lists/, shipped with the image, so nothing is
 fetched at run time):
@@ -10,6 +11,7 @@ fetched at run time):
      "source": "Wikidata", "license": "CC0 1.0", "url": "https://www.wikidata.org/...",
      "min_found": 15,                               # optional, see min_found()
      "season": {"from": "11-25", "to": "12-26"},    # optional, see Season
+     "show_missing": false,                         # optional, default true: grey out what is missing
      "entries": [{"artist": "...", "title": "...", "mbid": "<recording mbid>", "note": "1985"}]}
 
 The order of the entries is the order of the playlist. A track matches by its MusicBrainz
@@ -101,6 +103,7 @@ class ChartList:
     entries: list[dict]
     min_found: int
     season: Season | None = None
+    show_missing: bool = True  # False for curated mixes: only the tracks the library has
 
 
 def _fold(s: str) -> str:
@@ -204,6 +207,7 @@ def _read(paths: list[Path]) -> list[ChartList]:
                     entries=entries,
                     min_found=min_found(raw, len(entries)),
                     season=season_of(raw),
+                    show_missing=raw.get("show_missing", True) is not False,
                 )
             )
         except (OSError, ValueError, KeyError, TypeError) as e:
@@ -334,9 +338,12 @@ def specs(conn: Connection, directory: Path | None = None) -> list[dict]:
                 "description": chart.description,
                 "description_en": chart.description_en,
                 "items": [(t, note) for _pos, t, note in found],
-                "positions": {t: pos for pos, t, _note in found},
-                "missing": [(pos, e["artist"], e["title"], e.get("note")) for pos, e in missing],
-                "list_size": len(chart.entries),
+                # A mix lists only what the library has, numbered without gaps (rank = place in items).
+                "positions": {t: pos for pos, t, _note in found} if chart.show_missing else {},
+                "missing": [(pos, e["artist"], e["title"], e.get("note")) for pos, e in missing]
+                if chart.show_missing
+                else [],
+                "list_size": len(chart.entries) if chart.show_missing else None,
                 "size": len(found),  # the whole list, also beyond autoplaylists.MAX_ITEMS
                 "status": "published",
             }

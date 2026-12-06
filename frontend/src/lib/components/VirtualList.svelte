@@ -16,6 +16,7 @@
     row,
     onrange,
     header,
+    columns,
     footer,
     label = "Liste",
     letters,
@@ -27,6 +28,8 @@
     row: Snippet<[number]>;
     onrange?: (start: number, end: number) => void;
     header?: Snippet;
+    /** Below the header, staying at the top while the list scrolls: the column head (TrackListHead). */
+    columns?: Snippet;
     /** Below the last row, scrolling with the list. */
     footer?: Snippet;
     label?: string;
@@ -40,10 +43,15 @@
   let scrollTop = $state(0);
   let viewport = $state(800);
   let headerHeight = $state(0);
+  let columnsHeight = $state(0);
+  // Where the rows start below the top of the scrolled content.
+  const top = $derived(headerHeight + columnsHeight);
 
+  // The first row in view is the one right below the sticky column head, which covers the top
+  // of the viewport: the rows above it are hidden, not shown.
   const listTop = $derived(Math.max(0, scrollTop - headerHeight));
   const start = $derived(Math.max(0, Math.floor(listTop / rowHeight) - overscan));
-  const end = $derived(Math.min(count, Math.ceil((listTop + viewport) / rowHeight) + overscan));
+  const end = $derived(Math.min(count, Math.ceil((listTop + viewport - columnsHeight) / rowHeight) + overscan));
   const indices = $derived(Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i));
 
   $effect(() => {
@@ -54,7 +62,7 @@
   let restore = untrack(() => (keep ? recallScroll(keep) : 0));
   $effect(() => {
     void count;
-    void headerHeight;
+    void top;
     if (!restore || scroller.scrollHeight - scroller.clientHeight < restore) return;
     scroller.scrollTop = restore;
     restore = 0;
@@ -66,7 +74,7 @@
   }
 
   export function scrollToIndex(index: number) {
-    scroller.scrollTop = headerHeight + index * rowHeight;
+    scroller.scrollTop = headerHeight + index * rowHeight; // the row right below the column head
   }
 </script>
 
@@ -81,6 +89,10 @@
   >
     {#if header}
       <div bind:clientHeight={headerHeight}>{@render header()}</div>
+    {/if}
+    {#if columns}
+      <!-- Opaque, so the rows scrolling under it do not show through (inline: no stylesheet for it). -->
+      <div class="columns" style="position: sticky; top: 0; z-index: 2; background: var(--bg)" bind:clientHeight={columnsHeight}>{@render columns()}</div>
     {/if}
     <!-- The list role sits here, not on the scroller: the header above holds headings and buttons. -->
     <div class="spacer" role="list" aria-label={label} style:height="{count * rowHeight}px">

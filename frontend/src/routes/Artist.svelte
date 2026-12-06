@@ -125,7 +125,7 @@
     return { destroy: () => io.disconnect() };
   }
 
-  function playAll(shuffle: boolean) {
+  function playAll(shuffle: boolean | null) {
     player.playPool({ artist_id: id, sort: "year", order: "asc" }, null, shuffle, source);
   }
 
@@ -144,7 +144,7 @@
         <p class="stats">{plural(artist.album_count, "Album", "Alben")} · {plural(artist.track_count, "Titel", "Titel")}</p>
         {#if artist.track_count > 0}
           <div class="actions">
-            <button class="btn primary" onclick={() => playAll(false)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
+            <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
             <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
             <button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>
           </div>
