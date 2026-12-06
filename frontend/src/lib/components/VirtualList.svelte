@@ -47,9 +47,11 @@
   // Where the rows start below the top of the scrolled content.
   const top = $derived(headerHeight + columnsHeight);
 
-  const listTop = $derived(Math.max(0, scrollTop - top));
+  // The first row in view is the one right below the sticky column head, which covers the top
+  // of the viewport: the rows above it are hidden, not shown.
+  const listTop = $derived(Math.max(0, scrollTop - headerHeight));
   const start = $derived(Math.max(0, Math.floor(listTop / rowHeight) - overscan));
-  const end = $derived(Math.min(count, Math.ceil((listTop + viewport) / rowHeight) + overscan));
+  const end = $derived(Math.min(count, Math.ceil((listTop + viewport - columnsHeight) / rowHeight) + overscan));
   const indices = $derived(Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i));
 
   $effect(() => {

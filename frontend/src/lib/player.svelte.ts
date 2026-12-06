@@ -104,6 +104,10 @@ class Player {
   seeks = $state(0);
   #queuePanel = $state(false);
   #phone = $state(phoneLayout?.matches ?? false);
+  /** The phone layout (up to 860px wide, as in App.svelte), also for others, e.g. TrackListHead. */
+  get phone() {
+    return this.#phone;
+  }
   /** The queue is shown: a side panel on wide screens, on phones a page of its own over the
    * current one (an overlay in the history, so "back" closes it). */
   get queueOpen(): boolean {

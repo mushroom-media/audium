@@ -3,8 +3,8 @@
   // rows' grid (trackColumns.ts). Styled inline, so it adds no stylesheet (the gate measures the
   // CSS). Not for screen readers: every row says its number, title and artist itself. Not on
   // phones, where the rows have no columns.
-  import { MediaQuery } from "svelte/reactivity";
   import { t } from "../i18n.svelte";
+  import { localPlayer } from "../player.svelte";
   import { TRACK_COLUMNS, TRACK_COLUMNS_NO_ALBUM, TRACK_GAP, TRACK_PAD_LEFT, TRACK_PAD_RIGHT } from "../trackColumns";
   import Icon from "./Icon.svelte";
 
@@ -30,30 +30,18 @@
     sticky?: boolean;
   } = $props();
 
-  // The phone layout starts at 860px (as in App.svelte); there the rows have no columns.
-  const wide = new MediaQuery("min-width: 861px");
 </script>
 
-{#if wide.current}
+<!-- Not in the phone layout, where the rows have no columns. -->
+{#if !localPlayer.phone}
   <!-- The buttons' column gets no element: their room (36px each) is padding. Opaque when
        sticky, so the rows scrolling under it do not show through. -->
   <div
     class="track-head"
-    style:display="grid"
-    style:grid-template-columns={showAlbum ? TRACK_COLUMNS : TRACK_COLUMNS_NO_ALBUM}
-    style:gap={TRACK_GAP}
-    style:align-items="center"
-    style:height="32px"
-    style:padding="0 {TRACK_PAD_RIGHT + actions * 36}px 0 {TRACK_PAD_LEFT}px"
-    style:margin={inset}
-    style:border-bottom="1px solid var(--surface-2)"
-    style:color="var(--text-muted)"
-    style:font-size="0.78rem"
-    style:text-transform="uppercase"
-    style:position={sticky ? "sticky" : undefined}
-    style:top={sticky ? 0 : undefined}
-    style:z-index={sticky ? 2 : undefined}
-    style:background={sticky ? "var(--bg)" : undefined}
+    style="display: grid; align-items: center; height: 32px; border-bottom: 1px solid var(--surface-2); color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; gap: {TRACK_GAP}; grid-template-columns: {showAlbum
+      ? TRACK_COLUMNS
+      : TRACK_COLUMNS_NO_ALBUM}; padding: 0 {TRACK_PAD_RIGHT + actions * 36}px 0 {TRACK_PAD_LEFT}px; margin: {inset ??
+      0}{sticky ? '; position: sticky; top: 0; z-index: 2; background: var(--bg)' : ''}"
     aria-hidden="true"
   >
     <span style:text-align="center">#</span>
