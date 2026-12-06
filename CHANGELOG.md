@@ -6,6 +6,11 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-06
+
+### Updating from 0.2.5
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). No database migration. audium makes its playlists anew in the background after the start; until then they show the old descriptions, and the mixes their greyed-out entries.
+
 ### Added
 - Track lists on the desktop have a column head ("# · Title · Album · clock") that stays at the top while the list scrolls: albums, playlists, auto-playlists, "Never heard", Library > Tracks, favorite songs, radio and the tracks in the search. It sits on the same columns as the rows and is not shown on phones.
 
@@ -208,7 +213,8 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/mushroom-media/audium/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/mushroom-media/audium/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/mushroom-media/audium/compare/v0.2.2...v0.2.3
