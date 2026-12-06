@@ -6,6 +6,14 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Track lists on the desktop have a column head ("# · Title · Album · clock") that stays at the top while the list scrolls: albums, playlists, auto-playlists, "Never heard", Library > Tracks, favorite songs, radio and the tracks in the search. It sits on the same columns as the rows and is not shown on phones.
+
+### Changed
+- Shuffle is remembered on each device. "Play" on a playlist, auto-playlist, mix, favorite songs, the library or an artist plays shuffled when shuffle is on: the first track at random, or the track you clicked first and the rest at random. An album always plays in its order and leaves the setting as it is, so the next playlist plays shuffled again. Switching shuffle in the player (also during an album) changes the setting; the button in the player shows the mode of what plays now. Radio stays without shuffle. When you play on another device, its own setting counts.
+- Curated mixes (e.g. "Old School Hip-Hop", "90s Rock") list only the tracks in your library, numbered 1, 2, 3, without greyed-out entries and without "x of y tracks in your library". Charts and classics (number-one hits, Grammy, Eurovision) still show what you are missing at its place. Which kind a list is says the list file (`"show_missing": false`); the CSV importer writes it for new mixes.
+- Shorter heads on the playlists audium makes, with every piece of information once: "Never heard" says "New every Monday" on top and "From your library, never played yet." below the name, without the theme a second time and without "The next one comes on …". Genres, decades and "genre of the decade" lose descriptions that only repeated the name; styles say only which genre they belong to, mixes "Tracks that sound alike." The sentence on where the tracks come from ("From a published list …, matched against your library", "From the genre and year tags of your files", ...) is gone from the playlist pages, the cover badges and the legend on Discover. Tracks added by sound recognition are still counted, in the line with the length. Subsonic apps get the shorter descriptions too.
+
 ## [0.2.5] - 2026-12-06
 
 ### Updating from 0.2.4
