@@ -62,6 +62,12 @@
       showSub(false);
       return;
     }
+    // Into the list of playlists, as menus do (Enter does too).
+    if (e.key === "ArrowRight" && !sub && (document.activeElement as HTMLElement | null)?.getAttribute("aria-haspopup")) {
+      e.preventDefault();
+      (document.activeElement as HTMLElement).click();
+      return;
+    }
     const items = [...(el?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
     const next = moveFocus(e.key, items.indexOf(document.activeElement as HTMLElement), items.length);
     if (next === null) return;

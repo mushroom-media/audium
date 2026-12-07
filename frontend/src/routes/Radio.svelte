@@ -261,14 +261,6 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pad {
-      transition: none;
-    }
-    .fade-out {
-      animation: none;
-    }
-  }
   @media (max-width: 640px) {
     .hero {
       flex-direction: column;

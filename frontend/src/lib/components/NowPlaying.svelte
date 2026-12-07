@@ -179,11 +179,41 @@
     player.queueOpen = true;
     if (player.nowPlayingOpen) close();
   }
+  // WCAG 2.4.3 / 2.1.2: a modal view takes the focus when it opens, keeps Tab inside, and gives
+  // the focus back to what opened it when it closes.
+  let dialogEl = $state<HTMLElement>();
+  $effect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    dialogEl?.focus();
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
+  });
+
+  function keepFocus(e: KeyboardEvent) {
+    if (e.key !== "Tab" || !dialogEl) return;
+    const items = [...dialogEl.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex='-1'])")].filter(
+      (el) => el.offsetParent !== null,
+    );
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || at === dialogEl)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && at === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 </script>
 
 <svelte:window onkeydown={(e) => e.key === "Escape" && close()} />
 
 <div
+  bind:this={dialogEl}
+  onkeydown={keepFocus}
   class="np"
   role="dialog"
   aria-modal="true"
@@ -263,7 +293,7 @@
             <Icon name="shuffle" size={22} />
           </button>
           <button class="icon-btn big" onclick={() => player.prev()} aria-label={t("Zurück")}><Icon name="prev" size={28} /></button>
-          <button class="playpause" onclick={() => player.toggle()} aria-label={player.playing ? "Pause" : "Abspielen"}>
+          <button class="playpause" onclick={() => player.toggle()} aria-label={player.playing ? t("Pause") : t("Abspielen")}>
             {#if player.buffering && player.playing}<span class="spin" aria-hidden="true"></span>{/if}
             <Icon name={player.playing ? "pause" : "play"} size={30} />
           </button>
@@ -275,7 +305,7 @@
         </div>
 
         <div class="volume" class:remote={!!devices.target}>
-          <button class="icon-btn" onclick={() => player.setMuted(!player.muted)} aria-label={player.muted ? "Ton an" : "Stumm"}>
+          <button class="icon-btn" onclick={() => player.setMuted(!player.muted)} aria-label={player.muted ? t("Ton an") : t("Stumm")}>
             <Icon name={player.muted || player.volume === 0 ? "mute" : "volume"} size={18} />
           </button>
           <input
@@ -286,6 +316,7 @@
             value={player.muted ? 0 : player.volume}
             style:--p="{(player.muted ? 0 : player.volume) * 100}%"
             aria-label={t("Lautstärke")}
+            aria-valuetext={t("{percent} Prozent", { percent: Math.round((player.muted ? 0 : player.volume) * 100) })}
             oninput={(e) => player.setVolume(Number(e.currentTarget.value))}
           />
         </div>
@@ -602,12 +633,6 @@
   @media (max-width: 899px) {
     .art {
       touch-action: pan-y;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .np,
-    .layer {
-      animation: none;
     }
   }
 </style>

@@ -16,6 +16,7 @@
   --surface-0: #15161a;
   --surface-1: #1e2026;
   --surface-2: #2a2d35;
+  --control-line: #686b75; /* the edge of a text field: 3:1 and more (WCAG 1.4.11) */
   --line: #24262d;
   --text: #ecebe8;
   --text-muted: #9c9ea6;
@@ -42,11 +43,12 @@
     --surface-0: #ffffff;
     --surface-1: #f1efea;
     --surface-2: #e5e2db;
+    --control-line: #8a877f;
     --line: #e8e5df;
     --text: #1b1b1d;
     --text-muted: #5c5c62;
     --text-faint: #69696e;
-    --accent: #a3630e;
+    --accent: #94590b; /* 4.5:1 and more as text on --surface-1 */
     --danger: #b93a32; /* 4.5:1 on the light surfaces too (#d9534f is 3.96:1 on white) */
     --accent-contrast: #ffffff;
     color-scheme: light;
@@ -58,11 +60,12 @@
   --surface-0: #ffffff;
   --surface-1: #f1efea;
   --surface-2: #e5e2db;
+  --control-line: #8a877f;
   --line: #e8e5df;
   --text: #1b1b1d;
   --text-muted: #5c5c62;
   --text-faint: #69696e;
-  --accent: #a3630e;
+  --accent: #94590b;
   --danger: #b93a32;
   --accent-contrast: #ffffff;
   color-scheme: light;
@@ -289,10 +292,16 @@ input[type="checkbox"].toggle:disabled {
   opacity: 0.45;
   cursor: default;
 }
+/* WCAG 2.3.3: no movement for those who turned it off, everywhere. Near zero rather than none, so
+   the end events code waits for still come. */
 @media (prefers-reduced-motion: reduce) {
-  input[type="checkbox"].toggle,
-  input[type="checkbox"].toggle::before {
-    transition: none;
+  /* Not the bar of a task without a known end: still, it would look like real progress. */
+  :not(.indeterminate),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 input:not([type="range"]):not([type="search"]):not([type="checkbox"]):not([type="radio"]),
@@ -300,7 +309,7 @@ select {
   height: 40px;
   padding: 0 12px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--surface-2);
+  border: 1px solid var(--control-line);
   background: var(--surface-0);
   color: var(--text);
   font: inherit;

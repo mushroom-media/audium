@@ -10,8 +10,14 @@
   let dialog: HTMLDialogElement;
 
   $effect(() => {
+    // WCAG 2.4.3: back to where the focus was once the dialog closes (the browser does not when
+    // what opened it, a menu, is gone by then: then it stays where the page put it).
+    const opener = document.activeElement as HTMLElement | null;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (opener?.isConnected) opener.focus();
+    };
   });
 </script>
 

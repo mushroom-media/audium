@@ -9,6 +9,17 @@
   import TrackInfo from "./TrackInfo.svelte";
   import ContextMenu from "./ContextMenu.svelte";
   import { t } from "../i18n.svelte";
+  import { tick } from "svelte";
+
+  // The live region's text: emptied for a moment before each notice, so the same notice twice in a
+  // row is said twice.
+  let said = $state("");
+  $effect(() => {
+    const text = ui.toast?.text ?? "";
+    void ui.toast?.id;
+    said = "";
+    if (text) void tick().then(() => (said = text));
+  });
   import { appReleaseUrl, appUpdate } from "../appUpdate.svelte";
 
   // After an update of the desktop app: which version this is now, for a while or until closed.
@@ -150,8 +161,11 @@
   </Modal>
 {/if}
 
+<!-- WCAG 4.1.3: one live region that is always there, so screen readers say each notice; the
+     toast below only shows it. -->
+<div class="sr-only" role="status">{said}</div>
 {#if ui.toast}
-  {#key ui.toast.id}<div class="toast" role="status">{ui.toast.text}</div>{/key}
+  {#key ui.toast.id}<div class="toast" aria-hidden="true">{ui.toast.text}</div>{/key}
 {:else if appUpdate.updatedTo}
   <div class="toast updated" role="status">
     <span>{t("audium wurde auf Version {version} aktualisiert", { version: appUpdate.updatedTo })}</span>
