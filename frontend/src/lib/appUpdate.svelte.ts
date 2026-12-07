@@ -143,6 +143,7 @@ const CHECK_IDLE_MS = 60_000;
 export function watchIdleRestart(probe: IdleProbe) {
   if (import.meta.env.VITE_AUDIUM_APP !== "1" || !isApp) return; // the web build leaves this out
   let lastUse = Date.now();
+  let failed = false;
   const used = () => (lastUse = Date.now());
   for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(type, used, { capture: true, passive: true });
   setInterval(() => {
@@ -152,22 +153,22 @@ export function watchIdleRestart(probe: IdleProbe) {
       updateReady: !!appUpdate.version && !appUpdate.installing && appUpdate.mode !== "manual",
       playing: probe.playing(),
       focused: document.hasFocus(),
-      dialogOpen: !!document.querySelector("dialog[open], [role=dialog], [role=alertdialog]"),
+      // Not "now playing" (.np): a view, not a dialog with input to lose.
+      dialogOpen: !!document.querySelector("dialog[open], [role=dialog]:not(.np), [role=alertdialog]"),
       typing: !!active && (active.matches("input, textarea, select") || (active as HTMLElement).isContentEditable),
       idleMs: Date.now() - lastUse,
     };
-    if (!restartNow(state)) return;
+    if (failed || !restartNow(state)) return;
     saveRestore(probe.place());
     probe.save();
     appUpdate.installing = true;
     import("@tauri-apps/api/core")
       .then(({ invoke }) => invoke("update_idle_restart"))
       .catch(() => {
-        // Not restarted (the installer did not start): try again after another idle while.
-        lastUse = Date.now();
+        // Not restarted (the installer did not start): no more tries by itself in this session,
+        // so a failing installer does not hide and show the window every half hour.
+        failed = true;
       })
       .finally(() => (appUpdate.installing = false));
   }, CHECK_IDLE_MS);
 }
-
-

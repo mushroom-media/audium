@@ -48,7 +48,6 @@ use std::time::Duration;
 use tauri::async_runtime::Mutex as AsyncMutex;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
-#[cfg(windows)]
 use tauri_plugin_window_state::AppHandleExt;
 
 /// Not right at the start, which is busy enough (login, first page, playback).
@@ -339,6 +338,26 @@ pub struct Relaunch {
     pub minimized: bool,
     /// Not in front: it comes back behind the others, without taking the focus.
     pub background: bool,
+    /// When it was written (seconds since 1970).
+    #[serde(default)]
+    pub at: u64,
+}
+
+/// A restart for an update takes seconds; a note older than this was left over (the installer
+/// did not start the app again) and must not make a later start by hand come up minimized.
+const RELAUNCH_FRESH_SECS: u64 = 10 * 60;
+
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// The note, if it is one and fresh.
+fn parse_relaunch(raw: &[u8], now: u64) -> Option<Relaunch> {
+    let r: Relaunch = serde_json::from_slice(raw).ok()?;
+    (r.at <= now && now - r.at <= RELAUNCH_FRESH_SECS).then_some(r)
 }
 
 const RELAUNCH: &str = "relaunch.json";
@@ -352,7 +371,7 @@ pub fn take_relaunch(app: &AppHandle) -> Option<Relaunch> {
     let file = relaunch_file(app)?;
     let raw = std::fs::read(&file).ok()?;
     let _ = std::fs::remove_file(&file);
-    serde_json::from_slice(&raw).ok()
+    parse_relaunch(&raw, now_secs())
 }
 
 /// Restart into the ready update while nobody uses the app (the frontend decided that). The
@@ -365,6 +384,7 @@ pub fn update_idle_restart(app: AppHandle) -> Result<(), String> {
     let state = app.get_webview_window("main").map_or(Relaunch::default(), |w| Relaunch {
         minimized: w.is_minimized().unwrap_or(false),
         background: !w.is_focused().unwrap_or(false),
+        at: now_secs(),
     });
     if let Some(file) = relaunch_file(&app) {
         if let Some(dir) = file.parent() {
@@ -390,6 +410,8 @@ pub fn update_now(app: AppHandle) -> Result<(), String> {
         return Err("no update".into());
     }
     log(&app, "restarting into the new version");
+    // restart() ends the app without the exit event the window state is saved on.
+    let _ = app.save_window_state(crate::WINDOW_STATE);
     app.restart()
 }
 
@@ -417,4 +439,25 @@ fn log(app: &AppHandle, line: &str) {
         .map(|d| d.as_secs())
         .unwrap_or(0);
     let _ = writeln!(file, "{secs} {line}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fresh_note_is_read() {
+        let raw = br#"{"minimized":true,"background":true,"at":1000}"#;
+        assert_eq!(parse_relaunch(raw, 1030), Some(Relaunch { minimized: true, background: true, at: 1000 }));
+    }
+
+    #[test]
+    fn an_old_broken_or_future_note_is_not() {
+        let raw = br#"{"minimized":true,"background":false,"at":1000}"#;
+        assert_eq!(parse_relaunch(raw, 1000 + RELAUNCH_FRESH_SECS + 1), None);
+        assert_eq!(parse_relaunch(raw, 999), None);
+        assert_eq!(parse_relaunch(b"{broken", 1000), None);
+        // Written by a version without the time: never fresh.
+        assert_eq!(parse_relaunch(br#"{"minimized":true,"background":true}"#, 1000), None);
+    }
 }

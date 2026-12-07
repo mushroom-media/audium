@@ -1,7 +1,7 @@
 <script lang="ts">
   import { byAudium, byLine } from "./lib/owner";
   import { onMount, tick, untrack } from "svelte";
-  import { setUnauthorizedHandler } from "./lib/api";
+  import { basePath, setUnauthorizedHandler } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
   import PlaylistCover from "./lib/components/PlaylistCover.svelte";
   import Cover from "./lib/components/Cover.svelte";
@@ -121,12 +121,16 @@
       const back = takeRestore();
       if (back) {
         navigate(back.path, { replace: true });
-        if (back.nowPlaying) player.nowPlayingOpen = true;
         if (back.queueOpen) player.queueOpen = true;
+        // "Now playing" goes full screen, which would bring a window that came back behind the
+        // others to the front: it opens once the window is in front anyway.
+        const openNowPlaying = () => (player.nowPlayingOpen = true);
+        if (back.nowPlaying && document.hasFocus()) openNowPlaying();
+        else if (back.nowPlaying) addEventListener("focus", openNowPlaying, { once: true });
       }
       watchIdleRestart({
         playing: () => localPlayer.playing || localPlayer.buffering,
-        place: () => ({ path: location.pathname + location.search, nowPlaying: player.nowPlayingOpen, queueOpen: player.queueOpen }),
+        place: () => ({ path: location.pathname.slice(basePath.length) + location.search, nowPlaying: player.nowPlayingOpen, queueOpen: player.queueOpen }),
         save: () => localPlayer.saveNow(),
       });
     }

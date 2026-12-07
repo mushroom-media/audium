@@ -14,44 +14,47 @@ mod update;
 
 /// What the window state keeps: not the title bar (that comes from the config, none of the
 /// system's; a saved state of an older version would bring the system title bar back), and not
-/// whether it is shown: the window starts hidden and `show_main` shows it, the way it was before
-/// a restart for an update.
+/// whether it is shown: `open_main` shows it, the way it was before a restart for an update.
 #[cfg(desktop)]
 pub(crate) const WINDOW_STATE: tauri_plugin_window_state::StateFlags =
     tauri_plugin_window_state::StateFlags::all()
         .difference(tauri_plugin_window_state::StateFlags::DECORATIONS)
         .difference(tauri_plugin_window_state::StateFlags::VISIBLE);
 
-/// Shows the main window: in front, or as it was before the app restarted itself for an update
-/// (minimized, or behind the other windows without taking the focus).
+/// Opens the main window (on the desktop it is not created from the config, `"create": false`
+/// in tauri.<platform>.conf.json): in front as usual, or as it was before the app restarted
+/// itself for an update, behind the other windows without taking the focus, or minimized. All
+/// through Tauri, so the window's own idea of being shown stays right.
 #[cfg(desktop)]
-fn show_main(app: &tauri::AppHandle, relaunch: Option<update::Relaunch>) {
-    use tauri::Manager;
-    let Some(window) = app.get_webview_window("main") else {
-        return;
-    };
+fn open_main(app: &tauri::AppHandle, relaunch: Option<update::Relaunch>) -> tauri::Result<()> {
     let relaunch = relaunch.unwrap_or_default();
-    #[cfg(windows)]
-    if relaunch.minimized || relaunch.background {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{
-            ShowWindow, SW_SHOWMINNOACTIVE, SW_SHOWNOACTIVATE,
-        };
-        if let Ok(hwnd) = window.hwnd() {
-            let how = if relaunch.minimized {
-                SW_SHOWMINNOACTIVE
-            } else {
-                SW_SHOWNOACTIVATE
-            };
-            unsafe { ShowWindow(hwnd.0 as _, how) };
-            return;
-        }
+    let Some(config) = app.config().app.windows.iter().find(|w| w.label == "main").cloned() else {
+        return Ok(());
+    };
+    // Behind the others or minimized: shown as it is created, without activating it (a later
+    // show() would bring it to the front and take the keyboard), then minimized if it was.
+    // Otherwise hidden at first, so the window state (size, place, maximized) is in place before
+    // it shows.
+    let quiet = relaunch.background || relaunch.minimized;
+    // Behind the others: shown as it is created, without activating it (a later show() would
+    // bring it to the front). Otherwise hidden at first, so the window state (size, place,
+    // maximized) is in place before it shows; minimized before it shows, so it never comes up.
+    let behind = relaunch.background && !relaunch.minimized;
+    let window = tauri::WebviewWindowBuilder::from_config(app, &config)?
+        .visible(behind)
+        .focused(!quiet)
+        .build()?;
+    if behind {
+        return Ok(());
     }
-    let _ = window.show();
     if relaunch.minimized {
-        let _ = window.minimize();
-    } else if !relaunch.background {
-        let _ = window.set_focus();
+        window.minimize()?;
     }
+    window.show()?;
+    if !quiet {
+        window.set_focus()?;
+    }
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -102,19 +105,19 @@ pub fn run() {
 
     builder
         .setup(|_app| {
+            // First: exits the app when an update from last time is installed now, before there is
+            // a window at all.
+            #[cfg(windows)]
+            update::install_left_over(_app.handle());
+            #[cfg(desktop)]
+            open_main(_app.handle(), update::take_relaunch(_app.handle()))?;
             #[cfg(windows)]
             {
                 use tauri::Manager;
-                // First: exits the app when an update from last time is installed now.
-                update::install_left_over(_app.handle());
                 if let Some(window) = _app.get_webview_window("main") {
                     recover::reload_when_renderer_fails(&window);
                 }
             }
-            // The window was created hidden (tauri.conf.json): shown now, after a left-over update
-            // had its chance to install first.
-            #[cfg(desktop)]
-            show_main(_app.handle(), update::take_relaunch(_app.handle()));
             #[cfg(desktop)]
             update::watch(_app.handle());
             Ok(())
