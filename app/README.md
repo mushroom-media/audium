@@ -94,6 +94,16 @@ the server address and the bearer token for its own requests and keeps the token
 a key in the Android Keystore, so streams resumed hours later do not depend on the short-lived
 media token in their URLs.
 
+Widgets for the home screen (`plugin/android/.../Widgets.kt`, layouts in `res/`) are native
+too, since the WebView cannot draw them:
+- **Player:** its buttons send media buttons, as headphones would.
+- **Playlist:** a tap fetches the playlist's tracks with the stored token and hands them to the service. `PlaylistPicker` chooses the playlist when the widget is placed.
+- **Album of the day:** taken from `/albums` at a place given by the date; only albums with a cover count.
+
+A widget that opens the app passes the page in the launch intent, and the frontend goes there
+(`followWidgets` in `native.ts`). Widget texts are Android string resources (`values`,
+`values-de`), so they follow the phone's language, not the language set in audium.
+
 Swiping the notification away while paused ends the service on purpose: play on the headphones
 then starts it again with the saved queue. Crossfade is not available on Android.
 

@@ -42,6 +42,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        running = true
         val sources = dataSources()
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(sources))
@@ -91,7 +92,15 @@ class PlaybackService : MediaSessionService() {
             release()
         }
         session = null
+        running = false
         super.onDestroy()
+        Widgets.updatePlayers(applicationContext) // nothing plays any more
+    }
+
+    companion object {
+        /** In this process: the widgets show "playing" only while the service is there. */
+        @Volatile
+        var running = false
     }
 
     private fun save(player: Player) {
@@ -106,9 +115,13 @@ class PlaybackService : MediaSessionService() {
         })
     }
 
-    /** Saves the queue whenever the track changes or playback stops, for onPlaybackResumption. */
+    /** Saves the queue whenever the track changes or playback stops, for onPlaybackResumption, and
+     * redraws the player widget. */
     private inner class Saver(private val player: Player) : Player.Listener {
         override fun onEvents(p: Player, events: Player.Events) {
+            if (events.containsAny(Player.EVENT_MEDIA_METADATA_CHANGED, Player.EVENT_IS_PLAYING_CHANGED)) {
+                Widgets.playerChanged(this@PlaybackService, player)
+            }
             if (events.containsAny(
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
                     Player.EVENT_TIMELINE_CHANGED,

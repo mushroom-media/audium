@@ -2,6 +2,7 @@ package io.github.mushroommedia.audium.plugin
 
 import android.app.Activity
 import android.content.ComponentName
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.webkit.WebView
@@ -42,6 +43,11 @@ class UpcomingArgs {
 }
 
 @InvokeArg
+class PrefsArgs {
+    var shuffle: Boolean = false
+}
+
+@InvokeArg
 class SeekArgs {
     var positionMs: Long = 0
 }
@@ -65,8 +71,34 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     /** Calls waiting for the controller, each with what to do if it cannot connect. */
     private val waiting = mutableListOf<Pair<(MediaController) -> Unit, () -> Unit>>()
 
+    /** Where a widget asked to open the app ("/albums/5", "nowPlaying"), until the frontend asks. */
+    private var opening: String? = null
+
     override fun load(webView: WebView) {
+        opening = activity.intent?.getStringExtra(Widgets.OPEN)
+        activity.intent?.removeExtra(Widgets.OPEN)
         withController({ }) { }
+    }
+
+    /** A widget tapped while the app runs: the frontend goes there at once. */
+    override fun onNewIntent(intent: Intent) {
+        val path = intent.getStringExtra(Widgets.OPEN) ?: return
+        intent.removeExtra(Widgets.OPEN)
+        trigger("open", JSObject().apply { put("path", path) })
+    }
+
+    /** Where a widget opened the app, once (the frontend asks at its start). */
+    @Command
+    fun takeOpen(invoke: Invoke) {
+        val path = opening
+        opening = null
+        invoke.resolve(JSObject().apply { put("path", path) })
+    }
+
+    @Command
+    fun setPrefs(invoke: Invoke) {
+        Store.setShuffle(activity.applicationContext, invoke.parseArgs(PrefsArgs::class.java).shuffle)
+        invoke.resolve()
     }
 
     /** Runs `fn` on the main thread once the controller is connected to the service (`failed`
