@@ -39,6 +39,8 @@ export interface NativeState {
 }
 
 let core: Promise<typeof import("@tauri-apps/api/core")> | null = null;
+// Not behind the build constant like the other Tauri imports: nativeConnect stays in the web build
+// (a run-time check), and without this import the bundler splits the web build into more chunks.
 const api = () => (core ??= import("@tauri-apps/api/core"));
 
 function call<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {

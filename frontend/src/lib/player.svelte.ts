@@ -29,6 +29,9 @@ import { NativeAudio, native, nativePlayback, type NativeTrack } from "./native"
 import { aheadOf, followNative } from "./nativeQueue";
 
 const STORAGE_KEY = "audium.player";
+/** The app build: only there is any of the Android playback service's code (the web build leaves
+ * out every branch that tests this first). */
+const APP = import.meta.env.VITE_AUDIUM_APP === "1";
 const MAX_STORED_TRACKS = 1000;
 /** For the repeat button (translation keys, shown with t()). */
 export const REPEAT_LABELS: Record<Q.Repeat, string> = {
@@ -194,13 +197,13 @@ class Player {
 
   init() {
     if (this.#audio) return;
-    if (nativePlayback) this.#native = this.#setupNative();
+    if (APP && nativePlayback) this.#native = this.#setupNative();
     if (!this.#audio) {
       this.#audio = this.#wire(new Audio());
       this.#spare = this.#wire(new Audio());
     }
     this.#restore();
-    this.#native?.adopt();
+    if (APP) this.#native?.adopt();
     // The server is back after a gap: a stream that stalled meanwhile goes on where it stopped, and a
     // next track that could not be preloaded is loaded again.
     onReturn(() => {
@@ -758,7 +761,7 @@ class Player {
     this.#loadedId = track.id;
     this.error = null;
     this.buffering = autoplay;
-    if (this.#native) {
+    if (APP && this.#native) {
       this.#native.load(track, choice, startAt, autoplay);
       this.#scheduleSave();
       return;
@@ -781,7 +784,7 @@ class Player {
 
   /** Start loading the next track into the spare element, shortly before this one ends. */
   #maybePreload() {
-    if (this.#native) {
+    if (APP && this.#native) {
       // The service has the tracks ahead; a pool or endless playback that runs out fetches more,
       // and the next save hands them over (NativeHooks.sync).
       if (this.duration && this.duration - this.position <= PRELOAD_BEFORE_END_S && !Q.next(this.queue, true)) {
@@ -1028,7 +1031,7 @@ class Player {
 
   #setupMediaSession() {
     // The service has its own session (notification, lock screen, headphones).
-    if (this.#native || !("mediaSession" in navigator)) return;
+    if ((APP && this.#native) || !("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
       ["play", () => this.toggle()],
@@ -1050,7 +1053,7 @@ class Player {
   }
 
   #updateMetadata(track: Track) {
-    if (this.#native || !("mediaSession" in navigator)) return;
+    if ((APP && this.#native) || !("mediaSession" in navigator)) return;
     const art = (size: 256 | 600) => {
       const url = coverUrl(track.cover, size);
       return url ? [{ src: new URL(url, window.location.href).href, sizes: `${size}x${size}`, type: "image/webp" }] : [];
@@ -1064,7 +1067,7 @@ class Player {
   }
 
   #updatePositionState() {
-    if (this.#native || !("mediaSession" in navigator) || !this.duration) return;
+    if ((APP && this.#native) || !("mediaSession" in navigator) || !this.duration) return;
     try {
       navigator.mediaSession.setPositionState({
         duration: this.duration,
@@ -1080,7 +1083,7 @@ class Player {
 
   /** Wires the player to the service (the Android app only; the web build keeps none of it). */
   #setupNative(): NativeHooks | null {
-    if (import.meta.env.VITE_AUDIUM_APP !== "1") return null;
+    if (!APP) return null;
     const el = new NativeAudio();
     this.#audio = this.#wire(el as unknown as HTMLAudioElement);
     // What the service got last: the ids ahead and the track they follow. Repeat one is the
@@ -1196,7 +1199,7 @@ class Player {
   }
 
   #save() {
-    this.#native?.sync();
+    if (APP) this.#native?.sync();
     try {
       const q = this.queue;
       // Keep the stored queue bounded: a window around the current position.

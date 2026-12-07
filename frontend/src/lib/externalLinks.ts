@@ -2,6 +2,7 @@
 // bare WebView window of their own.
 
 export function startExternalLinks() {
+  if (import.meta.env.VITE_AUDIUM_APP !== "1") return; // the web build leaves out the Tauri API
   document.addEventListener(
     "click",
     (e) => {
