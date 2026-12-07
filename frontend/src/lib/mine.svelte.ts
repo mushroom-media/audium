@@ -3,6 +3,7 @@
 import { currentConnection, del, eventsUrl, get, post, put, refreshMediaToken, type Playlist, type Rule, type Subscription, type Track } from "./api";
 import { deviceParams, unwireDevices, wireDevices } from "./devices.svelte";
 import { onRole, ready } from "./tabs.svelte";
+import { can } from "./source.svelte";
 import { ui } from "./ui.svelte";
 
 export const mine = $state({
@@ -114,6 +115,8 @@ function scheduleReload() {
 let wanted = false;
 
 export function connectEvents() {
+  // Live updates and the remote control come from a server; the device's own music has none.
+  if (!can("remote")) return;
   wanted = true;
   if (source) return;
   // First settle whether this tab leads: only the leading tab is the device (tabs.svelte.ts).

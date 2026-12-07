@@ -3,6 +3,7 @@
 //! (cover.rs). The frontend reaches it through the commands below; from step 3 on it answers the
 //! pages' requests in the REST API's shapes (frontend/src/lib/source.ts).
 
+pub mod api;
 mod cover;
 mod db;
 mod scan;
@@ -34,12 +35,30 @@ impl Library {
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let db = dir.join("library.db");
         let conn = db::open(&db).map_err(|e| e.to_string())?;
-        Ok(Self {
+        let lib = Self {
             conn: Mutex::new(conn),
             db,
             covers: cover::Covers::new(dir.join("covers")),
             scanning: AtomicBool::new(false),
-        })
+        };
+        lib.allow_files(app);
+        Ok(lib)
+    }
+
+    /// The pages load covers and the player streams files through the asset protocol: only from
+    /// the music folders and the covers, nothing else of the device.
+    fn allow_files(&self, app: &AppHandle) {
+        let scope = app.asset_protocol_scope();
+        let _ = scope.allow_directory(self.covers.dir(), false);
+        if let Ok(conn) = self.conn.lock() {
+            if let Ok(mut stmt) = conn.prepare("SELECT path FROM roots") {
+                if let Ok(rows) = stmt.query_map([], |r| r.get::<_, String>(0)) {
+                    for path in rows.flatten() {
+                        let _ = scope.allow_directory(path, true);
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -53,6 +72,8 @@ pub struct Root {
 pub struct Status {
     tracks: i64,
     scanning: bool,
+    /// Where the covers are (`<hash>_<size>.jpg`), for their asset URLs.
+    covers: String,
 }
 
 fn err(e: impl ToString) -> String {
@@ -81,16 +102,24 @@ pub fn local_roots(lib: tauri::State<'_, Library>) -> Result<Vec<Root>, String> 
 // The commands that write are async: Tauri runs them off the main thread, so waiting for a scan's
 // batch does not freeze the window.
 #[tauri::command]
-pub async fn local_add_root(lib: tauri::State<'_, Library>, path: String) -> Result<i64, String> {
+pub async fn local_add_root(
+    app: AppHandle,
+    lib: tauri::State<'_, Library>,
+    path: String,
+) -> Result<i64, String> {
     let path = PathBuf::from(path);
     if !path.is_dir() {
         return Err("not a folder".into());
     }
-    let conn = lib.conn.lock().unwrap();
-    scan::add_root(&conn, &path).map_err(|e| match e {
-        scan::AddError::Overlaps(other) => format!("overlaps:{other}"),
-        scan::AddError::Db(e) => e,
-    })
+    let id = {
+        let conn = lib.conn.lock().unwrap();
+        scan::add_root(&conn, &path).map_err(|e| match e {
+            scan::AddError::Overlaps(other) => format!("overlaps:{other}"),
+            scan::AddError::Db(e) => e,
+        })?
+    };
+    let _ = app.asset_protocol_scope().allow_directory(&path, true);
+    Ok(id)
 }
 
 /// Not while a scan runs (it would store tracks of the folder that is gone): try again after it.
@@ -108,7 +137,38 @@ pub fn local_status(lib: tauri::State<'_, Library>) -> Result<Status, String> {
     Ok(Status {
         tracks,
         scanning: lib.scanning.load(Ordering::SeqCst),
+        covers: lib.covers.dir().to_string_lossy().into(),
     })
+}
+
+/// A music folder chosen by the user: the system's folder dialog on the desktop; on phones the
+/// device's music library (its Music folder, read with the permission for audio). None when the
+/// user cancelled.
+#[tauri::command]
+pub async fn local_pick_folder(app: AppHandle) -> Result<Option<String>, String> {
+    #[cfg(desktop)]
+    {
+        use tauri_plugin_dialog::DialogExt;
+        let picked = app.dialog().file().blocking_pick_folder();
+        Ok(picked.and_then(|p| p.into_path().ok()).map(|p| p.to_string_lossy().to_string()))
+    }
+    #[cfg(mobile)]
+    {
+        let _ = app;
+        Ok(Some("/storage/emulated/0/Music".into()))
+    }
+}
+
+/// The library's answer to one request of the REST API's shape (api.rs), or the API's error.
+#[tauri::command]
+pub async fn local_request(
+    lib: tauri::State<'_, Library>,
+    method: String,
+    path: String,
+    params: Option<serde_json::Map<String, serde_json::Value>>,
+) -> Result<serde_json::Value, api::ApiError> {
+    let conn = lib.conn.lock().unwrap();
+    api::handle(&conn, &method, &path, &params.unwrap_or_default())
 }
 
 /// Scans in the background (only what changed); the event "local-scan" says how far it is

@@ -133,7 +133,13 @@ The apps are to play music on the device itself, without a server (ticket "lokal
 - **Covers** (`cover.rs`): made small once, in 64, 256 and 600 px.
 - **Tests:** `cargo test` in `src-tauri`, on generated WAV files.
 
-The frontend reaches it through `frontend/src/lib/source.ts`. Steps still to come: start without a login, the library pages and playback, local playlists, connecting a server.
+The frontend reaches it through `frontend/src/lib/source.svelte.ts` and `localSource.ts`:
+- **Requests:** `api.ts` passes them to the command `local_request`. `local/api.rs` answers the library's paths (`/albums`, `/artists`, `/tracks`, `/search`, ...) in the REST API's JSON shapes, so the pages stay the same.
+- **Streams and covers:** they come from the files through Tauri's asset protocol. Its scope holds only the chosen folders and the cover folder. On Android the playback service reads `file://` paths itself, with the permission `READ_MEDIA_AUDIO`.
+- **Start without a server:** the start page offers "Music on this device" (folder dialog on the desktop, the Music folder on Android). The choice is kept as `audium.mode = local`, and the session runs without a server and without a login.
+- **Hidden features:** the source's capabilities (`can()`) hide what needs a server.
+
+Still to come: local playlists and favorites, connecting a server later.
 
 ## Updates
 

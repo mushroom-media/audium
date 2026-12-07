@@ -3,6 +3,7 @@
   import { navigate } from "../lib/router.svelte";
   import { loadSession, login, session } from "../lib/session.svelte";
   import { LANGUAGES, i18n, setLanguage, t, type Lang } from "../lib/i18n.svelte";
+  import { local, mayReadMusic, setUsesDevice } from "../lib/localSource";
 
   let { mode, token = "" }: { mode: "login" | "setup" | "invite"; token?: string } = $props();
 
@@ -32,6 +33,31 @@
     }
     if (isApp) return t("Keine Verbindung zum Server. Stimmt die Adresse, und ist der Server erreichbar?");
     return t("Keine Verbindung zum Server.");
+  }
+
+  /** The app without a server: the user picks a music folder, the scan starts, the library fills
+   * while it runs (lib/localSource.ts). */
+  async function useDevice() {
+    error = null;
+    busy = true;
+    try {
+      if (!(await mayReadMusic())) {
+        error = t("Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.");
+        return;
+      }
+      const folder = await local<string | null>("pick_folder");
+      if (!folder) return;
+      await local("add_root", { path: folder });
+      await local("scan");
+      setUsesDevice(true);
+      await loadSession();
+      navigate("/", { replace: true });
+    } catch (err) {
+      setUsesDevice(false);
+      error = t("Dieser Ordner lässt sich nicht lesen.");
+    } finally {
+      busy = false;
+    }
   }
 
   async function submit(e: SubmitEvent) {
@@ -125,6 +151,10 @@
     {/if}
 
     {#if isApp && mode === "login"}
+      <!-- No server needed: the device's own music, without an account. -->
+      <button type="button" class="btn primary wide" disabled={busy} onclick={useDevice}>{t("Musik auf diesem Gerät")}</button>
+      <p class="hint small">{t("Ohne Server und ohne Konto: Wähle einen Ordner mit deiner Musik. Einen audium-Server kannst du später dazu verbinden.")}</p>
+      <h2 class="hint">{t("Oder mit einem audium-Server verbinden")}</h2>
       <label>
         {t("Server")}
         <input bind:value={server} required placeholder={t("z. B. {example}", { example: "192.168.1.5:8091" })} inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" />

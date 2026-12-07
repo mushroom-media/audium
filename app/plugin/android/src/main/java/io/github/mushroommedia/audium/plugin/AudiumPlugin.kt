@@ -14,6 +14,8 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
+import android.Manifest
+import app.tauri.annotation.Permission
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
@@ -63,7 +65,14 @@ class VolumeArgs {
  * element (play, pause, playing, waiting, timeupdate, ended, error) plus "advanced" when the
  * service moved on to another track by itself or through the notification.
  */
-@TauriPlugin
+@TauriPlugin(
+    permissions = [
+        // Reading the music folder for the device's own music (READ_MEDIA_* from Android 13,
+        // before that READ_EXTERNAL_STORAGE). Images: cover.jpg next to the music.
+        Permission(strings = [Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_IMAGES], alias = "media"),
+        Permission(strings = [Manifest.permission.READ_EXTERNAL_STORAGE], alias = "storage"),
+    ],
+)
 class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     private val main = Handler(Looper.getMainLooper())
     private var controller: MediaController? = null

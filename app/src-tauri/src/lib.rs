@@ -79,7 +79,9 @@ pub fn run() {
             local::local_add_root,
             local::local_remove_root,
             local::local_status,
-            local::local_scan
+            local::local_scan,
+            local::local_request,
+            local::local_pick_folder
         ]);
     // Phones: only the local music's commands (one handler per app; the desktop's has them too).
     #[cfg(mobile)]
@@ -88,7 +90,9 @@ pub fn run() {
         local::local_add_root,
         local::local_remove_root,
         local::local_status,
-        local::local_scan
+        local::local_scan,
+        local::local_request,
+        local::local_pick_folder
     ]);
 
     // A second start brings the open window to the front instead of a second player.
@@ -106,6 +110,10 @@ pub fn run() {
     // (../plugin, frontend/src/lib/native.ts).
     #[cfg(target_os = "android")]
     let builder = builder.plugin(tauri_plugin_audium::init());
+
+    // The folder dialog for the device's own music (src/local).
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_dialog::init());
 
     // Links to other sites (the repository in Settings > About) open in the system browser.
     #[cfg(desktop)]

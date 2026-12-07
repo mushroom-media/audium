@@ -22,11 +22,13 @@ export interface Capabilities {
   remote: boolean;
   /** Settings of the server (library folders on the server, users, apps). */
   admin: boolean;
+  /** Own playlists, favorites and history kept by the source. */
+  playlists: boolean;
 }
 
 export type Capability = keyof Capabilities;
 
-export const ALL: Capabilities = { analysis: true, discover: true, radio: true, users: true, remote: true, admin: true };
+export const ALL: Capabilities = { analysis: true, discover: true, radio: true, users: true, remote: true, admin: true, playlists: true };
 
 export interface Source {
   kind: "server" | "local";

@@ -19,3 +19,17 @@ describe("visibleSettingsPages", () => {
     expect(ids(false, false)).toEqual(expect.arrayContaining(["account", "devices", "apps"]));
   });
 });
+
+describe("visibleSettingsPages for the device's own music", () => {
+  const device = visibleSettingsPages(false, true, true).map((p) => p.id);
+
+  it("shows the device's music folders, and only then", () => {
+    expect(device).toContain("device");
+    expect(ids(false, false)).not.toContain("device");
+  });
+
+  it("leaves out what needs a server: account, other devices, apps", () => {
+    for (const id of ["account", "devices", "apps"]) expect(device).not.toContain(id);
+    expect(device).toEqual(expect.arrayContaining(["playback", "appearance", "about"]));
+  });
+});
