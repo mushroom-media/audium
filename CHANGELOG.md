@@ -6,6 +6,10 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Android app: after a long pause, play on the headphones, a Bluetooth device, the notification or the lock screen goes on where the music stopped, without opening the app. The app now plays through a native Android playback service (a media session with its notification) instead of the web view, which Android froze or ended in the background. If Android has ended the app during the pause, play starts it again with the queue as it was. The service plays the following tracks by itself, gapless, also while the app is in the background. Crossfade is not available in the Android app for now.
+- Android app: it builds again (the window and its permissions were set up for the desktop only).
+
 ## [0.2.6] - 2026-12-06
 
 ### Updating from 0.2.5

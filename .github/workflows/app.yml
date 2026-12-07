@@ -201,7 +201,57 @@ jobs:
           path: out/*
           if-no-files-found: error
 
-  # latest.json for the updater, from the signatures of all three builds: one file, written once,
+  # The Android app: no release yet, but it must build, with the native playback service
+  # (app/plugin) and its unit tests. The Android project (app/src-tauri/gen/android) is generated,
+  # as on a developer's machine (app/README.md).
+  android:
+    name: Android app
+    if: ${{ github.event_name != 'release' && !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            app/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: x86_64-linux-android,aarch64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: app/src-tauri -> target
+
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm ci --no-audit --no-fund
+        working-directory: app
+
+      - name: Build
+        working-directory: app
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android init --ci
+          npx tauri android build --ci --debug --apk --target aarch64 --target x86_64
+
+      - name: Unit tests of the playback service
+        working-directory: app/src-tauri/gen/android
+        run: ./gradlew --no-daemon :tauri-plugin-audium:testDebugUnitTest
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: audium-android-debug
+          path: app/src-tauri/gen/android/app/build/outputs/apk/universal/debug/*.apk
+          if-no-files-found: error
+
+: one file, written once,
   # so the parallel builds cannot overwrite each other's entries.
   # Also when one build failed (no free macOS runner, say): the others are not held back. A
   # platform without its signature is left out with a warning; its apps keep their version.

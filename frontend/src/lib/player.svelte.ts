@@ -12,6 +12,11 @@
 //
 // Endless playback (a user setting) fetches a radio station while the last track still plays, at
 // the time the next one would preload, and queues it behind; so it follows like any next track.
+//
+// The Android app plays through a native service instead (native.ts): one NativeAudio in place of
+// both elements. The service gets the tracks ahead and plays them one after the other itself
+// (gapless, also while the WebView sleeps); the player follows when it says it moved on. No
+// crossfade there.
 
 import { coverUrl, get, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
@@ -20,6 +25,8 @@ import { endlessStation, keepsCurrent, runsOut } from "./endless";
 import { closeOverlay, openOverlay, router } from "./router.svelte";
 import { failing, linkFailed, onReturn, whenOnline } from "./link.svelte";
 import { msg, t } from "./i18n.svelte";
+import { NativeAudio, native, nativePlayback, type NativeTrack } from "./native";
+import { aheadOf, followNative } from "./nativeQueue";
 
 const STORAGE_KEY = "audium.player";
 const MAX_STORED_TRACKS = 1000;
@@ -145,7 +152,7 @@ class Player {
     return this.queue.order[this.queue.pos] ?? null;
   }
 
-  #audio: HTMLAudioElement | null = null; // the element that is playing
+  #audio: HTMLAudioElement | null = null; // the element that is playing (Android: the NativeAudio)
   #spare: HTMLAudioElement | null = null; // preloads the next track
   #spareId: number | null = null;
   #spareTrack: Track | null = null;
@@ -182,12 +189,18 @@ class Player {
   #poolFill: { pool: Pool; done: Promise<void> } | null = null;
   /** The track fading out under the current one during a crossfade; `t` runs from 0 to 1. */
   #fade: { el: HTMLAudioElement; track: Track | null; start: number; ms: number; t: number; timer: ReturnType<typeof setInterval> } | null = null;
+  /** The Android app: the native playback service plays (see native.ts and #setupNative). */
+  #native: NativeHooks | null = null;
 
   init() {
     if (this.#audio) return;
-    this.#audio = this.#wire(new Audio());
-    this.#spare = this.#wire(new Audio());
+    if (nativePlayback) this.#native = this.#setupNative();
+    else {
+      this.#audio = this.#wire(new Audio());
+      this.#spare = this.#wire(new Audio());
+    }
     this.#restore();
+    this.#native?.adopt();
     // The server is back after a gap: a stream that stalled meanwhile goes on where it stopped, and a
     // next track that could not be preloaded is loaded again.
     onReturn(() => {
@@ -745,6 +758,11 @@ class Player {
     this.#loadedId = track.id;
     this.error = null;
     this.buffering = autoplay;
+    if (this.#native) {
+      this.#native.load(track, choice, startAt, autoplay);
+      this.#scheduleSave();
+      return;
+    }
     if (choice.format === "raw") {
       this.#offset = 0;
       a.src = streamUrl(track.id, "raw");
@@ -763,6 +781,15 @@ class Player {
 
   /** Start loading the next track into the spare element, shortly before this one ends. */
   #maybePreload() {
+    if (this.#native) {
+      // The service has the tracks ahead; a pool or endless playback that runs out fetches more,
+      // and the next save hands them over (NativeHooks.sync).
+      if (this.duration && this.duration - this.position <= PRELOAD_BEFORE_END_S && !Q.next(this.queue, true)) {
+        void this.#refillPool();
+        void this.#continueEndless();
+      }
+      return;
+    }
     if (this.#spareId !== null || this.#fade || !this.#spare || !this.duration || !this.playing) return;
     if (this.duration - this.position > PRELOAD_BEFORE_END_S + this.crossfade) return;
     const nextQ = Q.next(this.queue, true);
@@ -1000,7 +1027,8 @@ class Player {
   // --- Media Session (lock screen, Bluetooth, media keys) ------------------------------------
 
   #setupMediaSession() {
-    if (!("mediaSession" in navigator)) return;
+    // The service has its own session (notification, lock screen, headphones).
+    if (this.#native || !("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
       ["play", () => this.toggle()],
@@ -1022,7 +1050,7 @@ class Player {
   }
 
   #updateMetadata(track: Track) {
-    if (!("mediaSession" in navigator)) return;
+    if (this.#native || !("mediaSession" in navigator)) return;
     const art = (size: 256 | 600) => {
       const url = coverUrl(track.cover, size);
       return url ? [{ src: new URL(url, window.location.href).href, sizes: `${size}x${size}`, type: "image/webp" }] : [];
@@ -1036,7 +1064,7 @@ class Player {
   }
 
   #updatePositionState() {
-    if (!("mediaSession" in navigator) || !this.duration) return;
+    if (this.#native || !("mediaSession" in navigator) || !this.duration) return;
     try {
       navigator.mediaSession.setPositionState({
         duration: this.duration,
@@ -1046,6 +1074,102 @@ class Player {
     } catch {
       /* invalid state while switching tracks */
     }
+  }
+
+  // --- the Android playback service (native.ts) -------------------------------------------------
+
+  // --- the Android playback service (native.ts) -------------------------------------------------
+
+  /** Wires the player to the service (the Android app only). */
+  #setupNative(): NativeHooks | null {
+    if (import.meta.env.VITE_AUDIUM_APP !== "1") return null;
+      const el = new NativeAudio();
+      this.#audio = this.#wire(el as unknown as HTMLAudioElement);
+      let sentAhead = ""; // the ids of the tracks ahead the service got last
+      const ahead = () => {
+        const tracks = aheadOf(this.queue);
+        return { tracks, ids: tracks.map((t) => t.id).join() };
+      };
+      const toNative = (track: Track, url?: string): NativeTrack => {
+        const choice = chooseSource(track, this.quality, this.#canPlay);
+        return {
+          id: track.id,
+          url: url ?? (choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps)),
+          title: track.title,
+          artist: track.artist,
+          album: track.album,
+          art: coverUrl(track.cover, 600), // in the app an absolute URL
+          durationMs: track.duration_ms,
+        };
+      };
+      /** The track the service plays now, taken on as the player's own without loading it again. */
+      const take = (track: Track, position: number, duration: number) => {
+        this.#format = chooseSource(track, this.quality, this.#canPlay).format;
+        this.#offset = 0;
+        this.#loadedId = track.id;
+        this.position = position;
+        this.duration = duration;
+      };
+
+      // The service moved on to track `id` by itself (`auto`) or through the notification: the queue
+      // follows, as if the player had moved on itself.
+      el.addEventListener("advanced", (e) => {
+        const { id, auto } = (e as CustomEvent<{ id: number; auto: boolean }>).detail;
+        const nextQ = followNative(this.queue, id, auto);
+        if (!nextQ) return;
+        if (auto) this.#maybeReport(true);
+        else this.#reportSkip();
+        this.queue = nextQ;
+        const track = this.current;
+        if (!track) return;
+        this.#enterEndless();
+        this.#refillRadio();
+        this.#refillPool();
+        this.#finishPlay();
+        this.#fallbackTried = false;
+        this.error = null;
+        take(track, 0, track.duration_ms / 1000);
+        sentAhead = ahead().ids;
+        this.#applyVolume();
+        this.#scheduleSave();
+      });
+
+      return {
+        load: (track, choice, startAt, autoplay) => {
+          const url = choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps, startAt);
+          this.#offset = choice.format === "raw" ? 0 : startAt;
+          const prev = this.queue.pos > 0 ? Q.current(Q.prev(this.queue)) : null;
+          const next = ahead();
+          sentAhead = next.ids;
+          const list = [...(prev ? [toNative(prev)] : []), toNative(track, url), ...next.tracks.map((t) => toNative(t))];
+          this.position = startAt;
+          this.duration = track.duration_ms / 1000;
+          this.#applyVolume();
+          el.open(list, prev ? 1 : 0, startAt - this.#offset, autoplay);
+        },
+        // The queue ahead changed (added, removed, shuffled, refilled): the service gets it anew.
+        sync: () => {
+          if (this.#loadedId === null || this.#loadedId !== this.current?.id) return;
+          const next = ahead();
+          if (next.ids === sentAhead) return;
+          sentAhead = next.ids;
+          native.setUpcoming(next.tracks.map((t) => toNative(t)));
+        },
+        // The app started (again) while the service still has a track: carry on with that one,
+        // where it is, instead of loading the saved queue's track anew.
+        adopt: async () => {
+          const s = await native.state().catch(() => null);
+          if (!s || s.id === null) return;
+          const q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
+          if (!q) return;
+          this.queue = q;
+          const track = this.current!;
+          take(track, s.positionMs / 1000, s.durationMs > 0 ? s.durationMs / 1000 : track.duration_ms / 1000);
+          el.receive({ ...s, type: s.playing ? "play" : "pause" });
+          sentAhead = "";
+          this.#scheduleSave();
+        },
+      };
   }
 
   // --- persistence (per browser; the server-side play queue comes with phase 3) ---------------
@@ -1059,6 +1183,7 @@ class Player {
   }
 
   #save() {
+    this.#native?.sync();
     try {
       const q = this.queue;
       // Keep the stored queue bounded: a window around the current position.
@@ -1114,6 +1239,13 @@ class Player {
       /* ignore broken storage */
     }
   }
+}
+
+/** What the player calls on the Android playback service (see Player.#setupNative). */
+interface NativeHooks {
+  load(track: Track, choice: ReturnType<typeof chooseSource>, startAt: number, autoplay: boolean): void;
+  sync(): void;
+  adopt(): Promise<void>;
 }
 
 /** The player of this device. */

@@ -1,0 +1,152 @@
+// The Android app plays through a native service (app/plugin: Media3 with a media session), not
+// the WebView's <audio>: Android freezes or ends a WebView that is paused in the background, and
+// then play on the headphones or in the notification reached nothing (ticket "Android: nach
+// längerer Pause"). The service plays the current track and those after it by itself and resumes
+// the saved queue when Android had ended the app. The player (player.svelte.ts) drives it through
+// NativeAudio, which looks like an <audio> element to it.
+//
+// The service also needs the server and the token for itself (they are kept encrypted on the
+// device), so a queue resumed hours later is not stuck with an expired media token in its URLs.
+
+/** The Android app (Tauri with the audium plugin). A test at run time; the player's part of it is
+ * in the app build only (Player.#setupNative). */
+export const nativePlayback =
+  typeof navigator !== "undefined" && /Android/.test(navigator.userAgent) && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+/** A track as the service gets it: the stream URL the player chose, and what the notification shows. */
+export interface NativeTrack {
+  id: number;
+  url: string;
+  title: string;
+  artist: string;
+  album: string;
+  art: string | null;
+  durationMs: number;
+}
+
+/** What the service reports (AudiumPlugin.kt): the events of an <audio> element, plus "advanced"
+ * when it moved on to another track by itself (`auto`) or through the notification. */
+export interface NativeState {
+  type: "play" | "pause" | "playing" | "waiting" | "timeupdate" | "durationchange" | "ended" | "error" | "advanced";
+  id: number | null;
+  index: number;
+  positionMs: number;
+  durationMs: number;
+  playing: boolean;
+  auto?: boolean;
+  error?: "network" | "decode";
+}
+
+let core: Promise<typeof import("@tauri-apps/api/core")> | null = null;
+const api = () => (core ??= import("@tauri-apps/api/core"));
+
+function call<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {
+  return api().then(({ invoke }) => invoke<T>(`plugin:audium|${command}`, args));
+}
+
+/** Errors of a command end up in the player's events; nothing to catch for each call. */
+const quiet = (p: Promise<unknown>) => void p.catch(() => {});
+
+export const native = {
+  /** Logged in to `server` with `token`, or logged out (null): the service forgets the token and its queue. */
+  connect: (server: string | null, token: string | null) => quiet(call("connect", { server, token })),
+  load: (tracks: NativeTrack[], index: number, positionMs: number, play: boolean) =>
+    quiet(call("load", { tracks, index, positionMs: Math.round(positionMs), play })),
+  setUpcoming: (tracks: NativeTrack[]) => quiet(call("set_upcoming", { tracks })),
+  play: () => call("play"),
+  pause: () => quiet(call("pause")),
+  seek: (positionMs: number) => quiet(call("seek", { positionMs: Math.round(positionMs) })),
+  setVolume: (volume: number) => quiet(call("set_volume", { volume })),
+  stop: () => quiet(call("stop")),
+  state: () => call<NativeState & { ids: number[] }>("state"),
+  listen: (fn: (s: NativeState) => void) => api().then(({ addPluginListener }) => addPluginListener("audium", "state", fn)),
+};
+
+/** The service as the player's <audio> element: the same properties, methods and events, so the
+ * player keeps its logic. `open` replaces setting `src` and play(): it hands over the queue ahead. */
+export class NativeAudio extends EventTarget {
+  preload = "auto";
+  paused = true;
+  duration = NaN;
+  error: { code: number } | null = null;
+  #src = "";
+  #time = 0;
+  #volume = 1;
+  #muted = false;
+
+  constructor() {
+    super();
+    void native.listen((s) => this.receive(s)).catch(() => {});
+  }
+
+  get src() {
+    return this.#src;
+  }
+  set src(v: string) {
+    this.#src = v;
+  }
+  get currentTime() {
+    return this.#time;
+  }
+  set currentTime(s: number) {
+    this.#time = s;
+    native.seek(s * 1000);
+    this.dispatchEvent(new Event("seeking"));
+  }
+  get volume() {
+    return this.#volume;
+  }
+  set volume(v: number) {
+    if (v === this.#volume) return;
+    this.#volume = v;
+    native.setVolume(this.#muted ? 0 : v);
+  }
+  get muted() {
+    return this.#muted;
+  }
+  set muted(m: boolean) {
+    if (m === this.#muted) return;
+    this.#muted = m;
+    native.setVolume(m ? 0 : this.#volume);
+  }
+
+  /** Plays `tracks[index]` from `startAt` seconds (or waits paused there); the others follow. */
+  open(tracks: NativeTrack[], index: number, startAt: number, play: boolean) {
+    this.#src = tracks[index]?.url ?? "";
+    this.#time = startAt;
+    this.error = null;
+    this.paused = !play;
+    this.duration = NaN;
+    native.load(tracks, index, startAt * 1000, play);
+  }
+
+  play(): Promise<void> {
+    this.paused = false;
+    this.error = null;
+    return native.play();
+  }
+  pause() {
+    this.paused = true;
+    native.pause();
+  }
+  load() {}
+  removeAttribute(name: string) {
+    if (name !== "src") return;
+    this.#src = "";
+    native.stop();
+  }
+
+  /** An event of the service, passed on as the element's event. */
+  receive(s: NativeState) {
+    this.#time = s.positionMs / 1000;
+    if (s.durationMs > 0) this.duration = s.durationMs / 1000;
+    if (s.type === "play" || s.type === "playing") this.paused = false;
+    if (s.type === "pause") this.paused = true;
+    if (s.type === "error") this.error = { code: s.error === "decode" ? 3 : 2 }; // MediaError.MEDIA_ERR_DECODE / _NETWORK
+    if (s.type === "advanced") {
+      this.dispatchEvent(new CustomEvent("advanced", { detail: { id: s.id, auto: !!s.auto } }));
+      return;
+    }
+    this.dispatchEvent(new Event(s.type));
+  }
+}

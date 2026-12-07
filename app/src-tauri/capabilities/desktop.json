@@ -1,6 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "default",
+  "identifier": "desktop",
+  "platforms": ["windows", "macOS", "linux"],
   "description": "The app's own title bar (frontend/src/lib/components/WindowFrame.svelte): move, minimize, maximize and close the window; full screen while \"now playing\" is open (frontend/src/lib/appFullscreen.svelte.ts). The app's version and the update-ready event for the update hint (frontend/src/lib/appUpdate.svelte.ts).",
   "windows": ["main"],
   "permissions": [

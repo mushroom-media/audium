@@ -5,6 +5,7 @@ import { uiMessage } from "./errors";
 import { t } from "./i18n.svelte";
 import { failing, GRACE_MS, link, linkFailed, linkUp, whenOnline } from "./link.svelte";
 import { cacheGeneration, recall, remember, setCacheScope } from "./offlineCache";
+import { native, nativePlayback } from "./native";
 
 declare global {
   interface Window {
@@ -44,11 +45,15 @@ function loadConnection(): Connection | null {
 }
 
 let connection: Connection | null = typeof localStorage !== "undefined" ? loadConnection() : null;
+// The Android playback service streams by itself, with the token (native.ts); also after an update
+// of the app that had saved the token only here.
+if (nativePlayback && connection?.token) native.connect(connection.server, connection.token);
 let mediaToken: string | null = null;
 let mediaTimer: ReturnType<typeof setTimeout> | undefined;
 
 function saveConnection(c: Connection | null) {
   connection = c;
+  if (nativePlayback) native.connect(c?.token ? c.server : null, c?.token ?? null);
   try {
     if (c) localStorage.setItem(CONNECTION_KEY, JSON.stringify(c));
     else localStorage.removeItem(CONNECTION_KEY);
