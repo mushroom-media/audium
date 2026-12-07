@@ -48,9 +48,12 @@ function call<T = void>(command: string, args?: Record<string, unknown>): Promis
 /** Errors of a command end up in the player's events; nothing to catch for each call. */
 const quiet = (p: Promise<unknown>) => void p.catch(() => {});
 
+/** Logged in to `server` with `token`, or logged out (null): the service forgets the token and
+ * its queue. On its own, not in `native`: api.ts calls it in every build, and the rest of this
+ * file is left out of the web build. */
+export const nativeConnect = (server: string | null, token: string | null) => quiet(call("connect", { server, token }));
+
 export const native = {
-  /** Logged in to `server` with `token`, or logged out (null): the service forgets the token and its queue. */
-  connect: (server: string | null, token: string | null) => quiet(call("connect", { server, token })),
   load: (tracks: NativeTrack[], index: number, positionMs: number, play: boolean, repeatOne: boolean) =>
     quiet(call("load", { tracks, index, positionMs: Math.round(positionMs), play, repeatOne })),
   /** What follows `current`; the service ignores it once it plays another track. */
