@@ -1,10 +1,11 @@
 //! The audium app: the Svelte frontend (built with `--mode app`) in a Tauri window. It talks to
 //! the audium server only over HTTP (see frontend/src/lib/api.ts); the only Rust commands are the
-//! app's own updates (src/update.rs). The window has no system title bar: on Windows and Linux
-//! the frontend draws its own with the window buttons (frontend/src/lib/components/WindowFrame.svelte,
+//! app's own updates (src/update.rs). On Android the music plays in a native service
+//! (../plugin). The window has no system title bar: on Windows and Linux the frontend draws its
+//! own with the window buttons (frontend/src/lib/components/WindowFrame.svelte,
 //! tauri.windows.conf.json, tauri.linux.conf.json); on macOS the page reaches up under the title
 //! bar and keeps the system's buttons (tauri.macos.conf.json). It uses the window permissions in
-//! capabilities/default.json.
+//! capabilities/desktop.json (capabilities/android.json on Android).
 
 #[cfg(windows)]
 mod recover;
@@ -39,22 +40,29 @@ pub fn run() {
         }
     }));
 
+    // Android: the music plays in a service of its own, with the notification and media buttons
+    // (../plugin, frontend/src/lib/native.ts).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_audium::init());
+
     // Links to other sites (the repository in Settings > About) open in the system browser.
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_opener::init());
 
+    // Size and position of the window as they were when it was closed. Not the title bar: that
+    // comes from the config (none of the system's), and a saved state of an older version would
+    // bring the system title bar back.
+    #[cfg(desktop)]
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::default()
+            .with_state_flags(
+                tauri_plugin_window_state::StateFlags::all()
+                    - tauri_plugin_window_state::StateFlags::DECORATIONS,
+            )
+            .build(),
+    );
+
     builder
-        // Size and position of the window as they were when it was closed. Not the title bar: that
-        // comes from the config (none of the system's), and a saved state of an older version would
-        // bring the system title bar back.
-        .plugin(
-            tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::all()
-                        - tauri_plugin_window_state::StateFlags::DECORATIONS,
-                )
-                .build(),
-        )
         .setup(|_app| {
             #[cfg(windows)]
             {

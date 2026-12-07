@@ -1,0 +1,17 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Everything the audium frontend needs: drive the playback service and hear from it."
+permissions = [
+    "allow-connect",
+    "allow-load",
+    "allow-set-upcoming",
+    "allow-play",
+    "allow-pause",
+    "allow-seek",
+    "allow-set-volume",
+    "allow-stop",
+    "allow-state",
+    "allow-register-listener",
+    "allow-remove-listener",
+]

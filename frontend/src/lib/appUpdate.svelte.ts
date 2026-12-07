@@ -70,7 +70,7 @@ function noticeUpdate(current: string) {
 let started = false;
 
 export function watchAppUpdate() {
-  if (!isApp || started) return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || !isApp || started) return; // the constant first: the web build leaves out the Tauri API
   started = true;
   Promise.all([import("@tauri-apps/api/core"), import("@tauri-apps/api/event"), import("@tauri-apps/api/app")])
     .then(async ([{ invoke }, { listen }, { getVersion }]) => {
@@ -99,7 +99,7 @@ export function watchAppUpdate() {
 
 /** "Check for updates": asks GitHub now and downloads a newer version right away. */
 export async function checkForAppUpdate() {
-  if (appUpdate.checking || appUpdate.version || appUpdate.mode === "manual") return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || appUpdate.checking || appUpdate.version || appUpdate.mode === "manual") return;
   appUpdate.checking = true;
   appUpdate.result = null;
   try {
@@ -117,7 +117,7 @@ export async function checkForAppUpdate() {
 
 /** Installs the waiting update and starts the new version. Returns only if that failed. */
 export async function restartForUpdate() {
-  if (appUpdate.installing) return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || appUpdate.installing) return;
   appUpdate.installing = true;
   try {
     const { invoke } = await import("@tauri-apps/api/core");

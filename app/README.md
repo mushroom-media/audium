@@ -1,11 +1,12 @@
-# audium app (desktop)
+# audium app (desktop and Android)
 
 The audium web interface as a desktop app, built with [Tauri 2](https://tauri.app). It connects to an
 audium server you enter on the first start, logs in with a bearer token and plays from there. The
 app has no music, database or audio analysis of its own: everything comes from the server.
 
 Status: Windows, macOS (Apple silicon and Intel, one universal app) and Linux (AppImage, .deb).
-Windows is tested in daily use; macOS and Linux are new. Android follows.
+Windows is tested in daily use; macOS and Linux are new. Android builds (see below), with no
+release yet.
 
 License: MIT (like `frontend/`), see [LICENSE](LICENSE).
 
@@ -78,6 +79,40 @@ once: System Settings > Privacy & Security > "Open Anyway".
 For development, `npm run dev` starts the frontend in app mode (Vite, port 5173) and opens it in
 the app window with hot reload. A local server to connect to: `docker compose -f
 docker-compose.dev.yml up app` in the repository root, then `http://localhost:8080` in the app.
+
+## Android
+
+The same frontend in the Android WebView, with one native part: the music plays in a playback
+service (`plugin/`, a Tauri plugin in Kotlin with Media3), not in the WebView. Android freezes or
+ends a WebView that sits in the background, and with it the player; the service keeps the
+notification, answers headphones, Bluetooth and the lock screen, and plays the queue on by
+itself. When Android has ended the app during a pause, play on the headphones starts the
+service again (`MediaButtonReceiver`) and it resumes the queue it saved
+(`onPlaybackResumption`). The frontend hands it the current track and the next ten and
+follows when it moves on (`frontend/src/lib/native.ts`, `nativeQueue.ts`). The service gets
+the server address and the bearer token for its own requests and keeps the token encrypted with
+a key in the Android Keystore, so streams resumed hours later do not depend on the short-lived
+media token in their URLs.
+
+Swiping the notification away while paused ends the service on purpose: play on the headphones
+then starts it again with the saved queue. Crossfade is not available on Android.
+
+Building (Android Studio with its SDK and NDK, and the Rust targets
+`rustup target add aarch64-linux-android x86_64-linux-android`); `app/src-tauri/gen/android`
+is generated and not in the repository:
+
+```powershell
+$env:JAVA_HOME = "C:Program FilesAndroidAndroid Studiojbr"
+$env:ANDROID_HOME = "$env:LOCALAPPDATAAndroidSdk"
+$env:NDK_HOME = "$env:ANDROID_HOME
+dk<version>"
+npx tauri android init
+npx tauri android build --debug --apk
+```
+
+The unit tests of the service: `gradlew :tauri-plugin-audium:testDebugUnitTest` in
+`src-tauri/gen/android`. The workflow `.github/workflows/app.yml` builds a debug APK on every
+pull request that changes `app/`.
 
 ## Updates
 

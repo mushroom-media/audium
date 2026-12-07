@@ -31,6 +31,7 @@
   let maximized = $state(false);
 
   $effect(() => {
+    if (import.meta.env.VITE_AUDIUM_APP !== "1") return; // the web build leaves out the Tauri API
     let unlisten: (() => void) | undefined;
     let gone = false;
     import("@tauri-apps/api/window").then(async ({ getCurrentWindow }) => {
