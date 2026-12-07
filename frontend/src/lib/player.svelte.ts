@@ -26,6 +26,7 @@ import { closeOverlay, openOverlay, router } from "./router.svelte";
 import { failing, linkFailed, onReturn, whenOnline } from "./link.svelte";
 import { msg, t } from "./i18n.svelte";
 import { NativeAudio, native, nativePlayback, type NativeTrack } from "./native";
+import { can } from "./source.svelte";
 import { aheadOf, followNative } from "./nativeQueue";
 
 const STORAGE_KEY = "audium.player";
@@ -756,7 +757,7 @@ class Player {
     this.#lastPos = null;
     const choice = forceTranscode
       ? chooseSource({ codec: null, bitrate: null }, "auto", this.#canPlay)
-      : chooseSource(track, this.quality, this.#canPlay);
+      : this.#choose(track);
     this.#format = choice.format;
     this.#loadedId = track.id;
     this.error = null;
@@ -800,7 +801,7 @@ class Player {
     if (!next) void this.#refillPool(); // an earlier refill failed: try again before the track ends
     if (!next) void this.#continueEndless(); // the next timeupdate preloads the station's first track
     if (!next || next.id === this.current?.id) return; // repeat-one restarts the same element
-    const choice = chooseSource(next, this.quality, this.#canPlay);
+    const choice = this.#choose(next);
     this.#spare.src = choice.format === "raw" ? streamUrl(next.id, "raw") : streamUrl(next.id, choice.format, choice.kbps);
     this.#spare.load();
     this.#spareId = next.id;
@@ -995,12 +996,18 @@ class Player {
     return true;
   }
 
+  /** The stream to ask for: the original or a conversion. A source without conversions (the
+   * device's own files) plays every file as it is. */
+  #choose(track: Track): ReturnType<typeof chooseSource> {
+    return can("transcode") ? chooseSource(track, this.quality, this.#canPlay) : { format: "raw" };
+  }
+
   #onError() {
     const a = this.#audio;
     if (!a?.src || !this.current) return;
     if (a.error?.code === MediaError.MEDIA_ERR_NETWORK || failing()) return this.#streamBroke();
     // The browser claimed it could play the original but cannot decode it: transcode instead.
-    if (this.#format === "raw" && !this.#fallbackTried) {
+    if (this.#format === "raw" && !this.#fallbackTried && can("transcode")) {
       this.#fallbackTried = true;
       this.#load(true, this.position, true);
       return;
@@ -1096,7 +1103,7 @@ class Player {
       return { tracks, key: `${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => t.id).join()}` };
     };
     const toNative = (track: Track, url?: string): NativeTrack => {
-      const choice = chooseSource(track, this.quality, this.#canPlay);
+      const choice = this.#choose(track);
       return {
         id: track.id,
         url: url ?? (choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps)),
@@ -1109,7 +1116,7 @@ class Player {
     };
     /** The track the service plays now, taken on as the player's own without loading it again. */
     const take = (track: Track, position: number, duration: number) => {
-      this.#format = chooseSource(track, this.quality, this.#canPlay).format;
+      this.#format = this.#choose(track).format;
       this.#offset = 0;
       this.#loadedId = track.id;
       this.position = position;

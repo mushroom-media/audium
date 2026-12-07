@@ -2,8 +2,8 @@
   import { ApiError, currentConnection, get, isApp, patch, post } from "../lib/api";
   import { navigate } from "../lib/router.svelte";
   import { loadSession, login, session } from "../lib/session.svelte";
-  import { LANGUAGES, i18n, setLanguage, t, type Lang } from "../lib/i18n.svelte";
-  import { local, mayReadMusic, setUsesDevice } from "../lib/localSource";
+  import { LANGUAGES, i18n, msg, setLanguage, t, type Lang } from "../lib/i18n.svelte";
+  import { folderError, local, mayReadMusic, setUsesDevice } from "../lib/localSource";
 
   let { mode, token = "" }: { mode: "login" | "setup" | "invite"; token?: string } = $props();
 
@@ -14,6 +14,8 @@
   let password2 = $state("");
   let busy = $state(false);
   let error = $state<string | null>(null);
+  /** The device button's problem, as a text to translate (follows a change of the language). */
+  let deviceError = $state("");
   let inviteValid = $state<boolean | null>(null);
 
   $effect(() => {
@@ -38,11 +40,11 @@
   /** The app without a server: the user picks a music folder, the scan starts, the library fills
    * while it runs (lib/localSource.ts). */
   async function useDevice() {
-    error = null;
+    deviceError = "";
     busy = true;
     try {
       if (!(await mayReadMusic())) {
-        error = t("Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.");
+        deviceError = msg("Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.");
         return;
       }
       const folder = await local<string | null>("pick_folder");
@@ -54,7 +56,7 @@
       navigate("/", { replace: true });
     } catch (err) {
       setUsesDevice(false);
-      error = t("Dieser Ordner lässt sich nicht lesen.");
+      deviceError = folderError(err);
     } finally {
       busy = false;
     }
@@ -153,6 +155,7 @@
     {#if isApp && mode === "login"}
       <!-- No server needed: the device's own music, without an account. -->
       <button type="button" class="btn primary wide" disabled={busy} onclick={useDevice}>{t("Musik auf diesem Gerät")}</button>
+      {#if deviceError}<p class="error" role="alert">{t(deviceError)}</p>{/if}
       <p class="hint small">{t("Ohne Server und ohne Konto: Wähle einen Ordner mit deiner Musik. Einen audium-Server kannst du später dazu verbinden.")}</p>
       <h2 class="hint">{t("Oder mit einem audium-Server verbinden")}</h2>
       <label>

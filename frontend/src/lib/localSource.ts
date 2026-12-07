@@ -4,6 +4,7 @@
 // covers are allowed there). Nothing goes over the network.
 
 import { ApiError, isApp, type Params } from "./api";
+import { msg } from "./i18n.svelte";
 import { nativePlayback } from "./native";
 import type { Source } from "./source.svelte";
 
@@ -62,7 +63,8 @@ function notePaths(value: unknown, depth = 0) {
   }
   const o = value as Record<string, unknown>;
   if (typeof o.id === "number" && typeof o.path === "string" && "duration_ms" in o) paths.set(o.id, o.path);
-  for (const key of ["items", "tracks"]) if (key in o) notePaths(o[key], depth + 1);
+  // Lists, an album's tracks, a history entry's track.
+  for (const key of ["items", "tracks", "track"]) if (key in o) notePaths(o[key], depth + 1);
 }
 
 /** The streams and covers, as asset URLs of the files. */
@@ -88,7 +90,7 @@ export const localSource: Source = {
   // A device on its own has its library, search, playlists, favorites and queue; nothing of a
   // server's (analysis, mixes, radio, other users, remote control, server settings).
   // Own playlists and favorites come in the next step (playlists: false until then).
-  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, playlists: false },
+  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: false },
   async handle(method, path, params) {
     try {
       const answer = await local<unknown>("request", { method, path, params: (params ?? {}) as Params });
@@ -102,20 +104,59 @@ export const localSource: Source = {
   mediaUrl: (path) => localMediaUrl(path),
 };
 
-/** Android: may the app read the device's music? Asks once (the system's dialog). Elsewhere true. */
+/** Android: may the app read the device's music? Asks once (the system's dialog). Elsewhere true.
+ * Android 13 and later ask for the audio files (needed) and the images (cover files, only nice to
+ * have); before 13 one storage permission covers both. */
 export async function mayReadMusic(): Promise<boolean> {
   if (!nativePlayback) return true;
   const ask = (command: string, args?: unknown) =>
     (tauri().invoke(`plugin:audium|${command}`, args) as Promise<Record<string, string>>).catch(() => ({}) as Record<string, string>);
-  const has = (r: Record<string, string>) => Object.values(r).includes("granted");
-  if (has(await ask("check_permissions"))) return true;
-  // "media" from Android 13 on, "storage" before: one of them exists on a device.
-  return has(await ask("request_permissions", { permissions: ["media"] })) || has(await ask("request_permissions", { permissions: ["storage"] }));
+  const status = await ask("check_permissions");
+  if (status.audio === "granted" || status.storage === "granted") return true;
+  if ((await ask("request_permissions", { permissions: ["audio", "images"] })).audio === "granted") return true;
+  // An older Android knows only the storage permission (the manifest limits it to those).
+  return (await ask("request_permissions", { permissions: ["storage"] })).storage === "granted";
+}
+
+interface ScanEvent {
+  done?: boolean;
+  summary?: { added: number; updated: number; removed: number };
+}
+
+let listening = false;
+
+/** Calls `changed` when a scan of the library (local_scan) ended and found something new, changed
+ * or gone. Once per app start; Tauri's event plugin without its JS package (kept out of the web
+ * build). */
+export function onLibraryChanged(changed: () => void) {
+  if (listening) return;
+  listening = true;
+  const t = tauri() as ReturnType<typeof tauri> & { transformCallback(cb: (e: { payload: ScanEvent }) => void): number };
+  const handler = t.transformCallback(({ payload: p }) => {
+    if (p.done && p.summary && p.summary.added + p.summary.updated + p.summary.removed > 0) changed();
+  });
+  void t.invoke("plugin:event|listen", { event: "local-scan", target: { kind: "Any" }, handler }).catch(() => (listening = false));
+}
+
+/** What went wrong with a music folder, as a text to translate (t()): kept as the key, so it
+ * follows a change of the language. */
+export function folderError(e: unknown): string {
+  const text = String(e);
+  if (text.startsWith("overlaps:")) return msg("Dieser Ordner liegt in einem anderen oder enthält einen, die du schon hast.");
+  if (text === "scanning") return msg("Gerade läuft ein Scan. Versuch es danach noch einmal.");
+  return msg("Dieser Ordner lässt sich nicht lesen.");
 }
 
 /** Ready to answer: knows where the covers are. */
 export async function startLocal(): Promise<LocalStatus> {
   const status = await local<LocalStatus>("status");
+  // The queue saved by the player (player.svelte.ts) plays on after a reload: its tracks carry
+  // their paths.
+  try {
+    notePaths(JSON.parse(localStorage.getItem("audium.player") ?? "null"));
+  } catch {
+    /* nothing saved */
+  }
   coversDir = status.covers.replaceAll("\\", "/");
   return status;
 }

@@ -643,3 +643,157 @@ fn what_a_device_cannot_answer_is_not_found() {
         404
     );
 }
+
+#[test]
+fn filters_sorts_and_letters_agree_with_the_list() {
+    let l = lib();
+    song(
+        &l.music.join("1.wav"),
+        Song {
+            title: "Alpha",
+            artist: "Zora",
+            album_artist: None,
+            album: "Morgen",
+            track: 1,
+            year: Some(2001),
+            cover: None,
+        },
+    );
+    song(
+        &l.music.join("2.wav"),
+        Song {
+            title: "Beta",
+            artist: "Anton",
+            album_artist: None,
+            album: "Zeit",
+            track: 1,
+            year: Some(1990),
+            cover: None,
+        },
+    );
+    song(
+        &l.music.join("3.wav"),
+        Song {
+            title: "Gast",
+            artist: "Zora",
+            album_artist: Some("Anton"),
+            album: "Zeit",
+            track: 2,
+            year: Some(1990),
+            cover: None,
+        },
+    );
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+
+    // Albums by artist: Anton's "Zeit" first; the letters follow that order, not the titles.
+    let by_artist = get(&l.conn, "/albums", serde_json::json!({ "sort": "artist" }));
+    assert_eq!(by_artist["items"][0]["title"], "Zeit");
+    assert_eq!(
+        get(
+            &l.conn,
+            "/albums/letters",
+            serde_json::json!({ "sort": "artist" })
+        ),
+        serde_json::json!([{ "letter": "A", "offset": 0 }, { "letter": "Z", "offset": 1 }])
+    );
+    // A filter narrows both.
+    let filtered = get(&l.conn, "/albums", serde_json::json!({ "q": "morg" }));
+    assert_eq!(filtered["total"], 1);
+    assert_eq!(
+        get(
+            &l.conn,
+            "/albums/letters",
+            serde_json::json!({ "q": "morg" })
+        ),
+        serde_json::json!([{ "letter": "M", "offset": 0 }])
+    );
+
+    let zora = get(
+        &l.conn,
+        "/artists",
+        serde_json::json!({ "q": "zora", "role": "all" }),
+    )["items"][0]["id"]
+        .as_i64()
+        .unwrap();
+    let anton = get(&l.conn, "/artists", serde_json::json!({ "q": "anton" }))["items"][0]["id"]
+        .as_i64()
+        .unwrap();
+    // Album artists only by default (as the server): Zora has an album too, so both are there.
+    assert_eq!(get(&l.conn, "/artists", serde_json::json!({}))["total"], 2);
+    assert_eq!(
+        get(&l.conn, &format!("/artists/{anton}"), serde_json::json!({}))["track_count"],
+        1
+    );
+    // Zora's tracks: her own and the guest track on Anton's album; Zora appears on "Zeit".
+    let ids = get(
+        &l.conn,
+        "/tracks/ids",
+        serde_json::json!({ "artist_id": zora }),
+    );
+    assert_eq!(ids.as_array().unwrap().len(), 2);
+    let appears = get(
+        &l.conn,
+        "/albums",
+        serde_json::json!({ "appears_on": zora }),
+    );
+    assert_eq!(appears["items"][0]["title"], "Zeit");
+    // Anton's tracks: his album's, including the guest's.
+    assert_eq!(
+        get(
+            &l.conn,
+            "/tracks",
+            serde_json::json!({ "artist_id": anton })
+        )["total"],
+        2
+    );
+
+    let added = get(
+        &l.conn,
+        "/tracks",
+        serde_json::json!({ "sort": "added", "limit": 1 }),
+    );
+    assert_eq!(added["total"], 3);
+    assert_eq!(
+        get(&l.conn, "/tracks/letters", serde_json::json!({})),
+        serde_json::json!([{ "letter": "A", "offset": 0 }, { "letter": "B", "offset": 1 }, { "letter": "G", "offset": 2 }])
+    );
+}
+
+/// The query plan of a list's page: big libraries (100,000 tracks) stay fast only if these use
+/// indexes instead of reading every track. Deterministic, unlike a timing.
+fn plan(conn: &rusqlite::Connection, sql: &str, args: &[i64]) -> String {
+    let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+    let rows = stmt
+        .query_map(rusqlite::params_from_iter(args.iter()), |r| {
+            r.get::<_, String>(3)
+        })
+        .unwrap();
+    rows.map(Result::unwrap).collect::<Vec<_>>().join(" | ")
+}
+
+#[test]
+fn the_busy_queries_use_indexes() {
+    let l = sample();
+    let artist = plan(
+        &l.conn,
+        "SELECT t.id FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
+         WHERE (t.artist_id = ? OR t.album_id IN (SELECT id FROM albums WHERE artist_id = ?)) ORDER BY t.title COLLATE NOCASE",
+        &[1, 1],
+    );
+    assert!(!artist.contains("SCAN t"), "an artist's tracks: {artist}");
+    let added = plan(
+        &l.conn,
+        "SELECT t.id FROM tracks t ORDER BY t.added_at DESC, t.id DESC LIMIT 100",
+        &[],
+    );
+    assert!(
+        added.contains("tracks_added"),
+        "recently added tracks: {added}"
+    );
+    let album = plan(
+        &l.conn,
+        "SELECT t.id FROM tracks t WHERE t.album_id = ? ORDER BY t.disc_no, t.track_no",
+        &[1],
+    );
+    assert!(album.contains("tracks_album"), "an album's tracks: {album}");
+}

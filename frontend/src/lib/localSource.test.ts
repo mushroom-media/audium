@@ -7,6 +7,7 @@ vi.stubEnv("VITE_AUDIUM_APP", "1");
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
 const calls: [string, unknown][] = [];
 let answer: unknown = null;
+let scanEvent: ((e: { payload: unknown }) => void) | null = null;
 let fail: unknown = null;
 vi.stubGlobal("window", {
   __TAURI_INTERNALS__: {
@@ -15,12 +16,18 @@ vi.stubGlobal("window", {
       if (fail) return Promise.reject(fail);
       return Promise.resolve(cmd === "local_status" ? { tracks: 3, scanning: false, covers: "C:\\Data\\covers" } : answer);
     },
+    transformCallback: (cb: (e: { payload: unknown }) => void) => {
+      scanEvent = cb;
+      return 1;
+    },
     convertFileSrc: (path: string, protocol: string) => `http://${protocol}.localhost/${encodeURIComponent(path)}`,
   },
 });
 
 let L: typeof import("./localSource");
 beforeAll(async () => {
+  // A queue the player saved before a reload.
+  store.set("audium.player", JSON.stringify({ tracks: [{ id: 21, title: "Q", duration_ms: 1, path: "C:/Music/q.mp3" }], pos: 0 }));
   L = await import("./localSource");
   await L.startLocal();
 });
@@ -30,6 +37,10 @@ beforeEach(() => {
 });
 
 describe("the device's own music as a source", () => {
+  it("plays the queue saved before a reload", () => {
+    expect(L.localMediaUrl("/tracks/21/stream")).toContain(encodeURIComponent("C:/Music/q.mp3"));
+  });
+
   it("is chosen once and remembered", () => {
     expect(L.usesDevice()).toBe(false);
     L.setUsesDevice(true);
@@ -42,7 +53,7 @@ describe("the device's own music as a source", () => {
     answer = { items: [{ id: 7, title: "A", duration_ms: 1, path: "C:/Music/a.mp3" }], total: 1, next_cursor: null };
     expect(await L.localSource.handle!("GET", "/tracks", { limit: 5 }, undefined)).toEqual(answer);
     expect(calls).toEqual([["local_request", { method: "GET", path: "/tracks", params: { limit: 5 } }]]);
-    for (const f of ["analysis", "discover", "radio", "users", "remote", "admin"] as const) expect(L.localSource.can[f]).toBe(false);
+    for (const f of ["analysis", "discover", "radio", "users", "remote", "admin", "transcode"] as const) expect(L.localSource.can[f]).toBe(false);
   });
 
   it("plays a track from its file, found through an earlier answer", async () => {
@@ -50,6 +61,31 @@ describe("the device's own music as a source", () => {
     await L.localSource.handle!("GET", "/albums/1", undefined, undefined);
     expect(L.localMediaUrl("/tracks/9/stream")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Music/b c.flac")}`);
     expect(L.localMediaUrl("/tracks/404/stream")).toBe("");
+  });
+
+  it("knows the files of the recently played too", async () => {
+    answer = [{ played_at: "2026-12-01", track: { id: 31, title: "R", duration_ms: 1, path: "C:/Music/r.mp3" } }];
+    await L.localSource.handle!("GET", "/history/recent", undefined, undefined);
+    expect(L.localMediaUrl("/tracks/31/stream")).toContain(encodeURIComponent("C:/Music/r.mp3"));
+  });
+
+  it("names a folder's problem in words to translate", () => {
+    expect(L.folderError("overlaps: C:/Music")).toContain("liegt in einem anderen");
+    expect(L.folderError("scanning")).toContain("läuft ein Scan");
+    expect(L.folderError(new Error("os error 5"))).toBe("Dieser Ordner lässt sich nicht lesen.");
+  });
+
+  it("says when a scan ended with changes, not for its progress or a scan that found nothing", () => {
+    const changed = vi.fn();
+    L.onLibraryChanged(changed);
+    L.onLibraryChanged(changed); // once per start
+    expect(calls.filter(([c]) => c === "plugin:event|listen")).toEqual([["plugin:event|listen", { event: "local-scan", target: { kind: "Any" }, handler: 1 }]]);
+    scanEvent!({ payload: { files: 120 } });
+    scanEvent!({ payload: { done: true, summary: { added: 0, updated: 0, removed: 0, unchanged: 5, failed: 0 } } });
+    scanEvent!({ payload: { done: true, error: "disk gone" } });
+    expect(changed).not.toHaveBeenCalled();
+    scanEvent!({ payload: { done: true, summary: { added: 2, updated: 0, removed: 0, unchanged: 5, failed: 0 } } });
+    expect(changed).toHaveBeenCalledOnce();
   });
 
   it("shows covers from the cover folder, in the size it has", () => {

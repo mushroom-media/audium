@@ -90,33 +90,55 @@ pub fn handle(conn: &Connection, method: &str, path: &str, p: &Params) -> Result
     }
     match parts.as_slice() {
         ["albums"] => albums(conn, p),
-        ["albums", "letters"] => letters(conn, "SELECT upper(substr(al.title, 1, 1)) FROM albums al ORDER BY al.title COLLATE NOCASE"),
+        ["albums", "letters"] => letters(conn, album_query(p)),
         ["albums", id] => album(conn, id.parse().map_err(|_| not_found("album"))?),
         ["artists"] => artists(conn, p),
-        ["artists", "letters"] => letters(conn, "SELECT upper(substr(name, 1, 1)) FROM artists a WHERE EXISTS (SELECT 1 FROM tracks t WHERE t.artist_id = a.id) ORDER BY name COLLATE NOCASE"),
+        ["artists", "letters"] => letters(conn, artist_query(p)),
         ["artists", id] => artist(conn, id.parse().map_err(|_| not_found("artist"))?),
         ["tracks"] => tracks(conn, p),
-        ["tracks", "letters"] => letters(conn, "SELECT upper(substr(title, 1, 1)) FROM tracks ORDER BY title COLLATE NOCASE"),
+        ["tracks", "letters"] => letters(conn, track_query(p)),
         ["tracks", "ids"] => track_ids(conn, p),
         ["tracks", "first"] => first_track(conn, p),
         ["tracks", "by-ids"] => by_ids(conn, &ints(p, "ids")),
         ["tracks", id] => {
             let id: i64 = id.parse().map_err(|_| not_found("track"))?;
-            by_ids(conn, &[id])?.as_array().and_then(|a| a.first().cloned()).ok_or_else(|| not_found("track"))
+            by_ids(conn, &[id])?
+                .as_array()
+                .and_then(|a| a.first().cloned())
+                .ok_or_else(|| not_found("track"))
         }
         ["search"] => search(conn, p),
         // What the pages ask at the start that the device fills only later (playlists, favorites
         // and history: step 4) or never (no server): empty, not an error.
-        ["playlists"] | ["history"] | ["history", "recent"] | ["history", "albums"] | ["radio", "suggestions"] | ["autoplaylists"] | ["devices"] | ["users"] => Ok(json!([])),
+        ["playlists"]
+        | ["history"]
+        | ["history", "recent"]
+        | ["history", "albums"]
+        | ["radio", "suggestions"]
+        | ["autoplaylists"]
+        | ["devices"]
+        | ["users"] => Ok(json!([])),
         ["favorites", _, "ids"] => Ok(json!({ "ids": [] })),
         ["favorites", _] => Ok(json!({ "items": [], "next_cursor": Value::Null, "total": 0 })),
         _ => Err(not_found(path)),
     }
 }
 
-const TRACK: &str = "SELECT t.id, t.title, ar.name, t.artist_id, al.title, t.album_id, t.track_no, t.disc_no, t.year,
-    t.duration_ms, t.codec, t.bitrate, coalesce(t.cover, al.cover), t.path
-    FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id";
+// Each list as its columns and its FROM, put together for one row, a page, a count or letters.
+macro_rules! track_cols {
+    () => {
+        "t.id, t.title, ar.name, t.artist_id, al.title, t.album_id, t.track_no, t.disc_no, t.year,
+        t.duration_ms, t.codec, t.bitrate, coalesce(t.cover, al.cover), t.path"
+    };
+}
+macro_rules! track_from {
+    () => {
+        "FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id"
+    };
+}
+const TRACK_COLS: &str = track_cols!();
+const TRACK_FROM: &str = track_from!();
+const TRACK: &str = concat!("SELECT ", track_cols!(), " ", track_from!());
 
 fn track(r: &Row) -> rusqlite::Result<Value> {
     let artist: String = r.get(2)?;
@@ -142,11 +164,22 @@ fn track(r: &Row) -> rusqlite::Result<Value> {
     }))
 }
 
-const ALBUM: &str = "SELECT al.id, al.title, ar.name, al.artist_id, al.year,
-    (SELECT count(*) FROM tracks t WHERE t.album_id = al.id),
-    (SELECT coalesce(sum(duration_ms), 0) FROM tracks t WHERE t.album_id = al.id),
-    al.added_at, al.cover
-    FROM albums al JOIN artists ar ON ar.id = al.artist_id";
+macro_rules! album_cols {
+    () => {
+        "al.id, al.title, ar.name, al.artist_id, al.year,
+        (SELECT count(*) FROM tracks t WHERE t.album_id = al.id),
+        (SELECT coalesce(sum(duration_ms), 0) FROM tracks t WHERE t.album_id = al.id),
+        al.added_at, al.cover"
+    };
+}
+macro_rules! album_from {
+    () => {
+        "FROM albums al JOIN artists ar ON ar.id = al.artist_id"
+    };
+}
+const ALBUM_COLS: &str = album_cols!();
+const ALBUM_FROM: &str = album_from!();
+const ALBUM: &str = concat!("SELECT ", album_cols!(), " ", album_from!());
 
 fn album_row(r: &Row) -> rusqlite::Result<Value> {
     Ok(json!({
@@ -163,11 +196,17 @@ fn album_row(r: &Row) -> rusqlite::Result<Value> {
     }))
 }
 
-const ARTIST: &str = "SELECT a.id, a.name,
-    (SELECT count(*) FROM albums al WHERE al.artist_id = a.id),
-    (SELECT count(*) FROM tracks t WHERE t.artist_id = a.id),
-    (SELECT al.cover FROM albums al WHERE al.artist_id = a.id AND al.cover IS NOT NULL ORDER BY al.year DESC LIMIT 1)
-    FROM artists a";
+macro_rules! artist_cols {
+    () => {
+        "a.id, a.name,
+        (SELECT count(*) FROM albums al WHERE al.artist_id = a.id),
+        (SELECT count(*) FROM tracks t WHERE t.artist_id = a.id),
+        (SELECT al.cover FROM albums al WHERE al.artist_id = a.id AND al.cover IS NOT NULL ORDER BY al.year DESC LIMIT 1)"
+    };
+}
+const ARTIST_COLS: &str = artist_cols!();
+const ARTIST_FROM: &str = "FROM artists a";
+const ARTIST: &str = concat!("SELECT ", artist_cols!(), " FROM artists a");
 
 fn artist_row(r: &Row) -> rusqlite::Result<Value> {
     let cover: Option<String> = r.get(4)?;
@@ -201,22 +240,39 @@ fn count(conn: &Connection, sql: &str, args: Vec<Sql>) -> Result<i64, ApiError> 
     .map_err(db)
 }
 
+/// A list: what it selects from (FROM ... WHERE ...), its arguments, its order, and the expression
+/// whose first letter the A-Z index uses. One for the page, its count and its letters, so they
+/// always agree.
+struct Query {
+    from: String,
+    args: Vec<Sql>,
+    order: String,
+    key: &'static str,
+    /// No filter: the count can skip the joins.
+    plain_count: Option<&'static str>,
+}
+
 /// A page as the API gives it: items, total, no cursor (offsets only).
 fn page(
     conn: &Connection,
-    sql: &str,
-    order: &str,
-    args: Vec<Sql>,
+    cols: &str,
+    q: Query,
     p: &Params,
     map: fn(&Row) -> rusqlite::Result<Value>,
 ) -> Result<Value, ApiError> {
-    let total = count(conn, sql, args.clone())?;
+    let total = match q.plain_count {
+        Some(sql) => conn.query_row(sql, [], |r| r.get(0)).map_err(db)?,
+        None => count(conn, &format!("SELECT 1 {}", q.from), q.args.clone())?,
+    };
     let lim = limit(p, 100, 1000);
     let offset = int(p, "offset").unwrap_or(0).max(0);
     let items = list(
         conn,
-        &format!("{sql} {order} LIMIT {lim} OFFSET {offset}"),
-        args,
+        &format!(
+            "SELECT {cols} {} {} LIMIT {lim} OFFSET {offset}",
+            q.from, q.order
+        ),
+        q.args,
         map,
     )?;
     Ok(json!({ "items": items, "next_cursor": Value::Null, "total": total }))
@@ -231,7 +287,7 @@ fn desc(p: &Params, default_desc: bool) -> &'static str {
     }
 }
 
-fn albums(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
+fn album_query(p: &Params) -> Query {
     let mut wh = vec![];
     let mut args: Vec<Sql> = vec![];
     if let Some(a) = int(p, "artist_id") {
@@ -248,24 +304,46 @@ fn albums(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
         args.push(like(q).into());
         args.push(like(q).into());
     }
-    let sql = format!(
-        "{ALBUM}{}{}",
-        if wh.is_empty() { "" } else { " WHERE " },
-        wh.join(" AND ")
-    );
-    let order = match text(p, "sort").unwrap_or("title") {
-        "artist" => format!(
-            "ORDER BY ar.name COLLATE NOCASE {0}, al.year {0}, al.title COLLATE NOCASE",
-            desc(p, false)
+    let (order, key) = match text(p, "sort").unwrap_or("title") {
+        "artist" => (
+            format!(
+                "ORDER BY ar.name COLLATE NOCASE {0}, al.year {0}, al.title COLLATE NOCASE",
+                desc(p, false)
+            ),
+            "ar.name",
         ),
-        "year" => format!(
-            "ORDER BY al.year {0}, al.title COLLATE NOCASE",
-            desc(p, false)
+        "year" => (
+            format!(
+                "ORDER BY al.year {0}, al.title COLLATE NOCASE",
+                desc(p, false)
+            ),
+            "al.title",
         ),
-        "added" => format!("ORDER BY al.added_at {0}, al.id {0}", desc(p, true)),
-        _ => format!("ORDER BY al.title COLLATE NOCASE {}", desc(p, false)),
+        "added" => (
+            format!("ORDER BY al.added_at {0}, al.id {0}", desc(p, true)),
+            "al.title",
+        ),
+        _ => (
+            format!("ORDER BY al.title COLLATE NOCASE {}", desc(p, false)),
+            "al.title",
+        ),
     };
-    page(conn, &sql, &order, args, p, album_row)
+    let plain_count = wh.is_empty().then_some("SELECT count(*) FROM albums");
+    Query {
+        from: format!(
+            "{ALBUM_FROM}{}{}",
+            if wh.is_empty() { "" } else { " WHERE " },
+            wh.join(" AND ")
+        ),
+        args,
+        order,
+        key,
+        plain_count,
+    }
+}
+
+fn albums(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
+    page(conn, ALBUM_COLS, album_query(p), p, album_row)
 }
 
 fn album(conn: &Connection, id: i64) -> Result<Value, ApiError> {
@@ -286,21 +364,29 @@ fn album(conn: &Connection, id: i64) -> Result<Value, ApiError> {
     Ok(out)
 }
 
-fn artists(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
-    let mut sql = format!("{ARTIST} WHERE EXISTS (SELECT 1 FROM tracks t WHERE t.artist_id = a.id OR t.album_id IN (SELECT id FROM albums WHERE artist_id = a.id))");
+/// role "album" (the default, as on the server): those with albums of their own; "all": also those
+/// only on others' albums as track artists.
+fn artist_query(p: &Params) -> Query {
+    let mut from = match text(p, "role").unwrap_or("album") {
+        "all" => format!("{ARTIST_FROM} WHERE (EXISTS (SELECT 1 FROM albums al WHERE al.artist_id = a.id) OR EXISTS (SELECT 1 FROM tracks t WHERE t.artist_id = a.id))"),
+        _ => format!("{ARTIST_FROM} WHERE EXISTS (SELECT 1 FROM albums al WHERE al.artist_id = a.id)"),
+    };
     let mut args: Vec<Sql> = vec![];
     if let Some(q) = text(p, "q") {
-        sql.push_str(" AND a.name LIKE ? ESCAPE '\\'");
+        from.push_str(" AND a.name LIKE ? ESCAPE '\\'");
         args.push(like(q).into());
     }
-    page(
-        conn,
-        &sql,
-        "ORDER BY a.name COLLATE NOCASE",
+    Query {
+        from,
         args,
-        p,
-        artist_row,
-    )
+        order: "ORDER BY a.name COLLATE NOCASE".into(),
+        key: "a.name",
+        plain_count: None,
+    }
+}
+
+fn artists(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
+    page(conn, ARTIST_COLS, artist_query(p), p, artist_row)
 }
 
 fn artist(conn: &Connection, id: i64) -> Result<Value, ApiError> {
@@ -311,11 +397,12 @@ fn artist(conn: &Connection, id: i64) -> Result<Value, ApiError> {
 }
 
 /// The track list the library, an artist page and a pool play from, with its filter.
-fn track_filter(p: &Params) -> (String, Vec<Sql>, String) {
+fn track_query(p: &Params) -> Query {
     let mut wh = vec![];
     let mut args: Vec<Sql> = vec![];
     if let Some(a) = int(p, "artist_id") {
-        wh.push("(t.artist_id = ? OR al.artist_id = ?)");
+        // Two indexed lookups, not a scan of all tracks (an OR across both tables would be one).
+        wh.push("(t.artist_id = ? OR t.album_id IN (SELECT id FROM albums WHERE artist_id = ?))");
         args.push(a.into());
         args.push(a.into());
     }
@@ -325,11 +412,6 @@ fn track_filter(p: &Params) -> (String, Vec<Sql>, String) {
             args.push(like(q).into());
         }
     }
-    let where_ = if wh.is_empty() {
-        String::new()
-    } else {
-        format!(" WHERE {}", wh.join(" AND "))
-    };
     let order = match text(p, "sort").unwrap_or("title") {
         "added" => format!("ORDER BY t.added_at {0}, t.id {0}", desc(p, true)),
         "year" => format!(
@@ -338,20 +420,31 @@ fn track_filter(p: &Params) -> (String, Vec<Sql>, String) {
         ),
         _ => format!("ORDER BY t.title COLLATE NOCASE {}", desc(p, false)),
     };
-    (where_, args, order)
+    let plain_count = wh.is_empty().then_some("SELECT count(*) FROM tracks");
+    Query {
+        from: format!(
+            "{TRACK_FROM}{}{}",
+            if wh.is_empty() { "" } else { " WHERE " },
+            wh.join(" AND ")
+        ),
+        args,
+        order,
+        key: "t.title",
+        plain_count,
+    }
 }
 
 fn tracks(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
-    let (wh, args, order) = track_filter(p);
-    page(conn, &format!("{TRACK}{wh}"), &order, args, p, track)
+    page(conn, TRACK_COLS, track_query(p), p, track)
 }
 
 fn track_ids(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
-    let (wh, args, order) = track_filter(p);
-    let sql = format!("SELECT t.id FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id{wh} {order}");
-    let mut stmt = conn.prepare(&sql).map_err(db)?;
+    let q = track_query(p);
+    let mut stmt = conn
+        .prepare(&format!("SELECT t.id {} {}", q.from, q.order))
+        .map_err(db)?;
     let ids: Vec<i64> = stmt
-        .query_map(params_from_iter(args), |r| r.get(0))
+        .query_map(params_from_iter(q.args), |r| r.get(0))
         .map_err(db)?
         .collect::<Result<_, _>>()
         .map_err(db)?;
@@ -359,16 +452,16 @@ fn track_ids(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
 }
 
 fn first_track(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
-    let (wh, args, order) = track_filter(p);
+    let q = track_query(p);
     let order = if int(p, "shuffle").unwrap_or(0) != 0 {
         "ORDER BY random()".to_string()
     } else {
-        order
+        q.order
     };
     let first = conn
         .query_row(
-            &format!("{TRACK}{wh} {order} LIMIT 1"),
-            params_from_iter(args),
+            &format!("SELECT {TRACK_COLS} {} {order} LIMIT 1", q.from),
+            params_from_iter(q.args),
             track,
         )
         .optional()
@@ -432,15 +525,21 @@ fn search(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
     Ok(json!({ "tracks": tracks, "albums": albums, "artists": artists }))
 }
 
-/// A-Z index: the first entry of each initial (as /albums/letters on the server).
-fn letters(conn: &Connection, sql: &str) -> Result<Value, ApiError> {
-    let mut stmt = conn.prepare(sql).map_err(db)?;
+/// A-Z index: the first entry of each initial (as /albums/letters on the server), from the same
+/// filter and order as the list, so the offsets point into it.
+fn letters(conn: &Connection, q: Query) -> Result<Value, ApiError> {
+    let mut stmt = conn
+        .prepare(&format!(
+            "SELECT upper(substr({}, 1, 1)) {} {}",
+            q.key, q.from, q.order
+        ))
+        .map_err(db)?;
     let initials: Vec<String> = stmt
-        .query_map([], |r| r.get(0))
+        .query_map(params_from_iter(q.args), |r| r.get(0))
         .map_err(db)?
         .collect::<Result<_, _>>()
         .map_err(db)?;
-    let mut out = vec![];
+    let mut out: Vec<Value> = vec![];
     for (i, l) in initials.iter().enumerate() {
         // "A"-"Z", "#" for digits, symbols and other scripts (as the server).
         let letter = if l.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) {
@@ -448,12 +547,7 @@ fn letters(conn: &Connection, sql: &str) -> Result<Value, ApiError> {
         } else {
             "#".into()
         };
-        if out
-            .last()
-            .map(|v: &Value| v["letter"] != letter)
-            .unwrap_or(true)
-            && !out.iter().any(|v: &Value| v["letter"] == letter)
-        {
+        if !out.iter().any(|v| v["letter"] == letter) {
             out.push(json!({ "letter": letter, "offset": i }));
         }
     }

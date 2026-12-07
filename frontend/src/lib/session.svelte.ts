@@ -18,7 +18,8 @@ import {
 import { browserLanguage, setLanguage, type Lang } from "./i18n.svelte";
 import { link, linkDown } from "./link.svelte";
 import { clearCache } from "./offlineCache";
-import { localSource, startLocal, usesDevice } from "./localSource";
+import { localSource, onLibraryChanged, startLocal, usesDevice } from "./localSource";
+import { router } from "./router.svelte";
 import { can, useSource } from "./source.svelte";
 import { msg, t } from "./i18n.svelte";
 
@@ -86,10 +87,15 @@ export function applyTheme(theme: Theme) {
 /** Who is logged in. Only a 401 means "nobody"; anything else (the server is starting, busy or
  * unreachable) throws and leaves the session as it was, so it never looks like a logout. */
 export async function loadSession() {
-  if (usesDevice()) {
+  // The constant first: the web build leaves the device out.
+  if (import.meta.env.VITE_AUDIUM_APP === "1" && usesDevice()) {
     // Music on this device: no server, no account; the local library answers (localSource.ts).
     useSource(localSource);
     await startLocal();
+    // A scan ended with changes: the page shown loads again (not the settings, where it runs).
+    onLibraryChanged(() => {
+      if (!router.route.name.startsWith("settings")) link.epoch++;
+    });
     try {
       session.settings = { ...session.settings, ...JSON.parse(localStorage.getItem(DEVICE_SETTINGS) ?? "{}") };
     } catch {
@@ -239,8 +245,8 @@ function deviceName(): string {
   return os ? `audium (${os})` : "audium";
 }
 
-/** Demo mode (AUDIUM_DEMO): one shared account, nothing can be changed on the server. */
-/** Read-only: the shared demo account, or a source that keeps no playlists of its own (yet). */
+/** Read-only: the shared demo account (AUDIUM_DEMO), or a source that keeps no playlists of its
+ * own (yet). */
 export function isDemo(): boolean {
   return session.settings.demo === true || !can("playlists");
 }
@@ -253,7 +259,7 @@ export async function saveSettings(changes: Partial<UserSettings>) {
   session.settings = { ...before, ...changes };
   applyTheme(session.settings.theme);
   applyLanguage(session.settings);
-  if (usesDevice()) {
+  if (import.meta.env.VITE_AUDIUM_APP === "1" && usesDevice()) {
     // Without a server the device keeps them itself.
     try {
       localStorage.setItem(DEVICE_SETTINGS, JSON.stringify(session.settings));

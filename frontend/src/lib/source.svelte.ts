@@ -22,13 +22,16 @@ export interface Capabilities {
   remote: boolean;
   /** Settings of the server (library folders on the server, users, apps). */
   admin: boolean;
+  /** Converting a stream to another format or a lower quality (needs the server's ffmpeg):
+   * without it every file plays as it is, and the quality setting is left out. */
+  transcode: boolean;
   /** Own playlists, favorites and history kept by the source. */
   playlists: boolean;
 }
 
 export type Capability = keyof Capabilities;
 
-export const ALL: Capabilities = { analysis: true, discover: true, radio: true, users: true, remote: true, admin: true, playlists: true };
+export const ALL: Capabilities = { analysis: true, discover: true, radio: true, users: true, remote: true, admin: true, transcode: true, playlists: true };
 
 export interface Source {
   kind: "server" | "local";

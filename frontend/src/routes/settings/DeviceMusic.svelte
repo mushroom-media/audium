@@ -2,7 +2,7 @@
   // The app without a server: the folders of music on this device (app/src-tauri/src/local).
   // Adding one scans it; the library fills while the scan runs. The folders are only read.
   import { onDestroy } from "svelte";
-  import { local } from "../../lib/localSource";
+  import { folderError, local, setUsesDevice } from "../../lib/localSource";
   import { msg, t } from "../../lib/i18n.svelte";
 
   interface Root {
@@ -14,6 +14,7 @@
   let tracks = $state(0);
   let scanning = $state(false);
   let busy = $state(false);
+  /** A text to translate (kept untranslated, so it follows a change of the language). */
   let message = $state("");
   let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -37,12 +38,7 @@
       await what();
       message = done;
     } catch (e) {
-      const text = String(e);
-      message = text.startsWith("overlaps:")
-        ? t("Dieser Ordner liegt in einem anderen oder enthält einen, die du schon hast.")
-        : text === "scanning"
-          ? t("Gerade läuft ein Scan. Versuch es danach noch einmal.")
-          : t("Dieser Ordner lässt sich nicht lesen.");
+      message = folderError(e);
     } finally {
       busy = false;
       await refresh();
@@ -55,10 +51,17 @@
     await act(async () => {
       await local("add_root", { path: folder });
       await local("scan");
-    }, t(SCAN_STARTED));
+    }, SCAN_STARTED);
   }
 
   const SCAN_STARTED = msg("Der Scan läuft. Die Bibliothek füllt sich nach und nach.");
+
+  /** Back to the start: connect to a server instead. The folders and the library stay, for when
+   * the device's music is chosen again. */
+  function leave() {
+    setUsesDevice(false);
+    location.reload();
+  }
 
   void refresh();
   onDestroy(() => clearInterval(timer));
@@ -71,7 +74,7 @@
         <strong>{t("{n} Titel", { n: tracks })}</strong>
         <small>{scanning ? t("Scan läuft …") : t("audium liest die Ordner nur und ändert nichts an deinen Dateien.")}</small>
       </span>
-      <button class="btn" disabled={busy || scanning} onclick={() => act(() => local("scan"), t(SCAN_STARTED))}>{t("Jetzt scannen")}</button>
+      <button class="btn" disabled={busy || scanning} onclick={() => act(() => local("scan"), SCAN_STARTED)}>{t("Jetzt scannen")}</button>
     </div>
   </div>
 </section>
@@ -91,5 +94,15 @@
   <div class="set-actions">
     <button class="btn primary" disabled={busy} onclick={add}>{t("Ordner hinzufügen")}</button>
   </div>
-  <p class="set-note" role="status">{message}</p>
+  <p class="set-note" role="status">{message ? t(message) : ""}</p>
+</section>
+
+<section class="set-group">
+  <h2>{t("Mit einem Server verbinden")}</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <span class="set-label"><small>{t("Zurück zur Anmeldung. Deine Ordner bleiben hier gespeichert.")}</small></span>
+      <button class="btn" onclick={leave}>{t("Gerätemodus verlassen")}</button>
+    </div>
+  </div>
 </section>

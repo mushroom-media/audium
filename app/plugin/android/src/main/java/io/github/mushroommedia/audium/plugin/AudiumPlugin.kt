@@ -69,7 +69,9 @@ class VolumeArgs {
     permissions = [
         // Reading the music folder for the device's own music (READ_MEDIA_* from Android 13,
         // before that READ_EXTERNAL_STORAGE). Images: cover.jpg next to the music.
-        Permission(strings = [Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_IMAGES], alias = "media"),
+        // Each on its own: audio is needed, images (cover.jpg) only nice to have.
+        Permission(strings = [Manifest.permission.READ_MEDIA_AUDIO], alias = "audio"),
+        Permission(strings = [Manifest.permission.READ_MEDIA_IMAGES], alias = "images"),
         Permission(strings = [Manifest.permission.READ_EXTERNAL_STORAGE], alias = "storage"),
     ],
 )

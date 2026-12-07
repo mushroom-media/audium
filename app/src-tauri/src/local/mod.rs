@@ -118,7 +118,10 @@ pub async fn local_add_root(
             scan::AddError::Db(e) => e,
         })?
     };
-    let _ = app.asset_protocol_scope().allow_directory(&path, true);
+    // As stored (canonical): the tracks' paths start with it.
+    let _ = app
+        .asset_protocol_scope()
+        .allow_directory(scan::canonical(&path), true);
     Ok(id)
 }
 
@@ -128,6 +131,9 @@ pub async fn local_remove_root(lib: tauri::State<'_, Library>, id: i64) -> Resul
     if lib.scanning.load(Ordering::SeqCst) {
         return Err("scanning".into());
     }
+    // Its files stay readable through the asset protocol until the app starts again (then only
+    // the folders left are allowed): a scope cannot take back an allowed folder, only forbid it for
+    // good, and the same folder added again would then not play.
     scan::remove_root(&lib.conn.lock().unwrap(), id).map_err(err)
 }
 
@@ -150,7 +156,9 @@ pub async fn local_pick_folder(app: AppHandle) -> Result<Option<String>, String>
     {
         use tauri_plugin_dialog::DialogExt;
         let picked = app.dialog().file().blocking_pick_folder();
-        Ok(picked.and_then(|p| p.into_path().ok()).map(|p| p.to_string_lossy().to_string()))
+        Ok(picked
+            .and_then(|p| p.into_path().ok())
+            .map(|p| p.to_string_lossy().to_string()))
     }
     #[cfg(mobile)]
     {
