@@ -150,8 +150,11 @@
   </Modal>
 {/if}
 
+<!-- WCAG 4.1.3: one live region that is always there, so screen readers say each notice; the
+     toast below only shows it. -->
+<div class="sr-only" role="status">{ui.toast?.text ?? ""}</div>
 {#if ui.toast}
-  {#key ui.toast.id}<div class="toast" role="status">{ui.toast.text}</div>{/key}
+  {#key ui.toast.id}<div class="toast" aria-hidden="true">{ui.toast.text}</div>{/key}
 {:else if appUpdate.updatedTo}
   <div class="toast updated" role="status">
     <span>{t("audium wurde auf Version {version} aktualisiert", { version: appUpdate.updatedTo })}</span>

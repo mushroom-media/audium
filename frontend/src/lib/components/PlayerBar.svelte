@@ -180,7 +180,7 @@
     <button class="icon-btn" onclick={() => player.prev()} title={t("Zurück (Shift+←)")} aria-label={t("Zurück")} disabled={!track}>
       <Icon name="prev" size={20} />
     </button>
-    <button class="playpause" onclick={() => player.toggle()} title={t("Abspielen/Pause (Leertaste)")} aria-label={player.playing ? "Pause" : "Abspielen"} disabled={!track}>
+    <button class="playpause" onclick={() => player.toggle()} title={t("Abspielen/Pause (Leertaste)")} aria-label={player.playing ? t("Pause") : t("Abspielen")} disabled={!track}>
       {#if player.buffering && player.playing}<span class="spin" aria-hidden="true"></span>{/if}
       <Icon name={player.playing ? "pause" : "play"} size={22} />
     </button>
@@ -195,7 +195,7 @@
 
   <div class="right">
     <span class="time">{duration(shown * 1000)} / {duration(player.duration * 1000)}</span>
-    <button class="icon-btn" onclick={() => player.setMuted(!player.muted)} title={t("Stumm (M)")} aria-label={player.muted ? "Ton an" : "Stumm"}>
+    <button class="icon-btn" onclick={() => player.setMuted(!player.muted)} title={t("Stumm (M)")} aria-label={player.muted ? t("Ton an") : t("Stumm")}>
       <Icon name={player.muted || player.volume === 0 ? "mute" : "volume"} size={18} />
     </button>
     <input
@@ -207,6 +207,7 @@
       value={player.muted ? 0 : player.volume}
       style:--p="{(player.muted ? 0 : player.volume) * 100}%"
       aria-label={t("Lautstärke")}
+      aria-valuetext={t("{percent} Prozent", { percent: Math.round((player.muted ? 0 : player.volume) * 100) })}
       oninput={(e) => player.setVolume(Number(e.currentTarget.value))}
     />
     {#if others().length || devices.target}

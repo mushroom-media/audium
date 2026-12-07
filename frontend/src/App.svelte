@@ -35,7 +35,7 @@
   import Auth from "./routes/Auth.svelte";
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
-  import { t } from "./lib/i18n.svelte";
+  import { msg, t } from "./lib/i18n.svelte";
 
   const pages = {
     album: lazyRoute(() => import("./routes/Album.svelte")),
@@ -105,6 +105,7 @@
   // While the field has focus it stays visible even when the page's title has pushed it away.
   let searchFocused = $state(false);
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  let skipFocused = $state(false);
 
   onMount(() => {
     setUnauthorizedHandler(() => {
@@ -303,6 +304,20 @@
   const lift = $derived(phone && overlay && !backTo ? Math.min(pageScroll, topHeight) : 0);
   // Pages without a watched heading turn solid as soon as anything scrolls under the bar.
   const solid = $derived(headerTitle.text ? headerTitle.shown : pageScroll > 4);
+
+  // WCAG 2.4.2: the browser tab and screen readers say which page this is. Pages with a heading of
+  // their own name it (headerTitle, also an album's or playlist's name); the others by route.
+  const ROUTE_TITLES: Record<string, string> = {
+    home: msg("Start"),
+    library: msg("Bibliothek"),
+    search: msg("Suche"),
+    discover: msg("Entdecken"),
+    profile: msg("Profil"),
+  };
+  $effect(() => {
+    const name = session.user ? (headerTitle.text || (ROUTE_TITLES[router.route.name] ? t(ROUTE_TITLES[router.route.name]) : "")) : t("Anmelden");
+    document.title = name ? `${name} – audium` : "audium";
+  });
   const initial = $derived(avatarInitial(session.user?.display_name));
   // The full layout with its top bar (see the {#if} chain below), where the title bar buttons fit.
   const inShell = $derived(session.ready && !!session.user && !PUBLIC.has(router.route.name) && router.route.name !== "setup");
@@ -349,6 +364,18 @@
     <Auth mode={session.needsSetup ? "setup" : "login"} />
   {/if}
 {:else}
+  <!-- WCAG 2.4.1: past the navigation to the page with the keyboard. Seen only while focused; the
+       look is inline, the CSS bundle is at its quality-gate limit. -->
+  <a
+    href="#main"
+    class:sr-only={!skipFocused}
+    style={skipFocused ? "position:fixed;top:8px;left:8px;z-index:1000;padding:10px 16px;border-radius:8px;background:var(--accent);color:var(--accent-contrast);font-weight:600" : undefined}
+    onfocus={() => (skipFocused = true)}
+    onblur={() => (skipFocused = false)}
+    onclick={(e) => {
+      e.preventDefault();
+      document.getElementById("main")?.focus();
+    }}>{t("Zum Inhalt springen")}</a>
   <div class="shell" class:framed={ownFrame} class:frame-buttons={frameKind === "buttons"} class:frame-mac={frameKind === "mac"} class:queue-open={player.queueOpen} class:own-top={router.route.name === "library"} class:overlay>
     <nav class="side" aria-label={t("Navigation")}>
       <a class="logo" href={href("/")} aria-label={t("audium Start")}>
@@ -457,7 +484,7 @@
       </div>
     </header>
 
-    <main class="content" onscrollcapture={onPageScroll}>
+    <main id="main" tabindex="-1" class="content" onscrollcapture={onPageScroll}>
       <!-- link.epoch: the real session replaced the remembered one, the page loads again with it. -->
       <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
       {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + (router.route.params.value ?? "") + link.epoch}
@@ -902,11 +929,6 @@
       background: transparent;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .overlay .back {
-        transition: none;
-      }
     }
     /* Phones reach the profile through the tab bar. */
     .me {

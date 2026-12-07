@@ -179,11 +179,41 @@
     player.queueOpen = true;
     if (player.nowPlayingOpen) close();
   }
+  // WCAG 2.4.3 / 2.1.2: a modal view takes the focus when it opens, keeps Tab inside, and gives
+  // the focus back to what opened it when it closes.
+  let dialogEl = $state<HTMLElement>();
+  $effect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    dialogEl?.focus();
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
+  });
+
+  function keepFocus(e: KeyboardEvent) {
+    if (e.key !== "Tab" || !dialogEl) return;
+    const items = [...dialogEl.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex='-1'])")].filter(
+      (el) => el.offsetParent !== null,
+    );
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey && (at === first || at === dialogEl)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && at === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 </script>
 
 <svelte:window onkeydown={(e) => e.key === "Escape" && close()} />
 
 <div
+  bind:this={dialogEl}
+  onkeydown={keepFocus}
   class="np"
   role="dialog"
   aria-modal="true"
@@ -602,12 +632,6 @@
   @media (max-width: 899px) {
     .art {
       touch-action: pan-y;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .np,
-    .layer {
-      animation: none;
     }
   }
 </style>

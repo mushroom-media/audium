@@ -202,11 +202,6 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .panel {
-      animation: none;
-    }
-  }
   /* No hover on touch screens: the remove buttons stay visible. */
   @media (hover: none) {
     .rm {

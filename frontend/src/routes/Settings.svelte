@@ -70,7 +70,8 @@
 
 <div class="page settings" class:has-section={!!section} use:keepScroll>
   <nav class="index" aria-label={t("Einstellungen")} use:keepScroll={"settings-index"}>
-    <div class="toolbar"><h1>{t("Einstellungen")}</h1></div>
+    <!-- One h1 per page: the section's; the index is a level below (on phones it is the page). -->
+    <div class="toolbar"><h1 aria-level={section ? 2 : 1}>{t("Einstellungen")}</h1></div>
     {#each groups as g (g.title)}
       {#if g.pages.length}
         <section class="set-group">
