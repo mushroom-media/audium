@@ -195,7 +195,7 @@ class Player {
   init() {
     if (this.#audio) return;
     if (nativePlayback) this.#native = this.#setupNative();
-    else {
+    if (!this.#audio) {
       this.#audio = this.#wire(new Audio());
       this.#spare = this.#wire(new Audio());
     }
@@ -1078,98 +1078,111 @@ class Player {
 
   // --- the Android playback service (native.ts) -------------------------------------------------
 
-  // --- the Android playback service (native.ts) -------------------------------------------------
-
-  /** Wires the player to the service (the Android app only). */
+  /** Wires the player to the service (the Android app only; the web build keeps none of it). */
   #setupNative(): NativeHooks | null {
     if (import.meta.env.VITE_AUDIUM_APP !== "1") return null;
-      const el = new NativeAudio();
-      this.#audio = this.#wire(el as unknown as HTMLAudioElement);
-      let sentAhead = ""; // the ids of the tracks ahead the service got last
-      const ahead = () => {
-        const tracks = aheadOf(this.queue);
-        return { tracks, ids: tracks.map((t) => t.id).join() };
-      };
-      const toNative = (track: Track, url?: string): NativeTrack => {
-        const choice = chooseSource(track, this.quality, this.#canPlay);
-        return {
-          id: track.id,
-          url: url ?? (choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps)),
-          title: track.title,
-          artist: track.artist,
-          album: track.album,
-          art: coverUrl(track.cover, 600), // in the app an absolute URL
-          durationMs: track.duration_ms,
-        };
-      };
-      /** The track the service plays now, taken on as the player's own without loading it again. */
-      const take = (track: Track, position: number, duration: number) => {
-        this.#format = chooseSource(track, this.quality, this.#canPlay).format;
-        this.#offset = 0;
-        this.#loadedId = track.id;
-        this.position = position;
-        this.duration = duration;
-      };
-
-      // The service moved on to track `id` by itself (`auto`) or through the notification: the queue
-      // follows, as if the player had moved on itself.
-      el.addEventListener("advanced", (e) => {
-        const { id, auto } = (e as CustomEvent<{ id: number; auto: boolean }>).detail;
-        const nextQ = followNative(this.queue, id, auto);
-        if (!nextQ) return;
-        if (auto) this.#maybeReport(true);
-        else this.#reportSkip();
-        this.queue = nextQ;
-        const track = this.current;
-        if (!track) return;
-        this.#enterEndless();
-        this.#refillRadio();
-        this.#refillPool();
-        this.#finishPlay();
-        this.#fallbackTried = false;
-        this.error = null;
-        take(track, 0, track.duration_ms / 1000);
-        sentAhead = ahead().ids;
-        this.#applyVolume();
-        this.#scheduleSave();
-      });
-
+    const el = new NativeAudio();
+    this.#audio = this.#wire(el as unknown as HTMLAudioElement);
+    // What the service got last: the ids ahead and the track they follow. Repeat one is the
+    // service's own mode (so "next" in the notification still moves on), not copies of the track.
+    let sent = "";
+    const ahead = () => {
+      const q = this.queue;
+      const tracks = aheadOf(q.repeat === "one" ? { ...q, repeat: "off" } : q);
+      return { tracks, key: `${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => t.id).join()}` };
+    };
+    const toNative = (track: Track, url?: string): NativeTrack => {
+      const choice = chooseSource(track, this.quality, this.#canPlay);
       return {
-        load: (track, choice, startAt, autoplay) => {
-          const url = choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps, startAt);
-          this.#offset = choice.format === "raw" ? 0 : startAt;
-          const prev = this.queue.pos > 0 ? Q.current(Q.prev(this.queue)) : null;
-          const next = ahead();
-          sentAhead = next.ids;
-          const list = [...(prev ? [toNative(prev)] : []), toNative(track, url), ...next.tracks.map((t) => toNative(t))];
-          this.position = startAt;
-          this.duration = track.duration_ms / 1000;
-          this.#applyVolume();
-          el.open(list, prev ? 1 : 0, startAt - this.#offset, autoplay);
-        },
-        // The queue ahead changed (added, removed, shuffled, refilled): the service gets it anew.
-        sync: () => {
-          if (this.#loadedId === null || this.#loadedId !== this.current?.id) return;
-          const next = ahead();
-          if (next.ids === sentAhead) return;
-          sentAhead = next.ids;
-          native.setUpcoming(next.tracks.map((t) => toNative(t)));
-        },
-        // The app started (again) while the service still has a track: carry on with that one,
-        // where it is, instead of loading the saved queue's track anew.
-        adopt: async () => {
-          const s = await native.state().catch(() => null);
-          if (!s || s.id === null) return;
-          const q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
-          if (!q) return;
-          this.queue = q;
-          const track = this.current!;
-          take(track, s.positionMs / 1000, s.durationMs > 0 ? s.durationMs / 1000 : track.duration_ms / 1000);
-          el.receive({ ...s, type: s.playing ? "play" : "pause" });
-          sentAhead = "";
-          this.#scheduleSave();
-        },
+        id: track.id,
+        url: url ?? (choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps)),
+        title: track.title,
+        artist: track.artist,
+        album: track.album,
+        art: coverUrl(track.cover, 600), // in the app an absolute URL
+        durationMs: track.duration_ms,
       };
+    };
+    /** The track the service plays now, taken on as the player's own without loading it again. */
+    const take = (track: Track, position: number, duration: number) => {
+      this.#format = chooseSource(track, this.quality, this.#canPlay).format;
+      this.#offset = 0;
+      this.#loadedId = track.id;
+      this.position = position;
+      this.duration = duration;
+    };
+
+    // The service moved on to track `id` by itself (`auto`) or through the notification: the
+    // queue follows, as if the player had moved on itself. The service then gets the tracks
+    // ahead anew with the next save (sync), so it never runs out.
+    el.addEventListener("advanced", (e) => {
+      const { id, auto } = (e as CustomEvent<{ id: number; auto: boolean }>).detail;
+      const nextQ = followNative(this.queue, id, auto);
+      if (!nextQ) return;
+      // A converted stream whose connection closed looks like its end (see #cutShort): it does
+      // not count as played through.
+      const cut = auto && this.#format !== "raw" && this.duration - this.position > CUT_SHORT_S;
+      if (auto) this.#maybeReport(!cut);
+      else this.#reportSkip();
+      this.queue = nextQ;
+      const track = this.current;
+      if (!track) return;
+      this.#enterEndless();
+      this.#refillRadio();
+      this.#refillPool();
+      this.#finishPlay();
+      this.#fallbackTried = false;
+      this.error = null;
+      take(track, 0, track.duration_ms / 1000);
+      this.#applyVolume();
+      this.#scheduleSave();
+    });
+
+    return {
+      load: (track, choice, startAt, autoplay) => {
+        const url = choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps, startAt);
+        this.#offset = choice.format === "raw" ? 0 : startAt;
+        const prev = this.queue.pos > 0 ? Q.current(Q.prev(this.queue)) : null;
+        const next = ahead();
+        sent = next.key;
+        const list = [...(prev ? [toNative(prev)] : []), toNative(track, url), ...next.tracks.map((t) => toNative(t))];
+        this.position = startAt;
+        this.duration = track.duration_ms / 1000;
+        this.#applyVolume();
+        el.open(list, prev ? 1 : 0, startAt - this.#offset, autoplay, this.queue.repeat === "one");
+      },
+      // The track changed or the queue ahead did (added, removed, shuffled, refilled, repeat):
+      // the service gets it anew, unless it moved on meanwhile (then the next sync does).
+      sync: () => {
+        const cur = this.current;
+        if (!cur || this.#loadedId !== cur.id) return;
+        const next = ahead();
+        if (next.key === sent) return;
+        sent = next.key;
+        native.setUpcoming(cur.id, next.tracks.map((t) => toNative(t)), this.queue.repeat === "one");
+      },
+      // The app started (again) while the service still has a track: carry on with that one,
+      // where it is. A queue the service started without the app (a widget) is taken over too.
+      adopt: async () => {
+        const s = await native.state().catch(() => null);
+        if (!s || s.id === null) return;
+        let q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
+        if (!q) {
+          const tracks = await get<Track[]>("/tracks/by-ids", { ids: s.ids }).catch(() => []);
+          const at = tracks.findIndex((t) => t.id === s.id);
+          if (at < 0) return;
+          q = Q.create(tracks, at, { ...this.queue, shuffle: false });
+          this.source = null;
+          this.radio = false;
+        }
+        this.queue = q;
+        const track = this.current!;
+        take(track, s.positionMs / 1000, s.durationMs > 0 ? s.durationMs / 1000 : track.duration_ms / 1000);
+        el.receive({ ...s, type: s.playing ? "play" : "pause" });
+        sent = "";
+        this.#scheduleSave();
+      },
+    };
   }
 
   // --- persistence (per browser; the server-side play queue comes with phase 3) ---------------

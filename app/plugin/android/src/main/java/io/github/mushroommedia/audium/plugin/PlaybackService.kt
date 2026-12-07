@@ -64,7 +64,8 @@ class PlaybackService : MediaSessionService() {
     private fun dataSources(): DataSource.Factory {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent("audium-android")
-            .setAllowCrossProtocolRedirects(true)
+            // No redirect from https to http: the bearer token would go along unencrypted.
+            .setAllowCrossProtocolRedirects(false)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(30_000)
         val app = applicationContext
@@ -94,6 +95,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun save(player: Player) {
+        // Logged out: nothing to resume later (AudiumPlugin.connect).
+        if (Store.credentials(this) == null) return
         val tracks = (0 until player.mediaItemCount).mapNotNull { Track.of(player.getMediaItemAt(it)) }
         if (tracks.isEmpty()) return
         Store.saveQueue(this, SavedQueue().also {

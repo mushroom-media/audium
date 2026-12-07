@@ -34,7 +34,8 @@ export interface NativeState {
   durationMs: number;
   playing: boolean;
   auto?: boolean;
-  error?: "network" | "decode";
+  /** network: the connection; source: the server refused the stream (gone, not allowed); decode */
+  error?: "network" | "source" | "decode";
 }
 
 let core: Promise<typeof import("@tauri-apps/api/core")> | null = null;
@@ -50,9 +51,10 @@ const quiet = (p: Promise<unknown>) => void p.catch(() => {});
 export const native = {
   /** Logged in to `server` with `token`, or logged out (null): the service forgets the token and its queue. */
   connect: (server: string | null, token: string | null) => quiet(call("connect", { server, token })),
-  load: (tracks: NativeTrack[], index: number, positionMs: number, play: boolean) =>
-    quiet(call("load", { tracks, index, positionMs: Math.round(positionMs), play })),
-  setUpcoming: (tracks: NativeTrack[]) => quiet(call("set_upcoming", { tracks })),
+  load: (tracks: NativeTrack[], index: number, positionMs: number, play: boolean, repeatOne: boolean) =>
+    quiet(call("load", { tracks, index, positionMs: Math.round(positionMs), play, repeatOne })),
+  /** What follows `current`; the service ignores it once it plays another track. */
+  setUpcoming: (current: number, tracks: NativeTrack[], repeatOne: boolean) => quiet(call("set_upcoming", { current, tracks, repeatOne })),
   play: () => call("play"),
   pause: () => quiet(call("pause")),
   seek: (positionMs: number) => quiet(call("seek", { positionMs: Math.round(positionMs) })),
@@ -111,13 +113,13 @@ export class NativeAudio extends EventTarget {
   }
 
   /** Plays `tracks[index]` from `startAt` seconds (or waits paused there); the others follow. */
-  open(tracks: NativeTrack[], index: number, startAt: number, play: boolean) {
+  open(tracks: NativeTrack[], index: number, startAt: number, play: boolean, repeatOne = false) {
     this.#src = tracks[index]?.url ?? "";
     this.#time = startAt;
     this.error = null;
     this.paused = !play;
     this.duration = NaN;
-    native.load(tracks, index, startAt * 1000, play);
+    native.load(tracks, index, startAt * 1000, play, repeatOne);
   }
 
   play(): Promise<void> {
@@ -142,7 +144,8 @@ export class NativeAudio extends EventTarget {
     if (s.durationMs > 0) this.duration = s.durationMs / 1000;
     if (s.type === "play" || s.type === "playing") this.paused = false;
     if (s.type === "pause") this.paused = true;
-    if (s.type === "error") this.error = { code: s.error === "decode" ? 3 : 2 }; // MediaError.MEDIA_ERR_DECODE / _NETWORK
+    // MediaError: MEDIA_ERR_NETWORK 2, _DECODE 3, _SRC_NOT_SUPPORTED 4 (as <audio> reports a 404).
+    if (s.type === "error") this.error = { code: { network: 2, decode: 3, source: 4 }[s.error ?? "network"] };
     if (s.type === "advanced") {
       this.dispatchEvent(new CustomEvent("advanced", { detail: { id: s.id, auto: !!s.auto } }));
       return;

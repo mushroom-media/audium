@@ -15,9 +15,9 @@ on:
   push:
     branches: [main]
     tags: ["app-v*"]
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts"]
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts"]
   release:
     types: [published]
   workflow_dispatch:
@@ -251,7 +251,7 @@ jobs:
           path: app/src-tauri/gen/android/app/build/outputs/apk/universal/debug/*.apk
           if-no-files-found: error
 
-: one file, written once,
+  # latest.json for the updater, from the signatures of all three builds: one file, written once,
   # so the parallel builds cannot overwrite each other's entries.
   # Also when one build failed (no free macOS runner, say): the others are not held back. A
   # platform without its signature is left out with a warning; its apps keep their version.

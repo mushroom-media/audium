@@ -31,11 +31,14 @@ class LoadArgs {
     var index: Int = 0
     var positionMs: Long = 0
     var play: Boolean = false
+    var repeatOne: Boolean = false
 }
 
 @InvokeArg
 class UpcomingArgs {
+    var current: Long = 0
     var tracks: List<Track> = emptyList()
+    var repeatOne: Boolean = false
 }
 
 @InvokeArg
@@ -59,17 +62,19 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     private val main = Handler(Looper.getMainLooper())
     private var controller: MediaController? = null
     private var connecting = false
-    private val waiting = mutableListOf<(MediaController) -> Unit>()
+    /** Calls waiting for the controller, each with what to do if it cannot connect. */
+    private val waiting = mutableListOf<Pair<(MediaController) -> Unit, () -> Unit>>()
 
     override fun load(webView: WebView) {
-        withController { }
+        withController({ }) { }
     }
 
-    /** Runs `fn` on the main thread once the controller is connected to the service. */
-    private fun withController(fn: (MediaController) -> Unit) {
+    /** Runs `fn` on the main thread once the controller is connected to the service (`failed`
+     * if it cannot connect, so no call waits for ever). */
+    private fun withController(failed: () -> Unit, fn: (MediaController) -> Unit) {
         main.post {
             controller?.let { return@post fn(it) }
-            waiting.add(fn)
+            waiting.add(fn to failed)
             if (connecting) return@post
             connecting = true
             val token = SessionToken(activity, ComponentName(activity, PlaybackService::class.java))
@@ -79,18 +84,21 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
                 val c = try {
                     future.get()
                 } catch (e: Exception) {
+                    val failed = waiting.toList()
                     waiting.clear()
+                    failed.forEach { it.second() }
                     return@addListener
                 }
                 controller = c
                 c.addListener(Events(c))
-                waiting.toList().forEach { it(c) }
+                val ready = waiting.toList()
                 waiting.clear()
+                ready.forEach { it.first(c) }
             }, MoreExecutors.directExecutor())
         }
     }
 
-    private fun run(invoke: Invoke, fn: (MediaController) -> Unit) = withController {
+    private fun run(invoke: Invoke, fn: (MediaController) -> Unit) = withController({ invoke.reject("playback service not available") }) {
         try {
             fn(it)
             invoke.resolve()
@@ -102,28 +110,41 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun connect(invoke: Invoke) {
         val args = invoke.parseArgs(ConnectArgs::class.java)
-        Store.setCredentials(activity.applicationContext, args.server, args.token)
-        if (args.token.isNullOrEmpty()) return run(invoke) { it.stop(); it.clearMediaItems() }
-        invoke.resolve()
+        val app = activity.applicationContext
+        if (!args.token.isNullOrEmpty()) {
+            Store.setCredentials(app, args.server, args.token)
+            return invoke.resolve()
+        }
+        // Logged out: the token goes first (PlaybackService saves no queue without one), then the
+        // music and the saved queue, which another user of the device should not get.
+        Store.setCredentials(app, null, null)
+        run(invoke) {
+            it.clearMediaItems()
+            it.stop()
+            Store.forgetQueue(app)
+        }
     }
 
     @Command
     fun load(invoke: Invoke) {
         val args = invoke.parseArgs(LoadArgs::class.java)
         run(invoke) { c ->
+            c.repeatMode = if (args.repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             c.setMediaItems(args.tracks.map(Track::toMediaItem), args.index, args.positionMs)
             c.prepare()
             c.playWhenReady = args.play
         }
     }
 
-    /** What follows the current track (after the queue changed): replaces what the service had
-     * after it, and drops what played more than one track ago. */
+    /** What follows the current track (after the queue changed or the track did): replaces what
+     * the service had after it, and drops what played more than one track ago. Not if the service
+     * plays another track by now: the frontend sends again once it has followed. */
     @Command
     fun setUpcoming(invoke: Invoke) {
         val args = invoke.parseArgs(UpcomingArgs::class.java)
         run(invoke) { c ->
-            if (c.mediaItemCount == 0) return@run
+            if (c.mediaItemCount == 0 || c.currentMediaItem?.mediaId != args.current.toString()) return@run
+            c.repeatMode = if (args.repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             val cur = c.currentMediaItemIndex
             c.replaceMediaItems(cur + 1, c.mediaItemCount, args.tracks.map(Track::toMediaItem))
             if (cur > 1) c.removeMediaItems(0, cur - 1)
@@ -161,7 +182,7 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
 
     /** What plays now, e.g. after the WebView was gone while the service played on. */
     @Command
-    fun state(invoke: Invoke) = withController { c ->
+    fun state(invoke: Invoke) = withController({ invoke.reject("playback service not available") }) { c ->
         val out = snapshot(c)
         out.put("ids", org.json.JSONArray((0 until c.mediaItemCount).map { c.getMediaItemAt(it).mediaId.toLongOrNull() ?: 0L }))
         invoke.resolve(out)
@@ -215,7 +236,15 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
         }
 
         override fun onPlayerError(error: PlaybackException) = emit(c, "error") {
-            put("error", if (error.errorCode in 2000..2999) "network" else "decode")
+            put(
+                "error",
+                when (error.errorCode) {
+                    // The server answered, but not with the stream (404 gone, 401 not allowed).
+                    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> "source"
+                    in 2000..2999 -> "network"
+                    else -> "decode"
+                },
+            )
         }
     }
 

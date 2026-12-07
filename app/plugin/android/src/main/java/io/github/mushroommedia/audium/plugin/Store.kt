@@ -59,6 +59,10 @@ object Store {
 
     fun queue(context: Context): SavedQueue? = SavedQueue.decode(prefs(context).getString(QUEUE, null))
 
+    fun forgetQueue(context: Context) {
+        prefs(context).edit().remove(QUEUE).apply()
+    }
+
     /** Logged in (`token` set) or out (null: the token goes, and with it the saved queue). */
     fun setCredentials(context: Context, server: String?, token: String?) {
         val edit = prefs(context).edit()

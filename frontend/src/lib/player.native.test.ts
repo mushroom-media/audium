@@ -41,6 +41,7 @@ const state = (type: string, extra: Record<string, unknown> = {}) => emit({ type
 const last = (cmd: string) => calls.filter((c) => c.cmd === cmd).at(-1);
 
 let player: typeof import("./player.svelte").localPlayer;
+let atStart: Call[] = [];
 beforeAll(async () => {
   storage.set("audium.connection", JSON.stringify({ server: "https://music.example.org", token: "tok" }));
   storage.set("audium.player", JSON.stringify({ tracks: [track(7), track(8)], pos: 1, position: 12 }));
@@ -49,6 +50,7 @@ beforeAll(async () => {
   player.init();
   await vi.waitFor(() => expect(player.position).toBe(64));
   player.saveNow(); // no save timer left on real time
+  atStart = [...calls];
 });
 beforeEach(() => {
   vi.useFakeTimers();
@@ -139,8 +141,65 @@ describe("the Android app plays through the native service", () => {
     expect(player.current?.id).toBe(4);
   });
 
-  it("the service gets the server and token of the login", () => {
-    expect(calls.length).toBe(0); // (sent at the start, before this test)
+  it("the service gets the server and token of the login at the start", () => {
+    expect(atStart.find((c) => c.cmd === "connect")?.args).toEqual({ server: "https://music.example.org", token: "tok" });
+  });
+
+  it("gets the tracks ahead anew after each track it moved on to, so it never runs out", async () => {
+    const tracks = Array.from({ length: 14 }, (_, i) => track(100 + i));
+    player.playTracks(tracks, 0, false, null);
+    await vi.advanceTimersByTimeAsync(1500);
+    expect((last("load")!.args!.tracks as { id: number }[]).at(-1)!.id).toBe(110);
+    calls.length = 0;
+    state("advanced", { id: 101, auto: true });
+    await vi.advanceTimersByTimeAsync(1500);
+    const up = last("set_upcoming")!.args!;
+    expect(up.current).toBe(101);
+    expect((up.tracks as { id: number }[]).map((t) => t.id)).toEqual([102, 103, 104, 105, 106, 107, 108, 109, 110, 111]);
+  });
+
+  it("skipping in the notification counts as a skip, not as a play", async () => {
+    player.playTracks([track(21), track(22)], 0, false, null);
+    await vi.advanceTimersByTimeAsync(0);
+    posts.length = 0;
+    state("advanced", { id: 22, auto: false });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(player.current?.id).toBe(22);
+    expect(posts.some((p) => p.url.endsWith("/history"))).toBe(false);
+  });
+
+  it("a converted stream that broke off early does not count as played through", async () => {
+    player.playTracks([{ ...track(23), codec: "ape" }, track(24)], 0, false, null);
+    await vi.advanceTimersByTimeAsync(0);
+    state("timeupdate", { positionMs: 20_000 });
+    posts.length = 0;
+    state("advanced", { id: 24, auto: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(player.current?.id).toBe(24);
+    expect(posts.some((p) => p.url.endsWith("/history"))).toBe(false);
+  });
+
+  it("repeat one is the service's mode, not copies of the track", async () => {
+    player.playTracks([track(31), track(32), track(33)], 0, false, null);
+    player.cycleRepeat(); // all
+    player.cycleRepeat(); // one
+    await vi.advanceTimersByTimeAsync(1500);
+    const up = last("set_upcoming")!.args!;
+    expect(up.repeatOne).toBe(true);
+    expect((up.tracks as { id: number }[]).map((t) => t.id)).toEqual([32, 33]);
+    player.cycleRepeat(); // off again
+    await vi.advanceTimersByTimeAsync(1500);
+  });
+
+  it("a stream the server refuses is no network gap", async () => {
+    player.playTracks([track(41), track(42)], 0, false, null);
+    await vi.advanceTimersByTimeAsync(0);
+    calls.length = 0;
+    state("error", { error: "source" });
+    await vi.advanceTimersByTimeAsync(6000);
+    // Not waited for the server: tried converted at once (as for an <audio> error 4).
+    expect(last("load")!.args!.tracks).toBeTruthy();
+    expect(String((last("load")!.args!.tracks as { url: string }[])[0].url)).toContain("format=opus");
   });
 
   it("logging out stops the service and makes it forget the token", async () => {
