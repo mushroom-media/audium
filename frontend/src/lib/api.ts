@@ -6,6 +6,7 @@ import { t } from "./i18n.svelte";
 import { failing, GRACE_MS, link, linkFailed, linkUp, whenOnline } from "./link.svelte";
 import { cacheGeneration, recall, remember, setCacheScope } from "./offlineCache";
 import { nativeConnect, nativePlayback } from "./native";
+import { activeSource } from "./source";
 
 declare global {
   interface Window {
@@ -129,6 +130,8 @@ export async function refreshMediaToken() {
 
 /** A URL of a media endpoint, with the media token when the app uses one. */
 function mediaUrl(path: string, params?: Params): string {
+  const source = activeSource();
+  if (source.mediaUrl) return source.mediaUrl(path, params);
   return `${apiBase()}${path}${query({ ...params, mt: usesToken() ? mediaToken : undefined })}`;
 }
 
@@ -351,7 +354,7 @@ export function setUnauthorizedHandler(fn: () => void) {
   onUnauthorized = fn;
 }
 
-type Params = Record<string, string | number | boolean | readonly number[] | null | undefined>;
+export type Params = Record<string, string | number | boolean | readonly number[] | null | undefined>;
 
 function query(params?: Params): string {
   if (!params) return "";
@@ -415,6 +418,9 @@ export async function request<T>(
   // keepalive: the request outlives the page (sent while the tab closes).
   options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
 ): Promise<T> {
+  // A source of its own (the device's music) answers in the API's shapes; else the server.
+  const source = activeSource();
+  if (source.handle) return source.handle(method, path, options.params, options.body) as Promise<T>;
   const q = query(options.params);
   const url = `${apiBase()}${path}${q}`;
   setCacheScope(apiBase());
