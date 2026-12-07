@@ -154,11 +154,15 @@ pub fn local_status(lib: tauri::State<'_, Library>) -> Result<Status, String> {
 pub async fn local_pick_folder(app: AppHandle) -> Result<Option<String>, String> {
     #[cfg(desktop)]
     {
-        use tauri_plugin_dialog::DialogExt;
-        let picked = app.dialog().file().blocking_pick_folder();
-        Ok(picked
-            .and_then(|p| p.into_path().ok())
-            .map(|p| p.to_string_lossy().to_string()))
+        let mut dialog = rfd::AsyncFileDialog::new();
+        // In front of the app's window, as its child.
+        if let Some(window) = app.get_webview_window("main") {
+            dialog = dialog.set_parent(&window);
+        }
+        Ok(dialog
+            .pick_folder()
+            .await
+            .map(|f| f.path().to_string_lossy().to_string()))
     }
     #[cfg(mobile)]
     {

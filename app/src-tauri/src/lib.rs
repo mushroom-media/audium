@@ -111,10 +111,6 @@ pub fn run() {
     #[cfg(target_os = "android")]
     let builder = builder.plugin(tauri_plugin_audium::init());
 
-    // The folder dialog for the device's own music (src/local).
-    #[cfg(desktop)]
-    let builder = builder.plugin(tauri_plugin_dialog::init());
-
     // Links to other sites (the repository in Settings > About) open in the system browser.
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_opener::init());
