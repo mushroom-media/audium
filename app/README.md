@@ -124,6 +124,17 @@ The unit tests of the service: `gradlew :tauri-plugin-audium:testDebugUnitTest` 
 `src-tauri/gen/android`. The workflow `.github/workflows/app.yml` builds a debug APK on every
 pull request that changes `app/`.
 
+## Local music (in progress)
+
+The apps are to play music on the device itself, without a server (ticket "lokale Musik").
+`src-tauri/src/local/` holds the library:
+- **Database** (`db.rs`): SQLite in the app's data folder. Its migrations only append.
+- **Scan** (`scan.rs`): reads tags (`lofty`), length and covers (embedded, or `cover.jpg`/`folder.jpg` in the folder). It reads only new or changed files and drops the ones that are gone. It never writes into the music folders.
+- **Covers** (`cover.rs`): made small once, in 64, 256 and 600 px.
+- **Tests:** `cargo test` in `src-tauri`, on generated WAV files.
+
+The frontend reaches it through `frontend/src/lib/source.ts`. Steps still to come: start without a login, the library pages and playback, local playlists, connecting a server.
+
 ## Updates
 
 The installed app updates itself from the GitHub releases: it downloads a new version in the

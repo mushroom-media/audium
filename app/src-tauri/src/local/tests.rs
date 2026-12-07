@@ -1,0 +1,213 @@
+//! The local library on real files: WAV files with tags and covers, made for each test.
+
+use super::cover::Covers;
+use super::{db, scan};
+use lofty::config::WriteOptions;
+use lofty::picture::{MimeType, Picture, PictureType};
+use lofty::prelude::*;
+use lofty::tag::{ItemKey, Tag, TagType};
+use std::path::{Path, PathBuf};
+
+/// A tenth of a second of silence (16 bit mono, 44.1 kHz).
+fn wav(path: &Path) {
+    let samples = 4410u32;
+    let data = samples * 2;
+    let mut b = Vec::new();
+    b.extend_from_slice(b"RIFF");
+    b.extend_from_slice(&(36 + data).to_le_bytes());
+    b.extend_from_slice(b"WAVEfmt ");
+    b.extend_from_slice(&16u32.to_le_bytes());
+    b.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    b.extend_from_slice(&1u16.to_le_bytes()); // mono
+    b.extend_from_slice(&44100u32.to_le_bytes());
+    b.extend_from_slice(&88200u32.to_le_bytes());
+    b.extend_from_slice(&2u16.to_le_bytes());
+    b.extend_from_slice(&16u16.to_le_bytes());
+    b.extend_from_slice(b"data");
+    b.extend_from_slice(&data.to_le_bytes());
+    b.resize(b.len() + data as usize, 0);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, b).unwrap();
+}
+
+fn png(color: [u8; 3]) -> Vec<u8> {
+    let img = image::RgbImage::from_pixel(40, 40, image::Rgb(color));
+    let mut out = std::io::Cursor::new(Vec::new());
+    img.write_to(&mut out, image::ImageFormat::Png).unwrap();
+    out.into_inner()
+}
+
+struct Song<'a> {
+    title: &'a str,
+    artist: &'a str,
+    album_artist: Option<&'a str>,
+    album: &'a str,
+    track: u32,
+    year: Option<u32>,
+    cover: Option<Vec<u8>>,
+}
+
+fn song(path: &Path, s: Song) {
+    wav(path);
+    let mut tag = Tag::new(TagType::Id3v2);
+    tag.set_title(s.title.into());
+    tag.set_artist(s.artist.into());
+    tag.set_album(s.album.into());
+    tag.set_track(s.track);
+    if let Some(y) = s.year {
+        // ID3v2 keeps the year as the recording date (TDRC).
+        tag.insert_text(ItemKey::RecordingDate, y.to_string());
+    }
+    if let Some(a) = s.album_artist {
+        tag.insert_text(ItemKey::AlbumArtist, a.into());
+    }
+    if let Some(bytes) = s.cover {
+        tag.push_picture(Picture::new_unchecked(PictureType::CoverFront, Some(MimeType::Png), None, bytes));
+    }
+    tag.save_to_path(path, WriteOptions::default()).unwrap();
+}
+
+struct Lib {
+    _dir: tempfile::TempDir,
+    music: PathBuf,
+    conn: rusqlite::Connection,
+    covers: Covers,
+    cover_dir: PathBuf,
+}
+
+fn lib() -> Lib {
+    let dir = tempfile::tempdir().unwrap();
+    let music = dir.path().join("music");
+    std::fs::create_dir_all(&music).unwrap();
+    let conn = db::open(&dir.path().join("library.db")).unwrap();
+    scan::add_root(&conn, &music).unwrap();
+    let cover_dir = dir.path().join("covers");
+    Lib { covers: Covers::new(cover_dir.clone()), cover_dir, music, conn, _dir: dir }
+}
+
+/// Every file below `dir` with its size and modification time.
+fn snapshot(dir: &Path) -> Vec<(PathBuf, u64, std::time::SystemTime)> {
+    let mut out: Vec<_> = walkdir::WalkDir::new(dir)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_file())
+        .map(|e| {
+            let m = e.metadata().unwrap();
+            (e.path().to_path_buf(), m.len(), m.modified().unwrap())
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+fn tracks(conn: &rusqlite::Connection) -> Vec<(String, String, String, Option<u32>)> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT t.title, ar.name, al.title, t.track_no FROM tracks t JOIN artists ar ON ar.id = t.artist_id
+             JOIN albums al ON al.id = t.album_id ORDER BY t.title",
+        )
+        .unwrap();
+    let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap();
+    rows.map(Result::unwrap).collect()
+}
+
+#[test]
+fn the_scan_reads_tags_and_covers_and_never_writes_to_the_music() {
+    let l = lib();
+    let red = png([200, 30, 30]);
+    song(&l.music.join("A/1.wav"), Song { title: "Eins", artist: "Anna", album_artist: None, album: "Erstes", track: 1, year: Some(1999), cover: Some(red.clone()) });
+    song(&l.music.join("A/2.wav"), Song { title: "Zwei", artist: "Anna feat. Ben", album_artist: Some("Anna"), album: "Erstes", track: 2, year: Some(1999), cover: None });
+    song(&l.music.join("B/x.wav"), Song { title: "Drei", artist: "Ben", album_artist: None, album: "Anderes", track: 1, year: None, cover: None });
+    std::fs::write(l.music.join("B/folder.jpg"), {
+        let img = image::RgbImage::from_pixel(30, 30, image::Rgb([20, 200, 20]));
+        let mut out = std::io::Cursor::new(Vec::new());
+        img.write_to(&mut out, image::ImageFormat::Jpeg).unwrap();
+        out.into_inner()
+    })
+    .unwrap();
+    std::fs::write(l.music.join("B/notes.txt"), "not music").unwrap();
+    let before = snapshot(&l.music);
+
+    let summary = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((summary.added, summary.failed), (3, 0));
+    assert_eq!(snapshot(&l.music), before, "the music folder is only read");
+    assert_eq!(
+        tracks(&l.conn),
+        vec![
+            ("Drei".into(), "Ben".into(), "Anderes".into(), Some(1)),
+            ("Eins".into(), "Anna".into(), "Erstes".into(), Some(1)),
+            ("Zwei".into(), "Anna feat. Ben".into(), "Erstes".into(), Some(2)),
+        ]
+    );
+    // One album "Erstes" by Anna (the album artist joins the guest's track to it).
+    let albums: Vec<(String, String, Option<u32>, Option<String>)> = {
+        let mut stmt = l.conn.prepare("SELECT al.title, ar.name, al.year, al.cover FROM albums al JOIN artists ar ON ar.id = al.artist_id ORDER BY al.title").unwrap();
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap();
+        rows.map(Result::unwrap).collect()
+    };
+    assert_eq!(albums.len(), 2);
+    assert_eq!((albums[1].0.as_str(), albums[1].1.as_str(), albums[1].2), ("Erstes", "Anna", Some(1999)));
+    // Covers: the embedded one for "Erstes", folder.jpg for "Anderes", each in all sizes.
+    for (_, _, _, cover) in &albums {
+        let hash = cover.as_ref().expect("a cover");
+        for size in super::cover::SIZES {
+            assert!(l.cover_dir.join(format!("{hash}_{size}.jpg")).exists());
+        }
+    }
+    assert_ne!(albums[0].3, albums[1].3);
+    let durations: Vec<i64> = l.conn.prepare("SELECT duration_ms FROM tracks").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
+    assert!(durations.iter().all(|d| (90..=110).contains(d)), "{durations:?}");
+}
+
+#[test]
+fn only_what_changed_is_read_again_and_what_is_gone_leaves() {
+    let l = lib();
+    for (i, t) in ["a", "b", "c"].iter().enumerate() {
+        song(&l.music.join(format!("{t}.wav")), Song { title: t, artist: "X", album_artist: None, album: "Y", track: i as u32 + 1, year: None, cover: None });
+    }
+    assert_eq!(scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap().added, 3);
+
+    let again = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((again.added, again.updated, again.unchanged, again.removed), (0, 0, 3, 0));
+
+    std::fs::remove_file(l.music.join("c.wav")).unwrap();
+    // Retagged: another size (the longer title), so it is read again.
+    song(&l.music.join("b.wav"), Song { title: "b, neu und länger", artist: "X", album_artist: None, album: "Y", track: 2, year: None, cover: None });
+    let changed = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((changed.updated, changed.removed, changed.unchanged), (1, 1, 1));
+    let titles: Vec<String> = tracks(&l.conn).into_iter().map(|t| t.0).collect();
+    assert_eq!(titles, vec!["a".to_string(), "b, neu und länger".to_string()]);
+
+    // A whole album gone: no empty album or artist stays.
+    std::fs::remove_file(l.music.join("a.wav")).unwrap();
+    std::fs::remove_file(l.music.join("b.wav")).unwrap();
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    let left: (i64, i64) = l.conn.query_row("SELECT (SELECT count(*) FROM albums), (SELECT count(*) FROM artists)", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
+    assert_eq!(left, (0, 0));
+}
+
+#[test]
+fn a_folder_that_is_not_there_keeps_its_tracks_and_a_removed_one_loses_them() {
+    let l = lib();
+    song(&l.music.join("a.wav"), Song { title: "a", artist: "X", album_artist: None, album: "Y", track: 1, year: None, cover: None });
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    let moved = l.music.with_file_name("elsewhere");
+    std::fs::rename(&l.music, &moved).unwrap();
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!(scan::count(&l.conn).unwrap(), 1, "a card taken out: the tracks stay");
+    let root: i64 = l.conn.query_row("SELECT id FROM roots", [], |r| r.get(0)).unwrap();
+    scan::remove_root(&l.conn, root).unwrap();
+    assert_eq!(scan::count(&l.conn).unwrap(), 0);
+}
+
+#[test]
+fn files_without_tags_get_their_name_and_broken_ones_are_counted() {
+    let l = lib();
+    wav(&l.music.join("Ohne Tags.wav"));
+    std::fs::write(l.music.join("kaputt.mp3"), b"not an mp3 at all").unwrap();
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((s.added, s.failed), (1, 1));
+    let t = tracks(&l.conn);
+    assert_eq!((t[0].0.as_str(), t[0].1.as_str(), t[0].2.as_str()), ("Ohne Tags", "Unknown artist", "Unknown album"));
+}
+

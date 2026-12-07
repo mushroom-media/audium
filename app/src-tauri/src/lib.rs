@@ -7,6 +7,8 @@
 //! bar and keeps the system's buttons (tauri.macos.conf.json). It uses the window permissions in
 //! capabilities/desktop.json (capabilities/android.json on Android).
 
+/// Music on this device, without a server.
+mod local;
 #[cfg(windows)]
 mod recover;
 #[cfg(desktop)]
@@ -72,8 +74,22 @@ pub fn run() {
             update::update_ready,
             update::update_now,
             update::update_check,
-            update::update_idle_restart
+            update::update_idle_restart,
+            local::local_roots,
+            local::local_add_root,
+            local::local_remove_root,
+            local::local_status,
+            local::local_scan
         ]);
+    // Phones: only the local music's commands (one handler per app; the desktop's has them too).
+    #[cfg(mobile)]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        local::local_roots,
+        local::local_add_root,
+        local::local_remove_root,
+        local::local_status,
+        local::local_scan
+    ]);
 
     // A second start brings the open window to the front instead of a second player.
     #[cfg(desktop)]
@@ -109,6 +125,16 @@ pub fn run() {
             // a window at all.
             #[cfg(windows)]
             update::install_left_over(_app.handle());
+            {
+                use tauri::Manager;
+                // The local music's database; without it the app still works with a server.
+                match local::Library::open(_app.handle()) {
+                    Ok(lib) => {
+                        _app.manage(lib);
+                    }
+                    Err(e) => eprintln!("local library not available: {e}"),
+                }
+            }
             #[cfg(desktop)]
             open_main(_app.handle(), update::take_relaunch(_app.handle()))?;
             #[cfg(windows)]

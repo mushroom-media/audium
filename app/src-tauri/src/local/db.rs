@@ -1,0 +1,97 @@
+//! The app's own small database of the music on this device (SQLite, in the app's data folder).
+//! Like the server's migrations, these only ever append: an installed app upgrades through all.
+
+use rusqlite::Connection;
+use std::path::Path;
+
+/// One entry per schema version, never changed once released.
+const MIGRATIONS: &[&str] = &[
+    // 1: folders, artists, albums, tracks
+    "CREATE TABLE roots (
+        id INTEGER PRIMARY KEY,
+        path TEXT NOT NULL UNIQUE,
+        added_at INTEGER NOT NULL
+    );
+    CREATE TABLE artists (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        key TEXT NOT NULL UNIQUE
+    );
+    CREATE TABLE albums (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        artist_id INTEGER NOT NULL REFERENCES artists(id),
+        key TEXT NOT NULL UNIQUE,
+        year INTEGER,
+        cover TEXT,
+        added_at INTEGER NOT NULL
+    );
+    CREATE TABLE tracks (
+        id INTEGER PRIMARY KEY,
+        root_id INTEGER NOT NULL REFERENCES roots(id) ON DELETE CASCADE,
+        path TEXT NOT NULL UNIQUE,
+        size INTEGER NOT NULL,
+        mtime INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        artist_id INTEGER NOT NULL REFERENCES artists(id),
+        album_id INTEGER NOT NULL REFERENCES albums(id),
+        track_no INTEGER,
+        disc_no INTEGER,
+        year INTEGER,
+        genre TEXT,
+        duration_ms INTEGER NOT NULL,
+        codec TEXT,
+        bitrate INTEGER,
+        cover TEXT,
+        added_at INTEGER NOT NULL
+    );
+    CREATE INDEX tracks_album ON tracks(album_id, disc_no, track_no);
+    CREATE INDEX tracks_artist ON tracks(artist_id);
+    CREATE INDEX tracks_title ON tracks(title COLLATE NOCASE);
+    CREATE INDEX albums_title ON albums(title COLLATE NOCASE);
+    CREATE INDEX albums_artist ON albums(artist_id);",
+];
+
+pub fn open(path: &Path) -> rusqlite::Result<Connection> {
+    let conn = Connection::open(path)?;
+    prepare(conn)
+}
+
+fn prepare(mut conn: Connection) -> rusqlite::Result<Connection> {
+    conn.pragma_update(None, "journal_mode", "WAL")?;
+    conn.pragma_update(None, "foreign_keys", true)?;
+    migrate(&mut conn)?;
+    Ok(conn)
+}
+
+/// Brings the schema up to date, each step in a transaction of its own: a start cut off half-way
+/// leaves no half-done migration.
+fn migrate(conn: &mut Connection) -> rusqlite::Result<()> {
+    let have: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    for (i, sql) in MIGRATIONS.iter().enumerate().skip(have as usize) {
+        let tx = conn.transaction()?;
+        tx.execute_batch(sql)?;
+        tx.pragma_update(None, "user_version", (i + 1) as i64)?;
+        tx.commit()?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_empty_database_gets_the_whole_schema_and_opening_again_changes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("local.db");
+        let conn = open(&path).unwrap();
+        let v: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
+        assert_eq!(v as usize, MIGRATIONS.len());
+        conn.execute("INSERT INTO roots (path, added_at) VALUES ('/m', 1)", []).unwrap();
+        drop(conn);
+        let conn = open(&path).unwrap();
+        let n: i64 = conn.query_row("SELECT count(*) FROM roots", [], |r| r.get(0)).unwrap();
+        assert_eq!(n, 1);
+    }
+}
