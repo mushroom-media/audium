@@ -62,7 +62,12 @@ fn song(path: &Path, s: Song) {
         tag.insert_text(ItemKey::AlbumArtist, a.into());
     }
     if let Some(bytes) = s.cover {
-        tag.push_picture(Picture::new_unchecked(PictureType::CoverFront, Some(MimeType::Png), None, bytes));
+        tag.push_picture(Picture::new_unchecked(
+            PictureType::CoverFront,
+            Some(MimeType::Png),
+            None,
+            bytes,
+        ));
     }
     tag.save_to_path(path, WriteOptions::default()).unwrap();
 }
@@ -82,7 +87,13 @@ fn lib() -> Lib {
     let conn = db::open(&dir.path().join("library.db")).unwrap();
     scan::add_root(&conn, &music).unwrap();
     let cover_dir = dir.path().join("covers");
-    Lib { covers: Covers::new(cover_dir.clone()), cover_dir, music, conn, _dir: dir }
+    Lib {
+        covers: Covers::new(cover_dir.clone()),
+        cover_dir,
+        music,
+        conn,
+        _dir: dir,
+    }
 }
 
 /// Every file below `dir` with its size and modification time.
@@ -107,7 +118,9 @@ fn tracks(conn: &rusqlite::Connection) -> Vec<(String, String, String, Option<u3
              JOIN albums al ON al.id = t.album_id ORDER BY t.title",
         )
         .unwrap();
-    let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap();
+    let rows = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+        .unwrap();
     rows.map(Result::unwrap).collect()
 }
 
@@ -115,9 +128,42 @@ fn tracks(conn: &rusqlite::Connection) -> Vec<(String, String, String, Option<u3
 fn the_scan_reads_tags_and_covers_and_never_writes_to_the_music() {
     let l = lib();
     let red = png([200, 30, 30]);
-    song(&l.music.join("A/1.wav"), Song { title: "Eins", artist: "Anna", album_artist: None, album: "Erstes", track: 1, year: Some(1999), cover: Some(red.clone()) });
-    song(&l.music.join("A/2.wav"), Song { title: "Zwei", artist: "Anna feat. Ben", album_artist: Some("Anna"), album: "Erstes", track: 2, year: Some(1999), cover: None });
-    song(&l.music.join("B/x.wav"), Song { title: "Drei", artist: "Ben", album_artist: None, album: "Anderes", track: 1, year: None, cover: None });
+    song(
+        &l.music.join("A/1.wav"),
+        Song {
+            title: "Eins",
+            artist: "Anna",
+            album_artist: None,
+            album: "Erstes",
+            track: 1,
+            year: Some(1999),
+            cover: Some(red.clone()),
+        },
+    );
+    song(
+        &l.music.join("A/2.wav"),
+        Song {
+            title: "Zwei",
+            artist: "Anna feat. Ben",
+            album_artist: Some("Anna"),
+            album: "Erstes",
+            track: 2,
+            year: Some(1999),
+            cover: None,
+        },
+    );
+    song(
+        &l.music.join("B/x.wav"),
+        Song {
+            title: "Drei",
+            artist: "Ben",
+            album_artist: None,
+            album: "Anderes",
+            track: 1,
+            year: None,
+            cover: None,
+        },
+    );
     std::fs::write(l.music.join("B/folder.jpg"), {
         let img = image::RgbImage::from_pixel(30, 30, image::Rgb([20, 200, 20]));
         let mut out = std::io::Cursor::new(Vec::new());
@@ -136,17 +182,27 @@ fn the_scan_reads_tags_and_covers_and_never_writes_to_the_music() {
         vec![
             ("Drei".into(), "Ben".into(), "Anderes".into(), Some(1)),
             ("Eins".into(), "Anna".into(), "Erstes".into(), Some(1)),
-            ("Zwei".into(), "Anna feat. Ben".into(), "Erstes".into(), Some(2)),
+            (
+                "Zwei".into(),
+                "Anna feat. Ben".into(),
+                "Erstes".into(),
+                Some(2)
+            ),
         ]
     );
     // One album "Erstes" by Anna (the album artist joins the guest's track to it).
     let albums: Vec<(String, String, Option<u32>, Option<String>)> = {
         let mut stmt = l.conn.prepare("SELECT al.title, ar.name, al.year, al.cover FROM albums al JOIN artists ar ON ar.id = al.artist_id ORDER BY al.title").unwrap();
-        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap();
+        let rows = stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .unwrap();
         rows.map(Result::unwrap).collect()
     };
     assert_eq!(albums.len(), 2);
-    assert_eq!((albums[1].0.as_str(), albums[1].1.as_str(), albums[1].2), ("Erstes", "Anna", Some(1999)));
+    assert_eq!(
+        (albums[1].0.as_str(), albums[1].1.as_str(), albums[1].2),
+        ("Erstes", "Anna", Some(1999))
+    );
     // Covers: the embedded one for "Erstes", folder.jpg for "Anderes", each in all sizes.
     for (_, _, _, cover) in &albums {
         let hash = cover.as_ref().expect("a cover");
@@ -155,47 +211,115 @@ fn the_scan_reads_tags_and_covers_and_never_writes_to_the_music() {
         }
     }
     assert_ne!(albums[0].3, albums[1].3);
-    let durations: Vec<i64> = l.conn.prepare("SELECT duration_ms FROM tracks").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
-    assert!(durations.iter().all(|d| (90..=110).contains(d)), "{durations:?}");
+    let durations: Vec<i64> = l
+        .conn
+        .prepare("SELECT duration_ms FROM tracks")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert!(
+        durations.iter().all(|d| (90..=110).contains(d)),
+        "{durations:?}"
+    );
 }
 
 #[test]
 fn only_what_changed_is_read_again_and_what_is_gone_leaves() {
     let l = lib();
     for (i, t) in ["a", "b", "c"].iter().enumerate() {
-        song(&l.music.join(format!("{t}.wav")), Song { title: t, artist: "X", album_artist: None, album: "Y", track: i as u32 + 1, year: None, cover: None });
+        song(
+            &l.music.join(format!("{t}.wav")),
+            Song {
+                title: t,
+                artist: "X",
+                album_artist: None,
+                album: "Y",
+                track: i as u32 + 1,
+                year: None,
+                cover: None,
+            },
+        );
     }
     assert_eq!(scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap().added, 3);
 
     let again = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
-    assert_eq!((again.added, again.updated, again.unchanged, again.removed), (0, 0, 3, 0));
+    assert_eq!(
+        (again.added, again.updated, again.unchanged, again.removed),
+        (0, 0, 3, 0)
+    );
 
     std::fs::remove_file(l.music.join("c.wav")).unwrap();
     // Retagged: another size (the longer title), so it is read again.
-    song(&l.music.join("b.wav"), Song { title: "b, neu und länger", artist: "X", album_artist: None, album: "Y", track: 2, year: None, cover: None });
+    song(
+        &l.music.join("b.wav"),
+        Song {
+            title: "b, neu und länger",
+            artist: "X",
+            album_artist: None,
+            album: "Y",
+            track: 2,
+            year: None,
+            cover: None,
+        },
+    );
     let changed = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
-    assert_eq!((changed.updated, changed.removed, changed.unchanged), (1, 1, 1));
+    assert_eq!(
+        (changed.updated, changed.removed, changed.unchanged),
+        (1, 1, 1)
+    );
     let titles: Vec<String> = tracks(&l.conn).into_iter().map(|t| t.0).collect();
-    assert_eq!(titles, vec!["a".to_string(), "b, neu und länger".to_string()]);
+    assert_eq!(
+        titles,
+        vec!["a".to_string(), "b, neu und länger".to_string()]
+    );
 
-    // A whole album gone: no empty album or artist stays.
+    // A whole album gone: no empty album or artist stays. (Something else stays in the folder:
+    // an empty folder counts as a share that is not mounted.)
+    std::fs::write(l.music.join("notes.txt"), "kept").unwrap();
     std::fs::remove_file(l.music.join("a.wav")).unwrap();
     std::fs::remove_file(l.music.join("b.wav")).unwrap();
     scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
-    let left: (i64, i64) = l.conn.query_row("SELECT (SELECT count(*) FROM albums), (SELECT count(*) FROM artists)", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
+    let left: (i64, i64) = l
+        .conn
+        .query_row(
+            "SELECT (SELECT count(*) FROM albums), (SELECT count(*) FROM artists)",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
     assert_eq!(left, (0, 0));
 }
 
 #[test]
 fn a_folder_that_is_not_there_keeps_its_tracks_and_a_removed_one_loses_them() {
     let l = lib();
-    song(&l.music.join("a.wav"), Song { title: "a", artist: "X", album_artist: None, album: "Y", track: 1, year: None, cover: None });
+    song(
+        &l.music.join("a.wav"),
+        Song {
+            title: "a",
+            artist: "X",
+            album_artist: None,
+            album: "Y",
+            track: 1,
+            year: None,
+            cover: None,
+        },
+    );
     scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
     let moved = l.music.with_file_name("elsewhere");
     std::fs::rename(&l.music, &moved).unwrap();
     scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
-    assert_eq!(scan::count(&l.conn).unwrap(), 1, "a card taken out: the tracks stay");
-    let root: i64 = l.conn.query_row("SELECT id FROM roots", [], |r| r.get(0)).unwrap();
+    assert_eq!(
+        scan::count(&l.conn).unwrap(),
+        1,
+        "a card taken out: the tracks stay"
+    );
+    let root: i64 = l
+        .conn
+        .query_row("SELECT id FROM roots", [], |r| r.get(0))
+        .unwrap();
     scan::remove_root(&l.conn, root).unwrap();
     assert_eq!(scan::count(&l.conn).unwrap(), 0);
 }
@@ -208,6 +332,104 @@ fn files_without_tags_get_their_name_and_broken_ones_are_counted() {
     let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
     assert_eq!((s.added, s.failed), (1, 1));
     let t = tracks(&l.conn);
-    assert_eq!((t[0].0.as_str(), t[0].1.as_str(), t[0].2.as_str()), ("Ohne Tags", "Unknown artist", "Unknown album"));
+    assert_eq!(
+        (t[0].0.as_str(), t[0].1.as_str(), t[0].2.as_str()),
+        ("Ohne Tags", "Unknown artist", "Unknown album")
+    );
 }
 
+#[test]
+fn an_empty_folder_is_a_share_not_mounted_and_keeps_its_tracks() {
+    let l = lib();
+    song(
+        &l.music.join("A/a.wav"),
+        Song {
+            title: "a",
+            artist: "X",
+            album_artist: None,
+            album: "Y",
+            track: 1,
+            year: None,
+            cover: None,
+        },
+    );
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    std::fs::remove_dir_all(l.music.join("A")).unwrap();
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((s.removed, scan::count(&l.conn).unwrap()), (0, 1));
+}
+
+#[test]
+fn a_folder_inside_or_around_another_is_not_added() {
+    let l = lib();
+    std::fs::create_dir_all(l.music.join("Rock")).unwrap();
+    assert!(matches!(
+        scan::add_root(&l.conn, &l.music.join("Rock")),
+        Err(scan::AddError::Overlaps(_))
+    ));
+    assert!(matches!(
+        scan::add_root(&l.conn, l.music.parent().unwrap()),
+        Err(scan::AddError::Overlaps(_))
+    ));
+    // The same folder again (also written differently) is the same one.
+    let again = scan::add_root(&l.conn, &l.music.join("Rock").join("..")).unwrap();
+    let first: i64 = l
+        .conn
+        .query_row("SELECT id FROM roots", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(again, first);
+}
+
+#[test]
+fn a_big_folder_is_written_in_batches_and_all_of_it_arrives() {
+    let l = lib();
+    for i in 0..320 {
+        wav(&l.music.join(format!("many/{i:03}.wav")));
+    }
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((s.added, scan::count(&l.conn).unwrap()), (320, 320));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_folder_that_cannot_be_read_keeps_its_tracks() {
+    use std::os::unix::fs::PermissionsExt;
+    let l = lib();
+    song(
+        &l.music.join("locked/a.wav"),
+        Song {
+            title: "a",
+            artist: "X",
+            album_artist: None,
+            album: "Y",
+            track: 1,
+            year: None,
+            cover: None,
+        },
+    );
+    song(
+        &l.music.join("open/b.wav"),
+        Song {
+            title: "b",
+            artist: "X",
+            album_artist: None,
+            album: "Y",
+            track: 2,
+            year: None,
+            cover: None,
+        },
+    );
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    std::fs::set_permissions(
+        l.music.join("locked"),
+        std::fs::Permissions::from_mode(0o000),
+    )
+    .unwrap();
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    std::fs::set_permissions(
+        l.music.join("locked"),
+        std::fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
+    assert_eq!((s.removed, scan::count(&l.conn).unwrap()), (0, 2));
+}

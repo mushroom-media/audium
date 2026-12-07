@@ -33,7 +33,10 @@ impl Covers {
             let small = img.thumbnail(size, size).to_rgb8();
             let mut out = Cursor::new(Vec::new());
             small.write_to(&mut out, ImageFormat::Jpeg).ok()?;
-            std::fs::write(self.path(&hash, size), out.into_inner()).ok()?;
+            // Written aside first: a scan cut off midway leaves no half picture that counts as done.
+            let tmp = self.dir.join(format!("{hash}_{size}.part"));
+            std::fs::write(&tmp, out.into_inner()).ok()?;
+            std::fs::rename(&tmp, self.path(&hash, size)).ok()?;
         }
         Some(hash)
     }

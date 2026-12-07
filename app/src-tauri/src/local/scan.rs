@@ -4,8 +4,8 @@
 
 use super::cover::Covers;
 use lofty::file::FileType;
-use lofty::prelude::*;
 use lofty::picture::PictureType;
+use lofty::prelude::*;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -13,9 +13,20 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 /// What Android and the desktop WebViews play (as frontend/src/lib/playback.ts; the rest is left
 /// out: without a server nothing converts it).
-const AUDIO: &[&str] = &["mp3", "flac", "m4a", "aac", "mp4", "ogg", "oga", "opus", "wav"];
+const AUDIO: &[&str] = &[
+    "mp3", "flac", "m4a", "aac", "mp4", "ogg", "oga", "opus", "wav",
+];
 /// A picture in the album's folder, when the files have none of their own.
-const FOLDER_COVERS: &[&str] = &["cover.jpg", "cover.jpeg", "cover.png", "folder.jpg", "folder.jpeg", "folder.png", "front.jpg", "front.png"];
+const FOLDER_COVERS: &[&str] = &[
+    "cover.jpg",
+    "cover.jpeg",
+    "cover.png",
+    "folder.jpg",
+    "folder.jpeg",
+    "folder.png",
+    "front.jpg",
+    "front.png",
+];
 
 #[derive(Debug, Default, Clone, PartialEq, serde::Serialize)]
 pub struct Summary {
@@ -28,16 +39,48 @@ pub struct Summary {
 }
 
 pub fn now_ms() -> i64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0)
 }
 
-/// A folder of music: added once, scanned from then on.
-pub fn add_root(conn: &Connection, path: &Path) -> rusqlite::Result<i64> {
+/// Why a folder cannot be added.
+#[derive(Debug, PartialEq)]
+pub enum AddError {
+    /// Inside a folder that is there already, or around one: its files would be there twice.
+    Overlaps(String),
+    Db(String),
+}
+
+/// A folder of music: added once, scanned from then on. Not one inside or around another.
+pub fn add_root(conn: &Connection, path: &Path) -> Result<i64, AddError> {
+    let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let db = |e: rusqlite::Error| AddError::Db(e.to_string());
+    let others: Vec<String> = {
+        let mut stmt = conn.prepare("SELECT path FROM roots").map_err(db)?;
+        let rows = stmt.query_map([], |r| r.get(0)).map_err(db)?;
+        rows.collect::<Result<_, _>>().map_err(db)?
+    };
+    for other in others {
+        let o = Path::new(&other);
+        if o != path && (path.starts_with(o) || o.starts_with(&path)) {
+            return Err(AddError::Overlaps(other));
+        }
+    }
+    insert_root(conn, &path).map_err(db)
+}
+
+fn insert_root(conn: &Connection, path: &Path) -> rusqlite::Result<i64> {
     conn.execute(
         "INSERT INTO roots (path, added_at) VALUES (?1, ?2) ON CONFLICT(path) DO NOTHING",
         params![path.to_string_lossy(), now_ms()],
     )?;
-    conn.query_row("SELECT id FROM roots WHERE path = ?1", [path.to_string_lossy()], |r| r.get(0))
+    conn.query_row(
+        "SELECT id FROM roots WHERE path = ?1",
+        [path.to_string_lossy()],
+        |r| r.get(0),
+    )
 }
 
 /// A folder no longer wanted: its tracks go, and with them albums and artists left empty.
@@ -52,7 +95,11 @@ pub fn remove_root(conn: &Connection, id: i64) -> rusqlite::Result<()> {
 const BATCH: usize = 300;
 
 /// Scans every folder. `progress` hears the number of files looked at so far, now and then.
-pub fn scan_all(conn: &Connection, covers: &Covers, mut progress: impl FnMut(usize)) -> rusqlite::Result<Summary> {
+pub fn scan_all(
+    conn: &Connection,
+    covers: &Covers,
+    mut progress: impl FnMut(usize),
+) -> rusqlite::Result<Summary> {
     let roots: Vec<(i64, String)> = {
         let mut stmt = conn.prepare("SELECT id, path FROM roots ORDER BY id")?;
         let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
@@ -67,16 +114,33 @@ pub fn scan_all(conn: &Connection, covers: &Covers, mut progress: impl FnMut(usi
             continue;
         }
         let known: HashMap<String, (i64, i64, i64)> = {
-            let mut stmt = conn.prepare("SELECT path, id, size, mtime FROM tracks WHERE root_id = ?1")?;
-            let rows = stmt.query_map([root_id], |r| Ok((r.get::<_, String>(0)?, (r.get(1)?, r.get(2)?, r.get(3)?))))?;
+            let mut stmt =
+                conn.prepare("SELECT path, id, size, mtime FROM tracks WHERE root_id = ?1")?;
+            let rows = stmt.query_map([root_id], |r| {
+                Ok((r.get::<_, String>(0)?, (r.get(1)?, r.get(2)?, r.get(3)?)))
+            })?;
             rows.collect::<Result<_, _>>()?
         };
         let mut seen = HashSet::new();
+        // Folders that could not be read (no permission, a card taken out midway): what was known
+        // below them stays, it is not gone.
+        let mut unreadable: Vec<PathBuf> = Vec::new();
         let mut folder_covers: HashMap<PathBuf, Option<String>> = HashMap::new();
         conn.execute_batch("BEGIN")?;
         let mut stored = 0;
         let tx = conn;
-        for entry in walkdir::WalkDir::new(&root).follow_links(true).into_iter().filter_map(Result::ok) {
+        for entry in walkdir::WalkDir::new(&root).follow_links(true) {
+            let entry = match entry {
+                Ok(e) => e,
+                Err(e) => {
+                    unreadable.push(
+                        e.path()
+                            .map(Path::to_path_buf)
+                            .unwrap_or_else(|| root.clone()),
+                    );
+                    continue;
+                }
+            };
             let path = entry.path();
             if !entry.file_type().is_file() || !is_audio(path) {
                 continue;
@@ -89,10 +153,25 @@ pub fn scan_all(conn: &Connection, covers: &Covers, mut progress: impl FnMut(usi
             seen.insert(key.clone());
             let Ok(meta) = entry.metadata() else { continue };
             let size = meta.len() as i64;
-            let mtime = meta.modified().ok().and_then(|m| m.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs() as i64).unwrap_or(0);
+            // Milliseconds: a file tagged again within the same second, at the same size, counts too.
+            let mtime = meta
+                .modified()
+                .ok()
+                .and_then(|m| m.duration_since(UNIX_EPOCH).ok())
+                .map(|d| d.as_millis() as i64)
+                .unwrap_or(0);
             let before = known.get(&key);
             if matches!(before, Some(&(_, s, m)) if s == size && m == mtime) {
                 summary.unchanged += 1;
+                continue;
+            }
+            // Reached on another way too (a link): it belongs to the track that has it already.
+            if before.is_none()
+                && tx
+                    .query_row("SELECT 1 FROM tracks WHERE path = ?1", [&key], |_| Ok(()))
+                    .optional()?
+                    .is_some()
+            {
                 continue;
             }
             let Some(tags) = read(path) else {
@@ -103,10 +182,22 @@ pub fn scan_all(conn: &Connection, covers: &Covers, mut progress: impl FnMut(usi
                 Some(bytes) => covers.store(bytes),
                 None => {
                     let dir = path.parent().unwrap_or(Path::new("")).to_path_buf();
-                    folder_covers.entry(dir.clone()).or_insert_with(|| folder_cover(&dir, covers)).clone()
+                    folder_covers
+                        .entry(dir.clone())
+                        .or_insert_with(|| folder_cover(&dir, covers))
+                        .clone()
                 }
             };
-            store(tx, root_id, &key, size, mtime, &tags, cover.as_deref(), before.map(|b| b.0))?;
+            store(
+                tx,
+                root_id,
+                &key,
+                size,
+                mtime,
+                &tags,
+                cover.as_deref(),
+                before.map(|b| b.0),
+            )?;
             if before.is_some() {
                 summary.updated += 1;
             } else {
@@ -114,12 +205,20 @@ pub fn scan_all(conn: &Connection, covers: &Covers, mut progress: impl FnMut(usi
             }
             stored += 1;
             if stored % BATCH == 0 {
-                prune(tx)?;
                 tx.execute_batch("COMMIT; BEGIN")?;
             }
         }
+        // A folder that is empty now but had music (a share not mounted, its mount point is an
+        // empty folder): nothing is gone. (Music deleted by hand leaves the folder with other
+        // files, or the folder is removed in the app.)
+        let looks_unmounted = seen.is_empty()
+            && !known.is_empty()
+            && std::fs::read_dir(&root)
+                .map(|mut d| d.next().is_none())
+                .unwrap_or(true);
         for (path, (id, _, _)) in &known {
-            if !seen.contains(path) {
+            let under_unreadable = unreadable.iter().any(|d| Path::new(path).starts_with(d));
+            if !looks_unmounted && !under_unreadable && !seen.contains(path) {
                 tx.execute("DELETE FROM tracks WHERE id = ?1", [id])?;
                 summary.removed += 1;
             }
@@ -132,7 +231,9 @@ pub fn scan_all(conn: &Connection, covers: &Covers, mut progress: impl FnMut(usi
 }
 
 fn is_audio(path: &Path) -> bool {
-    path.extension().and_then(|e| e.to_str()).is_some_and(|e| AUDIO.contains(&e.to_ascii_lowercase().as_str()))
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| AUDIO.contains(&e.to_ascii_lowercase().as_str()))
 }
 
 /// The tags of one file, as far as it has them.
@@ -155,7 +256,10 @@ pub struct Tags {
 fn read(path: &Path) -> Option<Tags> {
     let file = lofty::read_from_path(path).ok()?;
     let props = file.properties();
-    let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let stem = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
     let mut t = Tags {
         title: stem,
         duration_ms: props.duration().as_millis() as u64,
@@ -164,13 +268,18 @@ fn read(path: &Path) -> Option<Tags> {
         ..Default::default()
     };
     if let Some(tag) = file.primary_tag().or_else(|| file.first_tag()) {
-        let text = |v: Option<std::borrow::Cow<str>>| v.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        let text = |v: Option<std::borrow::Cow<str>>| {
+            v.map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+        };
         if let Some(title) = text(tag.title()) {
             t.title = title;
         }
         t.artist = text(tag.artist()).unwrap_or_default();
         t.album = text(tag.album()).unwrap_or_default();
-        t.album_artist = tag.get_string(&ItemKey::AlbumArtist).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        t.album_artist = tag
+            .get_string(&ItemKey::AlbumArtist)
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
         t.track_no = tag.track();
         t.disc_no = tag.disk();
         t.year = year(tag);
@@ -187,10 +296,15 @@ fn read(path: &Path) -> Option<Tags> {
 
 /// The year from whichever of the date tags the file has ("1999", "1999-05-01", ...).
 fn year(tag: &lofty::tag::Tag) -> Option<u32> {
-    [ItemKey::Year, ItemKey::RecordingDate, ItemKey::OriginalReleaseDate, ItemKey::ReleaseDate]
-        .iter()
-        .filter_map(|k| tag.get_string(k))
-        .find_map(|s| s.trim().get(..4).and_then(|y| y.parse().ok()))
+    [
+        ItemKey::Year,
+        ItemKey::RecordingDate,
+        ItemKey::OriginalReleaseDate,
+        ItemKey::ReleaseDate,
+    ]
+    .iter()
+    .filter_map(|k| tag.get_string(k))
+    .find_map(|s| s.trim().get(..4).and_then(|y| y.parse().ok()))
 }
 
 /// The codec names the server uses (frontend/src/lib/playback.ts).
@@ -208,9 +322,15 @@ fn codec(file: &lofty::file::TaggedFile) -> Option<&'static str> {
 }
 
 fn folder_cover(dir: &Path, covers: &Covers) -> Option<String> {
-    let names: Vec<_> = std::fs::read_dir(dir).ok()?.filter_map(Result::ok).collect();
+    let names: Vec<_> = std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .collect();
     for wanted in FOLDER_COVERS {
-        if let Some(entry) = names.iter().find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(wanted)) {
+        if let Some(entry) = names
+            .iter()
+            .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(wanted))
+        {
             if let Ok(bytes) = std::fs::read(entry.path()) {
                 if let Some(hash) = covers.store(&bytes) {
                     return Some(hash);
@@ -226,29 +346,67 @@ fn key(s: &str) -> String {
 }
 
 fn artist_id(conn: &Connection, name: &str) -> rusqlite::Result<i64> {
-    let name = if name.trim().is_empty() { "Unknown artist" } else { name.trim() };
-    conn.execute("INSERT INTO artists (name, key) VALUES (?1, ?2) ON CONFLICT(key) DO NOTHING", params![name, key(name)])?;
-    conn.query_row("SELECT id FROM artists WHERE key = ?1", [key(name)], |r| r.get(0))
+    let name = if name.trim().is_empty() {
+        "Unknown artist"
+    } else {
+        name.trim()
+    };
+    conn.execute(
+        "INSERT INTO artists (name, key) VALUES (?1, ?2) ON CONFLICT(key) DO NOTHING",
+        params![name, key(name)],
+    )?;
+    conn.query_row("SELECT id FROM artists WHERE key = ?1", [key(name)], |r| {
+        r.get(0)
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
-fn store(conn: &Connection, root_id: i64, path: &str, size: i64, mtime: i64, t: &Tags, cover: Option<&str>, existing: Option<i64>) -> rusqlite::Result<()> {
+fn store(
+    conn: &Connection,
+    root_id: i64,
+    path: &str,
+    size: i64,
+    mtime: i64,
+    t: &Tags,
+    cover: Option<&str>,
+    existing: Option<i64>,
+) -> rusqlite::Result<()> {
     let artist = artist_id(conn, &t.artist)?;
     let album_artist = match &t.album_artist {
         Some(a) => artist_id(conn, a)?,
         None => artist,
     };
-    let album_title = if t.album.is_empty() { "Unknown album" } else { &t.album };
+    let album_title = if t.album.is_empty() {
+        "Unknown album"
+    } else {
+        &t.album
+    };
     let album_key = format!("{}\u{1}{}", album_artist, key(album_title));
     conn.execute(
         "INSERT INTO albums (title, artist_id, key, year, cover, added_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-         ON CONFLICT(key) DO UPDATE SET year = coalesce(albums.year, excluded.year), cover = coalesce(albums.cover, excluded.cover)",
+         ON CONFLICT(key) DO UPDATE SET year = coalesce(excluded.year, albums.year), cover = coalesce(albums.cover, excluded.cover)",
         params![album_title, album_artist, album_key, t.year, cover, now_ms()],
     )?;
-    let album: i64 = conn.query_row("SELECT id FROM albums WHERE key = ?1", [&album_key], |r| r.get(0))?;
+    let album: i64 = conn.query_row("SELECT id FROM albums WHERE key = ?1", [&album_key], |r| {
+        r.get(0)
+    })?;
     let values = params![
-        root_id, path, size, mtime, t.title, artist, album, t.track_no, t.disc_no, t.year, t.genre,
-        t.duration_ms as i64, t.codec, t.bitrate, cover, now_ms()
+        root_id,
+        path,
+        size,
+        mtime,
+        t.title,
+        artist,
+        album,
+        t.track_no,
+        t.disc_no,
+        t.year,
+        t.genre,
+        t.duration_ms as i64,
+        t.codec,
+        t.bitrate,
+        cover,
+        now_ms()
     ];
     match existing {
         Some(id) => {
@@ -289,5 +447,6 @@ pub fn count(conn: &Connection) -> rusqlite::Result<i64> {
 
 #[allow(dead_code)]
 pub fn track_path(conn: &Connection, id: i64) -> rusqlite::Result<Option<String>> {
-    conn.query_row("SELECT path FROM tracks WHERE id = ?1", [id], |r| r.get(0)).optional()
+    conn.query_row("SELECT path FROM tracks WHERE id = ?1", [id], |r| r.get(0))
+        .optional()
 }

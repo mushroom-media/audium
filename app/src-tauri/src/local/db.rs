@@ -53,8 +53,30 @@ const MIGRATIONS: &[&str] = &[
 ];
 
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {
+    backup_before_migrating(path);
     let conn = Connection::open(path)?;
     prepare(conn)
+}
+
+/// A copy of the database next to it before a migration changes it (as the server keeps one in
+/// data/backups): `library.db.v<old version>.bak`. Not for a new, empty one.
+fn backup_before_migrating(path: &Path) {
+    let Ok(conn) = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+    else {
+        return;
+    };
+    let Ok(have) = conn.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0)) else {
+        return;
+    };
+    if have == 0 || have as usize >= MIGRATIONS.len() {
+        return;
+    }
+    let _ = conn.execute(
+        "VACUUM INTO ?1",
+        [path
+            .with_extension(format!("db.v{have}.bak"))
+            .to_string_lossy()],
+    );
 }
 
 fn prepare(mut conn: Connection) -> rusqlite::Result<Connection> {
@@ -86,12 +108,17 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("local.db");
         let conn = open(&path).unwrap();
-        let v: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
+        let v: i64 = conn
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
         assert_eq!(v as usize, MIGRATIONS.len());
-        conn.execute("INSERT INTO roots (path, added_at) VALUES ('/m', 1)", []).unwrap();
+        conn.execute("INSERT INTO roots (path, added_at) VALUES ('/m', 1)", [])
+            .unwrap();
         drop(conn);
         let conn = open(&path).unwrap();
-        let n: i64 = conn.query_row("SELECT count(*) FROM roots", [], |r| r.get(0)).unwrap();
+        let n: i64 = conn
+            .query_row("SELECT count(*) FROM roots", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(n, 1);
     }
 }
