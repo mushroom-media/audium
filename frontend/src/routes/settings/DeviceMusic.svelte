@@ -1,8 +1,10 @@
 <script lang="ts">
-  // The app without a server: the folders of music on this device (app/src-tauri/src/local).
-  // Adding one scans it; the library fills while the scan runs. The folders are only read.
+  // The folders of music on this device (app/src-tauri/src/local), in the app with or without a
+  // server. Adding one scans it; the library fills while the scan runs. The folders are only read.
+  // Below: switching between the device's music and the server (sourceSwitch.svelte.ts).
   import { onDestroy } from "svelte";
-  import { folderError, local, setUsesDevice } from "../../lib/localSource";
+  import { folderError, local, mayReadMusic, setUsesDevice, usesDevice } from "../../lib/localSource";
+  import { findSources, sources, switchTo } from "../../lib/sourceSwitch.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
   import { player } from "../../lib/player.svelte";
 
@@ -19,8 +21,11 @@
   let message = $state("");
   let timer: ReturnType<typeof setInterval> | undefined;
 
+  const onDevice = usesDevice();
+
   async function refresh() {
     roots = await local<Root[]>("roots");
+    void findSources();
     const s = await local<{ tracks: number; scanning: boolean }>("status");
     tracks = s.tracks;
     scanning = s.scanning;
@@ -47,6 +52,10 @@
   }
 
   async function add() {
+    if (!(await mayReadMusic())) {
+      message = msg("Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.");
+      return;
+    }
     const folder = await local<string | null>("pick_folder");
     if (!folder) return;
     await act(async () => {
@@ -100,11 +109,21 @@
 </section>
 
 <section class="set-group">
-  <h2>{t("Mit einem Server verbinden")}</h2>
+  <h2>{onDevice ? t("Mit einem Server verbinden") : t("Quelle")}</h2>
   <div class="set-card">
     <div class="set-row">
-      <span class="set-label"><small>{t("Zurück zur Anmeldung. Deine Ordner bleiben hier gespeichert.")}</small></span>
-      <button class="btn" onclick={leave}>{t("Gerätemodus verlassen")}</button>
+      {#if onDevice && sources.server}
+        <span class="set-label"><small>{t("Die Musik des Servers. Deine Ordner, Playlists und Favoriten hier bleiben auf dem Gerät.")}</small></span>
+        <button class="btn" onclick={() => switchTo("server")}>{t("Zum Server wechseln")}</button>
+      {:else if onDevice}
+        <span class="set-label"><small>{t("Zurück zur Anmeldung. Deine Ordner bleiben hier gespeichert.")}</small></span>
+        <button class="btn" onclick={leave}>{t("Gerätemodus verlassen")}</button>
+      {:else}
+        <span class="set-label">
+          <small>{t("Spielt die Musik dieser Ordner statt der des Servers. Playlists und Favoriten bleiben getrennt, und nichts davon geht an den Server.")}</small>
+        </span>
+        <button class="btn" disabled={!roots.length} onclick={() => switchTo("local")}>{t("Zur Musik auf diesem Gerät wechseln")}</button>
+      {/if}
     </div>
   </div>
 </section>

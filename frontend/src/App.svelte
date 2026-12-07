@@ -37,6 +37,7 @@
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
+  import { activeKind, findSources, sources, switchTo, type SourceKind } from "./lib/sourceSwitch.svelte";
 
   const pages = {
     album: lazyRoute(() => import("./routes/Album.svelte")),
@@ -109,6 +110,13 @@
   let searchFocused = $state(false);
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   let skipFocused = $state(false);
+
+  // The app: what is set up (device folders, a server login), again after each login or logout.
+  $effect(() => {
+    if (import.meta.env.VITE_AUDIUM_APP !== "1" || !session.ready) return;
+    void session.user; // read: the effect runs again on login and logout
+    void findSources();
+  });
 
   onMount(() => {
     setUnauthorizedHandler(() => {
@@ -485,6 +493,13 @@
              and "restart now". -->
         {#if session.settings.demo}<span class="demo-pill" title={t("Demo: Hören und stöbern geht, ändern lässt sich nichts.")}>{t("Demo")}</span>{/if}
         {#if appUpdate.version}<a class="update-pill" href={href("/settings/apps")} title={appUpdate.mode === "next-start" ? t("Version {version} ist ab dem nächsten Start da", { version: appUpdate.version }) : t("Version {version} wird beim Schließen installiert", { version: appUpdate.version })}>{t("Update bereit")}</a>{/if}
+        <!-- The app with both the device's music and a server: which one plays (sourceSwitch.svelte.ts). -->
+        {#if import.meta.env.VITE_AUDIUM_APP === "1" && sources.device && sources.server}
+          <select aria-label={t("Quelle")} value={activeKind()} onchange={(e) => switchTo(e.currentTarget.value as SourceKind)}>
+            <option value="local">{t("Dieses Gerät")}</option>
+            <option value="server">{t("Server")}</option>
+          </select>
+        {/if}
         {#if router.route.name === "profile"}<a class="icon-btn" href={href("/settings")} aria-label={t("Einstellungen")} title={t("Einstellungen")}><Icon name="settings" /></a>{/if}
         <a class="me" class:active={active("profile")} href={href("/profile")} aria-label={t("Profil")} title={session.user.display_name} style={avatarStyle(session.user.avatar_color)}>{initial}</a>
       </div>

@@ -23,8 +23,9 @@ describe("visibleSettingsPages", () => {
 describe("visibleSettingsPages for the device's own music", () => {
   const device = visibleSettingsPages(false, true, true).map((p) => p.id);
 
-  it("shows the device's music folders, and only then", () => {
+  it("shows the device's music folders in the app, with or without a server, not in a browser", () => {
     expect(device).toContain("device");
+    expect(visibleSettingsPages(false, false, false, true).map((p) => p.id)).toContain("device");
     expect(ids(false, false)).not.toContain("device");
   });
 
