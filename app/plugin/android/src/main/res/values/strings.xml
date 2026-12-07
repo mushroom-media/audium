@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_player_name">audium player</string>
+    <string name="widget_player_description">What plays now, with back, play and next</string>
+    <string name="widget_playlist_name">audium playlist</string>
+    <string name="widget_playlist_description">A playlist or mix that plays at a tap</string>
+    <string name="widget_album_name">Album of the day</string>
+    <string name="widget_album_description">Another album from your library every day</string>
+    <string name="widget_nothing_played">Nothing played yet</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_next">Next track</string>
+    <string name="widget_previous">Previous track</string>
+    <string name="widget_open_player">%1$s. Opens the player in audium.</string>
+    <string name="widget_play_playlist">Plays %1$s</string>
+    <string name="widget_open_album">Album of the day: %1$s by %2$s. Opens the album in audium.</string>
+    <string name="widget_logged_out">Not logged in. Open audium and log in.</string>
+    <string name="widget_offline">Server not reachable. Tap to try again.</string>
+    <string name="widget_empty">Nothing to play here</string>
+    <string name="widget_no_album">No album with a cover yet</string>
+    <string name="widget_pick_title">Which playlist?</string>
+    <string name="widget_loading">Loading…</string>
+    <string name="widget_kind_playlist">Playlist</string>
+    <string name="widget_kind_saved">Saved mix</string>
+    <string name="widget_kind_auto">Mix or auto-playlist</string>
+</resources>

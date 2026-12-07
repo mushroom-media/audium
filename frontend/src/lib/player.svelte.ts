@@ -1089,6 +1089,7 @@ class Player {
     // What the service got last: the ids ahead and the track they follow. Repeat one is the
     // service's own mode (so "next" in the notification still moves on), not copies of the track.
     let sent = "";
+    let sentShuffle: boolean | null = null;
     const ahead = () => {
       const q = this.queue;
       const tracks = aheadOf(q.repeat === "one" ? { ...q, repeat: "off" } : q);
@@ -1157,6 +1158,7 @@ class Player {
       // The track changed or the queue ahead did (added, removed, shuffled, refilled, repeat):
       // the service gets it anew, unless it moved on meanwhile (then the next sync does).
       sync: () => {
+        if (sentShuffle !== this.shufflePref) native.setPrefs((sentShuffle = this.shufflePref));
         const cur = this.current;
         if (!cur || this.#loadedId !== cur.id) return;
         const next = ahead();

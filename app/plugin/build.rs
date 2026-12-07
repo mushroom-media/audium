@@ -10,6 +10,8 @@ const COMMANDS: &[&str] = &[
     "set_volume",
     "stop",
     "state",
+    "take_open",
+    "set_prefs",
     "register_listener",
     "remove_listener",
 ];

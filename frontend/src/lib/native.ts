@@ -66,8 +66,21 @@ export const native = {
   setVolume: (volume: number) => quiet(call("set_volume", { volume })),
   stop: () => quiet(call("stop")),
   state: () => call<NativeState & { ids: number[] }>("state"),
+  /** Shuffle as the app has it, for the playlist widget. */
+  setPrefs: (shuffle: boolean) => quiet(call("set_prefs", { shuffle })),
   listen: (fn: (s: NativeState) => void) => api().then(({ addPluginListener }) => addPluginListener("audium", "state", fn)),
 };
+
+/** A home screen widget opened the app at a place ("/albums/5") or at the player ("nowPlaying"):
+ * once at the start, and whenever one is tapped while the app runs. */
+export function followWidgets(go: (path: string) => void) {
+  call<{ path: string | null }>("take_open")
+    .then((r) => r.path && go(r.path))
+    .catch(() => {});
+  api()
+    .then(({ addPluginListener }) => addPluginListener("audium", "open", (e: { path: string }) => go(e.path)))
+    .catch(() => {});
+}
 
 /** The service as the player's <audio> element: the same properties, methods and events, so the
  * player keeps its logic. `open` replaces setting `src` and play(): it hands over the queue ahead. */

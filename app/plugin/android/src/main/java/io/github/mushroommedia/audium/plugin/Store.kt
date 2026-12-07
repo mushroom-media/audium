@@ -46,6 +46,7 @@ object Store {
     private const val QUEUE = "queue"
     private const val SERVER = "server"
     private const val TOKEN = "token"
+    private const val SHUFFLE = "shuffle"
     private const val KEY_ALIAS = "audium.credentials"
 
     @Volatile private var cached: Credentials? = null
@@ -58,6 +59,13 @@ object Store {
     }
 
     fun queue(context: Context): SavedQueue? = SavedQueue.decode(prefs(context).getString(QUEUE, null))
+
+    /** Shuffle as the app has it: a playlist widget plays shuffled then too. */
+    fun setShuffle(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(SHUFFLE, on).apply()
+    }
+
+    fun shuffle(context: Context): Boolean = prefs(context).getBoolean(SHUFFLE, false)
 
     fun forgetQueue(context: Context) {
         prefs(context).edit().remove(QUEUE).apply()
