@@ -1,7 +1,7 @@
 <script lang="ts">
   import { byAudium, byLine } from "./lib/owner";
   import { onMount, tick, untrack } from "svelte";
-  import { setUnauthorizedHandler } from "./lib/api";
+  import { basePath, setUnauthorizedHandler } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
   import PlaylistCover from "./lib/components/PlaylistCover.svelte";
   import Cover from "./lib/components/Cover.svelte";
@@ -24,7 +24,8 @@
   import { link, watchLink } from "./lib/link.svelte";
   import { avatarInitial, avatarStyle } from "./lib/avatar";
   import { headerTitle } from "./lib/headerTitle.svelte";
-  import { appUpdate, watchAppUpdate } from "./lib/appUpdate.svelte";
+  import { appUpdate, watchAppUpdate, watchIdleRestart } from "./lib/appUpdate.svelte";
+  import { takeRestore } from "./lib/idleRestart";
   import { appFullscreen, desktopApp, setNowPlayingFullscreen } from "./lib/appFullscreen.svelte";
   import { startSwipeNav } from "./lib/swipeNav.svelte";
   import { startExternalLinks } from "./lib/externalLinks";
@@ -115,6 +116,24 @@
     watchLink();
     startSession();
     watchAppUpdate();
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && desktopApp) {
+      // Back after a restart for an update (idleRestart.ts): the same page, with what was open.
+      const back = takeRestore();
+      if (back) {
+        navigate(back.path, { replace: true });
+        if (back.queueOpen) player.queueOpen = true;
+        // "Now playing" goes full screen, which would bring a window that came back behind the
+        // others to the front: it opens once the window is in front anyway.
+        const openNowPlaying = () => (player.nowPlayingOpen = true);
+        if (back.nowPlaying && document.hasFocus()) openNowPlaying();
+        else if (back.nowPlaying) addEventListener("focus", openNowPlaying, { once: true });
+      }
+      watchIdleRestart({
+        playing: () => localPlayer.playing || localPlayer.buffering,
+        place: () => ({ path: location.pathname.slice(basePath.length) + location.search, nowPlaying: player.nowPlayingOpen, queueOpen: player.queueOpen }),
+        save: () => localPlayer.saveNow(),
+      });
+    }
     preloadRoutes(Object.values(pages));
     // The Android app: a widget opened it at an album or at the player.
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) followWidgets((path) => (path === "nowPlaying" ? (player.nowPlayingOpen = true) : navigate(path)));
