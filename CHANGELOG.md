@@ -13,6 +13,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
   - **Album of the day:** another album with a cover from your library each day. A tap opens it in the app.
   - Logged out or without the server, a widget says so instead of staying empty. The widgets do not poll the server: the player follows the music, and the album changes once a day.
 
+### Changed
+- Desktop app: updates also arrive when the app is never closed. Once an update is downloaded and the app has not been used for about half an hour (nothing plays, the window is not in front, nobody types), it restarts into the new version on its own. It comes back as it was: the same page, window size and place, full screen, the queue at the same place (paused), and still minimized or behind other windows if it was. While music plays, a dialog is open or someone types, it never restarts. As before, the short "Updated to …" notice follows.
+
 ### Fixed
 - Android app: after a long pause, play on the headphones, a Bluetooth device, the notification or the lock screen goes on where the music stopped, without opening the app. The app now plays through a native Android playback service (a media session with its notification) instead of the web view, which Android froze or ended in the background. If Android has ended the app during the pause, play starts it again with the queue as it was. The service plays the following tracks by itself, gapless, also while the app is in the background. Crossfade is not available in the Android app for now.
 - Android app: it builds again (the window and its permissions were set up for the desktop only).

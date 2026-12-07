@@ -24,7 +24,8 @@
   import { link, watchLink } from "./lib/link.svelte";
   import { avatarInitial, avatarStyle } from "./lib/avatar";
   import { headerTitle } from "./lib/headerTitle.svelte";
-  import { appUpdate, watchAppUpdate } from "./lib/appUpdate.svelte";
+  import { appUpdate, watchAppUpdate, watchIdleRestart } from "./lib/appUpdate.svelte";
+  import { takeRestore } from "./lib/idleRestart";
   import { appFullscreen, desktopApp, setNowPlayingFullscreen } from "./lib/appFullscreen.svelte";
   import { startSwipeNav } from "./lib/swipeNav.svelte";
   import { startExternalLinks } from "./lib/externalLinks";
@@ -115,6 +116,20 @@
     watchLink();
     startSession();
     watchAppUpdate();
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && desktopApp) {
+      // Back after a restart for an update (idleRestart.ts): the same page, with what was open.
+      const back = takeRestore();
+      if (back) {
+        navigate(back.path, { replace: true });
+        if (back.nowPlaying) player.nowPlayingOpen = true;
+        if (back.queueOpen) player.queueOpen = true;
+      }
+      watchIdleRestart({
+        playing: () => localPlayer.playing || localPlayer.buffering,
+        place: () => ({ path: location.pathname + location.search, nowPlaying: player.nowPlayingOpen, queueOpen: player.queueOpen }),
+        save: () => localPlayer.saveNow(),
+      });
+    }
     preloadRoutes(Object.values(pages));
     // The Android app: a widget opened it at an album or at the player.
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) followWidgets((path) => (path === "nowPlaying" ? (player.nowPlayingOpen = true) : navigate(path)));

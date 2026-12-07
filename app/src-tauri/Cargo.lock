@@ -212,6 +212,7 @@ name = "audium-app"
 version = "0.2.6"
 dependencies = [
  "libc",
+ "serde",
  "serde_json",
  "tauri",
  "tauri-build",

@@ -128,6 +128,8 @@ pull request that changes `app/`.
 
 The installed app updates itself from the GitHub releases: it downloads a new version in the
 background. Windows installs it when you close the app; macOS and the Linux AppImage put it in
-place right away, for the next start. The .deb package and a Mac app outside a folder of the user's
+place right away, for the next start. An app that is never closed restarts into a downloaded
+update once it has not been used for about half an hour (frontend/src/lib/idleRestart.ts) and
+comes back as it was, minimized or behind other windows included. The .deb package and a Mac app outside a folder of the user's
 (still on the disk image, say) do not update themselves; Settings > About links to the downloads. How it works and how to release:
 [docs/development.md](../docs/development.md#app-updates).

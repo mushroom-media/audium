@@ -28,13 +28,19 @@
 //!   the download's progress as the event `update-progress`. `update_mode` tells it which of the
 //!   above applies.
 //!
+//! - An app that is never closed would never get its update. When an update is ready and the app
+//!   has not been used for about half an hour (nothing plays, the window is not in front; the
+//!   frontend decides, frontend/src/lib/idleRestart.ts), it restarts into the new version
+//!   (`update_idle_restart`) and comes back as it was: window size and place from the window
+//!   state, minimized or behind other windows as before (`show_main` in lib.rs), the same page
+//!   and queue from the frontend's storage.
+//!
 //! The app never closes by itself while it is in use. Errors are only written to
 //! `update.log` in the app's log folder: a missing update is no reason to bother anyone.
 
 #[cfg(windows)]
 use std::fs;
 use std::io::Write;
-#[cfg(windows)]
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Duration;
@@ -43,7 +49,7 @@ use tauri::async_runtime::Mutex as AsyncMutex;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 #[cfg(windows)]
-use tauri_plugin_window_state::{AppHandleExt, StateFlags};
+use tauri_plugin_window_state::AppHandleExt;
 
 /// Not right at the start, which is busy enough (login, first page, playback).
 const FIRST_CHECK: Duration = Duration::from_secs(15);
@@ -308,7 +314,7 @@ pub fn update_now(app: AppHandle) -> Result<(), String> {
         return Err("no update".into());
     };
     // The window stays where it is; the app exits without closing it.
-    let _ = app.save_window_state(StateFlags::all() - StateFlags::DECORATIONS);
+    let _ = app.save_window_state(crate::WINDOW_STATE);
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.hide();
     }
@@ -325,6 +331,55 @@ pub fn update_now(app: AppHandle) -> Result<(), String> {
     log(&app, &format!("install now failed: {err}"));
     *app.state::<Pending>().0.lock().unwrap() = Some(ready);
     Err(err)
+}
+
+/// How the window was when the app restarted by itself for an update: it comes back like that.
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Relaunch {
+    pub minimized: bool,
+    /// Not in front: it comes back behind the others, without taking the focus.
+    pub background: bool,
+}
+
+const RELAUNCH: &str = "relaunch.json";
+
+fn relaunch_file(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_local_data_dir().ok().map(|d| d.join(RELAUNCH))
+}
+
+/// The window's state before a restart for an update, once (the file goes as it is read).
+pub fn take_relaunch(app: &AppHandle) -> Option<Relaunch> {
+    let file = relaunch_file(app)?;
+    let raw = std::fs::read(&file).ok()?;
+    let _ = std::fs::remove_file(&file);
+    serde_json::from_slice(&raw).ok()
+}
+
+/// Restart into the ready update while nobody uses the app (the frontend decided that). The
+/// window comes back as it is now (see `take_relaunch`).
+#[tauri::command]
+pub fn update_idle_restart(app: AppHandle) -> Result<(), String> {
+    if ready_version(&app).is_none() {
+        return Err("no update".into());
+    }
+    let state = app.get_webview_window("main").map_or(Relaunch::default(), |w| Relaunch {
+        minimized: w.is_minimized().unwrap_or(false),
+        background: !w.is_focused().unwrap_or(false),
+    });
+    if let Some(file) = relaunch_file(&app) {
+        if let Some(dir) = file.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(&file, serde_json::to_vec(&state).unwrap_or_default());
+    }
+    log(&app, &format!("restarting for the update while not in use ({state:?})"));
+    let result = update_now(app.clone());
+    if result.is_err() {
+        if let Some(file) = relaunch_file(&app) {
+            let _ = std::fs::remove_file(file);
+        }
+    }
+    result
 }
 
 /// "Restart now" on macOS and Linux: the new version is in place already, so only restart.

@@ -12,6 +12,48 @@ mod recover;
 #[cfg(desktop)]
 mod update;
 
+/// What the window state keeps: not the title bar (that comes from the config, none of the
+/// system's; a saved state of an older version would bring the system title bar back), and not
+/// whether it is shown: the window starts hidden and `show_main` shows it, the way it was before
+/// a restart for an update.
+#[cfg(desktop)]
+pub(crate) const WINDOW_STATE: tauri_plugin_window_state::StateFlags =
+    tauri_plugin_window_state::StateFlags::all()
+        .difference(tauri_plugin_window_state::StateFlags::DECORATIONS)
+        .difference(tauri_plugin_window_state::StateFlags::VISIBLE);
+
+/// Shows the main window: in front, or as it was before the app restarted itself for an update
+/// (minimized, or behind the other windows without taking the focus).
+#[cfg(desktop)]
+fn show_main(app: &tauri::AppHandle, relaunch: Option<update::Relaunch>) {
+    use tauri::Manager;
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let relaunch = relaunch.unwrap_or_default();
+    #[cfg(windows)]
+    if relaunch.minimized || relaunch.background {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            ShowWindow, SW_SHOWMINNOACTIVE, SW_SHOWNOACTIVATE,
+        };
+        if let Ok(hwnd) = window.hwnd() {
+            let how = if relaunch.minimized {
+                SW_SHOWMINNOACTIVE
+            } else {
+                SW_SHOWNOACTIVATE
+            };
+            unsafe { ShowWindow(hwnd.0 as _, how) };
+            return;
+        }
+    }
+    let _ = window.show();
+    if relaunch.minimized {
+        let _ = window.minimize();
+    } else if !relaunch.background {
+        let _ = window.set_focus();
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
@@ -26,7 +68,8 @@ pub fn run() {
             update::update_mode,
             update::update_ready,
             update::update_now,
-            update::update_check
+            update::update_check,
+            update::update_idle_restart
         ]);
 
     // A second start brings the open window to the front instead of a second player.
@@ -49,16 +92,11 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_opener::init());
 
-    // Size and position of the window as they were when it was closed. Not the title bar: that
-    // comes from the config (none of the system's), and a saved state of an older version would
-    // bring the system title bar back.
+    // Size and position of the window as they were when it was closed (see WINDOW_STATE).
     #[cfg(desktop)]
     let builder = builder.plugin(
         tauri_plugin_window_state::Builder::default()
-            .with_state_flags(
-                tauri_plugin_window_state::StateFlags::all()
-                    - tauri_plugin_window_state::StateFlags::DECORATIONS,
-            )
+            .with_state_flags(WINDOW_STATE)
             .build(),
     );
 
@@ -73,6 +111,10 @@ pub fn run() {
                     recover::reload_when_renderer_fails(&window);
                 }
             }
+            // The window was created hidden (tauri.conf.json): shown now, after a left-over update
+            // had its chance to install first.
+            #[cfg(desktop)]
+            show_main(_app.handle(), update::take_relaunch(_app.handle()));
             #[cfg(desktop)]
             update::watch(_app.handle());
             Ok(())
