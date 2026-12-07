@@ -6,7 +6,7 @@ import { t } from "./i18n.svelte";
 import { failing, GRACE_MS, link, linkFailed, linkUp, whenOnline } from "./link.svelte";
 import { cacheGeneration, recall, remember, setCacheScope } from "./offlineCache";
 import { nativeConnect, nativePlayback } from "./native";
-import { activeSource } from "./source";
+import { activeSource } from "./source.svelte";
 
 declare global {
   interface Window {
@@ -137,7 +137,8 @@ function mediaUrl(path: string, params?: Params): string {
 
 /** `device`: this player takes part in the remote control (see devices.svelte.ts). */
 export function eventsUrl(device?: Params): string {
-  return mediaUrl("/events", device);
+  // The server's, also while another source is active: only a server has live events.
+  return `${apiBase()}/events${query({ ...device, mt: usesToken() ? mediaToken : undefined })}`;
 }
 
 export interface Page<T> {
@@ -420,7 +421,12 @@ export async function request<T>(
 ): Promise<T> {
   // A source of its own (the device's music) answers in the API's shapes; else the server.
   const source = activeSource();
-  if (source.handle) return source.handle(method, path, options.params, options.body) as Promise<T>;
+  if (source.handle) {
+    const answer = await source.handle(method, path, options.params, options.body, options.signal);
+    // A page that went on meanwhile must not get a late answer (as fetch does on its own).
+    options.signal?.throwIfAborted();
+    return answer as T;
+  }
   const q = query(options.params);
   const url = `${apiBase()}${path}${q}`;
   setCacheScope(apiBase());

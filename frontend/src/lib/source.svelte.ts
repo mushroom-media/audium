@@ -32,27 +32,31 @@ export interface Source {
   kind: "server" | "local";
   can: Capabilities;
   /** Answers a request in the REST API's shape (paths below /api/v1). Without it the request goes
-   * to the server over HTTP. */
-  handle?(method: string, path: string, params: Params | undefined, body: unknown): Promise<unknown>;
-  /** The URL of a stream or cover, for sources that serve them themselves. */
+   * to the server over HTTP. Fails like the server would: an ApiError with its status and code
+   * (404, 409, 422, ...), which the pages check. A cancelled request (signal) is rejected by
+   * api.ts, whenever the source answers. */
+  handle?(method: string, path: string, params: Params | undefined, body: unknown, signal?: AbortSignal): Promise<unknown>;
+  /** The URL of a stream (/tracks/{id}/stream) or cover (/covers/{hash}/{size}), for sources that
+   * serve them themselves. Not the server's live events: a source without a server has none. */
   mediaUrl?(path: string, params?: Params): string;
 }
 
 /** The audium server: everything, over HTTP (api.ts does that itself). */
 export const serverSource: Source = { kind: "server", can: ALL };
 
-let active: Source = serverSource;
+// Reactive: pages that ask `can` in their markup follow a switch of the source at once.
+const state = $state<{ active: Source }>({ active: serverSource });
 
 export function activeSource(): Source {
-  return active;
+  return state.active;
 }
 
 /** Switches the source the app plays from (the app's source switch, later). */
 export function useSource(source: Source) {
-  active = source;
+  state.active = source;
 }
 
 /** Whether the active source has a feature: pages leave out what it has not. */
 export function can(feature: Capability): boolean {
-  return active.can[feature];
+  return state.active.can[feature];
 }
