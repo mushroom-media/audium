@@ -295,7 +295,8 @@ input[type="checkbox"].toggle:disabled {
 /* WCAG 2.3.3: no movement for those who turned it off, everywhere. Near zero rather than none, so
    the end events code waits for still come. */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* Not the bar of a task without a known end: still, it would look like real progress. */
+  :not(.indeterminate),
   ::before,
   ::after {
     animation-duration: 0.01ms !important;

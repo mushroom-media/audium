@@ -293,7 +293,7 @@
             <Icon name="shuffle" size={22} />
           </button>
           <button class="icon-btn big" onclick={() => player.prev()} aria-label={t("Zurück")}><Icon name="prev" size={28} /></button>
-          <button class="playpause" onclick={() => player.toggle()} aria-label={player.playing ? "Pause" : "Abspielen"}>
+          <button class="playpause" onclick={() => player.toggle()} aria-label={player.playing ? t("Pause") : t("Abspielen")}>
             {#if player.buffering && player.playing}<span class="spin" aria-hidden="true"></span>{/if}
             <Icon name={player.playing ? "pause" : "play"} size={30} />
           </button>
@@ -305,7 +305,7 @@
         </div>
 
         <div class="volume" class:remote={!!devices.target}>
-          <button class="icon-btn" onclick={() => player.setMuted(!player.muted)} aria-label={player.muted ? "Ton an" : "Stumm"}>
+          <button class="icon-btn" onclick={() => player.setMuted(!player.muted)} aria-label={player.muted ? t("Ton an") : t("Stumm")}>
             <Icon name={player.muted || player.volume === 0 ? "mute" : "volume"} size={18} />
           </button>
           <input
@@ -316,6 +316,7 @@
             value={player.muted ? 0 : player.volume}
             style:--p="{(player.muted ? 0 : player.volume) * 100}%"
             aria-label={t("Lautstärke")}
+            aria-valuetext={t("{percent} Prozent", { percent: Math.round((player.muted ? 0 : player.volume) * 100) })}
             oninput={(e) => player.setVolume(Number(e.currentTarget.value))}
           />
         </div>

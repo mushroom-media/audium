@@ -27,3 +27,55 @@ test("notices are said through a live region that is always there", async ({ pag
   await ready(page, "./", ".page h1");
   await expect(page.locator("[role=status].sr-only")).toHaveCount(1);
 });
+
+test.describe("dialogs and menus with the keyboard", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("now playing takes the focus, keeps Tab inside and gives it back", async ({ page }) => {
+    await ready(page, "library?tab=tracks", "[role=listitem] .title");
+    await page.locator("[role=listitem] .row").first().dblclick();
+    const opener = page.getByRole("button", { name: /Jetzt läuft öffnen|Open now playing/ });
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    const np = page.getByRole("dialog", { name: /Jetzt läuft|Now playing/ });
+    await expect(np).toBeVisible();
+    expect(await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]"))).toBe(true);
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]"))).toBe(true);
+    }
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]"))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(np).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test("a dialog gives the focus back to what opened it, and ArrowRight opens a submenu", async ({ page }) => {
+    await ready(page, "library?tab=tracks", "[role=listitem] .title");
+    const more = page.getByRole("button", { name: /^Mehr zu / }).first();
+    await more.focus();
+    await page.keyboard.press("Enter");
+    const add = page.getByRole("menuitem", { name: /Zu Playlist hinzufügen|Add to playlist/ });
+    await add.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("menuitem", { name: /Neue Playlist|New playlist/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+
+    const newList = page.getByRole("button", { name: /Neue Playlist|New playlist/ }).first();
+    await newList.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(newList).toBeFocused();
+  });
+
+  test("a notice is said in the live region", async ({ page }) => {
+    await ready(page, "library?tab=tracks", "[role=listitem] .title");
+    await page.locator("[role=listitem] .row").first().click({ button: "right" });
+    await page.getByRole("menuitem", { name: /Zur Warteschlange|Add to queue|Als Nächstes|Play next/ }).first().click();
+    await expect(page.locator("[role=status].sr-only")).not.toHaveText("");
+  });
+});

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { player } from "../lib/player.svelte";
   // Settings with subpages. Wide screens: the list on the left, the page beside it.
   // Phones: /settings is the list, /settings/<page> the page with a back button.
   import type { Component } from "svelte";
@@ -27,6 +28,8 @@
   import { msg, t } from "../lib/i18n.svelte";
 
   let { section }: { section?: string } = $props();
+  // On phones without a section the index is the page; otherwise the section is (its h1).
+  const indexIsPage = $derived(player.phone && !section);
 
   // Which pages exist and who sees them: lib/settingsPages.ts.
   const COMPONENTS: Record<string, Component> = {
@@ -71,7 +74,7 @@
 <div class="page settings" class:has-section={!!section} use:keepScroll>
   <nav class="index" aria-label={t("Einstellungen")} use:keepScroll={"settings-index"}>
     <!-- One h1 per page: the section's; the index is a level below (on phones it is the page). -->
-    <div class="toolbar"><h1 aria-level={section ? 2 : 1}>{t("Einstellungen")}</h1></div>
+    <div class="toolbar"><h1 aria-level={indexIsPage ? 1 : 2}>{t("Einstellungen")}</h1></div>
     {#each groups as g (g.title)}
       {#if g.pages.length}
         <section class="set-group">
@@ -91,7 +94,7 @@
   </nav>
 
   <div class="body" bind:this={body} use:keepScroll={"settings-body"}>
-    <div class="toolbar"><h1 use:pageTitle={t(page.title)}>{t(page.title)}</h1></div>
+    <div class="toolbar"><h1 use:pageTitle={indexIsPage ? t("Einstellungen") : t(page.title)}>{t(page.title)}</h1></div>
     <div class="content">
       {#key page.id}<page.component />{/key}
     </div>
