@@ -7,10 +7,12 @@ const track = (id: number): Track => ({ id, title: `T${id}`, artist: "A", artist
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (cmd: string) =>
-    Promise.resolve(cmd.endsWith("|state") ? { id: 99, index: 1, positionMs: 30_000, durationMs: 200_000, playing: true, ids: [98, 99] } : undefined),
+    Promise.resolve(cmd.endsWith("|state") ? { id: 99, index: 98, positionMs: 30_000, durationMs: 200_000, playing: true, ids } : undefined),
   addPluginListener: () => Promise.resolve({ unregister: () => {} }),
 }));
 
+// 250 tracks: more than the server gives by id at once.
+const ids = Array.from({ length: 250 }, (_, i) => i + 1);
 const storage = new Map<string, string>();
 const fetched: string[] = [];
 vi.stubEnv("VITE_AUDIUM_APP", "1");
@@ -25,7 +27,8 @@ vi.stubGlobal("window", globalThis);
 vi.stubGlobal("__TAURI_INTERNALS__", {});
 vi.stubGlobal("fetch", (url: string) => {
   fetched.push(url);
-  const body = url.includes("/tracks/by-ids") ? [track(98), track(99)] : {};
+  const asked = new URL(url, "http://x").searchParams.getAll("ids").map(Number);
+  const body = url.includes("/tracks/by-ids") ? (asked.length > 200 ? { error: "too many" } : asked.map(track)) : {};
   return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } }));
 });
 
@@ -40,9 +43,10 @@ beforeAll(async () => {
 
 describe("a queue a widget started", () => {
   it("is taken on, at the track and place the service plays", () => {
-    expect(player.queue.tracks.map((t) => t.id)).toEqual([98, 99]);
+    expect(player.queue.tracks.map((t) => t.id)).toEqual(ids);
+    expect(player.current?.id).toBe(99);
     expect(player.position).toBe(30);
     expect(player.playing).toBe(true);
-    expect(fetched.some((u) => u.includes("/tracks/by-ids") && u.includes("98") && u.includes("99"))).toBe(true);
+    expect(fetched.filter((u) => u.includes("/tracks/by-ids")).length).toBe(3); // in batches of 100
   });
 });

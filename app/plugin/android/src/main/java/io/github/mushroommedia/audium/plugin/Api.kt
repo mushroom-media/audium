@@ -9,17 +9,44 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Why the server gave nothing: logged out (no token, or the server refused it) or out of reach. */
-class ApiException(val loggedOut: Boolean) : IOException(if (loggedOut) "logged out" else "server not reachable")
+/** Why the server gave nothing. */
+enum class Problem {
+    /** No token, or the server refused it: log in again in the app. */
+    LOGGED_OUT,
+    /** The server is not there, or its answer was cut off or not its own (a hotel Wi-Fi page). */
+    OFFLINE,
+    /** What the widget points at is gone (a deleted playlist). */
+    GONE;
+
+    companion object {
+        /** The problem an HTTP status means; null for success. */
+        fun of(status: Int): Problem? = when {
+            status in 200..299 -> null
+            status == 401 -> LOGGED_OUT
+            status == 404 -> GONE
+            else -> OFFLINE
+        }
+    }
+}
+
+class ApiException(val problem: Problem) : IOException(problem.name)
 
 /** The widgets' own requests to the server, with the token the app handed over (Store). Only
- * when a widget needs something: no polling. Call off the main thread. */
+ * when a widget needs something: no polling. Call off the main thread. Every failure, also an
+ * answer that is not JSON, is an ApiException: a widget shows it, the app never crashes on it. */
 object Api {
     private val json = ObjectMapper()
 
     fun get(context: Context, path: String): JsonNode {
-        val c = Store.credentials(context) ?: throw ApiException(loggedOut = true)
-        return json.readTree(fetch("${c.server.trimEnd('/')}$path", c))
+        val c = Store.credentials(context) ?: throw ApiException(Problem.LOGGED_OUT)
+        return parse(fetch("${c.server.trimEnd('/')}$path", c))
+    }
+
+    /** The answer as JSON; one that is not (a login page of a Wi-Fi) counts as out of reach. */
+    fun parse(bytes: ByteArray): JsonNode = try {
+        json.readTree(bytes) ?: throw ApiException(Problem.OFFLINE)
+    } catch (e: IOException) {
+        throw e as? ApiException ?: ApiException(Problem.OFFLINE)
     }
 
     /** A cover, at most `px` wide; null if there is none or it cannot be read. */
@@ -34,33 +61,29 @@ object Api {
             val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
                 ?: return null
             if (bmp.width <= px) bmp else Bitmap.createScaledBitmap(bmp, px, bmp.height * px / bmp.width, true)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             null
         }
     }
 
     private fun fetch(url: String, credentials: Credentials?): ByteArray {
         val req = Auth.request(url, credentials)
-        val conn = try {
-            (URL(req.url).openConnection() as HttpURLConnection).apply {
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL(req.url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 8_000
                 readTimeout = 15_000
                 req.headers.forEach { (k, v) -> setRequestProperty(k, v) }
             }
-        } catch (e: IOException) {
-            throw ApiException(loggedOut = false)
-        }
-        try {
-            val status = try {
-                conn.responseCode
-            } catch (e: IOException) {
-                throw ApiException(loggedOut = false)
-            }
-            if (status == 401) throw ApiException(loggedOut = true)
-            if (status !in 200..299) throw ApiException(loggedOut = false)
+            Problem.of(conn.responseCode)?.let { throw ApiException(it) }
             return conn.inputStream.use { it.readBytes() }
+        } catch (e: ApiException) {
+            throw e
+        } catch (e: Exception) {
+            // No connection, cut off while reading, a broken address: out of reach.
+            throw ApiException(Problem.OFFLINE)
         } finally {
-            conn.disconnect()
+            conn?.disconnect()
         }
     }
 }

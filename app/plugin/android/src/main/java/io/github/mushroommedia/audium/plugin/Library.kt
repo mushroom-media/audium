@@ -6,7 +6,7 @@ import java.util.TimeZone
 /** Something to play from a widget: a playlist of the user's, a saved auto-playlist or mix
  * ("subscription"), or an auto-playlist or mix of the server ("auto"). */
 data class Choice(val kind: String, val id: Long, val name: String, val cover: String?) {
-    /** The server's address of its tracks. */
+    /** The server's address of its tracks (the first 1000: a widget plays no longer list). */
     fun itemsPath(): String = if (kind == "playlist") "/api/v1/playlists/$id/items?limit=1000" else "/api/v1/autoplaylists/$id/items?limit=1000"
 }
 
@@ -72,11 +72,15 @@ object Library {
     /** Today as days since 1970 in the device's time zone (java.time needs Android 8). */
     fun today(now: Long = System.currentTimeMillis()): Long = Math.floorDiv(now + TimeZone.getDefault().getOffset(now), 86_400_000L)
 
-    /** Which album of `total` is the album of `day`: the same all day, another the next. */
+    /** Which album of `total` is the album of `day`: the same all day, another the next. A hash
+     * of the day (splitmix64), not a fixed step, so no library size makes the days repeat. */
     fun dailyOffset(day: Long, total: Int): Int {
         if (total <= 0) return 0
-        // Spread consecutive days over the library (a prime step), not album after album.
-        return Math.floorMod(day * 7919L, total.toLong()).toInt()
+        var z = day + -0x61c8864680b583ebL
+        z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
+        z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
+        z = z xor (z ushr 31)
+        return Math.floorMod(z, total.toLong()).toInt()
     }
 
     /** The first album with a cover in a page of albums. */

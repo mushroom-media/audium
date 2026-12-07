@@ -47,7 +47,7 @@ class PlaylistPicker : Activity() {
 
     private fun show(result: Result<List<Choice>>, status: TextView, list: ListView) {
         val choices = result.getOrElse { e ->
-            status.setText(if ((e as ApiException).loggedOut) R.string.widget_logged_out else R.string.widget_offline)
+            status.setText(if ((e as ApiException).problem == Problem.LOGGED_OUT) R.string.widget_logged_out else R.string.widget_offline)
             return
         }
         if (choices.isEmpty()) return status.setText(R.string.widget_empty)

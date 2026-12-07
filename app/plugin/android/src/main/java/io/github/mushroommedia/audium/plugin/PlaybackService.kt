@@ -94,7 +94,7 @@ class PlaybackService : MediaSessionService() {
         session = null
         running = false
         super.onDestroy()
-        Widgets.updatePlayers(this) // nothing plays any more
+        Widgets.updatePlayers(applicationContext) // nothing plays any more
     }
 
     companion object {

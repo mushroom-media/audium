@@ -67,6 +67,11 @@ class LibraryTest {
         assertNotEquals(Library.dailyOffset(day, 500), Library.dailyOffset(day + 1, 500))
         for (d in 0L until 400) assertTrue(Library.dailyOffset(day + d, 37) in 0 until 37)
         assertEquals(0, Library.dailyOffset(day, 0))
+        // No library size makes every day the same album.
+        for (total in listOf(7919, 2 * 7919, 1000, 1)) {
+            val offsets = (0L until 30).map { Library.dailyOffset(day + it, total) }.toSet()
+            assertTrue(total == 1 || offsets.size > 10)
+        }
     }
 
     @Test
@@ -88,5 +93,28 @@ class LibraryTest {
         )
         assertEquals(Album(2, "Mit", "B", "abc"), Library.firstWithCover(page))
         assertNull(Library.firstWithCover(json.readTree("""{"items":[{"id":1,"title":"Ohne","cover":null}]}""")))
+    }
+}
+
+class ApiTest {
+    @Test
+    fun statusesBecomeWhatTheWidgetSays() {
+        assertNull(Problem.of(200))
+        assertEquals(Problem.LOGGED_OUT, Problem.of(401))
+        assertEquals(Problem.GONE, Problem.of(404))
+        assertEquals(Problem.OFFLINE, Problem.of(502))
+        assertEquals(Problem.OFFLINE, Problem.of(403))
+    }
+
+    @Test
+    fun anAnswerThatIsNotJsonIsOutOfReachNotACrash() {
+        val e = try {
+            Api.parse("<html>Hotel Wi-Fi login</html>".toByteArray())
+            null
+        } catch (e: ApiException) {
+            e
+        }
+        assertEquals(Problem.OFFLINE, e?.problem)
+        assertEquals(3, Api.parse("""{"a":3}""".toByteArray()).path("a").asInt())
     }
 }

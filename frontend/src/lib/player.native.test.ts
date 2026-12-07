@@ -141,6 +141,18 @@ describe("the Android app plays through the native service", () => {
     expect(player.current?.id).toBe(4);
   });
 
+  it("the service gets the shuffle setting, for the playlist widget", async () => {
+    player.playTracks([track(51)], 0, false, null);
+    await vi.advanceTimersByTimeAsync(0);
+    calls.length = 0;
+    player.toggleShuffle();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(last("set_prefs")?.args).toEqual({ shuffle: true });
+    player.toggleShuffle();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(last("set_prefs")?.args).toEqual({ shuffle: false });
+  });
+
   it("the service gets the server and token of the login at the start", () => {
     expect(atStart.find((c) => c.cmd === "connect")?.args).toEqual({ server: "https://music.example.org", token: "tok" });
   });

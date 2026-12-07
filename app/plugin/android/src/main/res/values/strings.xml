@@ -16,6 +16,7 @@
     <string name="widget_open_album">Album of the day: %1$s by %2$s. Opens the album in audium.</string>
     <string name="widget_logged_out">Not logged in. Open audium and log in.</string>
     <string name="widget_offline">Server not reachable. Tap to try again.</string>
+    <string name="widget_playlist_gone">This playlist is gone. Set up the widget again.</string>
     <string name="widget_empty">Nothing to play here</string>
     <string name="widget_no_album">No album with a cover yet</string>
     <string name="widget_pick_title">Which playlist?</string>

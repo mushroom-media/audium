@@ -16,6 +16,7 @@
     <string name="widget_open_album">Album des Tages: %1$s von %2$s. Öffnet das Album in audium.</string>
     <string name="widget_logged_out">Nicht angemeldet. Öffne audium und melde dich an.</string>
     <string name="widget_offline">Server nicht erreichbar. Zum erneuten Versuch antippen.</string>
+    <string name="widget_playlist_gone">Diese Playlist gibt es nicht mehr. Richte das Widget neu ein.</string>
     <string name="widget_empty">Hier gibt es nichts zu spielen</string>
     <string name="widget_no_album">Noch kein Album mit Cover</string>
     <string name="widget_pick_title">Welche Playlist?</string>

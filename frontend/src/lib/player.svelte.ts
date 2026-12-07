@@ -1173,7 +1173,12 @@ class Player {
         if (!s || s.id === null) return;
         let q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
         if (!q) {
-          const tracks = await get<Track[]>("/tracks/by-ids", { ids: s.ids }).catch(() => []);
+          // In batches: the server gives at most POOL_BATCH tracks by id at a time.
+          const batches = [];
+          for (let i = 0; i < s.ids.length; i += POOL_BATCH) batches.push(s.ids.slice(i, i + POOL_BATCH));
+          const tracks = (await Promise.all(batches.map((ids) => get<Track[]>("/tracks/by-ids", { ids })))
+            .then((parts) => parts.flat())
+            .catch(() => [])) as Track[];
           const at = tracks.findIndex((t) => t.id === s.id);
           if (at < 0) return;
           q = Q.create(tracks, at, { ...this.queue, shuffle: false });

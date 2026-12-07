@@ -73,6 +73,7 @@ object Store {
 
     /** Logged in (`token` set) or out (null: the token goes, and with it the saved queue). */
     fun setCredentials(context: Context, server: String?, token: String?) {
+        val before = credentials(context)
         val edit = prefs(context).edit()
         if (server.isNullOrEmpty() || token.isNullOrEmpty()) {
             edit.remove(SERVER).remove(TOKEN).remove(QUEUE)
@@ -83,6 +84,8 @@ object Store {
         }
         loaded = true
         edit.apply()
+        // The app hands them over at every start: the widgets only care when they change.
+        if (cached != before) Widgets.credentialsChanged(context, loggedOut = cached == null)
     }
 
     fun credentials(context: Context): Credentials? {

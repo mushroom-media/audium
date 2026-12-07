@@ -43,6 +43,14 @@
     </LinearLayout>
 
     <ImageButton
+        android:id="@+id/prev"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/widget_previous"
+        android:src="@drawable/widget_prev" />
+
+    <ImageButton
         android:id="@+id/play"
         android:layout_width="48dp"
         android:layout_height="48dp"
