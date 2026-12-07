@@ -30,7 +30,7 @@ fn playlist(conn: &Connection, id: i64) -> Result<Value, ApiError> {
             (SELECT count(*) FROM playlist_items i WHERE i.playlist_id = p.id),
             (SELECT coalesce(sum(t.duration_ms), 0) FROM playlist_items i JOIN tracks t ON t.id = i.track_id WHERE i.playlist_id = p.id),
             (SELECT coalesce(t.cover, al.cover) FROM playlist_items i JOIN tracks t ON t.id = i.track_id JOIN albums al ON al.id = t.album_id
-                WHERE i.playlist_id = p.id ORDER BY i.position LIMIT 1)
+                WHERE i.playlist_id = p.id ORDER BY i.position, i.id LIMIT 1)
          FROM playlists p WHERE p.id = ?1",
         [id],
         |r| {
@@ -72,7 +72,46 @@ fn bump(conn: &Connection, id: i64) -> Result<i64, ApiError> {
     .map_err(db)
 }
 
-/// Appends tracks after `after` (an item id; None: at the end, or at the start with `start`).
+/// The playlist's item ids in their order (ties by id), without `except`.
+fn item_order(conn: &Connection, playlist: i64, except: Option<i64>) -> Result<Vec<i64>, ApiError> {
+    let mut stmt = conn
+        .prepare("SELECT id FROM playlist_items WHERE playlist_id = ?1 AND id IS NOT ?2 ORDER BY position, id")
+        .map_err(db)?;
+    let rows = stmt
+        .query_map(params![playlist, except], |r| r.get(0))
+        .map_err(db)?;
+    rows.collect::<Result<_, _>>().map_err(db)
+}
+
+/// Where new or moved items go in `order`: at the start, behind an item (404 if it is not in the
+/// playlist) or at the end.
+fn place(order: &[i64], after: Option<i64>, start: bool) -> Result<usize, ApiError> {
+    if start {
+        return Ok(0);
+    }
+    match after {
+        Some(item) => order
+            .iter()
+            .position(|i| *i == item)
+            .map(|i| i + 1)
+            .ok_or_else(|| not_found("item")),
+        None => Ok(order.len()),
+    }
+}
+
+/// Numbers the items 0, 1, 2, ... in this order. A playlist is short enough to renumber whole;
+/// gaps between fractions run out after a few dozen moves into the same place.
+fn renumber(conn: &Connection, order: &[i64]) -> Result<(), ApiError> {
+    let mut stmt = conn
+        .prepare("UPDATE playlist_items SET position = ?2 WHERE id = ?1")
+        .map_err(db)?;
+    for (i, item) in order.iter().enumerate() {
+        stmt.execute(params![item, i as f64]).map_err(db)?;
+    }
+    Ok(())
+}
+
+/// Adds tracks to a playlist at the start, behind an item or at the end; their item ids.
 fn insert_items(
     conn: &Connection,
     playlist: i64,
@@ -80,43 +119,12 @@ fn insert_items(
     after: Option<i64>,
     start: bool,
 ) -> Result<Vec<i64>, ApiError> {
-    let positions: Vec<f64> = {
-        let mut stmt = conn
-            .prepare("SELECT position FROM playlist_items WHERE playlist_id = ?1 ORDER BY position")
-            .map_err(db)?;
-        let rows = stmt.query_map([playlist], |r| r.get(0)).map_err(db)?;
-        rows.collect::<Result<_, _>>().map_err(db)?
-    };
-    let (lo, hi) = if start {
-        (
-            positions.first().map(|p| p - 1.0).unwrap_or(0.0),
-            positions.first().copied().unwrap_or(1.0),
-        )
-    } else if let Some(item) = after {
-        let at: f64 = conn
-            .query_row(
-                "SELECT position FROM playlist_items WHERE id = ?1 AND playlist_id = ?2",
-                [item, playlist],
-                |r| r.get(0),
-            )
-            .optional()
-            .map_err(db)?
-            .ok_or_else(|| not_found("item"))?;
-        let next = positions
-            .iter()
-            .copied()
-            .find(|p| *p > at)
-            .unwrap_or(at + 1.0);
-        (at, next)
-    } else {
-        let last = positions.last().copied().unwrap_or(0.0);
-        (last, last + tracks.len() as f64 + 1.0)
-    };
-    let step = (hi - lo) / (tracks.len() as f64 + 1.0);
+    let mut order = item_order(conn, playlist, None)?;
+    let at = place(&order, after, start)?;
     let now = now_ms();
-    let mut out = vec![];
-    for (i, t) in tracks.iter().enumerate() {
-        let exists: bool = conn
+    let mut added = vec![];
+    for t in tracks {
+        let exists = conn
             .query_row("SELECT 1 FROM tracks WHERE id = ?1", [t], |_| Ok(()))
             .optional()
             .map_err(db)?
@@ -125,13 +133,15 @@ fn insert_items(
             return Err(not_found("track"));
         }
         conn.execute(
-            "INSERT INTO playlist_items (playlist_id, track_id, position, added_at) VALUES (?1, ?2, ?3, ?4)",
-            params![playlist, t, lo + step * (i as f64 + 1.0), now],
+            "INSERT INTO playlist_items (playlist_id, track_id, position, added_at) VALUES (?1, ?2, 0, ?3)",
+            params![playlist, t, now],
         )
         .map_err(db)?;
-        out.push(conn.last_insert_rowid());
+        added.push(conn.last_insert_rowid());
     }
-    Ok(out)
+    order.splice(at..at, added.iter().copied());
+    renumber(conn, &order)?;
+    Ok(added)
 }
 
 pub fn handle(
@@ -189,7 +199,7 @@ pub fn handle(
                 .prepare(&format!(
                     "SELECT i.id, i.added_at, {cols} FROM playlist_items i JOIN tracks t ON t.id = i.track_id
                      JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
-                     WHERE i.playlist_id = ?1 ORDER BY i.position LIMIT {limit} OFFSET {offset}",
+                     WHERE i.playlist_id = ?1 ORDER BY i.position, i.id LIMIT {limit} OFFSET {offset}",
                     cols = super::api::TRACK_COLS
                 ))
                 .map_err(db)?;
@@ -226,18 +236,16 @@ pub fn handle(
         ("POST", ["playlists", id, "items", item, "move"]) => num(id).and_then(|id| {
             let item = num(item)?;
             playlist(conn, id)?;
-            let track: i64 = conn
-                .query_row("SELECT track_id FROM playlist_items WHERE id = ?1 AND playlist_id = ?2", [item, id], |r| r.get(0))
+            conn.query_row("SELECT 1 FROM playlist_items WHERE id = ?1 AND playlist_id = ?2", [item, id], |_| Ok(()))
                 .optional()
                 .map_err(db)?
                 .ok_or_else(|| not_found("item"))?;
             // Out and in again at the new place (null: to the start), keeping its id.
             let after = body.get("after_item_id").and_then(Value::as_i64);
-            conn.execute("UPDATE playlist_items SET position = -1e18 WHERE id = ?1", [item]).map_err(db)?;
-            let new = insert_items(conn, id, &[track], after.filter(|a| *a != item), after.is_none())?;
-            let pos: f64 = conn.query_row("SELECT position FROM playlist_items WHERE id = ?1", [new[0]], |r| r.get(0)).map_err(db)?;
-            conn.execute("DELETE FROM playlist_items WHERE id = ?1", [new[0]]).map_err(db)?;
-            conn.execute("UPDATE playlist_items SET position = ?2 WHERE id = ?1", params![item, pos]).map_err(db)?;
+            let mut order = item_order(conn, id, Some(item))?;
+            let at = place(&order, after, after.is_none())?;
+            order.insert(at, item);
+            renumber(conn, &order)?;
             Ok(json!({ "version": bump(conn, id)? }))
         }),
         ("GET", ["favorites", kind, "ids"]) => (|| {
@@ -267,17 +275,30 @@ pub fn handle(
         }),
         ("POST", ["history"]) => (|| {
             let track = body.get("track_id").and_then(Value::as_i64).ok_or_else(|| bad("track_id"))?;
-            conn.query_row("SELECT 1 FROM tracks WHERE id = ?1", [track], |_| Ok(())).optional().map_err(db)?.ok_or_else(|| not_found("track"))?;
+            let duration: i64 = conn
+                .query_row("SELECT duration_ms FROM tracks WHERE id = ?1", [track], |r| r.get(0))
+                .optional()
+                .map_err(db)?
+                .ok_or_else(|| not_found("track"))?;
+            let listened = cap(body.get("listened_ms").and_then(Value::as_i64).unwrap_or(0), duration);
             conn.execute(
                 "INSERT INTO history (track_id, played_at, listened_ms, context) VALUES (?1, ?2, ?3, ?4)",
-                params![track, now_ms(), body.get("listened_ms").and_then(Value::as_i64).unwrap_or(0), body.get("context").and_then(Value::as_str)],
+                params![track, now_ms(), listened, body.get("context").and_then(Value::as_str)],
             )
             .map_err(db)?;
-            Ok(json!({ "id": conn.last_insert_rowid() }))
+            let id = conn.last_insert_rowid();
+            // As the server, the newest HISTORY_KEPT plays: older ones go.
+            conn.execute("DELETE FROM history WHERE id <= ?1", [id - HISTORY_KEPT]).map_err(db)?;
+            Ok(json!({ "id": id }))
         })(),
         ("POST", ["history", id, "listened"]) => num(id).and_then(|id| {
             let ms = body.get("listened_ms").and_then(Value::as_i64).unwrap_or(0);
-            conn.execute("UPDATE history SET listened_ms = max(listened_ms, ?2) WHERE id = ?1", params![id, ms]).map_err(db)?;
+            // Only grows, and never longer than the track (a clock running wild).
+            conn.execute(
+                "UPDATE history SET listened_ms = max(listened_ms, min(?2, (SELECT duration_ms FROM tracks WHERE id = history.track_id))) WHERE id = ?1",
+                params![id, ms],
+            )
+            .map_err(db)?;
             Ok(json!({ "ok": true }))
         }),
         ("GET", ["history", "recent"]) => recent(conn),
@@ -307,8 +328,8 @@ fn recent(conn: &Connection) -> Result<Value, ApiError> {
                 })
                 .optional()
                 .map_err(db)?,
-            ("playlist", Some(id)) => playlist(conn, id).ok().map(|p| json!({ "type": "playlist", "id": id, "radio_of": Value::Null, "name": p["name"], "subtitle": Value::Null, "cover": p["cover"], "cover_preset": Value::Null })),
-            ("favorites", _) => Some(json!({ "type": "favorites", "id": Value::Null, "radio_of": Value::Null, "name": "", "subtitle": Value::Null, "cover": Value::Null, "cover_preset": Value::Null })),
+            ("playlist", Some(id)) => playlist(conn, id).ok().map(|p| json!({ "type": "playlist", "id": id, "radio_of": Value::Null, "name": p["name"], "subtitle": "Playlist", "cover": p["cover"], "cover_preset": Value::Null })),
+            ("favorites", _) => Some(json!({ "type": "favorites", "id": Value::Null, "radio_of": Value::Null, "name": "Lieblingssongs", "subtitle": "Playlist", "cover": Value::Null, "cover_preset": Value::Null })),
             _ => None,
         };
         out.extend(entry);
@@ -317,6 +338,18 @@ fn recent(conn: &Connection) -> Result<Value, ApiError> {
 }
 
 /// Plays and the most played tracks, albums and artists since `since` (as /stats).
+/// Plays kept, as on the server (personal.py HISTORY_RETENTION).
+const HISTORY_KEPT: i64 = 10_000;
+
+/// A play never sounds longer than its track.
+fn cap(listened_ms: i64, duration_ms: i64) -> i64 {
+    if duration_ms > 0 {
+        listened_ms.min(duration_ms)
+    } else {
+        listened_ms
+    }
+}
+
 fn stats(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
     let since = super::api::int(p, "since");
     let from = since.unwrap_or(0);
@@ -327,11 +360,18 @@ fn stats(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .map_err(db)?;
-    let top = |group: &str, kind: &str| -> Result<Vec<Value>, ApiError> {
+    let limit = super::api::int(p, "limit").unwrap_or(10).clamp(1, 100);
+    // As the server: artists by listening time, tracks and albums by plays.
+    let top = |group: &str, kind: &str, by_time: bool| -> Result<Vec<Value>, ApiError> {
+        let order = if by_time {
+            "ms DESC, count(*) DESC"
+        } else {
+            "count(*) DESC, ms DESC"
+        };
         let mut stmt = conn
             .prepare(&format!(
                 "SELECT {group}, count(*), coalesce(sum(h.listened_ms), 0) AS ms FROM history h JOIN tracks t ON t.id = h.track_id
-                 WHERE h.played_at >= ?1 GROUP BY {group} ORDER BY count(*) DESC, ms DESC LIMIT 10"
+                 WHERE h.played_at >= ?1 GROUP BY {group} ORDER BY {order} LIMIT {limit}"
             ))
             .map_err(db)?;
         let rows: Vec<(i64, i64, i64)> = stmt
@@ -351,8 +391,8 @@ fn stats(conn: &Connection, p: &Params) -> Result<Value, ApiError> {
         "since": since,
         "plays": plays,
         "listening_ms": listening,
-        "tracks": top("t.id", "track")?,
-        "albums": top("t.album_id", "album")?,
-        "artists": top("t.artist_id", "artist")?,
+        "tracks": top("t.id", "track", false)?,
+        "albums": top("t.album_id", "album", false)?,
+        "artists": top("t.artist_id", "artist", true)?,
     }))
 }

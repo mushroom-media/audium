@@ -83,7 +83,21 @@ const MIGRATIONS: &[&str] = &[
         listened_ms INTEGER NOT NULL DEFAULT 0,
         context TEXT
     );
-    CREATE INDEX history_played ON history(played_at);",
+    CREATE INDEX history_played ON history(played_at);
+    -- Deleting tracks (a folder removed, files gone) looks up their items and plays by these.
+    CREATE INDEX playlist_items_track ON playlist_items(track_id);
+    CREATE INDEX history_track ON history(track_id);
+    -- Favorites point at tracks, albums or artists (no foreign key across the three): they go
+    -- with what they point at, so a later track with the same id is not a favorite by mistake.
+    CREATE TRIGGER favorites_track_gone AFTER DELETE ON tracks BEGIN
+        DELETE FROM favorites WHERE kind = 'track' AND item_id = old.id;
+    END;
+    CREATE TRIGGER favorites_album_gone AFTER DELETE ON albums BEGIN
+        DELETE FROM favorites WHERE kind = 'album' AND item_id = old.id;
+    END;
+    CREATE TRIGGER favorites_artist_gone AFTER DELETE ON artists BEGIN
+        DELETE FROM favorites WHERE kind = 'artist' AND item_id = old.id;
+    END;",
 ];
 
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {
@@ -154,5 +168,34 @@ mod tests {
             .query_row("SELECT count(*) FROM roots", [], |r| r.get(0))
             .unwrap();
         assert_eq!(n, 1);
+    }
+
+    #[test]
+    fn a_database_of_the_first_version_is_brought_up_to_date_with_its_data_and_a_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(MIGRATIONS[0]).unwrap();
+            conn.pragma_update(None, "user_version", 1).unwrap();
+            conn.execute("INSERT INTO roots (path, added_at) VALUES ('/m', 1)", [])
+                .unwrap();
+        }
+        let conn = open(&path).unwrap();
+        let v: i64 = conn
+            .pragma_query_value(None, "user_version", |r| r.get(0))
+            .unwrap();
+        assert_eq!(v as usize, MIGRATIONS.len());
+        let roots: i64 = conn
+            .query_row("SELECT count(*) FROM roots", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(roots, 1);
+        // The later tables are there and work.
+        conn.execute(
+            "INSERT INTO playlists (name, created_at, updated_at) VALUES ('X', 1, 1)",
+            [],
+        )
+        .unwrap();
+        assert!(dir.path().join("library.db.v1.bak").exists());
     }
 }

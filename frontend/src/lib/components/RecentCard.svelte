@@ -8,6 +8,7 @@
   import { href } from "../router.svelte";
   import CardPlay from "./CardPlay.svelte";
   import Icon from "./Icon.svelte";
+  import { t } from "../i18n.svelte";
   import PlaylistCover from "./PlaylistCover.svelte";
   import RadioCover from "./RadioCover.svelte";
 
@@ -22,6 +23,8 @@
     if (type === "radio" && id !== null) return radioPath(radio_of ?? "album", id);
     return `/albums/${id}`;
   });
+  // The server names "favorite songs" in German (personal.py): here in the language of the page.
+  const name = $derived(item.type === "favorites" ? t("Lieblingssongs") : item.name);
   const badge = $derived(item.type === "radio" || item.type === "album" ? null : "list");
 
   // What this entry plays under: a station's ref also says what it is the radio of (see radio.ts).
@@ -56,7 +59,7 @@
   }
 </script>
 
-<a class="card" class:compact href={href(path)} title={item.name}>
+<a class="card" class:compact href={href(path)} title={name}>
   <div class="art">
     {#if item.type === "favorites"}
       <div class="fav" aria-hidden="true"><Icon name="heart" size={48} filled /></div>
@@ -68,10 +71,10 @@
     {#if badge}
       <span class="badge" title="Playlist"><Icon name={badge} size={30} /></span>
     {/if}
-    <span class="play"><CardPlay {ref} name={item.name} start={play} /></span>
+    <span class="play"><CardPlay {ref} {name} start={play} /></span>
   </div>
   <div class="text">
-    <div class="title">{item.name}</div>
+    <div class="title">{name}</div>
     <div class="sub">{item.subtitle ?? ""}</div>
   </div>
 </a>

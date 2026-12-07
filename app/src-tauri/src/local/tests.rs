@@ -816,6 +816,21 @@ fn the_busy_queries_use_indexes() {
         titles.contains("tracks_title"),
         "all tracks by title: {titles}"
     );
+    // A track deleted (a folder removed): its playlist items and plays found by index.
+    for table in ["playlist_items", "history"] {
+        let mut stmt = l
+            .conn
+            .prepare(&format!(
+                "EXPLAIN QUERY PLAN DELETE FROM {table} WHERE track_id = ?1"
+            ))
+            .unwrap();
+        let p: Vec<String> = stmt
+            .query_map([1], |r| r.get(3))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        assert!(p.join(" ").contains("USING"), "{table} by track: {p:?}");
+    }
 }
 
 // --- the device's own playlists, favorites and history (own.rs) -------------------------------
@@ -1005,10 +1020,11 @@ fn favorites_and_history_stay_on_the_device() {
         (recent[0]["type"].as_str(), recent[0]["id"].as_i64()),
         (Some("album"), Some(album))
     );
+    // The sample's tracks last 100 ms: a play counts at most that long (as on the server).
     let stats = get(&l.conn, "/stats", serde_json::json!({}));
     assert_eq!(
         (stats["plays"].as_i64(), stats["listening_ms"].as_i64()),
-        (Some(1), Some(5000))
+        (Some(1), Some(100))
     );
     assert_eq!(stats["tracks"][0]["track"]["title"], "Morgen");
 }
@@ -1029,6 +1045,12 @@ fn a_track_that_is_gone_leaves_its_playlists_and_history() {
         "/history",
         serde_json::json!({ "track_id": t[1] }),
     );
+    call(
+        &l.conn,
+        "PUT",
+        &format!("/favorites/track/{}", t[1]),
+        serde_json::json!({}),
+    );
     std::fs::remove_dir_all(l.music.join("B")).unwrap(); // "Beat"
     scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
     assert_eq!(
@@ -1040,4 +1062,156 @@ fn a_track_that_is_gone_leaves_its_playlists_and_history() {
         2
     );
     assert_eq!(get(&l.conn, "/stats", serde_json::json!({}))["plays"], 0);
+    // Its favorite went with it: no count of a track that is not there.
+    assert_eq!(
+        get(&l.conn, "/favorites/track/ids", serde_json::json!({}))["ids"],
+        serde_json::json!([])
+    );
+    assert_eq!(
+        get(&l.conn, "/favorites/track", serde_json::json!({}))["total"],
+        0
+    );
+}
+
+fn order_of(conn: &rusqlite::Connection, playlist: i64) -> Vec<String> {
+    get(
+        conn,
+        &format!("/playlists/{playlist}/items"),
+        serde_json::json!({}),
+    )["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["track"]["title"].as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn moving_to_the_start_again_and_again_keeps_the_order() {
+    let l = sample();
+    let t = track_ids(&l.conn); // Abend, Beat, Morgen
+    let id = call(
+        &l.conn,
+        "POST",
+        "/playlists",
+        serde_json::json!({ "name": "X", "track_ids": t }),
+    )["id"]
+        .as_i64()
+        .unwrap();
+    let items: Vec<i64> = get(
+        &l.conn,
+        &format!("/playlists/{id}/items"),
+        serde_json::json!({}),
+    )["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["item_id"].as_i64().unwrap())
+        .collect();
+    let to_start = |item: i64| {
+        call(
+            &l.conn,
+            "POST",
+            &format!("/playlists/{id}/items/{item}/move"),
+            serde_json::json!({ "after_item_id": null }),
+        )
+    };
+    to_start(items[2]);
+    assert_eq!(order_of(&l.conn, id), ["Morgen", "Abend", "Beat"]);
+    to_start(items[0]);
+    assert_eq!(order_of(&l.conn, id), ["Abend", "Morgen", "Beat"]);
+    to_start(items[2]);
+    assert_eq!(order_of(&l.conn, id), ["Morgen", "Abend", "Beat"]);
+    // Many times into the same place: no gap runs out.
+    for _ in 0..100 {
+        to_start(items[1]);
+        to_start(items[0]);
+    }
+    assert_eq!(order_of(&l.conn, id), ["Abend", "Beat", "Morgen"]);
+    // Added at the start after all that: really first.
+    call(
+        &l.conn,
+        "POST",
+        &format!("/playlists/{id}/items"),
+        serde_json::json!({ "track_ids": [t[2]], "position": "start" }),
+    );
+    assert_eq!(order_of(&l.conn, id), ["Morgen", "Abend", "Beat", "Morgen"]);
+    // Behind an item that is not in the playlist: an error, and nothing moved.
+    let err = super::api::handle(
+        &l.conn,
+        "POST",
+        &format!("/playlists/{id}/items/{}/move", items[1]),
+        &Default::default(),
+        &serde_json::json!({ "after_item_id": 999 }),
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 404);
+    assert_eq!(order_of(&l.conn, id), ["Morgen", "Abend", "Beat", "Morgen"]);
+}
+
+#[test]
+fn a_change_that_fails_leaves_nothing_half_done() {
+    let l = sample();
+    let t = track_ids(&l.conn);
+    let err = super::api::handle(
+        &l.conn,
+        "POST",
+        "/playlists",
+        &Default::default(),
+        &serde_json::json!({ "name": "X", "track_ids": [t[0], 999] }),
+    )
+    .unwrap_err();
+    assert_eq!(err.status, 404);
+    assert_eq!(
+        get(&l.conn, "/playlists", serde_json::json!({})),
+        serde_json::json!([])
+    );
+}
+
+#[test]
+fn statistics_count_as_on_the_server() {
+    let l = sample();
+    let t = track_ids(&l.conn);
+    // A clock running wild: never longer than the track (the sample's tracks are short).
+    let play = call(
+        &l.conn,
+        "POST",
+        "/history",
+        serde_json::json!({ "track_id": t[0], "listened_ms": 3_600_000, "context": "favorites" }),
+    );
+    call(
+        &l.conn,
+        "POST",
+        &format!("/history/{}/listened", play["id"]),
+        serde_json::json!({ "listened_ms": 7_200_000 }),
+    );
+    call(
+        &l.conn,
+        "POST",
+        "/history",
+        serde_json::json!({ "track_id": t[1], "listened_ms": 10 }),
+    );
+    call(
+        &l.conn,
+        "POST",
+        "/history",
+        serde_json::json!({ "track_id": t[1], "listened_ms": 10 }),
+    );
+    let duration = get(&l.conn, &format!("/tracks/{}", t[0]), serde_json::json!({}))["duration_ms"]
+        .as_i64()
+        .unwrap();
+    let stats = get(&l.conn, "/stats", serde_json::json!({ "limit": 1 }));
+    assert_eq!(stats["listening_ms"], duration + 20);
+    assert_eq!(stats["tracks"].as_array().unwrap().len(), 1);
+    assert_eq!(stats["tracks"][0]["track"]["id"], t[1]); // by plays
+                                                         // "Favorite songs" played: in the recently played, named as on the server.
+    let recent = get(&l.conn, "/history/recent", serde_json::json!({}));
+    assert_eq!(
+        (
+            recent[0]["type"].as_str(),
+            recent[0]["name"].as_str(),
+            recent[0]["subtitle"].as_str()
+        ),
+        (Some("favorites"), Some("Lieblingssongs"), Some("Playlist"))
+    );
 }

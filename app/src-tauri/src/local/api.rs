@@ -91,9 +91,20 @@ pub fn handle(
     body: &Value,
 ) -> Result<Value, ApiError> {
     let parts: Vec<&str> = path.trim_matches('/').split('/').collect();
-    // Playlists, favorites and history: the device's own (own.rs).
-    if let Some(answer) = super::own::handle(conn, method, &parts, p, body) {
-        return answer;
+    // Playlists, favorites and history: the device's own (own.rs). A change as a whole or not at
+    // all: a playlist half filled when a track was gone meanwhile would stay.
+    if method == "GET" {
+        if let Some(answer) = super::own::handle(conn, method, &parts, p, body) {
+            return answer;
+        }
+    } else {
+        let tx = conn.unchecked_transaction().map_err(db)?;
+        if let Some(answer) = super::own::handle(&tx, method, &parts, p, body) {
+            if answer.is_ok() {
+                tx.commit().map_err(db)?;
+            }
+            return answer;
+        }
     }
     if method != "GET" {
         return Err(not_found(path));
