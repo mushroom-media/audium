@@ -4,6 +4,7 @@
   import { onDestroy } from "svelte";
   import { folderError, local, setUsesDevice } from "../../lib/localSource";
   import { msg, t } from "../../lib/i18n.svelte";
+  import { player } from "../../lib/player.svelte";
 
   interface Root {
     id: number;
@@ -59,6 +60,7 @@
   /** Back to the start: connect to a server instead. The folders and the library stay, for when
    * the device's music is chosen again. */
   function leave() {
+    player.forgetQueue();
     setUsesDevice(false);
     location.reload();
   }

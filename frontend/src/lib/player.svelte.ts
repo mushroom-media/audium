@@ -521,6 +521,26 @@ class Player {
     this.buffering = false;
   }
 
+  /** Stops and empties the queue, also the saved one: another library (the device's own or a
+   * server's) counts its tracks from 1 too, the same ids would play other songs. */
+  forgetQueue() {
+    this.release();
+    this.#station++;
+    this.#endless = null;
+    this.queue = Q.empty;
+    this.radio = false;
+    this.source = null;
+    this.position = 0;
+    this.duration = 0;
+    if (this.#saveTimer) clearTimeout(this.#saveTimer);
+    this.#saveTimer = null;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* private mode */
+    }
+  }
+
   saveNow() {
     if (this.#saveTimer) clearTimeout(this.#saveTimer);
     this.#saveTimer = null;

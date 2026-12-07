@@ -4,6 +4,7 @@
   import { loadSession, login, session } from "../lib/session.svelte";
   import { LANGUAGES, i18n, msg, setLanguage, t, type Lang } from "../lib/i18n.svelte";
   import { folderError, local, mayReadMusic, setUsesDevice } from "../lib/localSource";
+  import { player } from "../lib/player.svelte";
 
   let { mode, token = "" }: { mode: "login" | "setup" | "invite"; token?: string } = $props();
 
@@ -51,6 +52,7 @@
       if (!folder) return;
       await local("add_root", { path: folder });
       await local("scan");
+      player.forgetQueue(); // a server's queue: its ids mean other songs here
       setUsesDevice(true);
       await loadSession();
       navigate("/", { replace: true });

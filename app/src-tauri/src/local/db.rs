@@ -50,7 +50,7 @@ const MIGRATIONS: &[&str] = &[
     CREATE INDEX tracks_title ON tracks(title COLLATE NOCASE);
     CREATE INDEX albums_title ON albums(title COLLATE NOCASE);
     CREATE INDEX albums_artist ON albums(artist_id);",
-    // 2: "recently added" without sorting all tracks; tracks by album artist
+    // 2: "recently added" tracks and albums without sorting all of them
     "CREATE INDEX tracks_added ON tracks(added_at);
     CREATE INDEX albums_added ON albums(added_at);",
 ];

@@ -759,14 +759,14 @@ fn filters_sorts_and_letters_agree_with_the_list() {
     );
 }
 
-/// The query plan of a list's page: big libraries (100,000 tracks) stay fast only if these use
-/// indexes instead of reading every track. Deterministic, unlike a timing.
-fn plan(conn: &rusqlite::Connection, sql: &str, args: &[i64]) -> String {
+/// The query plan of a list's page, as the API runs it (api::page_sql): big libraries (100,000
+/// tracks) stay fast only if these use indexes instead of reading every track. Deterministic,
+/// unlike a timing.
+fn plan(conn: &rusqlite::Connection, list: &str, params: serde_json::Value) -> String {
+    let (sql, args) = super::api::page_sql(list, params.as_object().unwrap());
     let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
     let rows = stmt
-        .query_map(rusqlite::params_from_iter(args.iter()), |r| {
-            r.get::<_, String>(3)
-        })
+        .query_map(rusqlite::params_from_iter(args), |r| r.get::<_, String>(3))
         .unwrap();
     rows.map(Result::unwrap).collect::<Vec<_>>().join(" | ")
 }
@@ -774,26 +774,21 @@ fn plan(conn: &rusqlite::Connection, sql: &str, args: &[i64]) -> String {
 #[test]
 fn the_busy_queries_use_indexes() {
     let l = sample();
-    let artist = plan(
-        &l.conn,
-        "SELECT t.id FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id
-         WHERE (t.artist_id = ? OR t.album_id IN (SELECT id FROM albums WHERE artist_id = ?)) ORDER BY t.title COLLATE NOCASE",
-        &[1, 1],
-    );
-    assert!(!artist.contains("SCAN t"), "an artist's tracks: {artist}");
-    let added = plan(
-        &l.conn,
-        "SELECT t.id FROM tracks t ORDER BY t.added_at DESC, t.id DESC LIMIT 100",
-        &[],
-    );
+    let artist = plan(&l.conn, "tracks", serde_json::json!({ "artist_id": 1 }));
+    assert!(!artist.contains("SCAN t "), "an artist's tracks: {artist}");
+    let added = plan(&l.conn, "tracks", serde_json::json!({ "sort": "added" }));
     assert!(
         added.contains("tracks_added"),
         "recently added tracks: {added}"
     );
-    let album = plan(
-        &l.conn,
-        "SELECT t.id FROM tracks t WHERE t.album_id = ? ORDER BY t.disc_no, t.track_no",
-        &[1],
+    let albums = plan(&l.conn, "albums", serde_json::json!({ "sort": "added" }));
+    assert!(
+        albums.contains("albums_added"),
+        "recently added albums: {albums}"
     );
-    assert!(album.contains("tracks_album"), "an album's tracks: {album}");
+    let titles = plan(&l.conn, "tracks", serde_json::json!({}));
+    assert!(
+        titles.contains("tracks_title"),
+        "all tracks by title: {titles}"
+    );
 }

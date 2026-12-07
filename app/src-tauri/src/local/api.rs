@@ -553,3 +553,17 @@ fn letters(conn: &Connection, q: Query) -> Result<Value, ApiError> {
     }
     Ok(json!(out))
 }
+
+/// The SQL of a list's page as `page` runs it, for the query plan tests (tests.rs).
+#[cfg(test)]
+pub(super) fn page_sql(list: &str, p: &Params) -> (String, Vec<Sql>) {
+    let (cols, q) = match list {
+        "tracks" => (TRACK_COLS, track_query(p)),
+        "albums" => (ALBUM_COLS, album_query(p)),
+        _ => (ARTIST_COLS, artist_query(p)),
+    };
+    (
+        format!("SELECT {cols} {} {} LIMIT 100 OFFSET 0", q.from, q.order),
+        q.args,
+    )
+}
