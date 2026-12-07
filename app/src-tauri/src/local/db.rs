@@ -53,6 +53,37 @@ const MIGRATIONS: &[&str] = &[
     // 2: "recently added" tracks and albums without sorting all of them
     "CREATE INDEX tracks_added ON tracks(added_at);
     CREATE INDEX albums_added ON albums(added_at);",
+    // 3: the device's own playlists, favorites and listening history (they stay on the device)
+    "CREATE TABLE playlists (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT,
+        version INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+    );
+    CREATE TABLE playlist_items (
+        id INTEGER PRIMARY KEY,
+        playlist_id INTEGER NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+        track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+        position REAL NOT NULL,
+        added_at INTEGER NOT NULL
+    );
+    CREATE INDEX playlist_items_order ON playlist_items(playlist_id, position);
+    CREATE TABLE favorites (
+        kind TEXT NOT NULL,
+        item_id INTEGER NOT NULL,
+        added_at INTEGER NOT NULL,
+        PRIMARY KEY (kind, item_id)
+    );
+    CREATE TABLE history (
+        id INTEGER PRIMARY KEY,
+        track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+        played_at INTEGER NOT NULL,
+        listened_ms INTEGER NOT NULL DEFAULT 0,
+        context TEXT
+    );
+    CREATE INDEX history_played ON history(played_at);",
 ];
 
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {

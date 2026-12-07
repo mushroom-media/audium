@@ -63,7 +63,7 @@ function notePaths(value: unknown, depth = 0) {
   }
   const o = value as Record<string, unknown>;
   if (typeof o.id === "number" && typeof o.path === "string" && "duration_ms" in o) paths.set(o.id, o.path);
-  // Lists, an album's tracks, a history entry's track.
+  // Lists, an album's tracks, a playlist item's or a history entry's track.
   for (const key of ["items", "tracks", "track"]) if (key in o) notePaths(o[key], depth + 1);
 }
 
@@ -89,11 +89,10 @@ export const localSource: Source = {
   kind: "local",
   // A device on its own has its library, search, playlists, favorites and queue; nothing of a
   // server's (analysis, mixes, radio, other users, remote control, server settings).
-  // Own playlists and favorites come in the next step (playlists: false until then).
-  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: false },
-  async handle(method, path, params) {
+  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: true },
+  async handle(method, path, params, body) {
     try {
-      const answer = await local<unknown>("request", { method, path, params: (params ?? {}) as Params });
+      const answer = await local<unknown>("request", { method, path, params: (params ?? {}) as Params, body: body ?? null });
       notePaths(answer);
       return answer;
     } catch (e) {

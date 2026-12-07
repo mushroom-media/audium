@@ -7,7 +7,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Added
-- Apps (Windows, macOS, Linux, Android): audium plays the music on the device itself, without a server and without an account. On the first start choose "Music on this device" and pick a folder (on Android: the phone's music, with the permission for music and audio). The library fills while the folder is scanned. Library, search, album and artist pages and playback work as with a server; what needs a server (Discover, mixes, radio, similar tracks, sharing, other devices) is left out. Settings > Music on this device adds and removes folders and scans again. audium only reads the folders and never changes your files. Playlists and favorite songs of the device, and connecting a server later, follow.
+- Apps (Windows, macOS, Linux, Android): audium plays the music on the device itself, without a server and without an account. On the first start choose "Music on this device" and pick a folder (on Android: the phone's music, with the permission for music and audio). The library fills while the folder is scanned. Library, search, album and artist pages and playback work as with a server; what needs a server (Discover, mixes, radio, similar tracks, sharing, other devices) is left out. Settings > Music on this device adds and removes folders and scans again. audium only reads the folders and never changes your files. Connecting a server later follows.
+- Apps without a server: playlists, favorite songs and albums, and the listening history (recently played on Home, statistics in your profile) are kept on the device. Playlists can be created, renamed, filled, reordered and deleted as with a server; sharing needs a server.
 
 ### Added
 - Android app: three widgets for the home screen, each in a small and a larger size, light or dark with the system and labelled for TalkBack.
