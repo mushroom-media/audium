@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- When another of your devices plays music and this one plays nothing, a strip above the player bar says so ("Playing on Living room PC: title – artist"). "Control" turns this device into its remote control at once; the device's name opens the list of all devices; × hides the notice until that device starts playing again. With several devices playing, the one that started last is shown. Web, desktop and Android apps.
+
 ## [0.2.7] - 2026-12-08
 
 ### Updating from 0.2.6
