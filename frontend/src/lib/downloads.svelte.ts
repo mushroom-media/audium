@@ -137,6 +137,11 @@ export async function startDownloads() {
       else downloads.tracks[p.track_id] = p.state;
     });
     void t.invoke("plugin:event|listen", { event: "download", target: { kind: "Any" }, handler }).catch(() => (started = false));
+    // The worker got 401 for its files: the app password was revoked.
+    const revoked = t.transformCallback(({ payload }) => {
+      if (payload === currentConnection()?.server) void forgetServer(payload as string);
+    });
+    void t.invoke("plugin:event|listen", { event: "download-unauthorized", target: { kind: "Any" }, handler: revoked }).catch(() => {});
     network()?.addEventListener("change", applyNetwork);
     // Favorite songs offline by themselves: after each change, a moment later (several hearts in
     // a row are one sync).
@@ -147,5 +152,21 @@ export async function startDownloads() {
   applyNetwork();
   // Offline with downloads: the pages answer from them (offlineMode.svelte.ts).
   void import("./offlineMode.svelte").then((m) => m.watchOffline());
+  await refreshDownloads().catch(() => {});
+  if (activeSource().kind === "server") void catchUp();
+}
+
+/** With the server there: plays from offline are reported, downloaded playlists and mixes follow
+ * the server (also when it is back after a gap, offlineMode.svelte.ts). */
+export async function catchUp() {
+  await import("./offlinePlays").then((p) => p.sendPlays()).catch(() => {});
+  await import("./downloadActions").then((a) => a.syncSets()).catch(() => {});
+}
+
+/** The app password was revoked on the server (the next contact said 401): the downloads of
+ * that server go from the device, as the ticket decided. Offline the app stays logged in. */
+export async function forgetServer(server: string) {
+  authorized = null;
+  await dl("forget", { server }).catch(() => {});
   await refreshDownloads().catch(() => {});
 }

@@ -36,6 +36,10 @@ vi.mock("./api", async (original) => ({
       return Promise.resolve({ items: all.slice(offset, offset + limit), total: 700 });
     }
     if (path === "/playlists/4/items") return Promise.resolve({ items: [{ available: false, track: track(1) }], total: 1 });
+    if (path === "/playlists/3") return Promise.resolve({ name: "Long" });
+    if (path === "/playlists/9") return Promise.reject({ status: 404 });
+    if (path === "/autoplaylists/5") return Promise.resolve({ name: "Mix" });
+    if (path === "/autoplaylists/5/items") return Promise.resolve({ items: [{ track: track(50) }, { track: null }, { track: track(51) }] });
     return Promise.reject(new Error(path));
   },
 }));
@@ -117,5 +121,24 @@ describe("downloading from menus and pages", () => {
     await old;
     slow = Promise.resolve();
     expect(calls.filter(([c, a]) => c === "download_add" && a.kind === "favorites")).toEqual([]);
+  });
+
+  it("follows the server with downloaded playlists and mixes, and lets go of one that is gone", async () => {
+    sets = [
+      { kind: "playlist", ref: "3", tracks: 1, done: 1, failed: 0 },
+      { kind: "auto", ref: "5", tracks: 1, done: 1, failed: 0 },
+      { kind: "playlist", ref: "9", tracks: 1, done: 1, failed: 0 },
+    ];
+    const { refreshDownloads } = await import("./downloads.svelte");
+    await refreshDownloads();
+    calls.length = 0;
+    await A.syncSets();
+    const added = calls.filter(([c]) => c === "download_add").map(([, x]) => [x.kind, x.reference, (x.tracks as Track[]).length]);
+    expect(added).toEqual([["playlist", "3", 699], ["auto", "5", 2]]);
+    expect(calls).toContainEqual(["download_remove", { server: "http://nas:8091", kind: "playlist", reference: "9" }]);
+  });
+
+  it("downloads a mix from its page's menu as a set of its own", () => {
+    expect(A.setOf({ kind: "tracks", tracks: [track(1), track(2)], download: { kind: "auto", ref: "5", name: "Mix" } })).toEqual({ kind: "auto", ref: "5", name: "Mix" });
   });
 });

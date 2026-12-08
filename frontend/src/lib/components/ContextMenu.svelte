@@ -371,6 +371,7 @@
         </button>
       {/if}
     {/if}
+    {#if s.download}{@render downloadEntry(size, `${s.download.kind}:${s.download.ref}`)}{/if}
   {:else if s.kind === "album"}
     {@const album = s.album}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>

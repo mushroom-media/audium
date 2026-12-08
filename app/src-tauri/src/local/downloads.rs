@@ -495,6 +495,10 @@ impl Downloads {
             let tokens = self.tokens.lock().unwrap().clone();
             let servers: Vec<String> = tokens.keys().cloned().collect();
             let Ok(Some((server, id, url))) = next(&conn, &servers) else {
+                // Nothing to load: covers of tracks done before there were covers, a few at a time.
+                for (server, hash) in missing_covers(&conn, &self.dir, &servers) {
+                    load_cover(&client, &self.dir, &server, &tokens[&server], &hash);
+                }
                 self.sleep(self.pause * 2);
                 continue;
             };
@@ -517,7 +521,16 @@ impl Downloads {
             };
             let outcome = load(&client, &conn, &self.dir, &job, &mut |p| report(p));
             match outcome {
-                Outcome::Done => {}
+                Outcome::Done => {
+                    // Its cover too, for the pages offline (once per cover).
+                    let cover: Option<String> = conn
+                        .query_row("SELECT json_extract(track, '$.cover') FROM downloads WHERE server = ?1 AND track_id = ?2", params![server, id], |r| r.get(0))
+                        .ok()
+                        .flatten();
+                    if let Some(hash) = cover {
+                        load_cover(&client, &self.dir, &server, &tokens[&server], &hash);
+                    }
+                }
                 Outcome::Retry => {
                     // To the end of the queue: one that keeps failing does not hold up the rest.
                     let _ = conn.execute(
@@ -635,5 +648,91 @@ pub fn catalog(conn: &Connection, dir: &Path, server: &str) -> Result<Value, Str
         sets.push(json!({ "kind": kind, "ref": reference,
             "meta": serde_json::from_str::<Value>(&meta).unwrap_or(Value::Null), "tracks": ids }));
     }
-    Ok(json!({ "sets": sets, "tracks": tracks }))
+    // The covers there are, and where (offline the pages show them from the files).
+    let covers_dir = server_dir(dir, server).join("covers");
+    let covers: Vec<String> = fs::read_dir(&covers_dir)
+        .map(|d| {
+            d.flatten()
+                .filter_map(|e| {
+                    e.file_name()
+                        .to_string_lossy()
+                        .strip_suffix(".jpg")
+                        .map(String::from)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(json!({ "sets": sets, "tracks": tracks, "covers": covers,
+        "covers_dir": covers_dir.to_string_lossy().replace('\\', "/") }))
+}
+
+/// Everything of one server (its app password was revoked: the ticket's rule).
+pub fn forget_server(conn: &Connection, dir: &Path, server: &str) -> Result<(), String> {
+    conn.execute("DELETE FROM download_sets WHERE server = ?1", [server])
+        .map_err(err)?;
+    prune(conn, dir)?;
+    let _ = fs::remove_dir_all(server_dir(dir, server));
+    Ok(())
+}
+
+/// A cover of the server, 600 px, into the server's folder (`covers/<hash>.jpg`), if not there
+/// yet. The hash comes from the server: only hex digits, so it cannot point anywhere else.
+pub fn load_cover(
+    client: &reqwest::blocking::Client,
+    dir: &Path,
+    server: &str,
+    token: &str,
+    hash: &str,
+) -> bool {
+    if hash.is_empty() || hash.len() > 64 || !hash.chars().all(|c| c.is_ascii_hexdigit()) {
+        return false;
+    }
+    let folder = server_dir(dir, server).join("covers");
+    let file = folder.join(format!("{hash}.jpg"));
+    if file.exists() {
+        return true;
+    }
+    let Ok(mut response) = client
+        .get(format!(
+            "{}/api/v1/covers/{hash}/600",
+            server.trim_end_matches('/')
+        ))
+        .bearer_auth(token)
+        .send()
+    else {
+        return false;
+    };
+    if !response.status().is_success() || fs::create_dir_all(&folder).is_err() {
+        return false;
+    }
+    let part = folder.join(format!("{hash}.part"));
+    let ok = fs::File::create(&part).is_ok_and(|mut f| response.copy_to(&mut f).is_ok());
+    ok && fs::rename(&part, &file).is_ok()
+}
+
+/// Covers of done tracks that are not in their server's folder yet (at most 20 at a time).
+fn missing_covers(conn: &Connection, dir: &Path, servers: &[String]) -> Vec<(String, String)> {
+    let mut out = vec![];
+    let Ok(mut stmt) = conn.prepare(
+        "SELECT DISTINCT server, json_extract(track, '$.cover') FROM downloads WHERE state = 'done' AND json_extract(track, '$.cover') IS NOT NULL",
+    ) else {
+        return out;
+    };
+    let Ok(rows) = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+    else {
+        return out;
+    };
+    for (server, hash) in rows.flatten() {
+        let there = server_dir(dir, &server)
+            .join("covers")
+            .join(format!("{hash}.jpg"))
+            .exists();
+        if !there && servers.contains(&server) {
+            out.push((server, hash));
+            if out.len() >= 20 {
+                break;
+            }
+        }
+    }
+    out
 }

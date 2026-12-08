@@ -88,7 +88,8 @@ pub fn run() {
             local::download_remove,
             local::download_state,
             local::download_clear,
-            local::download_catalog
+            local::download_catalog,
+            local::download_forget
         ]);
     // Phones: only the local music's commands (one handler per app; the desktop's has them too).
     #[cfg(mobile)]
@@ -106,7 +107,8 @@ pub fn run() {
         local::download_remove,
         local::download_state,
         local::download_clear,
-        local::download_catalog
+        local::download_catalog,
+        local::download_forget
     ]);
 
     // A second start brings the open window to the front instead of a second player.

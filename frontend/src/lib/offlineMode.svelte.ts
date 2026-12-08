@@ -13,6 +13,7 @@ import { toast } from "./ui.svelte";
 import { loadFavorites, loadPlaylists } from "./mine.svelte";
 import { player } from "./player.svelte";
 import { forgetEntries } from "./router.svelte";
+import { catchUp } from "./downloads.svelte";
 
 /** The pages, the sidebar's playlists and a waiting stream follow the new source. */
 function switched() {
@@ -39,6 +40,9 @@ export function goOnline() {
   useSource(serverSource);
   switched();
   toast(t("Wieder verbunden"));
+  // What was played offline counts now (recently played, statistics, rewind), and playlists that
+  // changed meanwhile follow.
+  void catchUp();
 }
 
 let watching = false;

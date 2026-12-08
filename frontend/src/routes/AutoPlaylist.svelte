@@ -19,7 +19,10 @@
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
-  import { openTrackMenu, promptText, toast } from "../lib/ui.svelte";
+  import { openMenu, promptText, toast } from "../lib/ui.svelte";
+  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
+  // The app's only: the constant leaves it out of the web build.
+  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { msg, t } from "../lib/i18n.svelte";
 
   let { id }: { id: string } = $props();
@@ -184,7 +187,8 @@
               </button>
             {/if}
             <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: auto!.name })} aria-haspopup="menu" aria-expanded="false"
-              disabled={!playable.length} onclick={(e) => openTrackMenu(e, playable, auto!.name)}><Icon name="more" size={20} /></button>
+              disabled={!playable.length} onclick={(e) => openMenu(e, { kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }, auto!.name)}><Icon name="more" size={20} /></button>
+            {#if DownloadStatus}<DownloadStatus subject={{ kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }} key="auto:{id}" />{/if}
           </div>
           {#if isAdmin}
             <div class="actions admin">

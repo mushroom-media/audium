@@ -12,12 +12,13 @@ import { tracksOf } from "./menuTracks";
 import type { PlaylistItem } from "./api";
 import { toast, type MenuSubject } from "./ui.svelte";
 
-export type SetKind = "album" | "playlist" | "track" | "favorites";
+export type SetKind = "album" | "playlist" | "track" | "favorites" | "auto";
 
 /** The set a menu's subject downloads as, or null (an artist, several tracks). */
 export function setOf(s: MenuSubject): { kind: SetKind; ref: string; name: string } | null {
   if (s.kind === "album") return { kind: "album", ref: String(s.album.id), name: s.album.title };
   if (s.kind === "playlist") return { kind: "playlist", ref: String(s.playlist.id), name: s.playlist.name };
+  if (s.kind === "tracks" && s.download) return s.download;
   if (s.kind === "tracks" && s.tracks.length === 1) return { kind: "track", ref: String(s.tracks[0].id), name: s.tracks[0].title };
   return null;
 }
@@ -103,4 +104,32 @@ export async function syncFavorites(ids: Set<number>) {
   // Switched off meanwhile (Settings > Downloads): nothing more.
   if (run !== favoritesRun || !downloadSettings().favorites) return;
   await downloadSet("favorites", "tracks", t("Lieblingssongs"), tracks);
+}
+
+/** Downloaded sets as they are on the server now (at the start and when it is back): a playlist
+ * or a mix that changed gets its new tracks, tracks it lost go. Albums, single tracks and the
+ * favorites (they follow the hearts) stay as they are. */
+export async function syncSets() {
+  for (const key of Object.keys(downloads.sets)) {
+    const [kind, ref] = key.split(":");
+    try {
+      if (kind === "playlist") {
+        const meta = await get<{ name: string }>(`/playlists/${ref}`);
+        await downloadSet("playlist", ref, meta.name, await playlistTracks(Number(ref)));
+      } else if (kind === "auto") {
+        const [auto, items] = await Promise.all([
+          get<{ name: string }>(`/autoplaylists/${ref}`),
+          get<{ items: { track: Track | null }[] }>(`/autoplaylists/${ref}/items`, { limit: 1000 }),
+        ]);
+        await downloadSet("auto", ref, auto.name, items.items.flatMap((i) => (i.track ? [i.track] : [])));
+      }
+    } catch (e) {
+      // Gone on the server (deleted, no longer shared): its download goes too.
+      if ((e as { status?: number }).status === 404) {
+        const server = currentConnection()?.server;
+        if (server) await dl("remove", { server, kind, reference: ref });
+      }
+    }
+  }
+  await refreshDownloads();
 }
