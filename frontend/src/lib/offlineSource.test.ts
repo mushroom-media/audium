@@ -14,7 +14,10 @@ const catalog = {
     { kind: "album", ref: "7", meta: { name: "Album 7" }, tracks: [2, 1] },
     { kind: "playlist", ref: "3", meta: { name: "Mix" }, tracks: [3, 1] },
     { kind: "favorites", ref: "tracks", meta: null, tracks: [3] },
+    { kind: "auto", ref: "5", meta: { name: "Mix" }, tracks: [2] },
   ],
+  covers: ["c7"],
+  covers_dir: "C:/Data/downloads/ab/covers",
   tracks: [track(1, 7, "Beta", "Rine", 2), track(2, 7, "Alpha", "Rine", 1), track(3, 8, "Zeta", "Ixto")],
 };
 vi.stubGlobal("window", {
@@ -48,7 +51,9 @@ describe("the downloads answer offline", () => {
   });
 
   it("keeps a downloaded playlist in its order, and the favorites", () => {
-    expect((O.answer("GET", "/playlists", undefined) as { name: string; item_count: number }[]).map((p) => [p.name, p.item_count])).toEqual([["Mix", 2]]);
+    // A downloaded mix is a playlist offline too, apart by its negative id.
+    expect((O.answer("GET", "/playlists", undefined) as { id: number; name: string; item_count: number }[]).map((p) => [p.id, p.name, p.item_count])).toEqual([[3, "Mix", 2], [-5, "Mix", 1]]);
+    expect((O.answer("GET", "/playlists/-5/items", {}) as { items: { track: { id: number } }[] }).items.map((i) => i.track.id)).toEqual([2]);
     const items = O.answer("GET", "/playlists/3/items", {}) as { items: { track: { id: number } }[] };
     expect(items.items.map((i) => i.track.id)).toEqual([3, 1]);
     expect(O.answer("GET", "/favorites/track/ids", undefined)).toEqual({ type: "track", ids: [3] });
@@ -56,8 +61,10 @@ describe("the downloads answer offline", () => {
 
   it("plays from the files, takes plays for later, and changes nothing", () => {
     expect(O.offlineSource.mediaUrl!("/tracks/1/stream")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Data/downloads/ab/1.mp3")}`);
-    expect(O.offlineSource.mediaUrl!("/covers/c7/256")).toBeUndefined(); // the server's, maybe cached
-    expect(O.answer("POST", "/history", undefined)).toEqual({ id: 0 });
+    // A downloaded cover from its file; another the server's address (maybe cached by the web view).
+    expect(O.offlineSource.mediaUrl!("/covers/c7/256")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Data/downloads/ab/covers/c7.jpg")}`);
+    expect(O.offlineSource.mediaUrl!("/covers/c8/256")).toBeUndefined();
+    expect(O.answer("POST", "/history", undefined, { track_id: 1, played_ms: 0 })).toEqual({ id: -1 });
     expect(() => O.answer("POST", "/playlists", undefined)).toThrow(expect.objectContaining({ status: 503 }));
     // Its playlists and favorites are shown, but nothing can be changed (isDemo).
     expect([O.offlineSource.can.playlists, O.offlineSource.can.edit]).toEqual([true, false]);

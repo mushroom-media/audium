@@ -968,6 +968,12 @@ class Player {
     const listened_ms = Math.round(this.#listened * 1000);
     void req.then((id) => {
       if (id === null) return;
+      // A play begun offline (offlinePlays.ts, negative ids) stays the device's, also once the
+      // server is back: its final time goes with it when it is reported.
+      if (import.meta.env.VITE_AUDIUM_APP === "1" && id < 0) {
+        void import("./offlinePlays").then((o) => o.keepListened(id, listened_ms));
+        return;
+      }
       request("POST", `/history/${id}/listened`, { body: { listened_ms }, keepalive: true }).catch(() => {
         /* best effort */
       });

@@ -165,6 +165,12 @@ class HistoryIn(BaseModel):
         pattern=CONTEXT_PATTERN,
         description='Played from: "album:ID", "playlist:ID", "auto:ID", "favorites" or "radio:track|album|artist:ID"',
     )
+    played_at: int | None = Field(
+        None,
+        ge=0,
+        description="When it was played (ms since 1970), for plays an app reports later (listened offline). "
+        "Default: now; never in the future.",
+    )
 
 
 class HistoryRecorded(Ok):

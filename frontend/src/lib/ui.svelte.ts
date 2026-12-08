@@ -6,8 +6,9 @@ import { t } from "./i18n.svelte";
 
 /** What a context menu is about; each kind has its own entries (see ContextMenu.svelte). */
 export type MenuSubject =
-  /** `dislike`: radio stations, the track doesn't fit. `remove`: take it out of the queue. */
-  | { kind: "tracks"; tracks: Track[]; dislike?: () => void; remove?: () => void }
+  /** `dislike`: radio stations, the track doesn't fit. `remove`: take it out of the queue.
+   * `download`: the list is a set of its own to download (an auto-playlist or mix). */
+  | { kind: "tracks"; tracks: Track[]; dislike?: () => void; remove?: () => void; download?: { kind: "auto"; ref: string; name: string } }
   | { kind: "album"; album: Album }
   | { kind: "artist"; artist: Artist }
   | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset"> };

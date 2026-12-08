@@ -490,6 +490,22 @@ def test_history(world):
     assert len(albums) == 1 and albums[0]["title"] == "Album"
 
 
+def test_history_reported_later_keeps_its_time(world):
+    """An app that listened offline reports its plays later, with when they were (played_at)."""
+    alice = client_of(world, "alice")
+    t = world["tracks"]
+    then = 1_700_000_000_000
+    assert alice.post("/api/v1/history", json={"track_id": t[1], "played_ms": 1, "played_at": then}).status_code == 200
+    # Never in the future: a clock running ahead counts as now.
+    future = alice.post("/api/v1/history", json={"track_id": t[2], "played_ms": 1, "played_at": 10**15})
+    assert future.status_code == 200
+    hist = alice.get("/api/v1/history").json()
+    by_title = {h["track"]["title"]: h["played_at"] for h in hist}
+    assert by_title["Song 2"] == then
+    assert by_title["Song 3"] < 10**15
+    assert alice.post("/api/v1/history", json={"track_id": t[1], "played_ms": 1, "played_at": -1}).status_code == 422
+
+
 def test_listening_stats(world, db):
     alice, bob = client_of(world, "alice"), client_of(world, "bob")
     t = world["tracks"]

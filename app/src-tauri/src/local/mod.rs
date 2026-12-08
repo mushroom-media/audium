@@ -348,3 +348,12 @@ pub fn download_catalog(app: AppHandle, server: String) -> Result<serde_json::Va
     let conn = lib.conn.lock().unwrap();
     downloads::catalog(&conn, dl.dir(), &server)
 }
+
+/// The app password was revoked on the server: its downloads go from the device.
+#[tauri::command]
+pub fn download_forget(app: AppHandle, server: String) -> Result<(), String> {
+    let (lib, dl) = dl_state(&app)?;
+    dl.set_token(&server, None);
+    let conn = lib.conn.lock().unwrap();
+    downloads::forget_server(&conn, dl.dir(), &server)
+}

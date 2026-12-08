@@ -8,6 +8,7 @@
 import { ApiError, type Params, type Track } from "./api";
 import { msg, t } from "./i18n.svelte";
 import { nativePlayback } from "./native";
+import { keepListened, keepPlay } from "./offlinePlays";
 import type { Source } from "./source.svelte";
 
 type Item = Track & { path: string; added_at?: number; disc_no?: number | null; track_no?: number | null; year?: number | null };
@@ -20,15 +21,20 @@ interface CatalogSet {
 export interface Catalog {
   sets: CatalogSet[];
   tracks: Item[];
+  /** Hashes of the covers downloaded, and their folder (`<hash>.jpg`). */
+  covers?: string[];
+  covers_dir?: string;
 }
 
 let catalog: Catalog = { sets: [], tracks: [] };
 let byId = new Map<number, Item>();
+let covers = new Set<string>();
 
 /** The downloads to answer from (again after more came). */
 export function useCatalog(c: Catalog) {
   catalog = c;
   byId = new Map(c.tracks.map((t) => [t.id, t]));
+  covers = new Set(c.covers ?? []);
 }
 
 /** Something to answer from at all: without downloads the app stays as it is offline. */
@@ -167,13 +173,15 @@ const setTracks = (kind: string, ref: string) => {
   return set ? set.tracks.map((id) => byId.get(id)).filter((t): t is Item => !!t) : [];
 };
 
+/** Downloaded playlists, and downloaded mixes and auto-playlists as playlists too (their pages
+ * need the server; offline they are lists like any other): with a negative id, apart. */
 function playlists() {
   return catalog.sets
-    .filter((s) => s.kind === "playlist")
+    .filter((s) => s.kind === "playlist" || s.kind === "auto")
     .map((s) => {
-      const tracks = setTracks("playlist", s.ref);
+      const tracks = setTracks(s.kind, s.ref);
       return {
-        id: Number(s.ref),
+        id: s.kind === "auto" ? -Number(s.ref) : Number(s.ref),
         name: s.meta?.name ?? "",
         description: null,
         kind: "manual",
@@ -198,11 +206,15 @@ function playlists() {
 const notFound = () => new ApiError(404, "not_found", t(msg("Das ist nicht heruntergeladen.")));
 
 /** Answers one request from the downloads, as the server would (paths below /api/v1). */
-export function answer(method: string, path: string, p: Params | undefined): unknown {
+export function answer(method: string, path: string, p: Params | undefined, body?: unknown): unknown {
   const parts = path.replace(/^\/|\/$/g, "").split("/");
   const id = Number(parts[1]);
-  // Plays offline are reported later (step 4 of the ticket); changes wait for the server.
-  if (method === "POST" && parts[0] === "history") return { id: 0 };
+  // Plays offline are kept and reported later (offlinePlays.ts); other changes wait for the server.
+  if (method === "POST" && path === "/history") return { id: keepPlay(body as Parameters<typeof keepPlay>[0]) };
+  if (method === "POST" && parts[0] === "history" && parts[2] === "listened") {
+    keepListened(Number(parts[1]), Number((body as { listened_ms?: number })?.listened_ms ?? 0));
+    return { ok: true };
+  }
   if (method !== "GET") throw new ApiError(503, "offline", t(msg("Offline geht das nicht. Versuch es wieder, wenn der Server erreichbar ist.")));
   const route = parts.length === 2 && Number.isFinite(id) ? `${parts[0]}/:id` : parts.join("/");
   switch (route) {
@@ -279,7 +291,7 @@ export function answer(method: string, path: string, p: Params | undefined): unk
       return [];
   }
   if (parts[0] === "playlists" && parts[2] === "items") {
-    const tracks = setTracks("playlist", parts[1]);
+    const tracks = Number(parts[1]) < 0 ? setTracks("auto", String(-Number(parts[1]))) : setTracks("playlist", parts[1]);
     return { ...page(tracks.map((track, i) => ({ item_id: i + 1, position: i, added_at: 0, available: true, auto: false, track })), p), version: 1 };
   }
   if (parts[0] === "favorites") return page([], p);
@@ -288,12 +300,16 @@ export function answer(method: string, path: string, p: Params | undefined): unk
 
 const tauri = () => (window as unknown as { __TAURI_INTERNALS__: { convertFileSrc(path: string, protocol?: string): string } }).__TAURI_INTERNALS__;
 
-/** A downloaded track's file as a URL to play (Android: its own player service reads files). */
+/** A file of the downloads as a URL (Android's player service reads files itself). */
+function asUrl(path: string, forPlayer: boolean): string {
+  if (forPlayer && nativePlayback) return "file://" + path.split("/").map(encodeURIComponent).join("/");
+  return tauri().convertFileSrc(path, "asset");
+}
+
+/** A downloaded track's file as a URL to play. */
 export function fileUrl(trackId: number): string {
   const t = byId.get(trackId);
-  if (!t) return "";
-  if (nativePlayback) return "file://" + t.path.split("/").map(encodeURIComponent).join("/");
-  return tauri().convertFileSrc(t.path, "asset");
+  return t ? asUrl(t.path, true) : "";
 }
 
 export const offlineSource: Source = {
@@ -303,12 +319,17 @@ export const offlineSource: Source = {
   can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: true, edit: false },
   // The login and its tokens wait for the server as before, not answered from the downloads.
   passes: (path) => path.startsWith("/auth/"),
-  async handle(method, path, params) {
-    return answer(method, path, params);
+  async handle(method, path, params, body) {
+    return answer(method, path, params, body);
   },
   mediaUrl(path) {
     const stream = path.match(/^\/tracks\/(\d+)\/stream$/);
-    // Covers are not downloaded: the server's address, which the web view may still have cached.
-    return stream ? fileUrl(Number(stream[1])) : undefined;
+    if (stream) return fileUrl(Number(stream[1]));
+    // A downloaded cover from its file (one size, 600 px); others the server's address, which the
+    // web view may still have cached.
+    const cover = path.match(/^\/covers\/([0-9a-f]+)\//);
+    if (cover && covers.has(cover[1]) && catalog.covers_dir) return asUrl(`${catalog.covers_dir}/${cover[1]}.jpg`, false);
+    return undefined;
   },
+
 };
