@@ -418,13 +418,16 @@ class AnalysisScheduler:
         log.info("analysis.backend", backend=analyzer)
 
     def _new_week(self) -> None:
-        """In a new week the list mixes are put together anew (list_mixes.py), even without a scan."""
+        """In a new week the list mixes are put together anew (list_mixes.py), even without a scan.
+        Only after a run in an earlier week: before the first one the start-up has queued one, and
+        after a reset to factory settings the first-run dialog comes first."""
         if self._week_check is not None and time.monotonic() - self._week_check < _WEEK_CHECK_S:
             return
         self._week_check = time.monotonic()
         week = list_mixes.week_of(charts.today())
         with self.db.read() as conn:
-            if get_state(conn, autoplaylists.WEEK_STATE) == week:
+            last = get_state(conn, autoplaylists.WEEK_STATE)
+            if last is None or last == week or get_state(conn, RESET_STATE) != self._reset_at:
                 return
         with self.db.write() as conn:
             enqueue_autoplaylists(conn)

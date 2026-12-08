@@ -373,8 +373,8 @@ def test_worker_generation_writes_in_short_transactions(analysed, db, monkeypatc
     gone = analysed[0]
     compute = autoplaylists._specs
 
-    def specs_then_delete(conn):
-        out = compute(conn)
+    def specs_then_delete(conn, vectors_dir=None):
+        out = compute(conn, vectors_dir)
         with db.write() as w:
             w.execute(delete(tracks).where(tracks.c.id == gone))
         return out
@@ -1378,20 +1378,35 @@ def test_a_new_week_regenerates_the_list_mixes(db, settings, monkeypatch):
 
     with db.write() as conn:
         auth_service.finish_setup(conn)
+    from audium.db.state import RESET_STATE
+
+    def queued():
+        with db.read() as conn:
+            return [j.type for j in conn.execute(select(jobq.jobs.c.type))]
+
+    with db.write() as conn:
+        set_state(conn, RESET_STATE, "r0")
     scheduler = AnalysisScheduler(db, settings)
     scheduler()  # first tick: the usual start-up work
     monkeypatch.setattr(charts, "today", lambda: date(2026, 12, 8))
+    monkeypatch.setattr(analysis_tasks, "_WEEK_CHECK_S", 0)
     with db.write() as conn:
         conn.execute(jobq.jobs.delete())
+    scheduler()
+    assert queued() == []  # never generated yet: the start-up's run comes first
+    with db.write() as conn:
         set_state(conn, autoplaylists.WEEK_STATE, "2026-W50")
     scheduler()
-    with db.read() as conn:
-        assert conn.execute(select(func.count()).select_from(jobq.jobs)).scalar_one() == 0
+    assert queued() == []  # the same week
     monkeypatch.setattr(charts, "today", lambda: date(2026, 12, 14))
-    monkeypatch.setattr(analysis_tasks, "_WEEK_CHECK_S", 0)
+    with db.write() as conn:
+        set_state(conn, RESET_STATE, "r1")
     scheduler()
-    with db.read() as conn:
-        assert [j.type for j in conn.execute(select(jobq.jobs.c.type))] == ["autoplaylists"]
+    assert queued() == []  # reset to factory settings: the first-run dialog first
+    with db.write() as conn:
+        set_state(conn, RESET_STATE, "r0")  # (a test shortcut: really the scheduler starts anew)
+    scheduler()
+    assert queued() == ["autoplaylists"]
 
 
 def test_playlists_from_lists_with_a_season(analysed, db, users, tmp_path, monkeypatch):
