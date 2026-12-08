@@ -8,7 +8,11 @@
 // Placeholders: t("vor {n} Tagen", { n: 3 }). Numbers in placeholders are formatted for the
 // language (1.000 / 1,000). Counted things: tn(n, "{n} Titel", "{n} Titel").
 
-import { en } from "./i18n/en";
+import { en as enAll } from "./i18n/en";
+import { enApp } from "./i18n/en.app";
+
+// The app's own texts only in the app build (the constant: the web build leaves them out).
+const en = import.meta.env.VITE_AUDIUM_APP === "1" ? { ...enAll, ...enApp } : enAll;
 
 export type Lang = "de" | "en";
 export const LANGUAGES: Record<Lang, string> = { de: "Deutsch", en: "English" };

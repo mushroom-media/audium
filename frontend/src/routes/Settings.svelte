@@ -40,7 +40,8 @@
     appearance: Appearance,
     shortcuts: Shortcuts,
     devices: Devices,
-    device: DeviceMusic,
+    // Only the app has the device's own music; the web build leaves it out.
+    ...(import.meta.env.VITE_AUDIUM_APP === "1" ? { device: DeviceMusic } : {}),
     account: Account,
     apps: Apps,
     about: About,

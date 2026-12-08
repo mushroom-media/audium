@@ -41,6 +41,8 @@
   /** The app without a server: the user picks a music folder, the scan starts, the library fills
    * while it runs (lib/localSource.ts). */
   async function useDevice() {
+    // The constant: the web build leaves the local source out (it never plays from a device).
+    if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
     deviceError = "";
     busy = true;
     try {
