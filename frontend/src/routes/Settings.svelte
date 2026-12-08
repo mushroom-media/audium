@@ -9,6 +9,7 @@
   import { href } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
   import { visibleSettingsPages } from "../lib/settingsPages";
+  import { isApp } from "../lib/api";
   import About from "./settings/About.svelte";
   import Account from "./settings/Account.svelte";
   import Analysis from "./settings/Analysis.svelte";
@@ -56,7 +57,7 @@
   };
 
   const visible = $derived(
-    visibleSettingsPages(session.user?.role === "admin", isDemo(), usesDevice()).map((p) => ({ ...p, component: COMPONENTS[p.id] })),
+    visibleSettingsPages(session.user?.role === "admin", isDemo(), usesDevice(), isApp).map((p) => ({ ...p, component: COMPONENTS[p.id] })),
   );
   const groups = $derived([
     { title: msg("Persönlich"), pages: visible.filter((p) => !p.admin) },

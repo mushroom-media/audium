@@ -50,9 +50,13 @@
         deviceError = msg("Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.");
         return;
       }
-      const folder = await local<string | null>("pick_folder");
-      if (!folder) return;
-      await local("add_root", { path: folder });
+      // Folders chosen before (the app was on the device's music, then on a server): straight back
+      // to them, the library is there. A scan brings it up to date.
+      if (!(await local<unknown[]>("roots")).length) {
+        const folder = await local<string | null>("pick_folder");
+        if (!folder) return;
+        await local("add_root", { path: folder });
+      }
       await local("scan");
       player.forgetQueue(); // a server's queue: its ids mean other songs here
       setUsesDevice(true);
