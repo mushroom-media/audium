@@ -53,8 +53,6 @@ export const en: Record<string, string> = {
   "Aus Lieblingssongs entfernen": "Remove from favorite songs",
   "Zu Lieblingssongs": "Add to favorite songs",
   "Konnte Favorit nicht speichern": "Could not save the favorite",
-  "Zu Buchstabe springen": "Jump to letter",
-  "Zu {letter}": "To {letter}",
   "Jetzt läuft": "Now playing",
   "Schließen": "Close",
   "Schließen (Esc)": "Close (Esc)",

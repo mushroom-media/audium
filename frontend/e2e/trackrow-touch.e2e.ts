@@ -19,6 +19,23 @@ test.describe("on a phone", () => {
     expect(new URL(page.url()).pathname).not.toMatch(/\/artists\//);
   });
 
+  test("targets are 24 px or more: the play button on the cover, the A–Z strip", async ({ page }) => {
+    await ready(page, "library?tab=tracks", "[role=listitem] .title");
+    const row = firstRow(page);
+    // The row's play button lies on its cover: not an invisible 1 px tab stop.
+    const play = (await row.locator("button.num").boundingBox())!;
+    const cover = (await row.locator(".thumb").boundingBox())!;
+    expect(play.width).toBeGreaterThanOrEqual(24);
+    expect(play.height).toBeGreaterThanOrEqual(24);
+    expect(play.x).toBeLessThanOrEqual(cover.x + 2);
+    expect(play.x + play.width).toBeGreaterThanOrEqual(cover.x + cover.width - 2);
+    // The A–Z strip is one target, 24 px wide, with no small buttons in it.
+    const strip = page.locator(".index");
+    await expect(strip).toBeVisible();
+    expect((await strip.boundingBox())!.width).toBeGreaterThanOrEqual(24);
+    await expect(strip.locator("button")).toHaveCount(0);
+  });
+
   test("the artist and the album are reached through the row's menu", async ({ page }) => {
     await ready(page, "library?tab=tracks", "[role=listitem] .title");
     await firstRow(page).getByRole("button", { name: /^Mehr zu / }).tap();
