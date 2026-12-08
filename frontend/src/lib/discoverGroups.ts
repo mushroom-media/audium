@@ -27,7 +27,7 @@ export interface Group {
 const KNOWN: Group[] = [
   { id: "charts", title: msg("Charts & Klassiker"), test: (a) => a.generator === "chart" },
   { id: "moods", title: msg("Stimmung & Aktivität"), test: (a) => a.generator === "rule" },
-  { id: "mixes", title: msg("Mixe aus deiner Bibliothek"), test: (a) => a.generator === "cluster" },
+  { id: "mixes", title: msg("Mixe aus deiner Bibliothek"), test: (a) => a.generator === "cluster" || a.generator === "listmix" },
   { id: "sound", title: msg("Klang-Mixe"), test: (a) => a.generator === "sound" && !isGenre(a) },
   { id: "custom", title: msg("Eigene Regeln"), test: (a) => a.generator === "custom" },
   { id: "styles", title: msg("Stile (Klangerkennung)"), test: (a) => a.key.startsWith("style:") },
