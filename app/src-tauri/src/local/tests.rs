@@ -1908,4 +1908,52 @@ Connection: close
         let file = std::path::PathBuf::from(c["covers_dir"].as_str().unwrap()).join("abc123.jpg");
         assert!(file.exists());
     }
+
+    #[test]
+    fn covers_missing_are_found_once_per_hash_and_not_those_that_failed() {
+        let s = setup();
+        let mut a = track(1);
+        a["cover"] = serde_json::json!("aa11");
+        let mut b = track(2);
+        b["cover"] = serde_json::json!("bb22");
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "7",
+            &serde_json::json!({}),
+            &[a, b],
+            "format=raw",
+        )
+        .unwrap();
+        load_all(&s, "good");
+        let servers = vec![s.server.clone()];
+        let none = std::collections::HashSet::new();
+        let mut found = downloads::missing_covers(&s.conn, &s.dir, &servers, &none);
+        found.sort();
+        assert_eq!(
+            found,
+            vec![
+                (s.server.clone(), "aa11".to_string()),
+                (s.server.clone(), "bb22".to_string())
+            ]
+        );
+        let failed: std::collections::HashSet<String> = ["aa11".to_string()].into();
+        assert_eq!(
+            downloads::missing_covers(&s.conn, &s.dir, &servers, &failed),
+            vec![(s.server.clone(), "bb22".to_string())]
+        );
+        assert!(downloads::load_cover(
+            &s.client, &s.dir, &s.server, "good", "bb22"
+        ));
+        assert_eq!(
+            downloads::missing_covers(&s.conn, &s.dir, &servers, &failed),
+            vec![]
+        );
+        // A server without a token now: not this run's.
+        assert_eq!(
+            downloads::missing_covers(&s.conn, &s.dir, &[], &none),
+            vec![]
+        );
+    }
 }

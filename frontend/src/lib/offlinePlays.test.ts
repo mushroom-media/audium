@@ -52,4 +52,14 @@ describe("plays while offline", () => {
     await P.sendPlays();
     expect(JSON.parse(store.get("audium.offlinePlays:http://nas:8091")!).map((p: { track_id: number }) => p.track_id)).toEqual([8]);
   });
+
+  it("names a mix played offline as the mix, and does not let a play the server refuses hold up the rest", async () => {
+    P.keepPlay({ track_id: 7, context: "playlist:-5" }, 1_000);
+    P.keepPlay({ track_id: 8, context: "playlist:3" }, 2_000);
+    answer = (b) => (b.track_id === 7 ? Promise.reject({ status: 422 }) : Promise.resolve({ id: 2 }));
+    await P.sendPlays();
+    expect((sent[0] as [string, { context: string }])[1].context).toBe("auto:5");
+    expect((sent[1] as [string, { context: string }])[1].context).toBe("playlist:3");
+    expect(JSON.parse(store.get("audium.offlinePlays:http://nas:8091")!)).toEqual([]);
+  });
 });

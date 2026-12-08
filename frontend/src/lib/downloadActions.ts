@@ -6,6 +6,7 @@
 import { currentConnection, get, type Track } from "./api";
 import { dl, downloadSettings, refreshDownloads, streamFor } from "./downloads.svelte";
 import { browserCanPlay } from "./playback";
+import { activeSource } from "./source.svelte";
 import { downloads } from "./downloadState.svelte";
 import { msg, t } from "./i18n.svelte";
 import { tracksOf } from "./menuTracks";
@@ -111,6 +112,8 @@ export async function syncFavorites(ids: Set<number>) {
  * favorites (they follow the hearts) stay as they are. */
 export async function syncSets() {
   for (const key of Object.keys(downloads.sets)) {
+    // Offline meanwhile: the downloads would answer (and know no mixes): stop, next time again.
+    if (activeSource().kind !== "server") return;
     const [kind, ref] = key.split(":");
     try {
       if (kind === "playlist") {
@@ -124,8 +127,9 @@ export async function syncSets() {
         await downloadSet("auto", ref, auto.name, items.items.flatMap((i) => (i.track ? [i.track] : [])));
       }
     } catch (e) {
-      // Gone on the server (deleted, no longer shared): its download goes too.
-      if ((e as { status?: number }).status === 404) {
+      // Gone on the server (deleted, no longer shared): its download goes too. Only the server's
+      // own 404, not one of the downloads after a switch to offline.
+      if ((e as { status?: number }).status === 404 && activeSource().kind === "server") {
         const server = currentConnection()?.server;
         if (server) await dl("remove", { server, kind, reference: ref });
       }

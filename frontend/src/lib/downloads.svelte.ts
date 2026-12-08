@@ -163,6 +163,12 @@ export async function catchUp() {
   await import("./downloadActions").then((a) => a.syncSets()).catch(() => {});
 }
 
+/** A 401 that means "this app's password was revoked": the token went with it, and it was not
+ * the login itself (a wrong password there must not delete anything). */
+export function revoked(u: { path: string; withToken: boolean }): boolean {
+  return u.withToken && !u.path.startsWith("/auth/app-login");
+}
+
 /** The app password was revoked on the server (the next contact said 401): the downloads of
  * that server go from the device, as the ticket decided. Offline the app stays logged in. */
 export async function forgetServer(server: string) {

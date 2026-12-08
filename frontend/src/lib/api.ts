@@ -350,9 +350,16 @@ export class ApiError extends Error {
   }
 }
 
+/** What a 401 answered: the path, and whether the app's token went with it (a token the server
+ * no longer takes, not a wrong password at the login). */
+export interface Unauthorized {
+  path: string;
+  withToken: boolean;
+}
+
 /** Called on 401 so the app can show the login screen. */
-let onUnauthorized: (() => void) | null = null;
-export function setUnauthorizedHandler(fn: () => void) {
+let onUnauthorized: ((u: Unauthorized) => void) | null = null;
+export function setUnauthorizedHandler(fn: (u: Unauthorized) => void) {
   onUnauthorized = fn;
 }
 
@@ -467,7 +474,7 @@ export async function request<T>(
     } catch {
       /* non-JSON error body */
     }
-    if (res.status === 401 && onUnauthorized) onUnauthorized();
+    if (res.status === 401 && onUnauthorized) onUnauthorized({ path, withToken: usesToken() });
     throw new ApiError(res.status, code, uiMessage(message), Number(res.headers.get("Retry-After")) || undefined, message);
   }
   const data = (res.status === 204 ? undefined : await res.json()) as T;

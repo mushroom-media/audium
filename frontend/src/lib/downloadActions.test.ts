@@ -141,4 +141,16 @@ describe("downloading from menus and pages", () => {
   it("downloads a mix from its page's menu as a set of its own", () => {
     expect(A.setOf({ kind: "tracks", tracks: [track(1), track(2)], download: { kind: "auto", ref: "5", name: "Mix" } })).toEqual({ kind: "auto", ref: "5", name: "Mix" });
   });
+
+  it("stops following the server when it is away meanwhile, and deletes nothing for it", async () => {
+    sets = [{ kind: "auto", ref: "5", tracks: 1, done: 1, failed: 0 }];
+    const { refreshDownloads } = await import("./downloads.svelte");
+    await refreshDownloads();
+    const src = await import("./source.svelte");
+    src.useSource({ kind: "offline", can: { ...src.ALL, edit: false } });
+    calls.length = 0;
+    await A.syncSets();
+    expect(calls.filter(([c]) => c === "download_add" || c === "download_remove")).toEqual([]);
+    src.useSource(src.serverSource);
+  });
 });

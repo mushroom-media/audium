@@ -330,7 +330,9 @@ pub fn load(
     let status = response.status().as_u16();
     match status {
         200 | 206 => {}
-        401 | 403 => return Outcome::Unauthorized,
+        // Only 401 is a revoked token; 403 (the app access turned off for a while) is not, the
+        // downloads must not go for it.
+        401 => return Outcome::Unauthorized,
         404 | 410 => return Outcome::Failed(format!("HTTP {status}")),
         // The part is as long as the file or longer (a break between its last byte and the
         // rename, or the file changed on the server): from the start next time.
@@ -487,6 +489,7 @@ impl Downloads {
             [],
         );
         let client = client();
+        let mut no_cover = std::collections::HashSet::new();
         while !self.stopped.load(Ordering::SeqCst) {
             if self.paused.load(Ordering::SeqCst) {
                 self.sleep(self.pause * 2);
@@ -496,8 +499,16 @@ impl Downloads {
             let servers: Vec<String> = tokens.keys().cloned().collect();
             let Ok(Some((server, id, url))) = next(&conn, &servers) else {
                 // Nothing to load: covers of tracks done before there were covers, a few at a time.
-                for (server, hash) in missing_covers(&conn, &self.dir, &servers) {
-                    load_cover(&client, &self.dir, &server, &tokens[&server], &hash);
+                // One that failed not again in this run, and new work first.
+                for (server, hash) in missing_covers(&conn, &self.dir, &servers, &no_cover) {
+                    if self.stopped.load(Ordering::SeqCst)
+                        || matches!(next(&conn, &servers), Ok(Some(_)))
+                    {
+                        break;
+                    }
+                    if !load_cover(&client, &self.dir, &server, &tokens[&server], &hash) {
+                        no_cover.insert(hash);
+                    }
                 }
                 self.sleep(self.pause * 2);
                 continue;
@@ -698,6 +709,8 @@ pub fn load_cover(
             server.trim_end_matches('/')
         ))
         .bearer_auth(token)
+        // A cover is small: a short wait, so a server away does not hold up the worker for long.
+        .timeout(Duration::from_secs(20))
         .send()
     else {
         return false;
@@ -711,7 +724,12 @@ pub fn load_cover(
 }
 
 /// Covers of done tracks that are not in their server's folder yet (at most 20 at a time).
-fn missing_covers(conn: &Connection, dir: &Path, servers: &[String]) -> Vec<(String, String)> {
+pub fn missing_covers(
+    conn: &Connection,
+    dir: &Path,
+    servers: &[String],
+    skip: &std::collections::HashSet<String>,
+) -> Vec<(String, String)> {
     let mut out = vec![];
     let Ok(mut stmt) = conn.prepare(
         "SELECT DISTINCT server, json_extract(track, '$.cover') FROM downloads WHERE state = 'done' AND json_extract(track, '$.cover') IS NOT NULL",
@@ -727,7 +745,7 @@ fn missing_covers(conn: &Connection, dir: &Path, servers: &[String]) -> Vec<(Str
             .join("covers")
             .join(format!("{hash}.jpg"))
             .exists();
-        if !there && servers.contains(&server) {
+        if !there && servers.contains(&server) && !skip.contains(&hash) {
             out.push((server, hash));
             if out.len() >= 20 {
                 break;

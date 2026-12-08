@@ -128,4 +128,12 @@ describe("downloads in the app", () => {
     await vi.waitFor(() => expect(calls).toContainEqual(["download_forget", { server: "http://nas:8091" }]));
     expect(calls.filter(([c]) => c === "download_forget")).toHaveLength(1);
   });
+
+  it("takes only a 401 of the app's token as revoked, not a wrong password at the login", () => {
+    expect(D.revoked({ path: "/auth/me", withToken: true })).toBe(true);
+    expect(D.revoked({ path: "/albums", withToken: true })).toBe(true);
+    expect(D.revoked({ path: "/auth/app-login", withToken: false })).toBe(false);
+    expect(D.revoked({ path: "/auth/app-login", withToken: true })).toBe(false);
+    expect(D.revoked({ path: "/albums", withToken: false })).toBe(false); // the web's cookie session
+  });
 });

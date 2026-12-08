@@ -1,7 +1,7 @@
 <script lang="ts">
   import { byAudium, byLine } from "./lib/owner";
   import { onMount, tick, untrack } from "svelte";
-  import { basePath, currentConnection, setUnauthorizedHandler } from "./lib/api";
+  import { basePath, currentConnection, setUnauthorizedHandler, type Unauthorized } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
   import PlaylistCover from "./lib/components/PlaylistCover.svelte";
   import Cover from "./lib/components/Cover.svelte";
@@ -122,9 +122,9 @@
       : null;
   const forgetDownloads =
     import.meta.env.VITE_AUDIUM_APP === "1"
-      ? () => {
+      ? (u: Unauthorized) => {
           const server = currentConnection()?.server;
-          if (server) void import("./lib/downloads.svelte").then((d) => d.forgetServer(server));
+          if (server) void import("./lib/downloads.svelte").then((d) => (d.revoked(u) ? d.forgetServer(server) : undefined));
         }
       : null;
   // The constant as the condition of the block, not an early return: the web build leaves it out.
@@ -137,9 +137,9 @@
   });
 
   onMount(() => {
-    setUnauthorizedHandler(() => {
+    setUnauthorizedHandler((u) => {
       // The app's password revoked on the server: its downloads go too (lib/downloads.svelte.ts).
-      forgetDownloads?.();
+      forgetDownloads?.(u);
       session.user = null;
     });
     startRouter();

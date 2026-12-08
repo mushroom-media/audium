@@ -33,11 +33,18 @@ function write(plays: OfflinePlay[]) {
   }
 }
 
+/** Offline a downloaded mix is a playlist with a negative id (offlineSource.ts): to the server
+ * it is the mix ("auto:N"), which it knows. */
+function serverContext(context: string | null | undefined): string | null {
+  const mix = context?.match(/^playlist:-(\d+)$/);
+  return mix ? `auto:${mix[1]}` : (context ?? null);
+}
+
 /** A play offline (the player's POST /history): kept; its id for the later "listened". */
 export function keepPlay(body: { track_id: number; played_ms?: number; listened_ms?: number | null; context?: string | null }, now = Date.now()): number {
   const plays = read();
   const id = -(Math.max(0, ...plays.map((p) => -p.id)) + 1);
-  plays.push({ id, track_id: body.track_id, played_ms: body.played_ms ?? 0, listened_ms: body.listened_ms ?? null, context: body.context ?? null, played_at: now });
+  plays.push({ id, track_id: body.track_id, played_ms: body.played_ms ?? 0, listened_ms: body.listened_ms ?? null, context: serverContext(body.context), played_at: now });
   write(plays);
   return id;
 }
@@ -65,7 +72,10 @@ export async function sendPlays() {
       try {
         await post("/history", { track_id: p.track_id, played_ms: p.played_ms, listened_ms: p.listened_ms, context: p.context, played_at: p.played_at });
       } catch (e) {
-        if ((e as { status?: number }).status !== 404) break;
+        // 404: the track is gone; 422: the server does not take this play. Either way it would
+        // never go and would hold up the rest: it is dropped. Anything else (away): later.
+        const status = (e as { status?: number }).status;
+        if (status !== 404 && status !== 422) break;
       }
       plays = read().filter((x) => x.id !== p.id);
       write(plays);
