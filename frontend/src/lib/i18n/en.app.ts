@@ -20,4 +20,5 @@ export const enApp: Record<string, string> = {
   "Zum Server wechseln": "Switch to the server",
   "Spielt die Musik dieser Ordner statt der des Servers. Playlists und Favoriten bleiben getrennt, und nichts davon geht an den Server.": "Plays the music of these folders instead of the server's. Playlists and favorites stay apart, and none of it goes to the server.",
   "Zur Musik auf diesem Gerät wechseln": "Switch to the music on this device",
+  "Zum Gerät wechseln": "Switch to this device",
 };

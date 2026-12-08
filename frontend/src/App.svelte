@@ -37,7 +37,7 @@
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
-  import { activeKind, findSources, sources, switchTo, type SourceKind } from "./lib/sourceSwitch.svelte";
+  import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
 
   const pages = {
     album: lazyRoute(() => import("./routes/Album.svelte")),
@@ -495,10 +495,12 @@
         {#if appUpdate.version}<a class="update-pill" href={href("/settings/apps")} title={appUpdate.mode === "next-start" ? t("Version {version} ist ab dem nächsten Start da", { version: appUpdate.version }) : t("Version {version} wird beim Schließen installiert", { version: appUpdate.version })}>{t("Update bereit")}</a>{/if}
         <!-- The app with both the device's music and a server: which one plays (sourceSwitch.svelte.ts). -->
         {#if import.meta.env.VITE_AUDIUM_APP === "1" && sources.device && sources.server}
-          <select aria-label={t("Quelle")} value={activeKind()} onchange={(e) => switchTo(e.currentTarget.value as SourceKind)}>
-            <option value="local">{t("Dieses Gerät")}</option>
-            <option value="server">{t("Server")}</option>
-          </select>
+          <!-- A button, not a select: a select changes with each arrow key, and a switch reloads. -->
+          {#if activeKind() === "local"}
+            <button class="btn" onclick={() => switchTo("server")}>{t("Zum Server wechseln")}</button>
+          {:else}
+            <button class="btn" onclick={() => switchTo("local")}>{t("Zum Gerät wechseln")}</button>
+          {/if}
         {/if}
         {#if router.route.name === "profile"}<a class="icon-btn" href={href("/settings")} aria-label={t("Einstellungen")} title={t("Einstellungen")}><Icon name="settings" /></a>{/if}
         <a class="me" class:active={active("profile")} href={href("/profile")} aria-label={t("Profil")} title={session.user.display_name} style={avatarStyle(session.user.avatar_color)}>{initial}</a>
