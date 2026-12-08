@@ -6,6 +6,10 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Changed
+- Apps with a server: an album or playlist that is downloading shows a ring that fills up, with the percentage, instead of "Downloading: 2 of 10"; failed tracks are still named. Track lists have a column of their own for "downloaded" (on phones next to the buttons), the same wherever the track was downloaded from. The "…" menu's download entries look like the other entries.
+- Playlists: the star for "picked automatically" now stands after the title.
+
 ## [0.2.7] - 2026-12-08
 
 ### Updating from 0.2.6

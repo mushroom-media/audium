@@ -5,8 +5,11 @@
   // phones, where the rows have no columns.
   import { t } from "../i18n.svelte";
   import { localPlayer } from "../player.svelte";
-  import { TRACK_COLUMNS, TRACK_COLUMNS_NO_ALBUM, TRACK_GAP, TRACK_PAD_LEFT, TRACK_PAD_RIGHT } from "../trackColumns";
+  import { DOWNLOAD_COLUMN, TRACK_COLUMNS, TRACK_COLUMNS_NO_ALBUM, TRACK_GAP, TRACK_PAD_LEFT, TRACK_PAD_RIGHT } from "../trackColumns";
+  import { downloadColumnShown } from "../downloadState.svelte";
   import Icon from "./Icon.svelte";
+
+  const downloadColumn = $derived(downloadColumnShown());
 
   let {
     showCover = true,
@@ -41,12 +44,13 @@
     style="display: grid; align-items: center; height: 32px; border-bottom: 1px solid var(--surface-2); color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; gap: {TRACK_GAP}; grid-template-columns: {showAlbum
       ? TRACK_COLUMNS
       : TRACK_COLUMNS_NO_ALBUM}; padding: 0 {TRACK_PAD_RIGHT + actions * 36}px 0 {TRACK_PAD_LEFT}px; margin: {inset ??
-      0}{sticky ? '; position: sticky; top: 0; z-index: 2; background: var(--bg)' : ''}"
+      0}{sticky ? '; position: sticky; top: 0; z-index: 2; background: var(--bg)' : ''}{downloadColumn ? `; --dl: ${DOWNLOAD_COLUMN}` : ''}"
     aria-hidden="true"
   >
     <span style:text-align="center">#</span>
     <span style:grid-column={showCover && showAlbum ? 3 : undefined}>{t("Titel|Spalte")}</span>
     {#if showAlbum}<span>{albumLabel ?? t("Album")}</span>{/if}
+    {#if downloadColumn}<span style="display: grid; place-items: center" title={t("Heruntergeladen")}><Icon name="download" size={14} /></span>{/if}
     <span style:justify-self="end" title={t("Dauer")}><Icon name="jobs" size={15} /></span>
   </div>
 {/if}
