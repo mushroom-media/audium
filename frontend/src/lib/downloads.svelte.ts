@@ -1,0 +1,102 @@
+// Downloads from the audium server, to play offline (ticket "Apps: Titel, Alben und Playlists
+// herunterladen"): only in the app. The files, their queue and the sets they belong to live in the
+// app's local database (app/src-tauri/src/local/downloads.rs); this module hands it what to load
+// (the tracks as the server lists them, the stream of the chosen quality) and follows its progress.
+// The settings belong to this device, like the player's.
+
+import { currentConnection } from "./api";
+import { browserCanPlay, transcodeTarget, type CanPlay } from "./playback";
+
+export type DownloadQuality = "original" | "high" | "normal" | "low";
+
+export interface DownloadSettings {
+  quality: DownloadQuality;
+  /** Load only over Wi-Fi (Android; a computer is not on a mobile network). */
+  wifiOnly: boolean;
+}
+
+const SETTINGS_KEY = "audium.downloads";
+const DEFAULTS: DownloadSettings = { quality: "original", wifiOnly: true };
+
+/** kbit/s of the converted qualities (Opus where the app plays it, else AAC or MP3). */
+const KBPS: Record<Exclude<DownloadQuality, "original">, number> = { high: 256, normal: 128, low: 64 };
+
+export function downloadSettings(): DownloadSettings {
+  try {
+    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") };
+  } catch {
+    return { ...DEFAULTS };
+  }
+}
+
+export function saveDownloadSettings(changes: Partial<DownloadSettings>) {
+  const next = { ...downloadSettings(), ...changes };
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  } catch {
+    /* private mode */
+  }
+  applyNetwork();
+}
+
+/** The stream to load for a quality: the original file, or a conversion the app can play. */
+export function streamFor(quality: DownloadQuality, canPlay: CanPlay = browserCanPlay()): string {
+  if (quality === "original") return "format=raw";
+  return `format=${transcodeTarget(canPlay)}&bitrate=${KBPS[quality]}`;
+}
+
+/** What the app has downloaded of the server it is logged in to: per track its state. */
+export const downloads = $state<{ tracks: Record<string, string>; bytes: number }>({ tracks: {}, bytes: 0 });
+
+type Internals = { invoke(cmd: string, args?: unknown): Promise<unknown>; transformCallback(cb: (e: { payload: unknown }) => void): number };
+const tauri = () => (window as unknown as { __TAURI_INTERNALS__: Internals }).__TAURI_INTERNALS__;
+
+export function dl<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  return tauri().invoke(`download_${command}`, args) as Promise<T>;
+}
+
+/** Reads the state again from the app's database. */
+export async function refreshDownloads() {
+  const server = currentConnection()?.server;
+  if (!server) return;
+  const s = await dl<{ tracks: Record<string, string>; bytes: number }>("state", { server });
+  downloads.tracks = s.tracks;
+  downloads.bytes = s.bytes;
+}
+
+interface NetworkInformation extends EventTarget {
+  type?: string;
+}
+const network = () => (typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: NetworkInformation }).connection : undefined);
+
+/** "Only over Wi-Fi": the worker waits while the phone is on a mobile network. */
+function applyNetwork() {
+  if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
+  const type = network()?.type;
+  void dl("pause", { paused: downloadSettings().wifiOnly && type === "cellular" }).catch(() => {});
+}
+
+let started = false;
+
+/** In the app with a server: lets the worker load with the app's token, follows its progress
+ * and the network. Again after a login (another token); `null` after a logout. */
+export async function startDownloads() {
+  if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
+  const conn = currentConnection();
+  if (!conn?.server) return;
+  await dl("auth", { server: conn.server, token: conn.token }).catch(() => {});
+  if (!started) {
+    started = true;
+    const t = tauri();
+    const handler = t.transformCallback(({ payload }) => {
+      const p = payload as { server: string; track_id: number; state: string };
+      if (p.server !== currentConnection()?.server) return;
+      if (p.state === "done") void refreshDownloads();
+      else downloads.tracks[p.track_id] = p.state;
+    });
+    void t.invoke("plugin:event|listen", { event: "download", target: { kind: "Any" }, handler }).catch(() => (started = false));
+    network()?.addEventListener("change", applyNetwork);
+  }
+  applyNetwork();
+  await refreshDownloads().catch(() => {});
+}

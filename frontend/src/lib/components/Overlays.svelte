@@ -5,8 +5,7 @@
   import { toast, ui } from "../ui.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import NewPlaylist from "./NewPlaylist.svelte";
-  import TrackInfo from "./TrackInfo.svelte";
+  import { newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
   import ContextMenu from "./ContextMenu.svelte";
   import { t } from "../i18n.svelte";
   import { tick } from "svelte";
@@ -87,9 +86,11 @@
 </script>
 
 <ContextMenu />
-{#if ui.info}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}
+{#if ui.info}{@const TrackInfo = trackInfoDialog.component}{#if TrackInfo}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}{/if}
 
 {#if ui.newPlaylist}
+  {@const NewPlaylist = newPlaylistDialog.component}
+  {#if NewPlaylist}
   <NewPlaylist
     ondone={(pl) => {
       const p = ui.newPlaylist;
@@ -97,6 +98,7 @@
       p?.resolve(pl);
     }}
   />
+{/if}
 {/if}
 
 {#if ui.prompt}

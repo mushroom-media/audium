@@ -18,6 +18,7 @@
   import AutoPlaylists from "./settings/AutoPlaylists.svelte";
   import Devices from "./settings/Devices.svelte";
   import DeviceMusic from "./settings/DeviceMusic.svelte";
+  import Downloads from "./settings/Downloads.svelte";
   import { usesDevice } from "../lib/localSource";
   import Interfaces from "./settings/Interfaces.svelte";
   import Jobs from "./settings/Jobs.svelte";
@@ -42,7 +43,7 @@
     shortcuts: Shortcuts,
     devices: Devices,
     // Only the app has the device's own music; the web build leaves it out.
-    ...(import.meta.env.VITE_AUDIUM_APP === "1" ? { device: DeviceMusic } : {}),
+    ...(import.meta.env.VITE_AUDIUM_APP === "1" ? { device: DeviceMusic, downloads: Downloads } : {}),
     account: Account,
     apps: Apps,
     about: About,

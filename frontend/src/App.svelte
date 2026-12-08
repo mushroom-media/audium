@@ -35,9 +35,11 @@
   import Auth from "./routes/Auth.svelte";
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
+  import { newPlaylistDialog, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
+  import { usesDevice } from "./lib/localSource";
 
   const pages = {
     album: lazyRoute(() => import("./routes/Album.svelte")),
@@ -112,10 +114,14 @@
   let skipFocused = $state(false);
 
   // The app: what is set up (device folders, a server login), again after each login or logout.
+  // The constant as the condition of the block, not an early return: the web build leaves it out.
   $effect(() => {
-    if (import.meta.env.VITE_AUDIUM_APP !== "1" || !session.ready) return;
-    void session.user; // read: the effect runs again on login and logout
-    void findSources();
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && session.ready) {
+      void session.user; // read: the effect runs again on login and logout
+      void findSources();
+      // Downloads from the server: with its token, again after a login (lib/downloads.svelte.ts).
+      if (session.user && !usesDevice()) void import("./lib/downloads.svelte").then((d) => d.startDownloads());
+    }
   });
 
   onMount(() => {
@@ -146,7 +152,7 @@
         save: () => localPlayer.saveNow(),
       });
     }
-    preloadRoutes(Object.values(pages));
+    preloadRoutes([...Object.values(pages), trackInfoDialog, newPlaylistDialog]);
     // The Android app: a widget opened it at an album or at the player.
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) followWidgets((path) => (path === "nowPlaying" ? (player.nowPlayingOpen = true) : navigate(path)));
     if (desktopApp) {

@@ -1215,3 +1215,302 @@ fn statistics_count_as_on_the_server() {
         (Some("favorites"), Some("Lieblingssongs"), Some("Playlist"))
     );
 }
+
+// --- downloads from a server (downloads.rs) ----------------------------------------------------
+
+mod downloading {
+    use super::super::downloads::{self, Job, Outcome};
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+
+    /// The bytes of a "track" of the test server.
+    fn audio(id: i64) -> Vec<u8> {
+        (0..1000u32).map(|i| (i as i64 * 7 + id) as u8).collect()
+    }
+
+    /// A small server like audium's stream: the original with ranges, 401 for a wrong token, 404
+    /// for track 404, and for track 13 the first answer breaks off after 400 bytes.
+    fn server() -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let mut broke = false;
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut line = String::new();
+                reader.read_line(&mut line).unwrap();
+                let (mut auth, mut range) = (String::new(), None::<usize>);
+                loop {
+                    let mut h = String::new();
+                    reader.read_line(&mut h).unwrap();
+                    let h = h.trim_end().to_string();
+                    if h.is_empty() {
+                        break;
+                    }
+                    let lower = h.to_ascii_lowercase();
+                    if lower.starts_with("authorization:") {
+                        auth = h[14..].trim().to_string();
+                    }
+                    if let Some(r) = lower.strip_prefix("range: bytes=") {
+                        range = r.trim_end_matches('-').parse().ok();
+                    }
+                }
+                let id: i64 = line
+                    .split('/')
+                    .nth(4)
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(0);
+                let reply = |stream: &mut std::net::TcpStream, head: String, body: &[u8]| {
+                    let _ = stream.write_all(head.as_bytes());
+                    let _ = stream.write_all(body);
+                };
+                if auth != "Bearer good" {
+                    reply(&mut stream, "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".into(), b"");
+                    continue;
+                }
+                if id == 404 {
+                    reply(
+                        &mut stream,
+                        "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                            .into(),
+                        b"",
+                    );
+                    continue;
+                }
+                let body = audio(id);
+                let from = range.unwrap_or(0);
+                let rest = &body[from..];
+                let head = if range.is_some() {
+                    format!("HTTP/1.1 206 Partial Content\r\nContent-Type: audio/mpeg\r\nContent-Length: {}\r\nContent-Range: bytes {from}-{}/{}\r\nConnection: close\r\n\r\n", rest.len(), body.len() - 1, body.len())
+                } else {
+                    format!("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", rest.len())
+                };
+                if id == 13 && !broke {
+                    broke = true;
+                    reply(&mut stream, head, &rest[..400]);
+                    continue; // closed: 600 bytes missing
+                }
+                reply(&mut stream, head, rest);
+            }
+        });
+        addr
+    }
+
+    struct Setup {
+        _tmp: tempfile::TempDir,
+        conn: rusqlite::Connection,
+        dir: std::path::PathBuf,
+        server: String,
+        client: reqwest::blocking::Client,
+    }
+
+    fn setup() -> Setup {
+        let tmp = tempfile::tempdir().unwrap();
+        let conn = super::super::db::open(&tmp.path().join("library.db")).unwrap();
+        let dir = tmp.path().join("downloads");
+        Setup {
+            conn,
+            dir,
+            server: server(),
+            client: downloads::client(),
+            _tmp: tmp,
+        }
+    }
+
+    fn track(id: i64) -> serde_json::Value {
+        serde_json::json!({ "id": id, "title": format!("T{id}"), "duration_ms": 1000 })
+    }
+
+    /// Loads the queued files of the set up server, as the worker does; their outcomes.
+    fn load_all(s: &Setup, token: &str) -> Vec<(i64, Outcome)> {
+        let queued: Vec<(i64, String)> = s
+            .conn
+            .prepare("SELECT track_id, url FROM downloads WHERE state = 'queued' ORDER BY track_id")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        queued
+            .into_iter()
+            .map(|(id, url)| {
+                let job = Job {
+                    server: &s.server,
+                    token,
+                    id,
+                    url: &url,
+                };
+                (
+                    id,
+                    downloads::load(&s.client, &s.conn, &s.dir, &job, &mut |_| {}),
+                )
+            })
+            .collect()
+    }
+
+    fn state(s: &Setup) -> serde_json::Value {
+        downloads::state(&s.conn, &s.server).unwrap()
+    }
+
+    fn file_of(s: &Setup, id: i64) -> Option<std::path::PathBuf> {
+        let file: Option<String> = s
+            .conn
+            .query_row(
+                "SELECT file FROM downloads WHERE track_id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .ok()
+            .flatten();
+        file.map(|f| s.dir.join(f))
+    }
+
+    #[test]
+    fn an_album_is_loaded_into_the_apps_own_folder() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "7",
+            &serde_json::json!({ "title": "A" }),
+            &[track(1), track(2)],
+            "format=raw",
+        )
+        .unwrap();
+        assert_eq!(
+            state(&s)["tracks"],
+            serde_json::json!({ "1": "queued", "2": "queued" })
+        );
+        assert_eq!(
+            load_all(&s, "good"),
+            vec![(1, Outcome::Done), (2, Outcome::Done)]
+        );
+        let file = file_of(&s, 1).unwrap();
+        assert!(file.starts_with(&s.dir), "in the app's folder: {file:?}");
+        assert_eq!(file.extension().unwrap(), "mp3");
+        assert_eq!(std::fs::read(&file).unwrap(), audio(1));
+        let st = state(&s);
+        assert_eq!(
+            st["sets"][0],
+            serde_json::json!({ "kind": "album", "ref": "7", "tracks": 2, "done": 2 })
+        );
+        assert_eq!(st["bytes"], 2000);
+    }
+
+    #[test]
+    fn a_track_stays_while_a_set_holds_it() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "7",
+            &serde_json::json!({}),
+            &[track(1), track(2)],
+            "format=raw",
+        )
+        .unwrap();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "playlist",
+            "3",
+            &serde_json::json!({}),
+            &[track(2)],
+            "format=raw",
+        )
+        .unwrap();
+        load_all(&s, "good");
+        let shared = file_of(&s, 2).unwrap();
+        downloads::remove_set(&s.conn, &s.dir, &s.server, "album", "7").unwrap();
+        assert!(
+            file_of(&s, 1).is_none() && shared.exists(),
+            "only the album's own track goes"
+        );
+        // The playlist lost the track meanwhile: listed anew without it, its file goes.
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "playlist",
+            "3",
+            &serde_json::json!({}),
+            &[],
+            "format=raw",
+        )
+        .unwrap();
+        downloads::prune(&s.conn, &s.dir).unwrap();
+        assert!(!shared.exists());
+        assert_eq!(state(&s)["tracks"], serde_json::json!({}));
+    }
+
+    #[test]
+    fn a_broken_download_goes_on_where_it_stopped() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "track",
+            "13",
+            &serde_json::json!({}),
+            &[track(13)],
+            "format=raw",
+        )
+        .unwrap();
+        assert_eq!(load_all(&s, "good"), vec![(13, Outcome::Retry)]);
+        assert!(file_of(&s, 13).is_none());
+        // The worker queues it again; the next try asks for the rest only.
+        assert_eq!(load_all(&s, "good"), vec![(13, Outcome::Done)]);
+        assert_eq!(std::fs::read(file_of(&s, 13).unwrap()).unwrap(), audio(13));
+    }
+
+    #[test]
+    fn a_revoked_token_and_a_missing_track_are_told_apart() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "1",
+            &serde_json::json!({}),
+            &[track(1), track(404)],
+            "format=raw",
+        )
+        .unwrap();
+        assert_eq!(
+            load_all(&s, "revoked"),
+            vec![(1, Outcome::Unauthorized), (404, Outcome::Unauthorized)]
+        );
+        let out = load_all(&s, "good");
+        assert_eq!(out[0], (1, Outcome::Done));
+        assert!(matches!(out[1], (404, Outcome::Failed(_))));
+    }
+
+    #[test]
+    fn delete_all_leaves_nothing() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "7",
+            &serde_json::json!({}),
+            &[track(1)],
+            "format=opus&bitrate=128",
+        )
+        .unwrap();
+        let url: String = s
+            .conn
+            .query_row("SELECT url FROM downloads", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(url, "/api/v1/tracks/1/stream?format=opus&bitrate=128");
+        load_all(&s, "good");
+        downloads::clear(&s.conn, &s.dir).unwrap();
+        assert!(!s.dir.exists());
+        assert_eq!(
+            state(&s),
+            serde_json::json!({ "sets": [], "tracks": {}, "bytes": 0 })
+        );
+    }
+}
