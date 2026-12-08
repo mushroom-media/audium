@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-08
+
+### Updating from 0.2.6
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). No database migration. The new list mixes appear once audium has made its playlists anew in the background after the start.
+- Desktop apps update themselves once the app release is out.
+
 ### Added
 - Apps (Windows, macOS, Linux, Android): audium plays the music on the device itself, without a server and without an account. On the first start choose "Music on this device" and pick a folder (on Android: the phone's music, with the permission for music and audio). The library fills while the folder is scanned. Library, search, album and artist pages and playback work as with a server; what needs a server (Discover, mixes, radio, similar tracks, sharing, other devices) is left out. Settings > Music on this device adds and removes folders and scans again. audium only reads the folders and never changes your files.
 - Apps without a server: playlists, favorite songs and albums, and the listening history (recently played on Home, statistics in your profile) are kept on the device. Playlists can be created, renamed, filled, reordered and deleted as with a server; sharing and auto-filled playlists need a server. A file moved or renamed on the device counts as a new track for now: it leaves playlists, favorites and the history.
@@ -15,8 +21,6 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Apps offline: when the server cannot be reached, the app shows only what is downloaded (library, search, albums, artists, playlists, favorite songs) and plays it from the files, with the notice "You are offline – only downloaded tracks are shown". When the server answers again, "Connected again" and everything is there again, without a restart. Changes (playlists, favorites) wait for the server. A downloaded original in a format the app cannot play itself (WAV/AIFF, WMA, APE …) is downloaded converted in high quality, so it plays offline.
 - Apps offline: covers of downloaded tracks are downloaded too and shown offline. Plays while offline are reported when the server answers again, with when they were, so recently played, statistics and the rewind count them (the server takes `played_at` on POST /history for that). Downloaded playlists and saved mixes follow the server: new tracks are downloaded, removed ones deleted, at the start and when the server is back. Mixes and auto-playlists can be downloaded from their "…" menu. If the app's password was revoked on the server, the app logs out at the next contact and deletes that server's downloads; until then it stays logged in offline without a time limit.
 - Discover: every curated playlist (Oldschool Hip-Hop, Rock of the 90s, Party, Indie, …) gets a mix next to it, "Oldschool Hip-Hop Mix": about half of it the playlist's tracks, the other half tracks from your library that sound close to them, with no song twice and no artist taking over. A playlist that wanders between styles is split into groups, and each group gets its own neighbours. The mix is put together anew every week, the playlist stays as it is. It also appears when the library has too few of the list for the playlist itself (from about 10 tracks of the list and its artists), and without audio analysis (arm64) genre, year and similar artists fill it. Charts and award lists get no mix.
-
-### Added
 - Android app: three widgets for the home screen, each in a small and a larger size, light or dark with the system and labelled for TalkBack.
   - **Player:** cover, title and artist of what plays, with back, play/pause and next. It works without opening the app and shows the last track once the music has ended. Tapping the cover opens the player in the app.
   - **Playlist:** when placing it you choose one of your playlists, saved mixes, or a mix or auto-playlist of the server. A tap plays it straight away, shuffled if shuffle is on in the app.
