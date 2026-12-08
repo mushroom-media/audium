@@ -211,7 +211,7 @@
   async function addToNew() {
     const s = menu!.subject;
     await done();
-    const name = await promptText("Neue Playlist", "", "Erstellen");
+    const name = await promptText(t("Neue Playlist"), "", t("Erstellen"));
     if (!name) return;
     try {
       await createPlaylist(name, (await tracksOf(s)).map((t) => t.id));

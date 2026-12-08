@@ -52,7 +52,9 @@ describe("the device's own music as a source", () => {
   it("asks the local library in the API's shapes and can do none of a server's features", async () => {
     answer = { items: [{ id: 7, title: "A", duration_ms: 1, path: "C:/Music/a.mp3" }], total: 1, next_cursor: null };
     expect(await L.localSource.handle!("GET", "/tracks", { limit: 5 }, undefined)).toEqual(answer);
-    expect(calls).toEqual([["local_request", { method: "GET", path: "/tracks", params: { limit: 5 } }]]);
+    expect(calls).toEqual([["local_request", { method: "GET", path: "/tracks", params: { limit: 5 }, body: null }]]);
+    // Its own playlists, favorites and history it keeps itself.
+    expect(L.localSource.can.playlists).toBe(true);
     for (const f of ["analysis", "discover", "radio", "users", "remote", "admin", "transcode"] as const) expect(L.localSource.can[f]).toBe(false);
   });
 
@@ -61,6 +63,18 @@ describe("the device's own music as a source", () => {
     await L.localSource.handle!("GET", "/albums/1", undefined, undefined);
     expect(L.localMediaUrl("/tracks/9/stream")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Music/b c.flac")}`);
     expect(L.localMediaUrl("/tracks/404/stream")).toBe("");
+  });
+
+  it("knows the files of a playlist's items too", async () => {
+    answer = { items: [{ item_id: 1, track: { id: 11, title: "C", duration_ms: 1, path: "C:/Music/c.mp3" } }], total: 1, version: 2 };
+    await L.localSource.handle!("GET", "/playlists/1/items", undefined, undefined);
+    expect(L.localMediaUrl("/tracks/11/stream")).toContain(encodeURIComponent("C:/Music/c.mp3"));
+  });
+
+  it("hands a change its body", async () => {
+    answer = { id: 1 };
+    await L.localSource.handle!("POST", "/playlists", undefined, { name: "Mix", track_ids: [1] });
+    expect(calls.at(-1)).toEqual(["local_request", { method: "POST", path: "/playlists", params: {}, body: { name: "Mix", track_ids: [1] } }]);
   });
 
   it("knows the files of the recently played too", async () => {

@@ -6,6 +6,7 @@
 pub mod api;
 mod cover;
 mod db;
+mod own;
 mod scan;
 #[cfg(test)]
 mod tests;
@@ -178,9 +179,16 @@ pub async fn local_request(
     method: String,
     path: String,
     params: Option<serde_json::Map<String, serde_json::Value>>,
+    body: Option<serde_json::Value>,
 ) -> Result<serde_json::Value, api::ApiError> {
     let conn = lib.conn.lock().unwrap();
-    api::handle(&conn, &method, &path, &params.unwrap_or_default())
+    api::handle(
+        &conn,
+        &method,
+        &path,
+        &params.unwrap_or_default(),
+        &body.unwrap_or_default(),
+    )
 }
 
 /// Scans in the background (only what changed); the event "local-scan" says how far it is

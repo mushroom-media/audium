@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from "../lib/source.svelte";
   import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
   import { ApiError, del, get, patch, post, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
@@ -199,7 +200,8 @@
   <VirtualList count={list.total ?? 0} rowHeight={56} onrange={(s, e) => list.ensure(s, e)} label={t("Titel der Playlist")} keep="playlist:{id}">
     {#snippet header()}
       <header class="hero">
-        {#if isOwner}
+        <!-- Covers are kept by a server; the device's playlists show their first track's. -->
+        {#if isOwner && can("users")}
           <button class="art edit" onclick={() => (pickingCover = true)} aria-label={t("Cover ändern")} title={t("Cover ändern")}>
             <PlaylistCover playlist={meta!} />
             <span class="edit-badge" aria-hidden="true"><Icon name="image" size={18} /></span>
@@ -221,9 +223,10 @@
             <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play()} />
             <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
             {#if isOwner}
-              <button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>
+              {#if can("users")}<button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>{/if}
               {#if isSmart}<button class="btn ghost" onclick={() => (editingRule = true)}><Icon name="spark" size={18} /> {t("Regel")}</button>{/if}
-              {#if isSmart}
+              <!-- Filling with filters needs the server's rules: on the device, renaming only. -->
+              {#if isSmart || !can("analysis")}
                 <button class="icon-btn" title={t("Umbenennen")} aria-label={t("Umbenennen")} onclick={rename}><Icon name="edit" size={18} /></button>
               {:else}
                 <!-- Name and, for a playlist filled automatically, its filters (fill it anew). -->

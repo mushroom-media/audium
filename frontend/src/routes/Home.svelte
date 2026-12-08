@@ -69,7 +69,8 @@
 </script>
 
 <div class="page" use:keepScroll>
-  <div class="toolbar"><h1>{greeting}, {session.user?.display_name}</h1></div>
+  <!-- No name without an account (the device's own music): "Good evening", not "Good evening, This device". -->
+  <div class="toolbar"><h1>{greeting}{session.user?.id ? `, ${session.user.display_name}` : ""}</h1></div>
 
   {#if show.played}
     <div class="section-head"><h2>{t("Zuletzt gehört")}</h2></div>

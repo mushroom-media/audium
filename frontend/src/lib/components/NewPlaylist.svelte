@@ -15,6 +15,7 @@
   import Modal from "./Modal.svelte";
   import RuleFilters, { emptyFilters, filterConditions, parseRule, type FilterValues } from "./RuleFilters.svelte";
   import { locale, t } from "../i18n.svelte";
+  import { can } from "../source.svelte";
 
   let { playlist = null, ondone }: { playlist?: Playlist | null; ondone: (playlist: Playlist | null) => void } = $props();
 
@@ -124,11 +125,12 @@
     <!-- svelte-ignore a11y_autofocus -->
     <input class="full" bind:value={name} autofocus maxlength="200" aria-label={t("Name")} placeholder={t("Name der Playlist")} />
 
-    {#if !auto}
+    {#if !auto && can("analysis")}
+      <!-- Filled by rules (mood, tempo, ...) of the server's audio analysis: not on the device alone. -->
       <button type="button" class="btn ghost auto-btn" onclick={() => (auto = true)}>
         <Icon name="spark" size={16} /> {t("Automatisch füllen")}
       </button>
-    {:else}
+    {:else if auto}
       <div class="auto">
         <div class="auto-head">
           <strong>{t("Automatisch füllen")}</strong>

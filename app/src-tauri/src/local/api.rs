@@ -14,7 +14,7 @@ pub struct ApiError {
     pub message: String,
 }
 
-fn not_found(what: &str) -> ApiError {
+pub(super) fn not_found(what: &str) -> ApiError {
     ApiError {
         status: 404,
         code: "not_found",
@@ -30,7 +30,7 @@ fn bad(message: &str) -> ApiError {
     }
 }
 
-fn db(e: rusqlite::Error) -> ApiError {
+pub(super) fn db(e: rusqlite::Error) -> ApiError {
     ApiError {
         status: 500,
         code: "error",
@@ -38,7 +38,7 @@ fn db(e: rusqlite::Error) -> ApiError {
     }
 }
 
-type Params = Map<String, Value>;
+pub(super) type Params = Map<String, Value>;
 
 fn text<'a>(p: &'a Params, key: &str) -> Option<&'a str> {
     p.get(key)
@@ -47,7 +47,7 @@ fn text<'a>(p: &'a Params, key: &str) -> Option<&'a str> {
         .filter(|s| !s.is_empty())
 }
 
-fn int(p: &Params, key: &str) -> Option<i64> {
+pub(super) fn int(p: &Params, key: &str) -> Option<i64> {
     match p.get(key)? {
         Value::Number(n) => n.as_i64(),
         Value::String(s) => s.parse().ok(),
@@ -83,8 +83,29 @@ fn like(q: &str) -> String {
 }
 
 /// Answers one request; `path` without query (the parameters come apart).
-pub fn handle(conn: &Connection, method: &str, path: &str, p: &Params) -> Result<Value, ApiError> {
+pub fn handle(
+    conn: &Connection,
+    method: &str,
+    path: &str,
+    p: &Params,
+    body: &Value,
+) -> Result<Value, ApiError> {
     let parts: Vec<&str> = path.trim_matches('/').split('/').collect();
+    // Playlists, favorites and history: the device's own (own.rs). A change as a whole or not at
+    // all: a playlist half filled when a track was gone meanwhile would stay.
+    if method == "GET" {
+        if let Some(answer) = super::own::handle(conn, method, &parts, p, body) {
+            return answer;
+        }
+    } else {
+        let tx = conn.unchecked_transaction().map_err(db)?;
+        if let Some(answer) = super::own::handle(&tx, method, &parts, p, body) {
+            if answer.is_ok() {
+                tx.commit().map_err(db)?;
+            }
+            return answer;
+        }
+    }
     if method != "GET" {
         return Err(not_found(path));
     }
@@ -108,18 +129,13 @@ pub fn handle(conn: &Connection, method: &str, path: &str, p: &Params) -> Result
                 .ok_or_else(|| not_found("track"))
         }
         ["search"] => search(conn, p),
-        // What the pages ask at the start that the device fills only later (playlists, favorites
-        // and history: step 4) or never (no server): empty, not an error.
-        ["playlists"]
-        | ["history"]
-        | ["history", "recent"]
+        // What a server would list that the device has none of: empty, not an error.
+        ["history"]
         | ["history", "albums"]
         | ["radio", "suggestions"]
         | ["autoplaylists"]
         | ["devices"]
         | ["users"] => Ok(json!([])),
-        ["favorites", _, "ids"] => Ok(json!({ "ids": [] })),
-        ["favorites", _] => Ok(json!({ "items": [], "next_cursor": Value::Null, "total": 0 })),
         _ => Err(not_found(path)),
     }
 }
@@ -136,31 +152,38 @@ macro_rules! track_from {
         "FROM tracks t JOIN artists ar ON ar.id = t.artist_id JOIN albums al ON al.id = t.album_id"
     };
 }
-const TRACK_COLS: &str = track_cols!();
+/// A track's columns (tracks t, artists ar, albums al joined), read by `track_at`.
+pub(super) const TRACK_COLS: &str = track_cols!();
 const TRACK_FROM: &str = track_from!();
 const TRACK: &str = concat!("SELECT ", track_cols!(), " ", track_from!());
 
 fn track(r: &Row) -> rusqlite::Result<Value> {
-    let artist: String = r.get(2)?;
-    let artist_id: i64 = r.get(3)?;
+    track_at(r, 0)
+}
+
+/// A track from the row's columns from `base` on (TRACK_COLS).
+pub(super) fn track_at(r: &Row, base: usize) -> rusqlite::Result<Value> {
+    let col = |i: usize| base + i;
+    let artist: String = r.get(col(2))?;
+    let artist_id: i64 = r.get(col(3))?;
     Ok(json!({
-        "id": r.get::<_, i64>(0)?,
-        "title": r.get::<_, String>(1)?,
+        "id": r.get::<_, i64>(col(0))?,
+        "title": r.get::<_, String>(col(1))?,
         "artist": artist,
         "artist_id": artist_id,
         "artists": [{ "id": artist_id, "name": artist }],
-        "album": r.get::<_, String>(4)?,
-        "album_id": r.get::<_, i64>(5)?,
-        "track_no": r.get::<_, Option<i64>>(6)?,
-        "disc_no": r.get::<_, Option<i64>>(7)?,
-        "year": r.get::<_, Option<i64>>(8)?,
-        "duration_ms": r.get::<_, i64>(9)?,
-        "codec": r.get::<_, Option<String>>(10)?,
-        "bitrate": r.get::<_, Option<i64>>(11)?.map(|kbps| kbps * 1000),
-        "cover": r.get::<_, Option<String>>(12)?,
+        "album": r.get::<_, String>(col(4))?,
+        "album_id": r.get::<_, i64>(col(5))?,
+        "track_no": r.get::<_, Option<i64>>(col(6))?,
+        "disc_no": r.get::<_, Option<i64>>(col(7))?,
+        "year": r.get::<_, Option<i64>>(col(8))?,
+        "duration_ms": r.get::<_, i64>(col(9))?,
+        "codec": r.get::<_, Option<String>>(col(10))?,
+        "bitrate": r.get::<_, Option<i64>>(col(11))?.map(|kbps| kbps * 1000),
+        "cover": r.get::<_, Option<String>>(col(12))?,
         "replaygain": Value::Null,
         // Only the device's own source has it: where to play the file from.
-        "path": r.get::<_, String>(13)?,
+        "path": r.get::<_, String>(col(13))?,
     }))
 }
 
@@ -566,4 +589,43 @@ pub(super) fn page_sql(list: &str, p: &Params) -> (String, Vec<Sql>) {
         format!("SELECT {cols} {} {} LIMIT 100 OFFSET 0", q.from, q.order),
         q.args,
     )
+}
+
+/// Tracks, albums or artists by id, in the order asked for (favorites, statistics).
+pub(super) fn items_by_ids(
+    conn: &Connection,
+    kind: &str,
+    ids: &[i64],
+) -> Result<Vec<Value>, ApiError> {
+    if ids.is_empty() {
+        return Ok(vec![]);
+    }
+    let marks = vec!["?"; ids.len()].join(",");
+    let args: Vec<Sql> = ids.iter().map(|i| Sql::from(*i)).collect();
+    let found = match kind {
+        "track" => list(
+            conn,
+            &format!("{TRACK} WHERE t.id IN ({marks})"),
+            args,
+            track,
+        )?,
+        "album" => list(
+            conn,
+            &format!("{ALBUM} WHERE al.id IN ({marks})"),
+            args,
+            album_row,
+        )?,
+        "artist" => list(
+            conn,
+            &format!("{ARTIST} WHERE a.id IN ({marks})"),
+            args,
+            artist_row,
+        )?,
+        _ => return Err(not_found("kind")),
+    };
+    let by: std::collections::HashMap<i64, Value> = found
+        .into_iter()
+        .map(|v| (v["id"].as_i64().unwrap_or(0), v))
+        .collect();
+    Ok(ids.iter().filter_map(|i| by.get(i).cloned()).collect())
 }
