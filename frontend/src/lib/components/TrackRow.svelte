@@ -452,14 +452,16 @@
     .row.no-album .num {
       display: grid;
     }
-    /* The tap on the row plays; the button lies on the cover (44 px, WCAG 2.5.8), so a keyboard's
-       focus ring shows where it is. Its number and icon stay hidden there. */
+    /* The tap on the row plays; the button lies on the cover (28 px, WCAG 2.5.8), so a keyboard's
+       focus ring shows where it is. Its number and icon stay hidden there. Centred on the cover,
+       not as wide: short artist links beside it keep their 24 px of space (axe target-offset). */
     .row:not(.no-album) .num {
       position: absolute;
       top: 50%;
-      left: 8px;
-      width: 44px;
-      margin-top: -20px;
+      left: 16px;
+      width: 28px;
+      height: 28px;
+      margin-top: -14px;
     }
     .row:not(.no-album) .num > * {
       visibility: hidden;
