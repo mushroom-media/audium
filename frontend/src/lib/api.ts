@@ -491,6 +491,11 @@ export function coverUrl(hash: string | null, size: 64 | 256 | 600 = 256): strin
   return hash ? mediaUrl(`/covers/${hash}/${size}`) : null;
 }
 
+/** A country's flag ("de", "uk": the code of the chart lists), for the country tiles. */
+export function flagUrl(country: string): string {
+  return mediaUrl(`/flags/${country}`);
+}
+
 export function streamUrl(trackId: number, format: "raw" | "opus" | "aac" | "mp3", kbps?: number, start = 0) {
   return mediaUrl(`/tracks/${trackId}/stream`, {
     format,

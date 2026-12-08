@@ -111,7 +111,7 @@
         <span class="icon" aria-hidden="true"><Icon name="spark" size={18} /></span>
         <div class="set-label">
           <strong>{t("Audio-Merkmale")}</strong>
-          <small>{t("Tempo, Energie, Tanzbarkeit, Tonart – für „Stimmung & Aktivität“ und die Mixe.")}</small>
+          <small>{t("Tempo, Energie, Tanzbarkeit, Tonart – für die Stimmungen und die Mixe.")}</small>
           <div class="set-progress"><div style:width="{pct(analysis.analyzed, analysis.tracks)}%"></div></div>
         </div>
         <span class="value"><strong>{num(analysis.analyzed)}</strong> / {num(analysis.tracks)}</span>
