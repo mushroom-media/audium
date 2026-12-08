@@ -146,7 +146,7 @@ jobs:
 
       # The disk image step failed now and then with "hdiutil: couldn't eject disk2 - Resource
       # busy" (2026-12-07, twice in a row): Spotlight indexes the freshly mounted image. Off for
-      # the build.
+      # the build. Not always enough (2026-12-07, a third time): the build below tries again.
       - name: Spotlight off
         if: runner.os == 'macOS'
         run: sudo mdutil -a -i off
@@ -171,7 +171,19 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
             ARGS="$ARGS --config src-tauri/tauri.updater.conf.json"
           fi
-          npx tauri build --ci $ARGS
+          # macOS: the disk image's eject fails now and then although nothing uses it ("Resource
+          # busy", see "Spotlight off"). Then once more, after detaching what is left mounted; Rust
+          # is built by then, only the packages are made again. Any other failure fails as before
+          # (a real error fails three times).
+          for attempt in 1 2 3; do
+            npx tauri build --ci $ARGS && exit 0
+            [ "$RUNNER_OS" = macOS ] && [ "$attempt" -lt 3 ] || exit 1
+            echo "::warning::Build attempt $attempt failed on macOS, trying again"
+            for disk in $(hdiutil info | awk '$1 ~ "^/dev/disk[0-9]+$" {print $1}'); do
+              hdiutil detach -force "$disk" || true
+            done
+            sleep 10
+          done
 
       # The files for the release, under the names the downloads and latest.json use.
       - name: Collect the files
