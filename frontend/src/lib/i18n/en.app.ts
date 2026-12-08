@@ -46,4 +46,8 @@ export const enApp: Record<string, string> = {
   "Der Download ließ sich nicht starten.": "The download could not be started.",
   "Wird heruntergeladen: {done} von {n}": "Downloading: {done} of {n}",
   "Heruntergeladen": "Downloaded",
+  "Hier gibt es nichts herunterzuladen.": "There is nothing here to download.",
+  "Der Download ließ sich nicht entfernen.": "The download could not be removed.",
+  "{done} von {n} heruntergeladen, {failed} fehlgeschlagen": "{done} of {n} downloaded, {failed} failed",
+  "Erneut versuchen ({failed} fehlgeschlagen)": "Try again ({failed} failed)",
 };

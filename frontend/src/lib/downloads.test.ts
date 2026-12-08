@@ -13,7 +13,7 @@ vi.stubGlobal("window", {
   __TAURI_INTERNALS__: {
     invoke: (cmd: string, args: unknown) => {
       calls.push([cmd, args]);
-      return Promise.resolve(cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234, sets: [{ kind: "album", ref: "7", tracks: 2, done: 1 }] } : null);
+      return Promise.resolve(cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234, sets: [{ kind: "album", ref: "7", tracks: 2, done: 1, failed: 0 }] } : null);
     },
     transformCallback: (cb: (e: { payload: unknown }) => void) => ((onEvent = cb), 1),
   },
@@ -22,6 +22,9 @@ vi.stubGlobal("window", {
 // The server the app is logged in to (api.ts keeps one connection).
 let conn: { server: string; token: string | null } | null = { server: "http://nas:8091", token: "t1" };
 vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), currentConnection: () => conn }));
+
+const syncFavorites = vi.fn();
+vi.mock("./downloadActions", () => ({ syncFavorites }));
 
 let D: typeof import("./downloads.svelte");
 beforeAll(async () => {
@@ -53,7 +56,7 @@ describe("downloads in the app", () => {
     await D.startDownloads();
     expect(calls).toContainEqual(["download_auth", { server: "http://nas:8091", token: "t1" }]);
     expect(calls).toContainEqual(["download_pause", { paused: false }]);
-    expect(D.downloads).toEqual({ tracks: { "5": "done" }, bytes: 1234, sets: { "album:7": { tracks: 2, done: 1 } } });
+    expect(D.downloads).toEqual({ tracks: { "5": "done" }, bytes: 1234, sets: { "album:7": { tracks: 2, done: 1, failed: 0 } } });
     onEvent!({ payload: { server: "http://nas:8091", track_id: 6, state: "loading" } });
     expect(D.downloads.tracks["6"]).toBe("loading");
     // Another server's progress is not this one's.
@@ -87,5 +90,22 @@ describe("downloads in the app", () => {
       ["download_auth", { server: "http://nas:8091", token: null }],
       ["download_auth", { server: "http://other:8091", token: "t2" }],
     ]);
+  });
+
+  it("syncs the favorite songs only once the server said which they are, after the last change", async () => {
+    conn = { server: "http://nas:8091", token: "t1" };
+    await D.startDownloads();
+    vi.useFakeTimers();
+    // Offline at the start: the favorites are not known, the empty set is not "none".
+    expect(D.scheduleFavoritesSync(new Set(), false)).toBeUndefined();
+    // Two hearts in a row: the first wait is cancelled (the effect does that), the second syncs.
+    const cancel = D.scheduleFavoritesSync(new Set([5]), true)!;
+    await vi.advanceTimersByTimeAsync(1000);
+    cancel();
+    D.scheduleFavoritesSync(new Set([5, 6]), true);
+    await vi.advanceTimersByTimeAsync(2500);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(syncFavorites).toHaveBeenCalledOnce());
+    expect(syncFavorites).toHaveBeenCalledWith(new Set([5, 6]));
   });
 });

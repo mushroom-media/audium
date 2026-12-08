@@ -8,6 +8,7 @@ import { dl, downloadSettings, refreshDownloads, streamFor } from "./downloads.s
 import { downloads } from "./downloadState.svelte";
 import { msg, t } from "./i18n.svelte";
 import { tracksOf } from "./menuTracks";
+import type { PlaylistItem } from "./api";
 import { toast, type MenuSubject } from "./ui.svelte";
 
 export type SetKind = "album" | "playlist" | "track" | "favorites";
@@ -28,30 +29,58 @@ export async function downloadSet(kind: SetKind, ref: string, name: string, trac
   await refreshDownloads();
 }
 
-/** From a menu or a page: downloads the subject, or takes its download away. */
-export async function toggleDownload(s: MenuSubject) {
+/** All of a playlist that is there, in its order: for a download no limit (playing stops at
+ * 2000, menuTracks.ts), a long playlist is downloaded whole. */
+async function playlistTracks(id: number): Promise<Track[]> {
+  const items: PlaylistItem[] = [];
+  for (;;) {
+    const page = await get<{ items: PlaylistItem[]; total: number }>(`/playlists/${id}/items`, { offset: items.length, limit: 500 });
+    items.push(...page.items);
+    if (!page.items.length || items.length >= page.total) break;
+  }
+  return items.filter((i) => i.available).map((i) => i.track);
+}
+
+/** Downloads the subject (again: tracks that failed are tried anew, new ones come too). */
+export async function startDownload(s: MenuSubject) {
   const set = setOf(s);
-  const server = currentConnection()?.server;
-  if (!set || !server) return;
+  if (!set) return;
   try {
-    if (downloads.sets[`${set.kind}:${set.ref}`]) {
-      await dl("remove", { server, kind: set.kind, reference: set.ref });
-      await refreshDownloads();
-      toast(t("Download von „{name}“ entfernt", { name: set.name }));
-    } else {
-      await downloadSet(set.kind, set.ref, set.name, await tracksOf(s));
-      toast(t("„{name}“ wird heruntergeladen", { name: set.name }));
-    }
+    const tracks = s.kind === "playlist" ? await playlistTracks(s.playlist.id) : await tracksOf(s);
+    // Nothing there to download (a playlist of tracks the server no longer has): no empty set
+    // that would look downloaded.
+    if (!tracks.length) return toast(t("Hier gibt es nichts herunterzuladen."));
+    await downloadSet(set.kind, set.ref, set.name, tracks);
+    toast(t("„{name}“ wird heruntergeladen", { name: set.name }));
   } catch {
     toast(t(msg("Der Download ließ sich nicht starten.")));
   }
 }
 
+/** From a menu or a page: downloads the subject, or takes its download away. */
+export async function toggleDownload(s: MenuSubject) {
+  const set = setOf(s);
+  const server = currentConnection()?.server;
+  if (!set || !server) return;
+  if (!downloads.sets[`${set.kind}:${set.ref}`]) return startDownload(s);
+  try {
+    await dl("remove", { server, kind: set.kind, reference: set.ref });
+    await refreshDownloads();
+    toast(t("Download von „{name}“ entfernt", { name: set.name }));
+  } catch {
+    toast(t("Der Download ließ sich nicht entfernen."));
+  }
+}
+
 /** The favorite songs, downloaded by themselves while the setting is on (Settings > Downloads):
  * as they are now, so one taken out of the favorites goes from the device too. */
+let favoritesRun = 0;
+
 export async function syncFavorites(ids: Set<number>) {
   const server = currentConnection()?.server;
   if (!server) return;
+  // A later sync makes this one void: its tracks may come after the newer ones otherwise.
+  const run = ++favoritesRun;
   if (!downloadSettings().favorites || !ids.size) {
     if (downloads.sets["favorites:tracks"]) {
       await dl("remove", { server, kind: "favorites", reference: "tracks" });
@@ -62,6 +91,11 @@ export async function syncFavorites(ids: Set<number>) {
   const tracks: Track[] = [];
   const all = [...ids];
   // In batches, as the player asks for them (a URL of thousands of ids would be too long).
-  for (let i = 0; i < all.length; i += 100) tracks.push(...(await get<Track[]>("/tracks/by-ids", { ids: all.slice(i, i + 100) })));
+  for (let i = 0; i < all.length; i += 100) {
+    tracks.push(...(await get<Track[]>("/tracks/by-ids", { ids: all.slice(i, i + 100) })));
+    if (run !== favoritesRun) return;
+  }
+  // Switched off meanwhile (Settings > Downloads): nothing more.
+  if (run !== favoritesRun || !downloadSettings().favorites) return;
   await downloadSet("favorites", "tracks", t("Lieblingssongs"), tracks);
 }

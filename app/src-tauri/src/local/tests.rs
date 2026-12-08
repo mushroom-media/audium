@@ -1428,7 +1428,7 @@ Connection: close
         let st = state(&s);
         assert_eq!(
             st["sets"][0],
-            serde_json::json!({ "kind": "album", "ref": "7", "tracks": 2, "done": 2 })
+            serde_json::json!({ "kind": "album", "ref": "7", "tracks": 2, "done": 2, "failed": 0 })
         );
         assert_eq!(st["bytes"], 2000);
     }
@@ -1638,6 +1638,8 @@ Connection: close
             )
             .unwrap();
         assert_eq!(state(&s)["tracks"]["405"], "failed");
+        // The set counts it, so the page can say so.
+        assert_eq!(state(&s)["sets"][0]["failed"], 1);
         downloads::add_set(
             &s.conn,
             &s.server,

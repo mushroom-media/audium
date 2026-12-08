@@ -62,10 +62,10 @@ export function dl<T>(command: string, args?: Record<string, unknown>): Promise<
 export async function refreshDownloads() {
   const server = currentConnection()?.server;
   if (!server) return;
-  const s = await dl<{ tracks: Record<string, string>; bytes: number; sets: { kind: string; ref: string; tracks: number; done: number }[] }>("state", { server });
+  const s = await dl<{ tracks: Record<string, string>; bytes: number; sets: { kind: string; ref: string; tracks: number; done: number; failed: number }[] }>("state", { server });
   downloads.tracks = s.tracks;
   downloads.bytes = s.bytes;
-  downloads.sets = Object.fromEntries(s.sets.map((x) => [`${x.kind}:${x.ref}`, { tracks: x.tracks, done: x.done }]));
+  downloads.sets = Object.fromEntries(s.sets.map((x) => [`${x.kind}:${x.ref}`, { tracks: x.tracks, done: x.done, failed: x.failed }]));
 }
 
 interface NetworkInformation extends EventTarget {
@@ -81,6 +81,17 @@ function applyNetwork() {
 }
 
 let started = false;
+
+/** The favorite songs' downloads follow the hearts, a moment after the last change (several
+ * hearts in a row are one sync). Not before the server said which they are: offline at the
+ * start the set is empty, and that is not "no favorites". Returns the cancel of the wait. */
+export function scheduleFavoritesSync(ids: Set<number>, loaded: boolean): (() => void) | undefined {
+  if (!loaded) return;
+  const timer = setTimeout(() => {
+    if (authorized) void import("./downloadActions").then((a) => a.syncFavorites(ids)).catch(() => {});
+  }, 2000);
+  return () => clearTimeout(timer);
+}
 /** The server the worker may load from now (its token handed over). */
 let authorized: string | null = null;
 
@@ -116,13 +127,7 @@ export async function startDownloads() {
     // Favorite songs offline by themselves: after each change, a moment later (several hearts in
     // a row are one sync).
     $effect.root(() => {
-      $effect(() => {
-        const ids = mine.favoriteTracks;
-        const timer = setTimeout(() => {
-          if (authorized) void import("./downloadActions").then((a) => a.syncFavorites(ids)).catch(() => {});
-        }, 2000);
-        return () => clearTimeout(timer);
-      });
+      $effect(() => scheduleFavoritesSync(mine.favoriteTracks, mine.favoritesLoaded));
     });
   }
   applyNetwork();

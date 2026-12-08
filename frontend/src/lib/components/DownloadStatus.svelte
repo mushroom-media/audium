@@ -11,21 +11,26 @@
 
   let { subject, key }: { subject: MenuSubject; key: string } = $props();
   const set = $derived(downloads.sets[key]);
+  // All tracks came or failed: finished, with or without failures.
+  const finished = $derived(!!set && set.done + set.failed >= set.tracks);
 </script>
 
 {#if import.meta.env.VITE_AUDIUM_APP === "1" && activeSource().kind === "server"}
   {#if nativePlayback}
+    <!-- A toggle: one name, its state in aria-pressed. -->
     <button
       class="icon-btn"
       aria-pressed={!!set}
-      aria-label={set ? t("Download entfernen") : t("Herunterladen")}
-      title={set ? t("Download entfernen") : t("Herunterladen")}
+      aria-label={t("Herunterladen")}
+      title={t("Herunterladen")}
       onclick={() => void import("../downloadActions").then((a) => a.toggleDownload(subject))}
     >
       <Icon name="download" />
     </button>
   {/if}
-  <span role="status" style="font-size: 0.85rem; color: var(--muted)">
-    {#if set && set.done < set.tracks}{t("Wird heruntergeladen: {done} von {n}", { done: set.done, n: set.tracks })}{:else if set}{t("Heruntergeladen")}{/if}
+  <span style="font-size: 0.85rem; color: var(--text-muted); align-self: center">
+    {#if set && !finished}{t("Wird heruntergeladen: {done} von {n}", { done: set.done, n: set.tracks })}{:else if set && set.failed}{t("{done} von {n} heruntergeladen, {failed} fehlgeschlagen", { done: set.done, n: set.tracks, failed: set.failed })}{:else if set}{t("Heruntergeladen")}{/if}
   </span>
+  <!-- Said once at the end, not at every track (the visible count above is not a live region). -->
+  <span class="sr-only" role="status">{finished ? (set!.failed ? t("{done} von {n} heruntergeladen, {failed} fehlgeschlagen", { done: set!.done, n: set!.tracks, failed: set!.failed }) : t("Heruntergeladen")) : ""}</span>
 {/if}

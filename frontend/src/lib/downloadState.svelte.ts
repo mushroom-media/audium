@@ -4,11 +4,11 @@
 // so rows and cards can show it without loading the downloads themselves; empty in a browser.
 export const downloads = $state<{
   tracks: Record<string, string>;
-  sets: Record<string, { tracks: number; done: number }>;
+  sets: Record<string, { tracks: number; done: number; failed: number }>;
   bytes: number;
 }>({ tracks: {}, sets: {}, bytes: 0 });
 
 /** A set's state for people: nothing, loading (done of all) or downloaded. */
-export function setState(key: string): { tracks: number; done: number } | null {
+export function setState(key: string): { tracks: number; done: number; failed: number } | null {
   return downloads.sets[key] ?? null;
 }

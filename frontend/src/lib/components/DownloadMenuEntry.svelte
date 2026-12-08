@@ -17,4 +17,10 @@
     <Icon name="download" {size} />
     {#if !set}{t("Herunterladen")}{:else if set.done < set.tracks}{t("Download entfernen ({done} von {n} geladen)", { done: set.done, n: set.tracks })}{:else}{t("Download entfernen")}{/if}
   </button>
+  {#if set?.failed}
+    <!-- Some tracks failed (the server could not send them then): try those again. -->
+    <button role="menuitem" onclick={() => { const s = subject; done(); void import("../downloadActions").then((a) => a.startDownload(s)); }}>
+      <Icon name="download" {size} /> {t("Erneut versuchen ({failed} fehlgeschlagen)", { failed: set.failed })}
+    </button>
+  {/if}
 {/if}
