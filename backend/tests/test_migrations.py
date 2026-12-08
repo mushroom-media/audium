@@ -262,3 +262,37 @@ def test_upgrade_from_0023_adds_the_folder_cover_of_tracks(tmp_path):
     engine.dispose()
     command.downgrade(alembic_config(url), "0023")
     assert "folder_cover_id" not in {c["name"] for c in inspect(create_engine(url)).get_columns("tracks")}
+
+
+def test_upgrade_from_0024_adds_the_custom_cover_of_albums(tmp_path):
+    """0025: existing albums keep their scanned cover and have none set by hand."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0024")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO covers (id, hash, source, width, height, created_at) VALUES (7, 'h', 'embedded', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at) VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO albums (id, group_key, title, title_sort, album_artist_id, artist_sort, year, compilation, "
+                "cover_id, track_count, duration_ms, added_at, created_at) VALUES (1, 'k', 'T', 't', 1, 'a', 0, 0, 7, 1, 0, 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT cover_id, custom_cover_id FROM albums")).one() == (7, None)
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0024")
+    assert "custom_cover_id" not in {c["name"] for c in inspect(create_engine(url)).get_columns("albums")}

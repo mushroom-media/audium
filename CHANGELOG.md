@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Album covers set by hand (server API, admins only): upload an image as the album's cover, look one up online (MusicBrainz and the Cover Art Archive, only when asked, sending only album title, artist and release id), take the one found, or remove it again. Such a cover comes first and survives every rescan; removing it brings back the cover from the folder or the files. The music files are never touched. Shown everywhere the album cover is, Subsonic apps included. Migration 0025 (automatic, with a backup). The menu entry in the web UI follows.
+
 ### Changed
 - Album covers: an image in the album folder (`cover.jpg`, `folder.jpg`, … or the only image there) now comes before the covers embedded in the songs; without one the album shows the first embedded cover, without either none. Each song keeps its own embedded cover (a single on a sampler). Existing libraries get the new order with a full rescan (Settings > Library > Read everything again); until then albums keep their cover. Migration 0024 (automatic, with a backup).
 
