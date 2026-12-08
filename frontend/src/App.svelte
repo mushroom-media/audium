@@ -114,14 +114,18 @@
   let skipFocused = $state(false);
 
   // The app: what is set up (device folders, a server login), again after each login or logout.
+  // Downloads from the server (lib/downloads.svelte.ts): with its token after a login, without
+  // after a logout. The constant as a value: the web build leaves the import out.
+  const followDownloads =
+    import.meta.env.VITE_AUDIUM_APP === "1"
+      ? (fromServer: boolean) => void import("./lib/downloads.svelte").then((d) => (fromServer ? d.startDownloads() : d.stopDownloads()))
+      : null;
   // The constant as the condition of the block, not an early return: the web build leaves it out.
   $effect(() => {
     if (import.meta.env.VITE_AUDIUM_APP === "1" && session.ready) {
       void session.user; // read: the effect runs again on login and logout
       void findSources();
-      // Downloads from the server: with its token, again after a login (lib/downloads.svelte.ts).
-      const loadFromServer = !!session.user && !usesDevice();
-      void import("./lib/downloads.svelte").then((d) => (loadFromServer ? d.startDownloads() : d.stopDownloads()));
+      followDownloads?.(!!session.user && !usesDevice());
     }
   });
 

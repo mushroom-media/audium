@@ -222,7 +222,8 @@ pub fn state(conn: &Connection, server: &str) -> Result<Value, String> {
     {
         let mut stmt = conn
             .prepare(
-                "SELECT s.kind, s.ref, count(t.track_id), count(CASE WHEN d.state = 'done' THEN 1 END)
+                "SELECT s.kind, s.ref, count(t.track_id), count(CASE WHEN d.state = 'done' THEN 1 END),
+                        count(CASE WHEN d.state = 'failed' THEN 1 END)
                  FROM download_sets s
                  LEFT JOIN download_set_tracks t ON t.server = s.server AND t.kind = s.kind AND t.ref = s.ref
                  LEFT JOIN downloads d ON d.server = t.server AND d.track_id = t.track_id
@@ -233,7 +234,7 @@ pub fn state(conn: &Connection, server: &str) -> Result<Value, String> {
             .query_map([server], |r| {
                 Ok(
                     json!({ "kind": r.get::<_, String>(0)?, "ref": r.get::<_, String>(1)?,
-                    "tracks": r.get::<_, i64>(2)?, "done": r.get::<_, i64>(3)? }),
+                    "tracks": r.get::<_, i64>(2)?, "done": r.get::<_, i64>(3)?, "failed": r.get::<_, i64>(4)? }),
                 )
             })
             .map_err(err)?;

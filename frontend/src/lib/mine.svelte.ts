@@ -13,6 +13,9 @@ export const mine = $state({
   /** The playlists came from the server at least once; until then the start page shows placeholders. */
   playlistsLoaded: false,
   favoriteTracks: new Set<number>(),
+  /** The favorites came from the server: an empty set then means "none", not "not known yet"
+   * (offline, at the start), which the favorites' downloads must not take as "delete all". */
+  favoritesLoaded: false,
   favoriteAlbums: new Set<number>(),
   /** Latest version the server announced per playlist id; pages reload when it is newer. */
   changed: {} as Record<number, number>,
@@ -40,6 +43,7 @@ export function forgetPlaylists() {
   mine.playlists = [];
   mine.subscriptions = [];
   mine.playlistsLoaded = false;
+  mine.favoritesLoaded = false;
 }
 
 export type FavoriteKind = "track" | "album";
@@ -52,6 +56,7 @@ export async function loadFavorites() {
   ]);
   mine.favoriteTracks = new Set(t.ids);
   mine.favoriteAlbums = new Set(a.ids);
+  mine.favoritesLoaded = true;
 }
 
 export function isFavorite(trackId: number): boolean {

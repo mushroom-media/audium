@@ -9,7 +9,10 @@
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
-  import { openTrackMenu } from "../lib/ui.svelte";
+  import { openMenu } from "../lib/ui.svelte";
+  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
+  // The app's only: the constant leaves it out of the web build.
+  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { longDuration, plural } from "../lib/format";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { player } from "../lib/player.svelte";
@@ -63,7 +66,8 @@
           <ShuffleToggle ref="album:{album.id}" start={() => play(null, true)} />
           {#if can("radio")}<button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>{/if}
           <Heart kind="album" id={album.id} size={22} />
-          <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: album.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => album && openTrackMenu(e, album.tracks, album.title)}><Icon name="more" size={20} /></button>
+          <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: album.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => album && openMenu(e, { kind: "album", album }, album.title)}><Icon name="more" size={20} /></button>
+          {#if DownloadStatus}<DownloadStatus subject={{ kind: "album", album }} key="album:{album.id}" />{/if}
         </div>
       </div>
     </header>

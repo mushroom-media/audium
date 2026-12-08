@@ -6,6 +6,8 @@
 
 import { currentConnection } from "./api";
 import { browserCanPlay, transcodeTarget, type CanPlay } from "./playback";
+import { downloads } from "./downloadState.svelte";
+import { mine } from "./mine.svelte";
 
 export type DownloadQuality = "original" | "high" | "normal" | "low";
 
@@ -13,10 +15,12 @@ export interface DownloadSettings {
   quality: DownloadQuality;
   /** Load only over Wi-Fi (Android; a computer is not on a mobile network). */
   wifiOnly: boolean;
+  /** Favorite songs are downloaded by themselves (and go when they stop being favorites). */
+  favorites: boolean;
 }
 
 const SETTINGS_KEY = "audium.downloads";
-const DEFAULTS: DownloadSettings = { quality: "original", wifiOnly: true };
+const DEFAULTS: DownloadSettings = { quality: "original", wifiOnly: true, favorites: true };
 
 /** kbit/s of the converted qualities (Opus where the app plays it, else AAC or MP3). */
 const KBPS: Record<Exclude<DownloadQuality, "original">, number> = { high: 256, normal: 128, low: 64 };
@@ -45,8 +49,7 @@ export function streamFor(quality: DownloadQuality, canPlay: CanPlay = browserCa
   return `format=${transcodeTarget(canPlay)}&bitrate=${KBPS[quality]}`;
 }
 
-/** What the app has downloaded of the server it is logged in to: per track its state. */
-export const downloads = $state<{ tracks: Record<string, string>; bytes: number }>({ tracks: {}, bytes: 0 });
+export { downloads } from "./downloadState.svelte";
 
 type Internals = { invoke(cmd: string, args?: unknown): Promise<unknown>; transformCallback(cb: (e: { payload: unknown }) => void): number };
 const tauri = () => (window as unknown as { __TAURI_INTERNALS__: Internals }).__TAURI_INTERNALS__;
@@ -59,9 +62,10 @@ export function dl<T>(command: string, args?: Record<string, unknown>): Promise<
 export async function refreshDownloads() {
   const server = currentConnection()?.server;
   if (!server) return;
-  const s = await dl<{ tracks: Record<string, string>; bytes: number }>("state", { server });
+  const s = await dl<{ tracks: Record<string, string>; bytes: number; sets: { kind: string; ref: string; tracks: number; done: number; failed: number }[] }>("state", { server });
   downloads.tracks = s.tracks;
   downloads.bytes = s.bytes;
+  downloads.sets = Object.fromEntries(s.sets.map((x) => [`${x.kind}:${x.ref}`, { tracks: x.tracks, done: x.done, failed: x.failed }]));
 }
 
 interface NetworkInformation extends EventTarget {
@@ -77,6 +81,17 @@ function applyNetwork() {
 }
 
 let started = false;
+
+/** The favorite songs' downloads follow the hearts, a moment after the last change (several
+ * hearts in a row are one sync). Not before the server said which they are: offline at the
+ * start the set is empty, and that is not "no favorites". Returns the cancel of the wait. */
+export function scheduleFavoritesSync(ids: Set<number>, loaded: boolean): (() => void) | undefined {
+  if (!loaded) return;
+  const timer = setTimeout(() => {
+    if (authorized) void import("./downloadActions").then((a) => a.syncFavorites(ids)).catch(() => {});
+  }, 2000);
+  return () => clearTimeout(timer);
+}
 /** The server the worker may load from now (its token handed over). */
 let authorized: string | null = null;
 
@@ -109,6 +124,11 @@ export async function startDownloads() {
     });
     void t.invoke("plugin:event|listen", { event: "download", target: { kind: "Any" }, handler }).catch(() => (started = false));
     network()?.addEventListener("change", applyNetwork);
+    // Favorite songs offline by themselves: after each change, a moment later (several hearts in
+    // a row are one sync).
+    $effect.root(() => {
+      $effect(() => scheduleFavoritesSync(mine.favoriteTracks, mine.favoritesLoaded));
+    });
   }
   applyNetwork();
   await refreshDownloads().catch(() => {});
