@@ -10,6 +10,7 @@
   import Cover from "./Cover.svelte";
   import Heart from "./Heart.svelte";
   import Icon from "./Icon.svelte";
+  import { downloads } from "../downloadState.svelte";
   import { locale, t } from "../i18n.svelte";
 
   let {
@@ -143,7 +144,7 @@
     </button>
     {#if showCover}<div class="thumb"><Cover hash={track.cover} size={64} /></div>{/if}
     <div class="main">
-      <div class="title">{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img"><Icon name="spark" size={13} /></span>{/if}{track.title}</div>
+      <div class="title">{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img"><Icon name="spark" size={13} /></span>{/if}{#if import.meta.env.VITE_AUDIUM_APP === "1" && downloads.tracks[track.id] === "done"}<span class="auto" title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img"><Icon name="download" size={13} /></span>{/if}{track.title}</div>
       <div class="artist"><ArtistLinks {track} link={!touch} /></div>
     </div>
     {#if showAlbum}

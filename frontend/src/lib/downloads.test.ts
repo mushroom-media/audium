@@ -13,7 +13,7 @@ vi.stubGlobal("window", {
   __TAURI_INTERNALS__: {
     invoke: (cmd: string, args: unknown) => {
       calls.push([cmd, args]);
-      return Promise.resolve(cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234 } : null);
+      return Promise.resolve(cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234, sets: [{ kind: "album", ref: "7", tracks: 2, done: 1 }] } : null);
     },
     transformCallback: (cb: (e: { payload: unknown }) => void) => ((onEvent = cb), 1),
   },
@@ -33,9 +33,9 @@ beforeEach(() => {
 
 describe("downloads in the app", () => {
   it("loads the original over Wi-Fi only, unless changed", () => {
-    expect(D.downloadSettings()).toEqual({ quality: "original", wifiOnly: true });
+    expect(D.downloadSettings()).toEqual({ quality: "original", wifiOnly: true, favorites: true });
     D.saveDownloadSettings({ quality: "low" });
-    expect(D.downloadSettings()).toEqual({ quality: "low", wifiOnly: true });
+    expect(D.downloadSettings()).toEqual({ quality: "low", wifiOnly: true, favorites: true });
     D.saveDownloadSettings({ quality: "original" });
   });
 
@@ -53,7 +53,7 @@ describe("downloads in the app", () => {
     await D.startDownloads();
     expect(calls).toContainEqual(["download_auth", { server: "http://nas:8091", token: "t1" }]);
     expect(calls).toContainEqual(["download_pause", { paused: false }]);
-    expect(D.downloads).toEqual({ tracks: { "5": "done" }, bytes: 1234 });
+    expect(D.downloads).toEqual({ tracks: { "5": "done" }, bytes: 1234, sets: { "album:7": { tracks: 2, done: 1 } } });
     onEvent!({ payload: { server: "http://nas:8091", track_id: 6, state: "loading" } });
     expect(D.downloads.tracks["6"]).toBe("loading");
     // Another server's progress is not this one's.

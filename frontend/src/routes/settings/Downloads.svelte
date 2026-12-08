@@ -5,6 +5,7 @@
   import { dl, downloadSettings, downloads, refreshDownloads, saveDownloadSettings, type DownloadQuality } from "../../lib/downloads.svelte";
   import { nativePlayback } from "../../lib/native";
   import { browserCanPlay, transcodeTarget } from "../../lib/playback";
+  import { mine } from "../../lib/mine.svelte";
   import { locale, msg, t } from "../../lib/i18n.svelte";
 
   const QUALITIES: Record<DownloadQuality, string> = {
@@ -68,6 +69,21 @@
         {#each Object.entries(QUALITIES) as [k, v] (k)}<option value={k}>{t(v, { format: FORMAT })}</option>{/each}
       </select>
     </div>
+    <label class="set-row">
+      <span class="set-label">
+        <strong>{t("Lieblingssongs automatisch herunterladen")}</strong>
+        <small>{t("Ein Herz lädt den Titel herunter, ohne Herz wird er wieder gelöscht.")}</small>
+      </span>
+      <input
+        type="checkbox"
+        class="toggle"
+        checked={settings.favorites}
+        onchange={(e) => {
+          save({ favorites: e.currentTarget.checked });
+          void import("../../lib/downloadActions").then((a) => a.syncFavorites(mine.favoriteTracks));
+        }}
+      />
+    </label>
     {#if nativePlayback}
       <label class="set-row">
         <span class="set-label">

@@ -1,5 +1,8 @@
 <script lang="ts">
   import { can } from "../source.svelte";
+  import DownloadMenuEntry from "./DownloadMenuEntry.svelte";
+  // Downloads are the app's: the constant leaves the entry (and what it loads) out of the web build.
+  const DownloadEntry = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadMenuEntry : null;
   // The context menu of tracks, albums, artists and playlists, opened by a … button, a right-click
   // or the context menu key: play, queue, add to a playlist, favorite, go to. Rendered once in App.
   // Wide screens get a popover next to the mouse or button; phones a sheet that rises from the bottom.
@@ -287,6 +290,10 @@
   }
 </script>
 
+{#snippet downloadEntry(size: number, key: string)}
+  {#if DownloadEntry}<DownloadEntry subject={menu!.subject} {key} {size} done={() => void done()} />{/if}
+{/snippet}
+
 {#snippet queueEntries(size: number)}
   <button role="menuitem" onclick={() => withTracks((list) => player.playNext(list), t("Wird als Nächstes gespielt"))}>
     <Icon name="next" {size} /> {t("Als Nächstes spielen")}
@@ -354,6 +361,7 @@
       <button role="menuitem" onclick={() => go(`/albums/${single.album_id}`)}>
         <Icon name="album" {size} /> {t("Zum Album")}
       </button>
+      {@render downloadEntry(size, `track:${single.id}`)}
       <button role="menuitem" onclick={async () => { const id = single.id; await done(); ui.info = { trackId: id }; }}>
         <Icon name="info" {size} /> {t("Info")}
       </button>
@@ -375,6 +383,7 @@
     <button role="menuitem" onclick={() => go(`/artists/${album.artist_id}`)}>
       <Icon name="artist" {size} /> {t("Zum Künstler / zur Künstlerin")}
     </button>
+    {@render downloadEntry(size, `album:${album.id}`)}
     {#if !isDemo()}
       <button role="menuitem" onclick={() => { toggleFavoriteOf("album", album.id); done(); }}>
         <Icon name="heart" {size} /> {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
@@ -392,6 +401,7 @@
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}
+    {@render downloadEntry(size, `playlist:${s.playlist.id}`)}
   {/if}
 {/snippet}
 

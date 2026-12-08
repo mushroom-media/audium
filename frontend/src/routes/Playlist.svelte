@@ -19,7 +19,10 @@
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { promptText, toast, ui } from "../lib/ui.svelte";
+  import { openMenu, promptText, toast, ui } from "../lib/ui.svelte";
+  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
+  // The app's only: the constant leaves it out of the web build.
+  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { t } from "../lib/i18n.svelte";
   import { isDemo } from "../lib/session.svelte";
 
@@ -222,6 +225,8 @@
           <div class="actions">
             <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play()} />
             <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
+            <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: meta!.name })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => openMenu(e, { kind: "playlist", playlist: meta! }, meta!.name)}><Icon name="more" size={20} /></button>
+            {#if DownloadStatus}<DownloadStatus subject={{ kind: "playlist", playlist: meta! }} key="playlist:{pid}" />{/if}
             {#if isOwner}
               {#if can("users")}<button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>{/if}
               {#if isSmart}<button class="btn ghost" onclick={() => (editingRule = true)}><Icon name="spark" size={18} /> {t("Regel")}</button>{/if}
