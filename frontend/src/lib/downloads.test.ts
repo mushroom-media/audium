@@ -19,6 +19,10 @@ vi.stubGlobal("window", {
   },
 });
 
+// The server the app is logged in to (api.ts keeps one connection).
+let conn: { server: string; token: string | null } | null = { server: "http://nas:8091", token: "t1" };
+vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), currentConnection: () => conn }));
+
 let D: typeof import("./downloads.svelte");
 beforeAll(async () => {
   D = await import("./downloads.svelte");
@@ -67,5 +71,21 @@ describe("downloads in the app", () => {
     connection.type = "wifi";
     connection.dispatchEvent(new Event("change"));
     expect(calls.at(-1)).toEqual(["download_pause", { paused: false }]);
+  });
+
+  it("takes the token back after a logout, and from the old server after a switch", async () => {
+    await D.stopDownloads();
+    expect(calls.at(-1)).toEqual(["download_auth", { server: "http://nas:8091", token: null }]);
+    calls.length = 0;
+    await D.stopDownloads(); // nothing handed over any more: nothing to take back
+    expect(calls).toEqual([]);
+    await D.startDownloads();
+    conn = { server: "http://other:8091", token: "t2" }; // logged in to another server
+    calls.length = 0;
+    await D.startDownloads();
+    expect(calls.slice(0, 2)).toEqual([
+      ["download_auth", { server: "http://nas:8091", token: null }],
+      ["download_auth", { server: "http://other:8091", token: "t2" }],
+    ]);
   });
 });

@@ -120,7 +120,8 @@
       void session.user; // read: the effect runs again on login and logout
       void findSources();
       // Downloads from the server: with its token, again after a login (lib/downloads.svelte.ts).
-      if (session.user && !usesDevice()) void import("./lib/downloads.svelte").then((d) => d.startDownloads());
+      const loadFromServer = !!session.user && !usesDevice();
+      void import("./lib/downloads.svelte").then((d) => (loadFromServer ? d.startDownloads() : d.stopDownloads()));
     }
   });
 

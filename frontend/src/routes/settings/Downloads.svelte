@@ -4,14 +4,17 @@
   // (lib/downloads.svelte.ts). The settings belong to this device.
   import { dl, downloadSettings, downloads, refreshDownloads, saveDownloadSettings, type DownloadQuality } from "../../lib/downloads.svelte";
   import { nativePlayback } from "../../lib/native";
+  import { browserCanPlay, transcodeTarget } from "../../lib/playback";
   import { locale, msg, t } from "../../lib/i18n.svelte";
 
   const QUALITIES: Record<DownloadQuality, string> = {
     original: msg("Original"),
-    high: msg("Hoch (Opus 256 kbit/s)"),
-    normal: msg("Normal (Opus 128 kbit/s)"),
-    low: msg("Niedrig (Opus 64 kbit/s)"),
+    high: msg("Hoch ({format} 256 kbit/s)"),
+    normal: msg("Normal ({format} 128 kbit/s)"),
+    low: msg("Niedrig ({format} 64 kbit/s)"),
   };
+  // What a conversion becomes here: Opus, or AAC/MP3 where the app does not play Opus.
+  const FORMAT = { opus: "Opus", aac: "AAC", mp3: "MP3" }[transcodeTarget(browserCanPlay())];
 
   let settings = $state(downloadSettings());
   /** A text to translate (kept untranslated, so it follows a change of the language). */
@@ -62,7 +65,7 @@
     <div class="set-row">
       <div class="set-label"><strong>{t("Qualität")}</strong><small>{t("Niedriger braucht weniger Platz. Gilt für neue Downloads.")}</small></div>
       <select aria-label={t("Qualität")} value={settings.quality} onchange={(e) => save({ quality: e.currentTarget.value as DownloadQuality })}>
-        {#each Object.entries(QUALITIES) as [k, v] (k)}<option value={k}>{t(v)}</option>{/each}
+        {#each Object.entries(QUALITIES) as [k, v] (k)}<option value={k}>{t(v, { format: FORMAT })}</option>{/each}
       </select>
     </div>
     {#if nativePlayback}

@@ -29,6 +29,10 @@ pub struct Downloads {
     /// "Only over Wi-Fi" on a mobile network: the frontend says so (navigator.connection).
     paused: AtomicBool,
     wake: (Mutex<bool>, Condvar),
+    /// How long to wait after a failed try, and with nothing to do (shorter in tests).
+    pause: Duration,
+    /// Ends the worker (tests).
+    stopped: AtomicBool,
 }
 
 /// What happened to a file: the worker's report, also the event's payload.
@@ -146,7 +150,10 @@ pub fn add_set(
         // changed meanwhile applies to new downloads only).
         tx.execute(
             "INSERT INTO downloads (server, track_id, track, url, added_at) VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT (server, track_id) DO UPDATE SET track = excluded.track",
+             ON CONFLICT (server, track_id) DO UPDATE SET track = excluded.track,
+                 -- Failed before (the server's share was away, say): downloading again tries again.
+                 state = CASE WHEN state = 'failed' THEN 'queued' ELSE state END,
+                 error = CASE WHEN state = 'failed' THEN NULL ELSE error END",
             params![server, id, track.to_string(), format!("/api/v1/tracks/{id}/stream?{stream}"), now],
         )
         .map_err(err)?;
@@ -324,6 +331,12 @@ pub fn load(
         200 | 206 => {}
         401 | 403 => return Outcome::Unauthorized,
         404 | 410 => return Outcome::Failed(format!("HTTP {status}")),
+        // The part is as long as the file or longer (a break between its last byte and the
+        // rename, or the file changed on the server): from the start next time.
+        416 => {
+            let _ = fs::remove_file(&part);
+            return Outcome::Retry;
+        }
         _ => return Outcome::Retry,
     }
     let resume = status == 206 && have > 0;
@@ -382,10 +395,14 @@ pub fn load(
         "{}/{name}",
         folder.file_name().unwrap_or_default().to_string_lossy()
     );
-    let _ = conn.execute(
+    let kept = conn.execute(
         "UPDATE downloads SET state = 'done', file = ?3, bytes = ?4, error = NULL WHERE server = ?1 AND track_id = ?2",
         params![server, id, relative, received as i64],
     );
+    // Removed while it loaded (its set deleted): the file must not stay behind unseen.
+    if !matches!(kept, Ok(1)) {
+        let _ = fs::remove_file(folder.join(&name));
+    }
     progress(Progress {
         server: server.into(),
         track_id: id,
@@ -404,6 +421,8 @@ impl Downloads {
             tokens: Mutex::new(HashMap::new()),
             paused: AtomicBool::new(false),
             wake: (Mutex::new(false), Condvar::new()),
+            pause: Duration::from_secs(30),
+            stopped: AtomicBool::new(false),
         }
     }
 
@@ -418,6 +437,20 @@ impl Downloads {
             None => tokens.remove(server),
         };
         drop(tokens);
+        self.wake();
+    }
+
+    /// The same with short waits, for tests.
+    #[cfg(test)]
+    pub fn with_pause(mut self, pause: Duration) -> Self {
+        self.pause = pause;
+        self
+    }
+
+    /// Ends `run` (tests).
+    #[cfg(test)]
+    pub fn stop(&self) {
+        self.stopped.store(true, Ordering::SeqCst);
         self.wake();
     }
 
@@ -453,15 +486,15 @@ impl Downloads {
             [],
         );
         let client = client();
-        loop {
+        while !self.stopped.load(Ordering::SeqCst) {
             if self.paused.load(Ordering::SeqCst) {
-                self.sleep(Duration::from_secs(60));
+                self.sleep(self.pause * 2);
                 continue;
             }
             let tokens = self.tokens.lock().unwrap().clone();
             let servers: Vec<String> = tokens.keys().cloned().collect();
             let Ok(Some((server, id, url))) = next(&conn, &servers) else {
-                self.sleep(Duration::from_secs(60));
+                self.sleep(self.pause * 2);
                 continue;
             };
             let _ = conn.execute(
@@ -485,9 +518,10 @@ impl Downloads {
             match outcome {
                 Outcome::Done => {}
                 Outcome::Retry => {
+                    // To the end of the queue: one that keeps failing does not hold up the rest.
                     let _ = conn.execute(
-                        "UPDATE downloads SET state = 'queued' WHERE server = ?1 AND track_id = ?2 AND state = 'loading'",
-                        params![server, id],
+                        "UPDATE downloads SET state = 'queued', added_at = ?3 WHERE server = ?1 AND track_id = ?2 AND state = 'loading'",
+                        params![server, id, now_ms()],
                     );
                     report(Progress {
                         server,
@@ -497,7 +531,7 @@ impl Downloads {
                         total: None,
                     });
                     // The server away or the network gone: not in a tight loop.
-                    self.sleep(Duration::from_secs(30));
+                    self.sleep(self.pause);
                 }
                 Outcome::Unauthorized => {
                     let _ = conn.execute(

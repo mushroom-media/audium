@@ -77,6 +77,16 @@ function applyNetwork() {
 }
 
 let started = false;
+/** The server the worker may load from now (its token handed over). */
+let authorized: string | null = null;
+
+/** Logged out, or on the device's own music: the worker gets no token any more. */
+export async function stopDownloads() {
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || !authorized) return;
+  const server = authorized;
+  authorized = null;
+  await dl("auth", { server, token: null }).catch(() => {});
+}
 
 /** In the app with a server: lets the worker load with the app's token, follows its progress
  * and the network. Again after a login (another token); `null` after a logout. */
@@ -84,7 +94,10 @@ export async function startDownloads() {
   if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
   const conn = currentConnection();
   if (!conn?.server) return;
+  // Another server than before: the old one's token goes (its downloads stay until deleted).
+  if (authorized && authorized !== conn.server) await stopDownloads();
   await dl("auth", { server: conn.server, token: conn.token }).catch(() => {});
+  authorized = conn.token ? conn.server : null;
   if (!started) {
     started = true;
     const t = tauri();

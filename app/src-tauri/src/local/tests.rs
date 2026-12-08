@@ -1235,6 +1235,7 @@ mod downloading {
         let addr = format!("http://{}", listener.local_addr().unwrap());
         std::thread::spawn(move || {
             let mut broke = false;
+            let mut missing_once = true;
             for stream in listener.incoming() {
                 let mut stream = stream.unwrap();
                 let mut reader = BufReader::new(stream.try_clone().unwrap());
@@ -1269,6 +1270,21 @@ mod downloading {
                     reply(&mut stream, "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".into(), b"");
                     continue;
                 }
+                if id == 405 && missing_once {
+                    // The server's share was away for a moment.
+                    missing_once = false;
+                    reply(
+                        &mut stream,
+                        "HTTP/1.1 404 Not Found
+Content-Length: 0
+Connection: close
+
+"
+                        .into(),
+                        b"",
+                    );
+                    continue;
+                }
                 if id == 404 {
                     reply(
                         &mut stream,
@@ -1279,6 +1295,24 @@ mod downloading {
                     continue;
                 }
                 let body = audio(id);
+                if range.is_some_and(|r| r >= body.len()) {
+                    reply(
+                        &mut stream,
+                        format!(
+                            "HTTP/1.1 416 Range Not Satisfiable
+Content-Range: bytes */{}
+Content-Length: 0
+Connection: close
+
+",
+                            body.len()
+                        ),
+                        b"",
+                    );
+                    continue;
+                }
+                // Track 14: a server that ignores ranges and sends it all.
+                let range = if id == 14 { None } else { range };
                 let from = range.unwrap_or(0);
                 let rest = &body[from..];
                 let head = if range.is_some() {
@@ -1512,5 +1546,233 @@ mod downloading {
             state(&s),
             serde_json::json!({ "sets": [], "tracks": {}, "bytes": 0 })
         );
+    }
+
+    fn part(s: &Setup, id: i64) -> std::path::PathBuf {
+        let folder = std::fs::read_dir(&s.dir)
+            .ok()
+            .and_then(|mut d| d.next())
+            .map(|e| e.unwrap().path());
+        folder
+            .unwrap_or_else(|| s.dir.join("none"))
+            .join(format!("{id}.part"))
+    }
+
+    /// Leaves a part file as an earlier, cut off try would (the folder made by a first load).
+    fn leave_part(s: &Setup, id: i64, bytes: &[u8]) {
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "track",
+            "1",
+            &serde_json::json!({}),
+            &[track(1)],
+            "format=raw",
+        )
+        .unwrap();
+        load_all(s, "good");
+        std::fs::write(part(s, id), bytes).unwrap();
+    }
+
+    #[test]
+    fn a_part_as_long_as_the_file_starts_over_instead_of_blocking_the_queue() {
+        let s = setup();
+        leave_part(&s, 15, &audio(15));
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "track",
+            "15",
+            &serde_json::json!({}),
+            &[track(15)],
+            "format=raw",
+        )
+        .unwrap();
+        assert_eq!(load_all(&s, "good"), vec![(15, Outcome::Retry)]);
+        assert!(!part(&s, 15).exists(), "the part goes");
+        assert_eq!(load_all(&s, "good"), vec![(15, Outcome::Done)]);
+        assert_eq!(std::fs::read(file_of(&s, 15).unwrap()).unwrap(), audio(15));
+    }
+
+    #[test]
+    fn a_server_that_ignores_the_range_gives_the_whole_file_again() {
+        let s = setup();
+        leave_part(&s, 14, &[9u8; 300]);
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "track",
+            "14",
+            &serde_json::json!({}),
+            &[track(14)],
+            "format=raw",
+        )
+        .unwrap();
+        assert_eq!(load_all(&s, "good"), vec![(14, Outcome::Done)]);
+        assert_eq!(
+            std::fs::read(file_of(&s, 14).unwrap()).unwrap(),
+            audio(14),
+            "not the old part plus the whole file"
+        );
+    }
+
+    #[test]
+    fn a_failed_track_is_tried_again_when_downloaded_again() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "1",
+            &serde_json::json!({}),
+            &[track(405)],
+            "format=raw",
+        )
+        .unwrap();
+        assert!(matches!(load_all(&s, "good")[0], (405, Outcome::Failed(_))));
+        // As the worker marks it.
+        s.conn
+            .execute(
+                "UPDATE downloads SET state = 'failed', error = 'HTTP 404' WHERE track_id = 405",
+                [],
+            )
+            .unwrap();
+        assert_eq!(state(&s)["tracks"]["405"], "failed");
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "1",
+            &serde_json::json!({}),
+            &[track(405)],
+            "format=raw",
+        )
+        .unwrap();
+        assert_eq!(load_all(&s, "good"), vec![(405, Outcome::Done)]);
+    }
+
+    #[test]
+    fn a_track_removed_while_it_loads_leaves_no_file() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "track",
+            "1",
+            &serde_json::json!({}),
+            &[track(1)],
+            "format=raw",
+        )
+        .unwrap();
+        let url: String = s
+            .conn
+            .query_row("SELECT url FROM downloads", [], |r| r.get(0))
+            .unwrap();
+        // Its set deleted (on the library's connection) while the file was on its way.
+        downloads::remove_set(&s.conn, &s.dir, &s.server, "track", "1").unwrap();
+        let job = Job {
+            server: &s.server,
+            token: "good",
+            id: 1,
+            url: &url,
+        };
+        assert_eq!(
+            downloads::load(&s.client, &s.conn, &s.dir, &job, &mut |_| {}),
+            Outcome::Done
+        );
+        let files: Vec<_> = walkdir::WalkDir::new(&s.dir)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.file_type().is_file())
+            .collect();
+        assert!(files.is_empty(), "{files:?}");
+    }
+
+    /// The worker until `done` says so (at most 10 s), then stopped.
+    fn run_worker(
+        s: &Setup,
+        dl: &downloads::Downloads,
+        done: impl Fn(&Setup) -> bool,
+    ) -> Vec<String> {
+        let unauthorized = std::sync::Mutex::new(vec![]);
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                dl.run(
+                    |_| {},
+                    |server| unauthorized.lock().unwrap().push(server.to_string()),
+                )
+            });
+            let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            while !done(s) && std::time::Instant::now() < until {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            dl.stop();
+        });
+        unauthorized.into_inner().unwrap()
+    }
+
+    fn worker(s: &Setup) -> downloads::Downloads {
+        downloads::Downloads::new(s.dir.clone(), s._tmp.path().join("library.db"))
+            .with_pause(std::time::Duration::from_millis(30))
+    }
+
+    #[test]
+    fn the_worker_loads_with_the_token_and_waits_while_paused() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "7",
+            &serde_json::json!({}),
+            &[track(1), track(2)],
+            "format=raw",
+        )
+        .unwrap();
+        // Cut off by the end of the app last time.
+        s.conn
+            .execute(
+                "UPDATE downloads SET state = 'loading' WHERE track_id = 1",
+                [],
+            )
+            .unwrap();
+        let dl = worker(&s);
+        dl.set_paused(true);
+        dl.set_token(&s.server, Some("good".into()));
+        let all_done = |s: &Setup| state(s)["sets"][0]["done"] == 2;
+        run_worker(&s, &dl, |_| false);
+        assert_eq!(
+            state(&s)["sets"][0]["done"],
+            0,
+            "nothing while paused (only Wi-Fi)"
+        );
+        let dl = worker(&s);
+        dl.set_token(&s.server, Some("good".into()));
+        run_worker(&s, &dl, all_done);
+        assert!(all_done(&s));
+    }
+
+    #[test]
+    fn the_worker_stops_loading_from_a_server_that_revoked_the_token() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "7",
+            &serde_json::json!({}),
+            &[track(1)],
+            "format=raw",
+        )
+        .unwrap();
+        let dl = worker(&s);
+        dl.set_token(&s.server, Some("revoked".into()));
+        let told = run_worker(&s, &dl, |_| false);
+        assert_eq!(
+            told,
+            vec![s.server.clone()],
+            "said once, then no more tries"
+        );
+        assert_eq!(state(&s)["tracks"]["1"], "queued", "kept for a new login");
     }
 }

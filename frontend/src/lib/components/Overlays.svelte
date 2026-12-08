@@ -21,6 +21,23 @@
   });
   import { appReleaseUrl, appUpdate } from "../appUpdate.svelte";
 
+  // A dialog whose file could not be loaded (offline before it was preloaded, say): said, and
+  // the request let go, so the next try loads it again instead of waiting for nothing.
+  $effect(() => {
+    if (ui.info && trackInfoDialog.failed) {
+      ui.info = null;
+      toast(t("Die Infos konnten nicht geladen werden."));
+      trackInfoDialog.retry();
+    }
+    if (ui.newPlaylist && newPlaylistDialog.failed) {
+      const p = ui.newPlaylist;
+      ui.newPlaylist = null;
+      p.resolve(null);
+      toast(t("Diese Seite konnte nicht geladen werden."));
+      newPlaylistDialog.retry();
+    }
+  });
+
   // After an update of the desktop app: which version this is now, for a while or until closed.
   $effect(() => {
     if (!appUpdate.updatedTo) return;
