@@ -5,14 +5,23 @@
 
 import { currentConnection } from "./api";
 import { dl } from "./downloads.svelte";
-import { msg, t } from "./i18n.svelte";
+import { t } from "./i18n.svelte";
 import { link } from "./link.svelte";
 import { hasDownloads, offlineSource, useCatalog, type Catalog } from "./offlineSource";
 import { activeSource, serverSource, useSource } from "./source.svelte";
 import { toast } from "./ui.svelte";
+import { loadFavorites, loadPlaylists } from "./mine.svelte";
+import { player } from "./player.svelte";
+import { forgetEntries } from "./router.svelte";
 
-/** The notice while offline with downloads (App.svelte shows it as a status). */
-export const OFFLINE_NOTICE = msg("Du bist offline – es werden nur heruntergeladene Titel angezeigt.");
+/** The pages, the sidebar's playlists and a waiting stream follow the new source. */
+function switched() {
+  forgetEntries();
+  link.epoch++;
+  void loadPlaylists().catch(() => {});
+  void loadFavorites().catch(() => {});
+  player.sourceChanged();
+}
 
 /** Offline now: the downloads of the server answer, if there are any. */
 export async function goOffline() {
@@ -21,14 +30,14 @@ export async function goOffline() {
   useCatalog(await dl<Catalog>("catalog", { server }));
   if (!hasDownloads() || !link.offline) return;
   useSource(offlineSource);
-  link.epoch++;
+  switched();
 }
 
 /** The server answers again: everything is there again, without a restart. */
 export function goOnline() {
   if (activeSource().kind !== "offline") return;
   useSource(serverSource);
-  link.epoch++;
+  switched();
   toast(t("Wieder verbunden"));
 }
 

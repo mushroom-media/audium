@@ -6,6 +6,7 @@
 // from the downloaded files. Loaded with import() in the app only.
 
 import { ApiError, type Params, type Track } from "./api";
+import { msg, t } from "./i18n.svelte";
 import { nativePlayback } from "./native";
 import type { Source } from "./source.svelte";
 
@@ -80,7 +81,7 @@ function albums(): Album[] {
     a.duration_ms += t.duration_ms;
     out.set(t.album_id, a);
   }
-  // An album's artist is the one of its downloaded album set if there is one, else its tracks'.
+  // An album's artist is the one of its first downloaded track (the track list has no other).
   return [...out.values()];
 }
 
@@ -124,20 +125,38 @@ function letters<T>(list: T[], key: (x: T) => string) {
   return out;
 }
 
+/** As the server and app/src-tauri/src/local/api.rs: an artist's albums are theirs; the albums
+ * they "appear on" are others' with a track of theirs. */
 function albumList(p: Params | undefined) {
   const q = text(p, "q");
-  const artist = int(p, "artist_id") ?? int(p, "appears_on");
-  const list = albums().filter((a) => matches(q, a.title, a.artist) && (artist === undefined || a.artist_id === artist || catalog.tracks.some((t) => t.album_id === a.id && t.artist_id === artist)));
+  const own = int(p, "artist_id");
+  const guest = int(p, "appears_on");
+  const list = albums().filter(
+    (a) =>
+      matches(q, a.title, a.artist) &&
+      (own === undefined || a.artist_id === own) &&
+      (guest === undefined || (a.artist_id !== guest && catalog.tracks.some((t) => t.album_id === a.id && t.artist_id === guest))),
+  );
   const desc = text(p, "order") === "desc" || (text(p, "sort") === "added" && text(p, "order") !== "asc");
   return order(list, text(p, "sort"), { title: (a) => a.title, artist: (a) => a.artist, year: (a) => a.year ?? 0, added: (a) => a.added_at }, desc);
 }
 
+/** An artist's tracks: theirs, and those on their albums (guests included), as the server. */
 function trackList(p: Params | undefined) {
   const q = text(p, "q");
   const artist = int(p, "artist_id");
   const album = int(p, "album_id");
-  const list = catalog.tracks.filter((t) => matches(q, t.title, t.artist, t.album) && (artist === undefined || t.artist_id === artist) && (album === undefined || t.album_id === album));
-  return order(list, text(p, "sort"), { title: (t) => t.title, year: (t) => t.year ?? 0, added: (t) => t.added_at ?? t.id }, text(p, "order") === "desc");
+  const theirs = artist === undefined ? null : new Set(albums().filter((a) => a.artist_id === artist).map((a) => a.id));
+  const list = catalog.tracks.filter(
+    (t) => matches(q, t.title, t.artist, t.album) && (!theirs || t.artist_id === artist || theirs.has(t.album_id)) && (album === undefined || t.album_id === album),
+  );
+  const desc = text(p, "order") === "desc";
+  if (text(p, "sort") === "year") {
+    // By year, then album, disc and track: an album stays in its order.
+    const byYear = [...list].sort((a, b) => (a.year ?? 0) - (b.year ?? 0) || byText(a.album, b.album) || (a.disc_no ?? 0) - (b.disc_no ?? 0) || (a.track_no ?? 0) - (b.track_no ?? 0));
+    return desc ? byYear.reverse() : byYear;
+  }
+  return order(list, text(p, "sort"), { title: (t) => t.title, added: (t) => t.added_at ?? t.id }, desc);
 }
 
 const albumTracks = (id: number) =>
@@ -175,7 +194,8 @@ function playlists() {
     });
 }
 
-const notFound = (what: string) => new ApiError(404, "not_found", `${what} not downloaded`);
+// The pages show the message: in the page's language.
+const notFound = () => new ApiError(404, "not_found", t(msg("Das ist nicht heruntergeladen.")));
 
 /** Answers one request from the downloads, as the server would (paths below /api/v1). */
 export function answer(method: string, path: string, p: Params | undefined): unknown {
@@ -183,7 +203,7 @@ export function answer(method: string, path: string, p: Params | undefined): unk
   const id = Number(parts[1]);
   // Plays offline are reported later (step 4 of the ticket); changes wait for the server.
   if (method === "POST" && parts[0] === "history") return { id: 0 };
-  if (method !== "GET") throw new ApiError(503, "offline", "offline");
+  if (method !== "GET") throw new ApiError(503, "offline", t(msg("Offline geht das nicht. Versuch es wieder, wenn der Server erreichbar ist.")));
   const route = parts.length === 2 && Number.isFinite(id) ? `${parts[0]}/:id` : parts.join("/");
   switch (route) {
     case "albums":
@@ -192,7 +212,7 @@ export function answer(method: string, path: string, p: Params | undefined): unk
       return letters(albumList(p), (a) => (text(p, "sort") === "artist" ? a.artist : a.title));
     case "albums/:id": {
       const album = albums().find((a) => a.id === id);
-      if (!album) throw notFound("album");
+      if (!album) throw notFound();
       return { ...album, cover_color: null, tracks: albumTracks(id), discs: [] };
     }
     case "artists": {
@@ -203,7 +223,7 @@ export function answer(method: string, path: string, p: Params | undefined): unk
       return letters(order(artists(), undefined, { name: (a) => a.name }, false), (a) => a.name);
     case "artists/:id": {
       const artist = artists().find((a) => a.id === id);
-      if (!artist) throw notFound("artist");
+      if (!artist) throw notFound();
       return artist;
     }
     case "tracks":
@@ -212,14 +232,17 @@ export function answer(method: string, path: string, p: Params | undefined): unk
       return letters(trackList(p), (t) => t.title);
     case "tracks/ids":
       return trackList(p).map((t) => t.id);
-    case "tracks/first":
-      return trackList(p)[0] ?? null;
+    case "tracks/first": {
+      const list = trackList(p);
+      // "Shuffle": any of them, not always the first by title.
+      return (int(p, "shuffle") ? list[Math.floor(Math.random() * list.length)] : list[0]) ?? null;
+    }
     case "tracks/by-ids": {
       const ids = (Array.isArray(p?.ids) ? p.ids : String(p?.ids ?? "").split(",")).map(Number);
       return ids.map((i) => byId.get(i)).filter(Boolean);
     }
     case "tracks/:id":
-      if (!byId.has(id)) throw notFound("track");
+      if (!byId.has(id)) throw notFound();
       return byId.get(id);
     case "search": {
       const q = text(p, "q");
@@ -235,7 +258,7 @@ export function answer(method: string, path: string, p: Params | undefined): unk
       return playlists();
     case "playlists/:id": {
       const pl = playlists().find((x) => x.id === id);
-      if (!pl) throw notFound("playlist");
+      if (!pl) throw notFound();
       return pl;
     }
     case "favorites/track/ids":
@@ -260,7 +283,7 @@ export function answer(method: string, path: string, p: Params | undefined): unk
     return { ...page(tracks.map((track, i) => ({ item_id: i + 1, position: i, added_at: 0, available: true, auto: false, track })), p), version: 1 };
   }
   if (parts[0] === "favorites") return page([], p);
-  throw notFound(path);
+  throw notFound();
 }
 
 const tauri = () => (window as unknown as { __TAURI_INTERNALS__: { convertFileSrc(path: string, protocol?: string): string } }).__TAURI_INTERNALS__;
@@ -275,8 +298,11 @@ export function fileUrl(trackId: number): string {
 
 export const offlineSource: Source = {
   kind: "offline",
-  // The server's library, read only and without what needs it online.
-  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: false },
+  // The server's library: its downloaded playlists and favorites shown, but read only (edit), and
+  // without what needs it online.
+  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: true, edit: false },
+  // The login and its tokens wait for the server as before, not answered from the downloads.
+  passes: (path) => path.startsWith("/auth/"),
   async handle(method, path, params) {
     return answer(method, path, params);
   },

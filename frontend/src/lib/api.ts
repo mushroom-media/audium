@@ -422,7 +422,7 @@ export async function request<T>(
 ): Promise<T> {
   // A source of its own (the device's music) answers in the API's shapes; else the server.
   const source = activeSource();
-  if (source.handle) {
+  if (source.handle && !source.passes?.(path)) {
     const answer = await source.handle(method, path, options.params, options.body, options.signal);
     // A page that went on meanwhile must not get a late answer (as fetch does on its own).
     options.signal?.throwIfAborted();

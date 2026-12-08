@@ -151,6 +151,12 @@ export function rememberEntry(id: string, value: unknown) {
   if (kept.size > MAX_KEPT) kept.delete(kept.keys().next().value!);
 }
 
+/** Another source answers now (offline with downloads and back): what pages kept came from the
+ * other one, they load anew. */
+export function forgetEntries() {
+  kept.clear();
+}
+
 export function recallEntry<T>(id: string): T | undefined {
   return kept.get(`${entryKey}|${id}`) as T | undefined;
 }

@@ -59,7 +59,30 @@ describe("the downloads answer offline", () => {
     expect(O.offlineSource.mediaUrl!("/covers/c7/256")).toBeUndefined(); // the server's, maybe cached
     expect(O.answer("POST", "/history", undefined)).toEqual({ id: 0 });
     expect(() => O.answer("POST", "/playlists", undefined)).toThrow(expect.objectContaining({ status: 503 }));
-    expect(O.offlineSource.can.playlists).toBe(false);
+    // Its playlists and favorites are shown, but nothing can be changed (isDemo).
+    expect([O.offlineSource.can.playlists, O.offlineSource.can.edit]).toEqual([true, false]);
+    // Logging in and its tokens wait for the server, as before.
+    expect(O.offlineSource.passes!("/auth/me")).toBe(true);
+    expect(O.offlineSource.passes!("/albums")).toBe(false);
+  });
+});
+
+describe("an artist's page offline", () => {
+  it("lists their albums once, and the albums they appear on apart, as the server", () => {
+    // Ixto (artist 2) has a track on Rine's album 7 too.
+    O.useCatalog({ ...catalog, tracks: [...catalog.tracks, track(4, 7, "Gast", "Ixto", 3)] } as never);
+    const ids = (p: Record<string, number>) => (O.answer("GET", "/albums", p) as { items: { id: number }[] }).items.map((a) => a.id);
+    expect(ids({ artist_id: 1 })).toEqual([7]);
+    expect(ids({ artist_id: 2 })).toEqual([8]);
+    expect(ids({ appears_on: 2 })).toEqual([7]);
+    expect(ids({ appears_on: 1 })).toEqual([]);
+    // Rine's tracks: hers and the guest's on her album.
+    expect(O.answer("GET", "/tracks/ids", { artist_id: 1 })).toEqual(expect.arrayContaining([1, 2, 4]));
+    O.useCatalog(catalog as never);
+  });
+
+  it("says in the page's words what is not downloaded", () => {
+    expect(() => O.answer("GET", "/albums/99", undefined)).toThrow(expect.objectContaining({ message: "Das ist nicht heruntergeladen." }));
   });
 });
 

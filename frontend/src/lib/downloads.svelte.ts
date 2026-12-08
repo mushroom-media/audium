@@ -9,6 +9,7 @@ import { browserCanPlay, chooseSource, transcodeTarget, type CanPlay } from "./p
 import type { Track } from "./api";
 import { downloads } from "./downloadState.svelte";
 import { mine } from "./mine.svelte";
+import { activeSource, serverSource, useSource } from "./source.svelte";
 
 export type DownloadQuality = "original" | "high" | "normal" | "low";
 
@@ -95,7 +96,8 @@ let started = false;
  * hearts in a row are one sync). Not before the server said which they are: offline at the
  * start the set is empty, and that is not "no favorites". Returns the cancel of the wait. */
 export function scheduleFavoritesSync(ids: Set<number>, loaded: boolean): (() => void) | undefined {
-  if (!loaded) return;
+  // Offline the favorites are the downloaded ones: nothing to sync until the server is back.
+  if (!loaded || activeSource().kind === "offline") return;
   const timer = setTimeout(() => {
     if (authorized) void import("./downloadActions").then((a) => a.syncFavorites(ids)).catch(() => {});
   }, 2000);
@@ -106,7 +108,10 @@ let authorized: string | null = null;
 
 /** Logged out, or on the device's own music: the worker gets no token any more. */
 export async function stopDownloads() {
-  if (import.meta.env.VITE_AUDIUM_APP !== "1" || !authorized) return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
+  // Logged out while offline: the next login asks the server, not the downloads.
+  if (activeSource().kind === "offline") useSource(serverSource);
+  if (!authorized) return;
   const server = authorized;
   authorized = null;
   await dl("auth", { server, token: null }).catch(() => {});

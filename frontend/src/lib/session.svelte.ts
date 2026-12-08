@@ -245,10 +245,10 @@ function deviceName(): string {
   return os ? `audium (${os})` : "audium";
 }
 
-/** Read-only: the shared demo account (AUDIUM_DEMO), or a source that keeps no playlists of its
- * own (yet). */
+/** Read-only: the shared demo account (AUDIUM_DEMO), a source that keeps no playlists of its own,
+ * or the downloads offline (changes wait for the server). */
 export function isDemo(): boolean {
-  return session.settings.demo === true || !can("playlists");
+  return session.settings.demo === true || !can("playlists") || !can("edit");
 }
 
 const DEVICE_SETTINGS = "audium.deviceSettings";
