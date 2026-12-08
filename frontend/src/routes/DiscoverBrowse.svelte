@@ -1,19 +1,25 @@
 <script lang="ts">
-  // An overview page of Entdecken: all playlists of a section ("/discover/group/charts") or of a
-  // way in ("/discover/country/de", "/discover/decade/1980", "/discover/genre/pop"). Which ones
-  // belong where comes from their keys (lib/discoverGroups.ts); there is no endpoint of its own.
-  import { get, type AutoPlaylist } from "../lib/api";
+  // The overview page of Entdecken, the same for every tile and section: all playlists of a
+  // section ("/discover/group/charts"), a country ("/discover/country/de"), a decade
+  // ("/discover/decade/1980") or a genre ("/discover/genre/rock": the broad genre, its genres such
+  // as Brit-Rock, and their decades). By section, each a grid, on a phone a row that scrolls
+  // sideways. Which playlists belong where comes from their keys (lib/discoverGroups.ts), which
+  // genres belong to a broad one from /discover/genres; there is no endpoint of its own.
+  import { get, type AutoPlaylist, type GenreOverview } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
-  import { GROUPS, facetLists, facetTitle, suggested } from "../lib/discoverGroups";
+  import GenreTile from "../lib/components/GenreTile.svelte";
+  import { SECTIONS, facetLists, facetTitle, suggested } from "../lib/discoverGroups";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { locale, msg, t, tn } from "../lib/i18n.svelte";
+  import { locale, t, tn } from "../lib/i18n.svelte";
 
   let { kind, value }: { kind: string; value: string } = $props();
   // The same list as Entdecken: coming from there, the page is there at once.
   let lists = $state<AutoPlaylist[] | null>(recallEntry("discover:lists") ?? null);
   let failed = $state(false);
+  // The broad genres with their genres, for a genre's page (the same as Entdecken's tiles).
+  let genres = $state<GenreOverview | null>(recallEntry("discover:genres") ?? null);
 
   $effect(() => {
     const ctrl = new AbortController();
@@ -26,22 +32,27 @@
         if (e.name !== "AbortError") failed = true;
       },
     );
+    if (kind === "genre")
+      get<GenreOverview>("/discover/genres", undefined, ctrl.signal).then(
+        (g) => {
+          genres = g;
+          rememberEntry("discover:genres", g);
+        },
+        () => {},
+      );
     return () => ctrl.abort();
   });
 
   // Like Entdecken: lists out of their season are not suggested here either (search finds them).
   const offered = $derived(lists ? suggested(lists) : null);
-  const title = $derived(facetTitle(kind, value, offered ?? [], locale()));
-  const found = $derived(offered ? facetLists(kind, value, offered) : []);
-  // A way in shows its playlists by section (a decade: its charts, the decade, its genres).
+  const families = $derived(genres?.families ?? []);
+  const title = $derived(facetTitle(kind, value, offered ?? [], locale(), families));
+  const found = $derived(offered ? facetLists(kind, value, offered, families) : []);
+  // By section (a decade: its charts, the decade, its genres); a section's page is one.
   const sections = $derived(
     kind === "group"
       ? [{ id: value, title: "", items: found }]
-      : [
-          // A genre's own playlist first (on a genre's page), then the sections.
-          { id: "genres", title: msg("Genres"), items: found.filter((a) => !GROUPS.some((g) => g.test(a))) },
-          ...GROUPS.map((g) => ({ id: g.id, title: g.title, items: found.filter(g.test) })),
-        ],
+      : SECTIONS.map((g) => ({ id: g.id, title: g.title, items: found.filter(g.test) })),
   );
 </script>
 
@@ -65,7 +76,10 @@
           <section>
             {#if s.title && sections.filter((x) => x.items.length).length > 1}<h2>{t(s.title)}</h2>{/if}
             <div class="grid">
-              {#each s.items as a (a.id)}<AutoCard playlist={a} />{/each}
+              {#each s.items as a (a.id)}
+                <!-- A broad genre as a whole, as under "Alle Genres": apart from its genre of the same name. -->
+                {#if a.key.startsWith("family:")}<GenreTile playlist={a} label={t("Alles aus {name}", { name: a.name })} />{:else}<AutoCard playlist={a} />{/if}
+              {/each}
             </div>
           </section>
         {/if}
@@ -87,15 +101,26 @@
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 20px;
     padding: 0 24px;
+    align-items: start;
   }
+  /* A broad genre spans two columns, as wide as it is tall as two covers (as under "Alle Genres"). */
+  .grid :global(.tile) {
+    grid-column: span 2;
+  }
+  /* On a phone: one row per section that scrolls sideways (room below for the scrollbar: in the
+     Linux app, WebKitGTK, it lies over the content). */
   @media (max-width: 560px) {
     h2 {
       margin: 20px 16px 10px;
     }
     .grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 42%;
       gap: 14px;
-      padding: 0 16px;
+      padding: 0 16px 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
     }
   }
 </style>

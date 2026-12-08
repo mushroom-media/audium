@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
 
+from audium.analysis import chart_covers
 from audium.api.deps import current_user, get_db, get_settings, media_user, viewer
 from audium.api.library_models import (
     AlbumDetail,
@@ -253,6 +254,19 @@ def search(
         raise BadRequest("types must be a comma-separated subset of track, album, artist")
     with db.read() as conn:
         return lib.search_all(conn, q, wanted, limit, offset)
+
+
+@router.get(
+    "/flags/{country}",
+    response_class=FileResponse,
+    summary="A country's flag (PNG, 128 x 96), for the country tiles of Discover. Cached forever.",
+)
+def flag(country: str, _user: User = Depends(media_user)):
+    # Only the two letters of a list's country code ("de", "uk"): nothing else reaches the disk.
+    path = chart_covers.flag_path(country) if re.fullmatch(r"[a-z]{2}", country) else None
+    if path is None:
+        raise NotFound("flag not found")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": COVER_CACHE})
 
 
 @router.get(
