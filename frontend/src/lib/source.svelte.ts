@@ -34,7 +34,8 @@ export type Capability = keyof Capabilities;
 export const ALL: Capabilities = { analysis: true, discover: true, radio: true, users: true, remote: true, admin: true, transcode: true, playlists: true };
 
 export interface Source {
-  kind: "server" | "local";
+  /** "offline": the server's downloads while the server is out of reach (offlineSource.ts). */
+  kind: "server" | "local" | "offline";
   can: Capabilities;
   /** Answers a request in the REST API's shape (paths below /api/v1). Without it the request goes
    * to the server over HTTP. Fails like the server would: an ApiError with its status and code
@@ -43,7 +44,7 @@ export interface Source {
   handle?(method: string, path: string, params: Params | undefined, body: unknown, signal?: AbortSignal): Promise<unknown>;
   /** The URL of a stream (/tracks/{id}/stream) or cover (/covers/{hash}/{size}), for sources that
    * serve them themselves. Not the server's live events: a source without a server has none. */
-  mediaUrl?(path: string, params?: Params): string;
+  mediaUrl?(path: string, params?: Params): string | undefined;
 }
 
 /** The audium server: everything, over HTTP (api.ts does that itself). */

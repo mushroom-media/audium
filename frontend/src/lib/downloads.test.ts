@@ -48,6 +48,9 @@ describe("downloads in the app", () => {
     expect(D.streamFor("high", opus)).toBe("format=opus&bitrate=256");
     expect(D.streamFor("normal", opus)).toBe("format=opus&bitrate=128");
     expect(D.streamFor("low", opus)).toBe("format=opus&bitrate=64");
+    // "Original" of a format the app cannot play (AIFF): converted in high quality, as streamed.
+    expect(D.streamFor("original", opus, { codec: "pcm", bitrate: 1411000 } as never)).toBe("format=opus&bitrate=192");
+    expect(D.streamFor("original", () => true, { codec: "flac", bitrate: 900000 } as never)).toBe("format=raw");
     // No Opus (Safari's web view): a format it plays instead.
     expect(D.streamFor("low", (mime) => mime.includes("mp4"))).not.toContain("opus");
   });

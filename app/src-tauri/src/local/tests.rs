@@ -1777,4 +1777,69 @@ Connection: close
         );
         assert_eq!(state(&s)["tracks"]["1"], "queued", "kept for a new login");
     }
+
+    #[test]
+    fn the_catalog_lists_what_is_done_in_the_sets_order() {
+        let s = setup();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "playlist",
+            "3",
+            &serde_json::json!({ "name": "Mix" }),
+            &[track(2), track(1), track(404)],
+            "format=raw",
+        )
+        .unwrap();
+        load_all(&s, "good");
+        let c = downloads::catalog(&s.conn, &s.dir, &s.server).unwrap();
+        assert_eq!(c["sets"][0]["meta"]["name"], "Mix");
+        assert_eq!(
+            c["sets"][0]["tracks"],
+            serde_json::json!([2, 1, 404]),
+            "in the playlist's order"
+        );
+        let ids: Vec<i64> = c["tracks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["id"].as_i64().unwrap())
+            .collect();
+        assert_eq!(ids, vec![1, 2], "only what is done (404 failed)");
+        let path = std::path::PathBuf::from(c["tracks"][0]["path"].as_str().unwrap());
+        assert_eq!(std::fs::read(path).unwrap(), audio(1));
+        assert_eq!(c["tracks"][0]["title"], "T1");
+    }
+
+    #[test]
+    fn a_track_can_bring_its_own_stream() {
+        let s = setup();
+        let mut aiff = track(5);
+        aiff["stream"] = serde_json::json!("format=opus&bitrate=256");
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "1",
+            &serde_json::json!({}),
+            &[track(4), aiff],
+            "format=raw",
+        )
+        .unwrap();
+        let urls: Vec<String> = s
+            .conn
+            .prepare("SELECT url FROM downloads ORDER BY track_id")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        assert_eq!(
+            urls,
+            vec![
+                "/api/v1/tracks/4/stream?format=raw",
+                "/api/v1/tracks/5/stream?format=opus&bitrate=256"
+            ]
+        );
+    }
 }

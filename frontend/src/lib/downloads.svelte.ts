@@ -5,7 +5,8 @@
 // The settings belong to this device, like the player's.
 
 import { currentConnection } from "./api";
-import { browserCanPlay, transcodeTarget, type CanPlay } from "./playback";
+import { browserCanPlay, chooseSource, transcodeTarget, type CanPlay } from "./playback";
+import type { Track } from "./api";
 import { downloads } from "./downloadState.svelte";
 import { mine } from "./mine.svelte";
 
@@ -43,9 +44,17 @@ export function saveDownloadSettings(changes: Partial<DownloadSettings>) {
   applyNetwork();
 }
 
-/** The stream to load for a quality: the original file, or a conversion the app can play. */
-export function streamFor(quality: DownloadQuality, canPlay: CanPlay = browserCanPlay()): string {
-  if (quality === "original") return "format=raw";
+/** The stream to load for a quality: the original file, or a conversion the app can play. With
+ * a track, "original" is its file only if the app plays that format (AIFF, WMA, APE … are converted
+ * in high quality, as the player streams them): a download must play without the server. */
+export function streamFor(quality: DownloadQuality, canPlay: CanPlay = browserCanPlay(), track?: Pick<Track, "codec" | "bitrate">): string {
+  if (quality === "original") {
+    if (!track) return "format=raw";
+    // PCM is WAV or AIFF, the track does not say which, and a web view plays only WAV. Online the
+    // player falls back to a conversion; offline it cannot, so PCM comes converted.
+    const choice = chooseSource(track.codec === "pcm" ? { ...track, codec: "aiff-or-wav" } : track, "auto", canPlay);
+    return choice.format === "raw" ? "format=raw" : `format=${choice.format}&bitrate=${choice.kbps}`;
+  }
   return `format=${transcodeTarget(canPlay)}&bitrate=${KBPS[quality]}`;
 }
 
@@ -131,5 +140,7 @@ export async function startDownloads() {
     });
   }
   applyNetwork();
+  // Offline with downloads: the pages answer from them (offlineMode.svelte.ts).
+  void import("./offlineMode.svelte").then((m) => m.watchOffline());
   await refreshDownloads().catch(() => {});
 }

@@ -131,7 +131,8 @@ export async function refreshMediaToken() {
 /** A URL of a media endpoint, with the media token when the app uses one. */
 function mediaUrl(path: string, params?: Params): string {
   const source = activeSource();
-  if (source.mediaUrl) return source.mediaUrl(path, params);
+  const own = source.mediaUrl?.(path, params);
+  if (own !== undefined) return own;
   return `${apiBase()}${path}${query({ ...params, mt: usesToken() ? mediaToken : undefined })}`;
 }
 

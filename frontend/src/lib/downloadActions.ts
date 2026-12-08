@@ -5,6 +5,7 @@
 
 import { currentConnection, get, type Track } from "./api";
 import { dl, downloadSettings, refreshDownloads, streamFor } from "./downloads.svelte";
+import { browserCanPlay } from "./playback";
 import { downloads } from "./downloadState.svelte";
 import { msg, t } from "./i18n.svelte";
 import { tracksOf } from "./menuTracks";
@@ -25,7 +26,11 @@ export function setOf(s: MenuSubject): { kind: SetKind; ref: string; name: strin
 export async function downloadSet(kind: SetKind, ref: string, name: string, tracks: Track[]) {
   const server = currentConnection()?.server;
   if (!server) return;
-  await dl("add", { server, kind, reference: ref, meta: { name }, tracks, stream: streamFor(downloadSettings().quality) });
+  // Per track: an original the app cannot play comes converted (streamFor).
+  const quality = downloadSettings().quality;
+  const canPlay = browserCanPlay();
+  const each = tracks.map((t) => ({ ...t, stream: streamFor(quality, canPlay, t) }));
+  await dl("add", { server, kind, reference: ref, meta: { name }, tracks: each, stream: streamFor(quality, canPlay) });
   await refreshDownloads();
 }
 
