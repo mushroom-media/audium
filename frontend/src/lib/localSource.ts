@@ -89,7 +89,7 @@ export const localSource: Source = {
   kind: "local",
   // A device on its own has its library, search, playlists, favorites and queue; nothing of a
   // server's (analysis, mixes, radio, other users, remote control, server settings).
-  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: true },
+  can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: true, edit: true },
   async handle(method, path, params, body) {
     try {
       const answer = await local<unknown>("request", { method, path, params: (params ?? {}) as Params, body: body ?? null });

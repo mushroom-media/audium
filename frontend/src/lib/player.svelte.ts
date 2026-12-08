@@ -26,7 +26,7 @@ import { closeOverlay, openOverlay, router } from "./router.svelte";
 import { failing, linkFailed, onReturn, whenOnline } from "./link.svelte";
 import { msg, t } from "./i18n.svelte";
 import { NativeAudio, native, nativePlayback, type NativeTrack } from "./native";
-import { can } from "./source.svelte";
+import { activeSource, can } from "./source.svelte";
 import { aheadOf, followNative } from "./nativeQueue";
 
 const STORAGE_KEY = "audium.player";
@@ -505,6 +505,15 @@ class Player {
     this.#applyVolume();
   }
 
+  /** The source changed (offline with downloads, or the server back): a stream that waits for the
+   * server goes on at once from the new source, where it was. */
+  sourceChanged() {
+    const r = this.#resume;
+    if (!r || this.current?.id !== r.id) return;
+    this.#resume = null;
+    this.#load(r.play, r.at);
+  }
+
   /** Stop and let go of the stream, so the browser's media controls no longer point at this tab. */
   release() {
     this.#endFade();
@@ -761,6 +770,15 @@ class Player {
   #load(autoplay: boolean, startAt = 0, forceTranscode = false, fadeMs = 0) {
     const track = this.current;
     if (!this.#audio || !track) return;
+    // Offline with downloads (offlineSource.ts): a track not downloaded has no file to play, the
+    // next one that has goes on instead of the player stopping there.
+    if (activeSource().kind === "offline" && !streamUrl(track.id, "raw")) {
+      // Not past the end, and not round and round when nothing of the queue is downloaded (repeat).
+      const any = this.queue.tracks.some((x) => streamUrl(x.id, "raw"));
+      if (any && Q.next(this.queue, false)) queueMicrotask(() => this.#advance(false));
+      else this.error = t("Wiedergabe fehlgeschlagen.");
+      return;
+    }
     this.#endFade();
     this.#enterEndless();
     this.#refillRadio();
@@ -1120,7 +1138,8 @@ class Player {
     const ahead = () => {
       const q = this.queue;
       const tracks = aheadOf(q.repeat === "one" ? { ...q, repeat: "off" } : q);
-      return { tracks, key: `${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => t.id).join()}` };
+      // The source in the key: offline and back the same ids get other URLs (files, the server's).
+      return { tracks, key: `${activeSource().kind}:${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => t.id).join()}` };
     };
     const toNative = (track: Track, url?: string): NativeTrack => {
       const choice = this.#choose(track);
@@ -1191,7 +1210,9 @@ class Player {
         const next = ahead();
         if (next.key === sent) return;
         sent = next.key;
-        native.setUpcoming(cur.id, next.tracks.map((t) => toNative(t)), this.queue.repeat === "one");
+        // Offline, only what is downloaded has a file; the service plays on with those.
+        const upcoming = next.tracks.map((t) => toNative(t)).filter((t) => t.url);
+        native.setUpcoming(cur.id, upcoming, this.queue.repeat === "one");
       },
       // The app started (again) while the service still has a track: carry on with that one,
       // where it is. A queue the service started without the app (a widget) is taken over too.

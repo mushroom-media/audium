@@ -11,6 +11,7 @@
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { player } from "../lib/player.svelte";
+  import { can } from "../lib/source.svelte";
   import { clearSearches, forgetSearch, recentSearches, rememberSearch, type RecentSearch } from "../lib/recentSearches.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry, router } from "../lib/router.svelte";
@@ -43,12 +44,16 @@
   // Discover playlists (genres, decades, mixes, ...), loaded once per visit. Every word must
   // appear in the name, case and accents ignored, like the Discover filter.
   let autos = $state<AutoPlaylist[]>([]);
+  // Asked once, not "while there are none": an empty answer (no published auto-playlists, the
+  // device's own music, offline) would ask again with every answer, endlessly.
+  let autosAsked = false;
   $effect(() => {
-    if (q.length < 2 || autos.length) return;
+    if (q.length < 2 || autosAsked || !can("discover")) return;
+    autosAsked = true;
     const ctrl = new AbortController();
     get<AutoPlaylist[]>("/autoplaylists", undefined, ctrl.signal)
       .then((l) => (autos = l.filter((a) => (a.status ?? "published") === "published")))
-      .catch(() => {});
+      .catch(() => (autosAsked = false));
     return () => ctrl.abort();
   });
   const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();

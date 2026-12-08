@@ -154,7 +154,7 @@ pub fn add_set(
                  -- Failed before (the server's share was away, say): downloading again tries again.
                  state = CASE WHEN state = 'failed' THEN 'queued' ELSE state END,
                  error = CASE WHEN state = 'failed' THEN NULL ELSE error END",
-            params![server, id, track.to_string(), format!("/api/v1/tracks/{id}/stream?{stream}"), now],
+            params![server, id, track.to_string(), format!("/api/v1/tracks/{id}/stream?{}", track.get("stream").and_then(Value::as_str).unwrap_or(stream)), now],
         )
         .map_err(err)?;
     }
@@ -583,4 +583,57 @@ pub fn client() -> reqwest::blocking::Client {
     builder
         .build()
         .unwrap_or_else(|_| reqwest::blocking::Client::new())
+}
+
+/// Everything downloaded and done of a server, for the app offline (frontend/src/lib/
+/// offlineSource.ts): each set with its tracks in their order, each track as the server listed it
+/// with the file to play (`path`).
+pub fn catalog(conn: &Connection, dir: &Path, server: &str) -> Result<Value, String> {
+    let mut tracks = vec![];
+    {
+        let mut stmt = conn
+            .prepare("SELECT track, file FROM downloads WHERE server = ?1 AND state = 'done' ORDER BY track_id")
+            .map_err(err)?;
+        let rows = stmt
+            .query_map([server], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })
+            .map_err(err)?;
+        for row in rows {
+            let (json, file) = row.map_err(err)?;
+            let mut track: Value = serde_json::from_str(&json).unwrap_or(Value::Null);
+            if let Some(t) = track.as_object_mut() {
+                t.insert(
+                    "path".into(),
+                    Value::String(dir.join(file).to_string_lossy().replace('\\', "/")),
+                );
+                tracks.push(track);
+            }
+        }
+    }
+    let listed: Vec<(String, String, String)> = {
+        let mut stmt = conn
+            .prepare(
+                "SELECT kind, ref, meta FROM download_sets WHERE server = ?1 ORDER BY added_at",
+            )
+            .map_err(err)?;
+        let rows = stmt
+            .query_map([server], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .map_err(err)?;
+        rows.collect::<Result<_, _>>().map_err(err)?
+    };
+    let mut sets = vec![];
+    let mut stmt = conn
+        .prepare("SELECT track_id FROM download_set_tracks WHERE server = ?1 AND kind = ?2 AND ref = ?3 ORDER BY position")
+        .map_err(err)?;
+    for (kind, reference, meta) in listed {
+        let ids: Vec<i64> = stmt
+            .query_map(params![server, kind, reference], |r| r.get(0))
+            .map_err(err)?
+            .collect::<Result<_, _>>()
+            .map_err(err)?;
+        sets.push(json!({ "kind": kind, "ref": reference,
+            "meta": serde_json::from_str::<Value>(&meta).unwrap_or(Value::Null), "tracks": ids }));
+    }
+    Ok(json!({ "sets": sets, "tracks": tracks }))
 }

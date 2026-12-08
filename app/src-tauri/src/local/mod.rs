@@ -52,6 +52,10 @@ impl Library {
     fn allow_files(&self, app: &AppHandle) {
         let scope = app.asset_protocol_scope();
         let _ = scope.allow_directory(self.covers.dir(), false);
+        // Downloads from a server, played from their files offline (downloads.rs).
+        if let Some(dir) = self.db.parent() {
+            let _ = scope.allow_directory(dir.join("downloads"), true);
+        }
         if let Ok(conn) = self.conn.lock() {
             if let Ok(mut stmt) = conn.prepare("SELECT path FROM roots") {
                 if let Ok(rows) = stmt.query_map([], |r| r.get::<_, String>(0)) {
@@ -335,4 +339,12 @@ pub fn download_clear(app: AppHandle) -> Result<(), String> {
     let (lib, dl) = dl_state(&app)?;
     let conn = lib.conn.lock().unwrap();
     downloads::clear(&conn, dl.dir())
+}
+
+/// The downloads of a server to use offline (downloads::catalog).
+#[tauri::command]
+pub fn download_catalog(app: AppHandle, server: String) -> Result<serde_json::Value, String> {
+    let (lib, dl) = dl_state(&app)?;
+    let conn = lib.conn.lock().unwrap();
+    downloads::catalog(&conn, dl.dir(), &server)
 }

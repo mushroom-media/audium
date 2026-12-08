@@ -5,9 +5,11 @@
 // The settings belong to this device, like the player's.
 
 import { currentConnection } from "./api";
-import { browserCanPlay, transcodeTarget, type CanPlay } from "./playback";
+import { browserCanPlay, chooseSource, transcodeTarget, type CanPlay } from "./playback";
+import type { Track } from "./api";
 import { downloads } from "./downloadState.svelte";
 import { mine } from "./mine.svelte";
+import { activeSource, serverSource, useSource } from "./source.svelte";
 
 export type DownloadQuality = "original" | "high" | "normal" | "low";
 
@@ -43,9 +45,17 @@ export function saveDownloadSettings(changes: Partial<DownloadSettings>) {
   applyNetwork();
 }
 
-/** The stream to load for a quality: the original file, or a conversion the app can play. */
-export function streamFor(quality: DownloadQuality, canPlay: CanPlay = browserCanPlay()): string {
-  if (quality === "original") return "format=raw";
+/** The stream to load for a quality: the original file, or a conversion the app can play. With
+ * a track, "original" is its file only if the app plays that format (AIFF, WMA, APE … are converted
+ * in high quality, as the player streams them): a download must play without the server. */
+export function streamFor(quality: DownloadQuality, canPlay: CanPlay = browserCanPlay(), track?: Pick<Track, "codec" | "bitrate">): string {
+  if (quality === "original") {
+    if (!track) return "format=raw";
+    // PCM is WAV or AIFF, the track does not say which, and a web view plays only WAV. Online the
+    // player falls back to a conversion; offline it cannot, so PCM comes converted.
+    const choice = chooseSource(track.codec === "pcm" ? { ...track, codec: "aiff-or-wav" } : track, "auto", canPlay);
+    return choice.format === "raw" ? "format=raw" : `format=${choice.format}&bitrate=${choice.kbps}`;
+  }
   return `format=${transcodeTarget(canPlay)}&bitrate=${KBPS[quality]}`;
 }
 
@@ -86,7 +96,8 @@ let started = false;
  * hearts in a row are one sync). Not before the server said which they are: offline at the
  * start the set is empty, and that is not "no favorites". Returns the cancel of the wait. */
 export function scheduleFavoritesSync(ids: Set<number>, loaded: boolean): (() => void) | undefined {
-  if (!loaded) return;
+  // Offline the favorites are the downloaded ones: nothing to sync until the server is back.
+  if (!loaded || activeSource().kind === "offline") return;
   const timer = setTimeout(() => {
     if (authorized) void import("./downloadActions").then((a) => a.syncFavorites(ids)).catch(() => {});
   }, 2000);
@@ -97,7 +108,10 @@ let authorized: string | null = null;
 
 /** Logged out, or on the device's own music: the worker gets no token any more. */
 export async function stopDownloads() {
-  if (import.meta.env.VITE_AUDIUM_APP !== "1" || !authorized) return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
+  // Logged out while offline: the next login asks the server, not the downloads.
+  if (activeSource().kind === "offline") useSource(serverSource);
+  if (!authorized) return;
   const server = authorized;
   authorized = null;
   await dl("auth", { server, token: null }).catch(() => {});
@@ -131,5 +145,7 @@ export async function startDownloads() {
     });
   }
   applyNetwork();
+  // Offline with downloads: the pages answer from them (offlineMode.svelte.ts).
+  void import("./offlineMode.svelte").then((m) => m.watchOffline());
   await refreshDownloads().catch(() => {});
 }

@@ -1,0 +1,106 @@
+// The app offline (offlineSource.ts, offlineMode.svelte.ts): the pages are answered from the
+// downloads in the server's shapes, only with what is downloaded; offline and back are switched
+// as the link says.
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.stubEnv("VITE_AUDIUM_APP", "1");
+const store = new Map<string, string>([["audium.connection", JSON.stringify({ server: "http://nas:8091", token: "t" })]]);
+vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+const track = (id: number, album_id: number, title: string, artist = "Rine", track_no = 1) => ({
+  id, title, album_id, album: `Album ${album_id}`, artist, artist_id: artist === "Rine" ? 1 : 2, duration_ms: 1000, track_no, disc_no: 1, year: 1998, cover: `c${album_id}`, path: `C:/Data/downloads/ab/${id}.mp3`,
+});
+const catalog = {
+  sets: [
+    { kind: "album", ref: "7", meta: { name: "Album 7" }, tracks: [2, 1] },
+    { kind: "playlist", ref: "3", meta: { name: "Mix" }, tracks: [3, 1] },
+    { kind: "favorites", ref: "tracks", meta: null, tracks: [3] },
+  ],
+  tracks: [track(1, 7, "Beta", "Rine", 2), track(2, 7, "Alpha", "Rine", 1), track(3, 8, "Zeta", "Ixto")],
+};
+vi.stubGlobal("window", {
+  __TAURI_INTERNALS__: {
+    invoke: (cmd: string) => Promise.resolve(cmd === "download_catalog" ? catalog : null),
+    convertFileSrc: (path: string, protocol: string) => `http://${protocol}.localhost/${encodeURIComponent(path)}`,
+  },
+});
+
+let O: typeof import("./offlineSource");
+beforeAll(async () => {
+  O = await import("./offlineSource");
+  O.useCatalog(catalog as never);
+});
+
+describe("the downloads answer offline", () => {
+  it("lists only the downloaded albums, with their tracks in disc order", () => {
+    const albums = O.answer("GET", "/albums", { sort: "title" }) as { items: { id: number; track_count: number }[]; total: number };
+    expect(albums.items.map((a) => [a.id, a.track_count])).toEqual([[7, 2], [8, 1]]);
+    const album = O.answer("GET", "/albums/7", undefined) as { tracks: { title: string }[] };
+    expect(album.tracks.map((t) => t.title)).toEqual(["Alpha", "Beta"]);
+    expect(() => O.answer("GET", "/albums/99", undefined)).toThrow(expect.objectContaining({ status: 404 }));
+  });
+
+  it("filters, sorts and finds as the server does", () => {
+    expect((O.answer("GET", "/tracks", { sort: "title" }) as { items: { title: string }[] }).items.map((t) => t.title)).toEqual(["Alpha", "Beta", "Zeta"]);
+    expect(O.answer("GET", "/tracks/letters", {})).toEqual([{ letter: "A", offset: 0 }, { letter: "B", offset: 1 }, { letter: "Z", offset: 2 }]);
+    expect(O.answer("GET", "/tracks/ids", { artist_id: 2 })).toEqual([3]);
+    const found = O.answer("GET", "/search", { q: "ixto" }) as { tracks: unknown[]; artists: { name: string }[] };
+    expect([found.tracks.length, found.artists.map((a) => a.name)]).toEqual([1, ["Ixto"]]);
+  });
+
+  it("keeps a downloaded playlist in its order, and the favorites", () => {
+    expect((O.answer("GET", "/playlists", undefined) as { name: string; item_count: number }[]).map((p) => [p.name, p.item_count])).toEqual([["Mix", 2]]);
+    const items = O.answer("GET", "/playlists/3/items", {}) as { items: { track: { id: number } }[] };
+    expect(items.items.map((i) => i.track.id)).toEqual([3, 1]);
+    expect(O.answer("GET", "/favorites/track/ids", undefined)).toEqual({ type: "track", ids: [3] });
+  });
+
+  it("plays from the files, takes plays for later, and changes nothing", () => {
+    expect(O.offlineSource.mediaUrl!("/tracks/1/stream")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Data/downloads/ab/1.mp3")}`);
+    expect(O.offlineSource.mediaUrl!("/covers/c7/256")).toBeUndefined(); // the server's, maybe cached
+    expect(O.answer("POST", "/history", undefined)).toEqual({ id: 0 });
+    expect(() => O.answer("POST", "/playlists", undefined)).toThrow(expect.objectContaining({ status: 503 }));
+    // Its playlists and favorites are shown, but nothing can be changed (isDemo).
+    expect([O.offlineSource.can.playlists, O.offlineSource.can.edit]).toEqual([true, false]);
+    // Logging in and its tokens wait for the server, as before.
+    expect(O.offlineSource.passes!("/auth/me")).toBe(true);
+    expect(O.offlineSource.passes!("/albums")).toBe(false);
+  });
+});
+
+describe("an artist's page offline", () => {
+  it("lists their albums once, and the albums they appear on apart, as the server", () => {
+    // Ixto (artist 2) has a track on Rine's album 7 too.
+    O.useCatalog({ ...catalog, tracks: [...catalog.tracks, track(4, 7, "Gast", "Ixto", 3)] } as never);
+    const ids = (p: Record<string, number>) => (O.answer("GET", "/albums", p) as { items: { id: number }[] }).items.map((a) => a.id);
+    expect(ids({ artist_id: 1 })).toEqual([7]);
+    expect(ids({ artist_id: 2 })).toEqual([8]);
+    expect(ids({ appears_on: 2 })).toEqual([7]);
+    expect(ids({ appears_on: 1 })).toEqual([]);
+    // Rine's tracks: hers and the guest's on her album.
+    expect(O.answer("GET", "/tracks/ids", { artist_id: 1 })).toEqual(expect.arrayContaining([1, 2, 4]));
+    O.useCatalog(catalog as never);
+  });
+
+  it("says in the page's words what is not downloaded", () => {
+    expect(() => O.answer("GET", "/albums/99", undefined)).toThrow(expect.objectContaining({ message: "Das ist nicht heruntergeladen." }));
+  });
+});
+
+describe("offline and back", () => {
+  it("switches to the downloads when the server is away, back when it answers", async () => {
+    const { link } = await import("./link.svelte");
+    const src = await import("./source.svelte");
+    const M = await import("./offlineMode.svelte");
+    const ui = await import("./ui.svelte");
+    const epoch = link.epoch;
+    link.offline = true;
+    await M.goOffline();
+    expect(src.activeSource().kind).toBe("offline");
+    expect(link.epoch).toBe(epoch + 1);
+    link.offline = false;
+    M.goOnline();
+    expect(src.activeSource().kind).toBe("server");
+    expect(link.epoch).toBe(epoch + 2);
+    expect(ui.ui.toast?.text).toBe("Wieder verbunden");
+  });
+});

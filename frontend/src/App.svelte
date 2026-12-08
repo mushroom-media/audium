@@ -37,7 +37,7 @@
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { newPlaylistDialog, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
-  import { can } from "./lib/source.svelte";
+  import { activeSource, can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
   import { usesDevice } from "./lib/localSource";
 
@@ -546,7 +546,11 @@
       {/key}
     </main>
     {#if link.offline}
-      <p class="offline" role="status"><Icon name="plug" size={15} />{t("Keine Verbindung zum Server. audium versucht es weiter …")}</p>
+      <p class="offline" role="status">
+        <Icon name="plug" size={15} />
+        <!-- The app with downloads plays them meanwhile (lib/offlineMode.svelte.ts). -->
+        {activeSource().kind === "offline" ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.") : t("Keine Verbindung zum Server. audium versucht es weiter …")}
+      </p>
     {/if}
 
     {#if player.queueOpen}<div class="queue"><QueuePanel /></div>{/if}

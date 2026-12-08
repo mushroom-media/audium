@@ -131,7 +131,8 @@ export async function refreshMediaToken() {
 /** A URL of a media endpoint, with the media token when the app uses one. */
 function mediaUrl(path: string, params?: Params): string {
   const source = activeSource();
-  if (source.mediaUrl) return source.mediaUrl(path, params);
+  const own = source.mediaUrl?.(path, params);
+  if (own !== undefined) return own;
   return `${apiBase()}${path}${query({ ...params, mt: usesToken() ? mediaToken : undefined })}`;
 }
 
@@ -421,7 +422,7 @@ export async function request<T>(
 ): Promise<T> {
   // A source of its own (the device's music) answers in the API's shapes; else the server.
   const source = activeSource();
-  if (source.handle) {
+  if (source.handle && !source.passes?.(path)) {
     const answer = await source.handle(method, path, options.params, options.body, options.signal);
     // A page that went on meanwhile must not get a late answer (as fetch does on its own).
     options.signal?.throwIfAborted();
