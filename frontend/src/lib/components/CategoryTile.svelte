@@ -35,20 +35,25 @@
     background: var(--surface-2);
     isolation: isolate;
   }
+  /* A genre's cover carries its own big name: blurred, it is a colour and no text under the label.
+     Larger than the tile, so the blur's soft edge stays outside. */
   .bg {
     position: absolute;
-    inset: 0;
+    inset: -16px;
     z-index: -2;
     background-size: cover;
     background-position: center;
+    filter: blur(10px);
     transition: transform 0.3s ease;
   }
+  /* Dark enough everywhere for white text on any picture, even a white one, and a label that
+     wraps to the top of a narrow tile (≥ 4.5:1, categoryTile.test.ts). */
   .tile::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(160deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.55));
+    background: linear-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.72));
   }
   .tile:hover .bg {
     transform: scale(1.06);
@@ -63,6 +68,6 @@
   }
   .count {
     font-size: 0.8rem;
-    opacity: 0.85;
+    opacity: 0.9;
   }
 </style>

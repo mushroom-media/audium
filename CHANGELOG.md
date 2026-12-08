@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Discover and Genres: the name and track count on genre, country and decade tiles were hard to read on covers that carry big text of their own. The picture is now blurred behind a darker layer, so the white text has a contrast of at least 4.5:1 on any picture.
+
 ## [0.2.7] - 2026-12-08
 
 ### Updating from 0.2.6
