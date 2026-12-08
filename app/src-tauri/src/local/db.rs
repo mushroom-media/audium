@@ -98,6 +98,39 @@ const MIGRATIONS: &[&str] = &[
     CREATE TRIGGER favorites_artist_gone AFTER DELETE ON artists BEGIN
         DELETE FROM favorites WHERE kind = 'artist' AND item_id = old.id;
     END;",
+    // 4: downloads from audium servers, to play offline (downloads.rs). Apart from the device's
+    // own library: keyed by the server and its track id, never mixed with local tracks.
+    "CREATE TABLE download_sets (
+        server TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        ref TEXT NOT NULL,
+        meta TEXT NOT NULL,
+        added_at INTEGER NOT NULL,
+        PRIMARY KEY (server, kind, ref)
+    );
+    CREATE TABLE download_set_tracks (
+        server TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        ref TEXT NOT NULL,
+        track_id INTEGER NOT NULL,
+        position INTEGER NOT NULL,
+        PRIMARY KEY (server, kind, ref, track_id),
+        FOREIGN KEY (server, kind, ref) REFERENCES download_sets (server, kind, ref) ON DELETE CASCADE
+    );
+    CREATE INDEX download_set_tracks_track ON download_set_tracks(server, track_id);
+    CREATE TABLE downloads (
+        server TEXT NOT NULL,
+        track_id INTEGER NOT NULL,
+        track TEXT NOT NULL,
+        url TEXT NOT NULL,
+        state TEXT NOT NULL DEFAULT 'queued',
+        file TEXT,
+        bytes INTEGER NOT NULL DEFAULT 0,
+        error TEXT,
+        added_at INTEGER NOT NULL,
+        PRIMARY KEY (server, track_id)
+    );
+    CREATE INDEX downloads_state ON downloads(state, added_at);",
 ];
 
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {

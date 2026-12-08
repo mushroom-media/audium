@@ -6,6 +6,7 @@
 pub mod api;
 mod cover;
 mod db;
+pub mod downloads;
 mod own;
 mod scan;
 #[cfg(test)]
@@ -225,4 +226,113 @@ pub fn local_scan(app: AppHandle) -> Result<(), String> {
         };
     });
     Ok(())
+}
+
+// --- downloads from a server, to play offline (downloads.rs) -----------------------------------
+
+impl Library {
+    /// The downloads' state: their folder next to the library's database.
+    pub fn downloads(&self) -> downloads::Downloads {
+        let dir = self.db.parent().map(PathBuf::from).unwrap_or_default();
+        downloads::Downloads::new(dir.join("downloads"), self.db.clone())
+    }
+}
+
+/// Starts the worker that loads the files (one at a time, as long as the app runs). Reports go
+/// to the pages as the event "download", a revoked token as "download-unauthorized".
+pub fn start_downloads(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let Some(dl) = app.try_state::<downloads::Downloads>() else {
+            return;
+        };
+        dl.run(
+            |p| {
+                let _ = app.emit("download", p);
+            },
+            |server| {
+                let _ = app.emit("download-unauthorized", server);
+            },
+        );
+    });
+}
+
+fn dl_state<'a>(
+    app: &'a AppHandle,
+) -> Result<
+    (
+        tauri::State<'a, Library>,
+        tauri::State<'a, downloads::Downloads>,
+    ),
+    String,
+> {
+    Ok((
+        app.try_state::<Library>()
+            .ok_or("local library not available")?,
+        app.try_state::<downloads::Downloads>()
+            .ok_or("downloads not available")?,
+    ))
+}
+
+/// The app's token for a server (None: logged out), so the worker may load from it.
+#[tauri::command]
+pub fn download_auth(app: AppHandle, server: String, token: Option<String>) -> Result<(), String> {
+    dl_state(&app)?.1.set_token(&server, token);
+    Ok(())
+}
+
+/// "Only over Wi-Fi" while on a mobile network: waits until it is on Wi-Fi again.
+#[tauri::command]
+pub fn download_pause(app: AppHandle, paused: bool) -> Result<(), String> {
+    dl_state(&app)?.1.set_paused(paused);
+    Ok(())
+}
+
+/// Downloads a set (a track, an album, a playlist, a mix, the favorite songs) as it is now: new
+/// tracks are queued, tracks it lost meanwhile go unless another set holds them.
+#[tauri::command]
+pub fn download_add(
+    app: AppHandle,
+    server: String,
+    kind: String,
+    reference: String,
+    meta: serde_json::Value,
+    tracks: Vec<serde_json::Value>,
+    stream: String,
+) -> Result<(), String> {
+    let (lib, dl) = dl_state(&app)?;
+    {
+        let conn = lib.conn.lock().unwrap();
+        downloads::add_set(&conn, &server, &kind, &reference, &meta, &tracks, &stream)?;
+        downloads::prune(&conn, dl.dir())?;
+    }
+    dl.wake();
+    Ok(())
+}
+
+#[tauri::command]
+pub fn download_remove(
+    app: AppHandle,
+    server: String,
+    kind: String,
+    reference: String,
+) -> Result<(), String> {
+    let (lib, dl) = dl_state(&app)?;
+    let conn = lib.conn.lock().unwrap();
+    downloads::remove_set(&conn, dl.dir(), &server, &kind, &reference)
+}
+
+#[tauri::command]
+pub fn download_state(app: AppHandle, server: String) -> Result<serde_json::Value, String> {
+    let (lib, _) = dl_state(&app)?;
+    let conn = lib.conn.lock().unwrap();
+    downloads::state(&conn, &server)
+}
+
+/// Settings > Downloads > "Delete all downloads": of every server.
+#[tauri::command]
+pub fn download_clear(app: AppHandle) -> Result<(), String> {
+    let (lib, dl) = dl_state(&app)?;
+    let conn = lib.conn.lock().unwrap();
+    downloads::clear(&conn, dl.dir())
 }

@@ -34,3 +34,12 @@ describe("visibleSettingsPages for the device's own music", () => {
     expect(device).toEqual(expect.arrayContaining(["playback", "appearance", "about"]));
   });
 });
+
+describe("visibleSettingsPages for downloads", () => {
+  it("shows them in the app with a server only", () => {
+    const of = (onDevice: boolean, inApp: boolean) => visibleSettingsPages(false, false, onDevice, inApp).map((p) => p.id);
+    expect(of(false, true)).toContain("downloads");
+    expect(of(true, true)).not.toContain("downloads");
+    expect(of(false, false)).not.toContain("downloads");
+  });
+});

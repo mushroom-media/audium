@@ -5,8 +5,9 @@
   import { toast, ui } from "../ui.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import NewPlaylist from "./NewPlaylist.svelte";
-  import TrackInfo from "./TrackInfo.svelte";
+  import { newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
+  // Their styles now, their code when opened (see dialogs.css).
+  import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
   import { t } from "../i18n.svelte";
   import { tick } from "svelte";
@@ -21,6 +22,23 @@
     if (text) void tick().then(() => (said = text));
   });
   import { appReleaseUrl, appUpdate } from "../appUpdate.svelte";
+
+  // A dialog whose file could not be loaded (offline before it was preloaded, say): said, and
+  // the request let go, so the next try loads it again instead of waiting for nothing.
+  $effect(() => {
+    if (ui.info && trackInfoDialog.failed) {
+      ui.info = null;
+      toast(t("Die Infos konnten nicht geladen werden."));
+      trackInfoDialog.retry();
+    }
+    if (ui.newPlaylist && newPlaylistDialog.failed) {
+      const p = ui.newPlaylist;
+      ui.newPlaylist = null;
+      p.resolve(null);
+      toast(t("Diese Seite konnte nicht geladen werden."));
+      newPlaylistDialog.retry();
+    }
+  });
 
   // After an update of the desktop app: which version this is now, for a while or until closed.
   $effect(() => {
@@ -87,9 +105,11 @@
 </script>
 
 <ContextMenu />
-{#if ui.info}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}
+{#if ui.info}{@const TrackInfo = trackInfoDialog.component}{#if TrackInfo}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}{/if}
 
 {#if ui.newPlaylist}
+  {@const NewPlaylist = newPlaylistDialog.component}
+  {#if NewPlaylist}
   <NewPlaylist
     ondone={(pl) => {
       const p = ui.newPlaylist;
@@ -97,6 +117,7 @@
       p?.resolve(pl);
     }}
   />
+{/if}
 {/if}
 
 {#if ui.prompt}

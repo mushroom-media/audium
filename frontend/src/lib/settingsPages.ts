@@ -22,6 +22,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { id: "appearance", title: msg("Darstellung"), icon: "palette" },
   { id: "shortcuts", title: msg("Tastenkürzel"), icon: "keyboard" },
   { id: "device", title: msg("Musik auf diesem Gerät"), icon: "folder", app: true },
+  { id: "downloads", title: msg("Downloads"), icon: "download", app: true, server: true },
   { id: "devices", title: msg("Geräte"), icon: "devices", write: true, server: true },
   // Not `write`: logging out lives here. In demo mode the page shows only that (Account.svelte).
   { id: "account", title: msg("Konto"), icon: "user", server: true },

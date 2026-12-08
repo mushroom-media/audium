@@ -81,7 +81,13 @@ pub fn run() {
             local::local_status,
             local::local_scan,
             local::local_request,
-            local::local_pick_folder
+            local::local_pick_folder,
+            local::download_auth,
+            local::download_pause,
+            local::download_add,
+            local::download_remove,
+            local::download_state,
+            local::download_clear
         ]);
     // Phones: only the local music's commands (one handler per app; the desktop's has them too).
     #[cfg(mobile)]
@@ -92,7 +98,13 @@ pub fn run() {
         local::local_status,
         local::local_scan,
         local::local_request,
-        local::local_pick_folder
+        local::local_pick_folder,
+        local::download_auth,
+        local::download_pause,
+        local::download_add,
+        local::download_remove,
+        local::download_state,
+        local::download_clear
     ]);
 
     // A second start brings the open window to the front instead of a second player.
@@ -134,7 +146,10 @@ pub fn run() {
                 // The local music's database; without it the app still works with a server.
                 match local::Library::open(_app.handle()) {
                     Ok(lib) => {
+                        // Downloads from a server live in the same database (local/downloads.rs).
+                        _app.manage(lib.downloads());
                         _app.manage(lib);
+                        local::start_downloads(_app.handle());
                     }
                     Err(e) => eprintln!("local library not available: {e}"),
                 }

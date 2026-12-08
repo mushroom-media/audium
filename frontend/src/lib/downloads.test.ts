@@ -1,0 +1,91 @@
+// Downloads in the app (downloads.svelte.ts): the settings of this device, the stream of each
+// quality, the token and "only over Wi-Fi" handed to the app's worker, its progress followed.
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+const store = new Map<string, string>([["audium.connection", JSON.stringify({ server: "http://nas:8091", token: "t1" })]]);
+vi.stubEnv("VITE_AUDIUM_APP", "1");
+vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+const connection = Object.assign(new EventTarget(), { type: "wifi" });
+vi.stubGlobal("navigator", { userAgent: "Android", connection });
+const calls: [string, unknown][] = [];
+let onEvent: ((e: { payload: unknown }) => void) | null = null;
+vi.stubGlobal("window", {
+  __TAURI_INTERNALS__: {
+    invoke: (cmd: string, args: unknown) => {
+      calls.push([cmd, args]);
+      return Promise.resolve(cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234 } : null);
+    },
+    transformCallback: (cb: (e: { payload: unknown }) => void) => ((onEvent = cb), 1),
+  },
+});
+
+// The server the app is logged in to (api.ts keeps one connection).
+let conn: { server: string; token: string | null } | null = { server: "http://nas:8091", token: "t1" };
+vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), currentConnection: () => conn }));
+
+let D: typeof import("./downloads.svelte");
+beforeAll(async () => {
+  D = await import("./downloads.svelte");
+});
+beforeEach(() => {
+  calls.length = 0;
+});
+
+describe("downloads in the app", () => {
+  it("loads the original over Wi-Fi only, unless changed", () => {
+    expect(D.downloadSettings()).toEqual({ quality: "original", wifiOnly: true });
+    D.saveDownloadSettings({ quality: "low" });
+    expect(D.downloadSettings()).toEqual({ quality: "low", wifiOnly: true });
+    D.saveDownloadSettings({ quality: "original" });
+  });
+
+  it("asks for the stream of the quality: the original, or Opus, or what the app plays", () => {
+    const opus = (mime: string) => mime.includes("opus");
+    expect(D.streamFor("original", opus)).toBe("format=raw");
+    expect(D.streamFor("high", opus)).toBe("format=opus&bitrate=256");
+    expect(D.streamFor("normal", opus)).toBe("format=opus&bitrate=128");
+    expect(D.streamFor("low", opus)).toBe("format=opus&bitrate=64");
+    // No Opus (Safari's web view): a format it plays instead.
+    expect(D.streamFor("low", (mime) => mime.includes("mp4"))).not.toContain("opus");
+  });
+
+  it("hands the worker the server's token and follows its progress", async () => {
+    await D.startDownloads();
+    expect(calls).toContainEqual(["download_auth", { server: "http://nas:8091", token: "t1" }]);
+    expect(calls).toContainEqual(["download_pause", { paused: false }]);
+    expect(D.downloads).toEqual({ tracks: { "5": "done" }, bytes: 1234 });
+    onEvent!({ payload: { server: "http://nas:8091", track_id: 6, state: "loading" } });
+    expect(D.downloads.tracks["6"]).toBe("loading");
+    // Another server's progress is not this one's.
+    onEvent!({ payload: { server: "http://other", track_id: 7, state: "loading" } });
+    expect(D.downloads.tracks["7"]).toBeUndefined();
+  });
+
+  it("waits on a mobile network while only Wi-Fi is allowed", async () => {
+    connection.type = "cellular";
+    connection.dispatchEvent(new Event("change"));
+    expect(calls).toContainEqual(["download_pause", { paused: true }]);
+    D.saveDownloadSettings({ wifiOnly: false });
+    expect(calls.at(-1)).toEqual(["download_pause", { paused: false }]);
+    D.saveDownloadSettings({ wifiOnly: true });
+    connection.type = "wifi";
+    connection.dispatchEvent(new Event("change"));
+    expect(calls.at(-1)).toEqual(["download_pause", { paused: false }]);
+  });
+
+  it("takes the token back after a logout, and from the old server after a switch", async () => {
+    await D.stopDownloads();
+    expect(calls.at(-1)).toEqual(["download_auth", { server: "http://nas:8091", token: null }]);
+    calls.length = 0;
+    await D.stopDownloads(); // nothing handed over any more: nothing to take back
+    expect(calls).toEqual([]);
+    await D.startDownloads();
+    conn = { server: "http://other:8091", token: "t2" }; // logged in to another server
+    calls.length = 0;
+    await D.startDownloads();
+    expect(calls.slice(0, 2)).toEqual([
+      ["download_auth", { server: "http://nas:8091", token: null }],
+      ["download_auth", { server: "http://other:8091", token: "t2" }],
+    ]);
+  });
+});

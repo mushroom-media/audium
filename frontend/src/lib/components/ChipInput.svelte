@@ -34,7 +34,7 @@
   }
 </script>
 
-<div class="chips">
+<div class="chip-input">
   {#each values as v, i (v)}
     <span class="chip">{v}<button aria-label={t("{name} entfernen", { name: v })} onclick={() => values.splice(i, 1)}><Icon name="close" size={14} /></button></span>
   {/each}
@@ -43,43 +43,3 @@
   <datalist id={listId}>{#each offered as s (s)}<option value={s}></option>{/each}</datalist>
 </div>
 
-<style>
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    min-width: 0;
-  }
-  input {
-    flex: 1;
-    min-width: 140px;
-    box-sizing: border-box;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px 4px 3px 10px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    font-size: 0.88rem;
-  }
-  .chip button {
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-  }
-  @media (hover: hover) {
-    .chip button:hover {
-      background: var(--surface-1);
-      color: var(--text);
-    }
-  }
-</style>
