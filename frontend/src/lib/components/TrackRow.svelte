@@ -11,7 +11,6 @@
   import Heart from "./Heart.svelte";
   import Icon from "./Icon.svelte";
   import { downloadColumnShown, downloads } from "../downloadState.svelte";
-  import { DOWNLOAD_COLUMN } from "../trackColumns";
   import { locale, t } from "../i18n.svelte";
 
   let {
@@ -130,7 +129,6 @@
     oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike)}
     class:no-album={!showAlbum}
     class:has-count={count != null}
-    style:--dl={downloadColumn ? DOWNLOAD_COLUMN : undefined}
     role="presentation"
     ondblclick={onplay}
     onclick={onRowClick}
