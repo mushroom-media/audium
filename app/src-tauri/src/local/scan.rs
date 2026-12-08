@@ -55,7 +55,7 @@ pub enum AddError {
 
 /// A folder of music: added once, scanned from then on. Not one inside or around another.
 pub fn add_root(conn: &Connection, path: &Path) -> Result<i64, AddError> {
-    let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let path = canonical(path);
     let db = |e: rusqlite::Error| AddError::Db(e.to_string());
     let others: Vec<String> = {
         let mut stmt = conn.prepare("SELECT path FROM roots").map_err(db)?;
@@ -69,6 +69,16 @@ pub fn add_root(conn: &Connection, path: &Path) -> Result<i64, AddError> {
         }
     }
     insert_root(conn, &path).map_err(db)
+}
+
+/// The folder as the system names it, without the verbatim prefix (`\\?\`) that canonicalize adds on Windows
+/// (shown to the user, and the asset protocol takes plain paths).
+pub fn canonical(path: &Path) -> PathBuf {
+    let full = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    match full.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {
+        Some(plain) if !plain.starts_with("UNC") => PathBuf::from(plain),
+        _ => full,
+    }
 }
 
 fn insert_root(conn: &Connection, path: &Path) -> rusqlite::Result<i64> {

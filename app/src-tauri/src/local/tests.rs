@@ -433,3 +433,362 @@ fn a_folder_that_cannot_be_read_keeps_its_tracks() {
     .unwrap();
     assert_eq!((s.removed, scan::count(&l.conn).unwrap()), (0, 2));
 }
+
+// --- the library in the REST API's shapes (api.rs) ---------------------------------------------
+
+fn get(conn: &rusqlite::Connection, path: &str, params: serde_json::Value) -> serde_json::Value {
+    super::api::handle(conn, "GET", path, params.as_object().unwrap()).unwrap()
+}
+
+fn sample() -> Lib {
+    let l = lib();
+    song(
+        &l.music.join("A/1.wav"),
+        Song {
+            title: "Morgen",
+            artist: "Anna",
+            album_artist: None,
+            album: "Erstes",
+            track: 1,
+            year: Some(1999),
+            cover: Some(png([1, 2, 3])),
+        },
+    );
+    song(
+        &l.music.join("A/2.wav"),
+        Song {
+            title: "Abend",
+            artist: "Anna",
+            album_artist: None,
+            album: "Erstes",
+            track: 2,
+            year: Some(1999),
+            cover: None,
+        },
+    );
+    song(
+        &l.music.join("B/1.wav"),
+        Song {
+            title: "Beat",
+            artist: "Ben",
+            album_artist: None,
+            album: "Zweites",
+            track: 1,
+            year: Some(2005),
+            cover: None,
+        },
+    );
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    l
+}
+
+#[test]
+fn albums_artists_and_tracks_come_as_the_server_gives_them() {
+    let l = sample();
+    let albums = get(
+        &l.conn,
+        "/albums",
+        serde_json::json!({ "sort": "title", "limit": 10 }),
+    );
+    assert_eq!(albums["total"], 2);
+    assert_eq!(albums["next_cursor"], serde_json::Value::Null);
+    let first = &albums["items"][0];
+    assert_eq!(
+        (
+            first["title"].as_str(),
+            first["artist"].as_str(),
+            first["year"].as_i64(),
+            first["track_count"].as_i64()
+        ),
+        (Some("Erstes"), Some("Anna"), Some(1999), Some(2))
+    );
+    assert!(first["cover"].is_string());
+
+    let detail = get(
+        &l.conn,
+        &format!("/albums/{}", first["id"]),
+        serde_json::json!({}),
+    );
+    let titles: Vec<&str> = detail["tracks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(titles, vec!["Morgen", "Abend"], "in track order");
+    let t = &detail["tracks"][0];
+    for key in [
+        "id",
+        "artist_id",
+        "album_id",
+        "duration_ms",
+        "artists",
+        "path",
+    ] {
+        assert!(!t[key].is_null(), "{key}");
+    }
+    assert_eq!(t["codec"], "pcm");
+
+    let by_year = get(
+        &l.conn,
+        "/albums",
+        serde_json::json!({ "sort": "year", "order": "desc" }),
+    );
+    assert_eq!(by_year["items"][0]["title"], "Zweites");
+
+    let anna = get(&l.conn, "/artists", serde_json::json!({ "q": "ann" }));
+    assert_eq!(
+        (
+            anna["total"].as_i64(),
+            anna["items"][0]["album_count"].as_i64(),
+            anna["items"][0]["track_count"].as_i64()
+        ),
+        (Some(1), Some(1), Some(2))
+    );
+
+    let tracks = get(
+        &l.conn,
+        "/tracks",
+        serde_json::json!({ "sort": "title", "offset": 1, "limit": 1 }),
+    );
+    assert_eq!(
+        (
+            tracks["total"].as_i64(),
+            tracks["items"][0]["title"].as_str()
+        ),
+        (Some(3), Some("Beat"))
+    );
+}
+
+#[test]
+fn search_ids_first_and_by_ids_work_as_on_the_server() {
+    let l = sample();
+    let found = get(
+        &l.conn,
+        "/search",
+        serde_json::json!({ "q": "be", "limit": 24 }),
+    );
+    assert_eq!(
+        found["tracks"][0]["title"], "Beat",
+        "names that begin with it first"
+    );
+    assert_eq!(found["artists"][0]["name"], "Ben");
+    assert_eq!(found["albums"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        get(&l.conn, "/search", serde_json::json!({ "q": "" }))["tracks"],
+        serde_json::json!([])
+    );
+    // A percent sign is a letter, not "anything".
+    assert_eq!(
+        get(&l.conn, "/search", serde_json::json!({ "q": "%" }))["tracks"],
+        serde_json::json!([])
+    );
+
+    let ids: Vec<i64> = get(
+        &l.conn,
+        "/tracks/ids",
+        serde_json::json!({ "sort": "title" }),
+    )
+    .as_array()
+    .unwrap()
+    .iter()
+    .map(|v| v.as_i64().unwrap())
+    .collect();
+    assert_eq!(ids.len(), 3);
+    let back = get(
+        &l.conn,
+        "/tracks/by-ids",
+        serde_json::json!({ "ids": [ids[2], ids[0]] }),
+    );
+    assert_eq!(
+        back.as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["id"].as_i64().unwrap())
+            .collect::<Vec<_>>(),
+        vec![ids[2], ids[0]],
+        "in the order asked for"
+    );
+    assert_eq!(
+        get(
+            &l.conn,
+            "/tracks/first",
+            serde_json::json!({ "sort": "title" })
+        )["title"],
+        "Abend"
+    );
+    let letters = get(&l.conn, "/albums/letters", serde_json::json!({}));
+    assert_eq!(
+        letters,
+        serde_json::json!([{ "letter": "E", "offset": 0 }, { "letter": "Z", "offset": 1 }])
+    );
+}
+
+#[test]
+fn what_a_device_cannot_answer_is_not_found() {
+    let l = sample();
+    let err =
+        super::api::handle(&l.conn, "GET", "/tracks/1/similar", &Default::default()).unwrap_err();
+    assert_eq!((err.status, err.code), (404, "not_found"));
+    assert_eq!(
+        super::api::handle(&l.conn, "GET", "/albums/999", &Default::default())
+            .unwrap_err()
+            .status,
+        404
+    );
+    assert_eq!(
+        super::api::handle(&l.conn, "POST", "/albums", &Default::default())
+            .unwrap_err()
+            .status,
+        404
+    );
+}
+
+#[test]
+fn filters_sorts_and_letters_agree_with_the_list() {
+    let l = lib();
+    song(
+        &l.music.join("1.wav"),
+        Song {
+            title: "Alpha",
+            artist: "Zora",
+            album_artist: None,
+            album: "Morgen",
+            track: 1,
+            year: Some(2001),
+            cover: None,
+        },
+    );
+    song(
+        &l.music.join("2.wav"),
+        Song {
+            title: "Beta",
+            artist: "Anton",
+            album_artist: None,
+            album: "Zeit",
+            track: 1,
+            year: Some(1990),
+            cover: None,
+        },
+    );
+    song(
+        &l.music.join("3.wav"),
+        Song {
+            title: "Gast",
+            artist: "Zora",
+            album_artist: Some("Anton"),
+            album: "Zeit",
+            track: 2,
+            year: Some(1990),
+            cover: None,
+        },
+    );
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+
+    // Albums by artist: Anton's "Zeit" first; the letters follow that order, not the titles.
+    let by_artist = get(&l.conn, "/albums", serde_json::json!({ "sort": "artist" }));
+    assert_eq!(by_artist["items"][0]["title"], "Zeit");
+    assert_eq!(
+        get(
+            &l.conn,
+            "/albums/letters",
+            serde_json::json!({ "sort": "artist" })
+        ),
+        serde_json::json!([{ "letter": "A", "offset": 0 }, { "letter": "Z", "offset": 1 }])
+    );
+    // A filter narrows both.
+    let filtered = get(&l.conn, "/albums", serde_json::json!({ "q": "morg" }));
+    assert_eq!(filtered["total"], 1);
+    assert_eq!(
+        get(
+            &l.conn,
+            "/albums/letters",
+            serde_json::json!({ "q": "morg" })
+        ),
+        serde_json::json!([{ "letter": "M", "offset": 0 }])
+    );
+
+    let zora = get(
+        &l.conn,
+        "/artists",
+        serde_json::json!({ "q": "zora", "role": "all" }),
+    )["items"][0]["id"]
+        .as_i64()
+        .unwrap();
+    let anton = get(&l.conn, "/artists", serde_json::json!({ "q": "anton" }))["items"][0]["id"]
+        .as_i64()
+        .unwrap();
+    // Album artists only by default (as the server): Zora has an album too, so both are there.
+    assert_eq!(get(&l.conn, "/artists", serde_json::json!({}))["total"], 2);
+    assert_eq!(
+        get(&l.conn, &format!("/artists/{anton}"), serde_json::json!({}))["track_count"],
+        1
+    );
+    // Zora's tracks: her own and the guest track on Anton's album; Zora appears on "Zeit".
+    let ids = get(
+        &l.conn,
+        "/tracks/ids",
+        serde_json::json!({ "artist_id": zora }),
+    );
+    assert_eq!(ids.as_array().unwrap().len(), 2);
+    let appears = get(
+        &l.conn,
+        "/albums",
+        serde_json::json!({ "appears_on": zora }),
+    );
+    assert_eq!(appears["items"][0]["title"], "Zeit");
+    // Anton's tracks: his album's, including the guest's.
+    assert_eq!(
+        get(
+            &l.conn,
+            "/tracks",
+            serde_json::json!({ "artist_id": anton })
+        )["total"],
+        2
+    );
+
+    let added = get(
+        &l.conn,
+        "/tracks",
+        serde_json::json!({ "sort": "added", "limit": 1 }),
+    );
+    assert_eq!(added["total"], 3);
+    assert_eq!(
+        get(&l.conn, "/tracks/letters", serde_json::json!({})),
+        serde_json::json!([{ "letter": "A", "offset": 0 }, { "letter": "B", "offset": 1 }, { "letter": "G", "offset": 2 }])
+    );
+}
+
+/// The query plan of a list's page, as the API runs it (api::page_sql): big libraries (100,000
+/// tracks) stay fast only if these use indexes instead of reading every track. Deterministic,
+/// unlike a timing.
+fn plan(conn: &rusqlite::Connection, list: &str, params: serde_json::Value) -> String {
+    let (sql, args) = super::api::page_sql(list, params.as_object().unwrap());
+    let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+    let rows = stmt
+        .query_map(rusqlite::params_from_iter(args), |r| r.get::<_, String>(3))
+        .unwrap();
+    rows.map(Result::unwrap).collect::<Vec<_>>().join(" | ")
+}
+
+#[test]
+fn the_busy_queries_use_indexes() {
+    let l = sample();
+    let artist = plan(&l.conn, "tracks", serde_json::json!({ "artist_id": 1 }));
+    assert!(!artist.contains("SCAN t "), "an artist's tracks: {artist}");
+    let added = plan(&l.conn, "tracks", serde_json::json!({ "sort": "added" }));
+    assert!(
+        added.contains("tracks_added"),
+        "recently added tracks: {added}"
+    );
+    let albums = plan(&l.conn, "albums", serde_json::json!({ "sort": "added" }));
+    assert!(
+        albums.contains("albums_added"),
+        "recently added albums: {albums}"
+    );
+    let titles = plan(&l.conn, "tracks", serde_json::json!({}));
+    assert!(
+        titles.contains("tracks_title"),
+        "all tracks by title: {titles}"
+    );
+}

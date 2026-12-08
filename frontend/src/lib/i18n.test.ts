@@ -1,7 +1,10 @@
 // Every text of the UI goes through t()/tn()/msg() and has an English translation. The German text
 // is the key, so a text that changes in the code needs its entry in i18n/en.ts changed too.
 import { describe, expect, it } from "vitest";
-import { en } from "./i18n/en";
+import { en as enWeb } from "./i18n/en";
+import { enApp } from "./i18n/en.app";
+
+const en = { ...enWeb, ...enApp };
 
 // Every source file as text, keyed by its path below src/ (e.g. "routes/Setup.svelte").
 const SOURCES: Record<string, string> = Object.fromEntries(
@@ -88,6 +91,10 @@ describe("i18n", () => {
 
   it("has no translations that are not used any more", () => {
     expect(Object.keys(en).filter((k) => !keys.has(k)).sort()).toEqual([]);
+  });
+
+  it("keeps each text in one place: the web's or the app's", () => {
+    expect(Object.keys(enApp).filter((k) => k in enWeb)).toEqual([]);
   });
 
   it("keeps the placeholders of the German text", () => {

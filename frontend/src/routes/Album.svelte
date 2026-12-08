@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from "../lib/source.svelte";
   import { untrack } from "svelte";
   import { get, type AlbumDetail } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
@@ -60,7 +61,7 @@
         <div class="actions">
           <PlayToggle ref="album:{album.id}" start={() => play(0, false)} />
           <ShuffleToggle ref="album:{album.id}" start={() => play(null, true)} />
-          <button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>
+          {#if can("radio")}<button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>{/if}
           <Heart kind="album" id={album.id} size={22} />
           <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: album.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => album && openTrackMenu(e, album.tracks, album.title)}><Icon name="more" size={20} /></button>
         </div>

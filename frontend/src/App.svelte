@@ -36,6 +36,7 @@
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { msg, t } from "./lib/i18n.svelte";
+  import { can } from "./lib/source.svelte";
 
   const pages = {
     album: lazyRoute(() => import("./routes/Album.svelte")),
@@ -92,12 +93,14 @@
   });
 
   const NAV: { name: string; path: string; label: string; icon: IconName }[] = [
-    { name: "home", path: "/", label: "Start", icon: "home" },
-    { name: "search", path: "/search", label: "Suche", icon: "search" },
-    { name: "library", path: "/library", label: "Bibliothek", icon: "album" },
-    { name: "discover", path: "/discover", label: "Entdecken", icon: "compass" },
-    { name: "profile", path: "/profile", label: "Profil", icon: "user" },
+    { name: "home", path: "/", label: msg("Start"), icon: "home" },
+    { name: "search", path: "/search", label: msg("Suche"), icon: "search" },
+    { name: "library", path: "/library", label: msg("Bibliothek"), icon: "album" },
+    { name: "discover", path: "/discover", label: msg("Entdecken"), icon: "compass" },
+    { name: "profile", path: "/profile", label: msg("Profil"), icon: "user" },
   ];
+  // Discover needs a server (auto-playlists, mixes); the device's own music has none.
+  const nav = $derived(NAV.filter((n) => n.name !== "discover" || can("discover")));
   const PUBLIC = new Set(["login", "setup", "invite"]);
 
   let searchInput: HTMLInputElement | undefined = $state();
@@ -383,12 +386,14 @@
         <span>audium</span>
       </a>
       <!-- Search and profile live in the top bar on wide screens. -->
-      {#each NAV.filter((n) => n.name !== "search" && n.name !== "profile") as n (n.name)}
+      {#each nav.filter((n) => n.name !== "search" && n.name !== "profile") as n (n.name)}
         <a href={href(n.path)} class:active={active(n.name)} aria-current={active(n.name) ? "page" : undefined}>
-          <Icon name={n.icon} /> <span>{n.label}</span>
+          <Icon name={n.icon} /> <span>{t(n.label)}</span>
         </a>
       {/each}
 
+      <!-- Own playlists and favorites: with a server, or once the device keeps them. -->
+      {#if can("playlists")}
       <div class="side-head">
         <span>{t("Playlists")}</span>
         <span class="side-btns">
@@ -423,6 +428,7 @@
           {/if}
         {/each}
       </div>
+      {/if}
       {#if sideCover.open && player.current}
         {@const now = player.current}
         <div class="side-cover">
@@ -477,7 +483,7 @@
         <!-- Desktop app: a new version is downloaded and will be installed on closing (Windows)
              or is installed for the next start (macOS, Linux). Settings > Apps has the details
              and "restart now". -->
-        {#if isDemo()}<span class="demo-pill" title={t("Demo: Hören und stöbern geht, ändern lässt sich nichts.")}>{t("Demo")}</span>{/if}
+        {#if session.settings.demo}<span class="demo-pill" title={t("Demo: Hören und stöbern geht, ändern lässt sich nichts.")}>{t("Demo")}</span>{/if}
         {#if appUpdate.version}<a class="update-pill" href={href("/settings/apps")} title={appUpdate.mode === "next-start" ? t("Version {version} ist ab dem nächsten Start da", { version: appUpdate.version }) : t("Version {version} wird beim Schließen installiert", { version: appUpdate.version })}>{t("Update bereit")}</a>{/if}
         {#if router.route.name === "profile"}<a class="icon-btn" href={href("/settings")} aria-label={t("Einstellungen")} title={t("Einstellungen")}><Icon name="settings" /></a>{/if}
         <a class="me" class:active={active("profile")} href={href("/profile")} aria-label={t("Profil")} title={session.user.display_name} style={avatarStyle(session.user.avatar_color)}>{initial}</a>
@@ -524,9 +530,9 @@
     {#if devices.picker}<DevicePicker />{/if}
 
     <nav class="tabs" aria-label={t("Navigation")}>
-      {#each NAV as n (n.name)}
+      {#each nav as n (n.name)}
         <a href={href(n.path)} class:active={active(n.name)} aria-current={active(n.name) ? "page" : undefined}>
-          <Icon name={n.icon} /><span>{n.label}</span>
+          <Icon name={n.icon} /><span>{t(n.label)}</span>
         </a>
       {/each}
     </nav>

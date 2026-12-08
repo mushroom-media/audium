@@ -16,6 +16,8 @@
   import Apps from "./settings/Apps.svelte";
   import AutoPlaylists from "./settings/AutoPlaylists.svelte";
   import Devices from "./settings/Devices.svelte";
+  import DeviceMusic from "./settings/DeviceMusic.svelte";
+  import { usesDevice } from "../lib/localSource";
   import Interfaces from "./settings/Interfaces.svelte";
   import Jobs from "./settings/Jobs.svelte";
   import Library from "./settings/Library.svelte";
@@ -38,6 +40,8 @@
     appearance: Appearance,
     shortcuts: Shortcuts,
     devices: Devices,
+    // Only the app has the device's own music; the web build leaves it out.
+    ...(import.meta.env.VITE_AUDIUM_APP === "1" ? { device: DeviceMusic } : {}),
     account: Account,
     apps: Apps,
     about: About,
@@ -52,7 +56,7 @@
   };
 
   const visible = $derived(
-    visibleSettingsPages(session.user?.role === "admin", isDemo()).map((p) => ({ ...p, component: COMPONENTS[p.id] })),
+    visibleSettingsPages(session.user?.role === "admin", isDemo(), usesDevice()).map((p) => ({ ...p, component: COMPONENTS[p.id] })),
   );
   const groups = $derived([
     { title: msg("Persönlich"), pages: visible.filter((p) => !p.admin) },

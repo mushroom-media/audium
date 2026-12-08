@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from "../lib/source.svelte";
   import { untrack } from "svelte";
   import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
@@ -146,7 +147,7 @@
           <div class="actions">
             <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
             <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
-            <button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>
+            {#if can("radio")}<button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>{/if}
           </div>
         {/if}
       </div>

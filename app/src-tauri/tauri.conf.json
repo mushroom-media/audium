@@ -22,13 +22,14 @@
       }
     ],
     "security": {
+      "assetProtocol": { "enable": true, "scope": [] },
       "csp": {
         "default-src": "'self'",
         "script-src": "'self'",
         "style-src": "'self' 'unsafe-inline'",
         "connect-src": "'self' ipc: http://ipc.localhost http: https:",
-        "img-src": "'self' data: blob: http: https:",
-        "media-src": "'self' blob: http: https:",
+        "img-src": "'self' data: blob: http: https: asset: http://asset.localhost",
+        "media-src": "'self' blob: http: https: asset: http://asset.localhost",
         "font-src": "'self' data:"
       }
     }

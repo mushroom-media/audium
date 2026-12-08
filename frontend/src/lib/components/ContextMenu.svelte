@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from "../source.svelte";
   // The context menu of tracks, albums, artists and playlists, opened by a … button, a right-click
   // or the context menu key: play, queue, add to a playlist, favorite, go to. Rendered once in App.
   // Wide screens get a popover next to the mouse or button; phones a sheet that rises from the bottom.
@@ -329,12 +330,16 @@
       </button>
     {/if}
     {#if single}
-      <button role="menuitem" onclick={() => go(radioPath("track", single.id))}>
-        <Icon name="radio" {size} /> {t("Zum Radio")}
-      </button>
-      <button role="menuitem" onclick={() => go(`/tracks/${single.id}/similar`)}>
-        <Icon name="spark" {size} /> {t("Ähnliche Titel")}
-      </button>
+      {#if can("radio")}
+        <button role="menuitem" onclick={() => go(radioPath("track", single.id))}>
+          <Icon name="radio" {size} /> {t("Zum Radio")}
+        </button>
+      {/if}
+      {#if can("analysis")}
+        <button role="menuitem" onclick={() => go(`/tracks/${single.id}/similar`)}>
+          <Icon name="spark" {size} /> {t("Ähnliche Titel")}
+        </button>
+      {/if}
       {#if single.artists && single.artists.length > 1}
         {#each single.artists as a (a.id)}
           <button role="menuitem" onclick={() => go(`/artists/${a.id}`)}>
@@ -362,9 +367,11 @@
     {@const album = s.album}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}
-    <button role="menuitem" onclick={() => go(radioPath("album", album.id))}>
-      <Icon name="radio" {size} /> {t("Zum Radio")}
-    </button>
+    {#if can("radio")}
+      <button role="menuitem" onclick={() => go(radioPath("album", album.id))}>
+        <Icon name="radio" {size} /> {t("Zum Radio")}
+      </button>
+    {/if}
     <button role="menuitem" onclick={() => go(`/artists/${album.artist_id}`)}>
       <Icon name="artist" {size} /> {t("Zum Künstler / zur Künstlerin")}
     </button>
@@ -377,9 +384,11 @@
     {@const artist = s.artist}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Alle abspielen")}</button>
     <button role="menuitem" onclick={() => play(s, true)}><Icon name="shuffle" {size} /> {t("Zufällig abspielen")}</button>
-    <button role="menuitem" onclick={() => go(radioPath("artist", artist.id))}>
-      <Icon name="radio" {size} /> {t("Zum Radio")}
-    </button>
+    {#if can("radio")}
+      <button role="menuitem" onclick={() => go(radioPath("artist", artist.id))}>
+        <Icon name="radio" {size} /> {t("Zum Radio")}
+      </button>
+    {/if}
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}

@@ -2,7 +2,9 @@
   import { ApiError, currentConnection, get, isApp, patch, post } from "../lib/api";
   import { navigate } from "../lib/router.svelte";
   import { loadSession, login, session } from "../lib/session.svelte";
-  import { LANGUAGES, i18n, setLanguage, t, type Lang } from "../lib/i18n.svelte";
+  import { LANGUAGES, i18n, msg, setLanguage, t, type Lang } from "../lib/i18n.svelte";
+  import { folderError, local, mayReadMusic, setUsesDevice } from "../lib/localSource";
+  import { player } from "../lib/player.svelte";
 
   let { mode, token = "" }: { mode: "login" | "setup" | "invite"; token?: string } = $props();
 
@@ -13,6 +15,8 @@
   let password2 = $state("");
   let busy = $state(false);
   let error = $state<string | null>(null);
+  /** The device button's problem, as a text to translate (follows a change of the language). */
+  let deviceError = $state("");
   let inviteValid = $state<boolean | null>(null);
 
   $effect(() => {
@@ -32,6 +36,34 @@
     }
     if (isApp) return t("Keine Verbindung zum Server. Stimmt die Adresse, und ist der Server erreichbar?");
     return t("Keine Verbindung zum Server.");
+  }
+
+  /** The app without a server: the user picks a music folder, the scan starts, the library fills
+   * while it runs (lib/localSource.ts). */
+  async function useDevice() {
+    // The constant: the web build leaves the local source out (it never plays from a device).
+    if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
+    deviceError = "";
+    busy = true;
+    try {
+      if (!(await mayReadMusic())) {
+        deviceError = msg("Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.");
+        return;
+      }
+      const folder = await local<string | null>("pick_folder");
+      if (!folder) return;
+      await local("add_root", { path: folder });
+      await local("scan");
+      player.forgetQueue(); // a server's queue: its ids mean other songs here
+      setUsesDevice(true);
+      await loadSession();
+      navigate("/", { replace: true });
+    } catch (err) {
+      setUsesDevice(false);
+      deviceError = folderError(err);
+    } finally {
+      busy = false;
+    }
   }
 
   async function submit(e: SubmitEvent) {
@@ -125,6 +157,11 @@
     {/if}
 
     {#if isApp && mode === "login"}
+      <!-- No server needed: the device's own music, without an account. -->
+      <button type="button" class="btn primary wide" disabled={busy} onclick={useDevice}>{t("Musik auf diesem Gerät")}</button>
+      {#if deviceError}<p class="error" role="alert">{t(deviceError)}</p>{/if}
+      <p class="hint small">{t("Ohne Server und ohne Konto: Wähle einen Ordner mit deiner Musik. Einen audium-Server kannst du später dazu verbinden.")}</p>
+      <h2 class="hint">{t("Oder mit einem audium-Server verbinden")}</h2>
       <label>
         {t("Server")}
         <input bind:value={server} required placeholder={t("z. B. {example}", { example: "192.168.1.5:8091" })} inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" />

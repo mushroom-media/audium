@@ -17,6 +17,10 @@ impl Covers {
         Self { dir }
     }
 
+    pub fn dir(&self) -> &std::path::Path {
+        &self.dir
+    }
+
     pub fn path(&self, hash: &str, size: u32) -> PathBuf {
         self.dir.join(format!("{hash}_{size}.jpg"))
     }

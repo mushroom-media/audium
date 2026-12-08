@@ -12,6 +12,8 @@ const COMMANDS: &[&str] = &[
     "state",
     "take_open",
     "set_prefs",
+    "check_permissions",
+    "request_permissions",
     "register_listener",
     "remove_listener",
 ];

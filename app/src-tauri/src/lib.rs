@@ -79,7 +79,9 @@ pub fn run() {
             local::local_add_root,
             local::local_remove_root,
             local::local_status,
-            local::local_scan
+            local::local_scan,
+            local::local_request,
+            local::local_pick_folder
         ]);
     // Phones: only the local music's commands (one handler per app; the desktop's has them too).
     #[cfg(mobile)]
@@ -88,7 +90,9 @@ pub fn run() {
         local::local_add_root,
         local::local_remove_root,
         local::local_status,
-        local::local_scan
+        local::local_scan,
+        local::local_request,
+        local::local_pick_folder
     ]);
 
     // A second start brings the open window to the front instead of a second player.
