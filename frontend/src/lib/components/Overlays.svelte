@@ -6,6 +6,8 @@
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
   import { newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
+  // Their styles now, their code when opened (see dialogs.css).
+  import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
   import { t } from "../i18n.svelte";
   import { tick } from "svelte";

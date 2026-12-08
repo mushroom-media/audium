@@ -1,0 +1,312 @@
+/* The styles of dialogs that load when first opened (lib/dialogs.svelte.ts). Their code comes later,
+   their styles come with the page's own: a stylesheet of their own per dialog would cost more than it
+   saves (each is compressed on its own). Each under the dialog's root, so nothing else is touched. */
+/* NewPlaylist.svelte (under .new) */
+  .new {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .new .full {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .new .auto-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .new .auto {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--surface-2);
+  }
+  .new .auto-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .new .count {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--text-muted);
+  }
+  .new .count input {
+    width: 90px;
+  }
+  .new .hint {
+    margin: 0;
+    color: var(--text-faint);
+    font-size: 0.8rem;
+  }
+  .new .preview {
+    background: var(--surface-1);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  .new .preview p {
+    margin: 0;
+  }
+  .new .preview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .new .head-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .new .small {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: 0.85rem;
+  }
+  .new .link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+  .new .tracks {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    max-height: min(40vh, 360px);
+    overflow-y: auto;
+    transition: opacity 0.15s;
+  }
+  .new .tracks.stale {
+    opacity: 0.6;
+  }
+  .new .tracks li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+  }
+  .new .tracks img, .new .nocover {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--surface-2);
+    display: grid;
+    place-items: center;
+    color: var(--text-faint);
+  }
+  .new .what {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .new .what > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .new small, .new .muted, .new .time {
+    color: var(--text-muted);
+  }
+  .new .time {
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .new .err {
+    margin: 0;
+    color: var(--danger);
+  }
+  .new .buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+/* RuleFilters.svelte (under .filters) */
+  .filters {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: center;
+  }
+  .filters input:not([type="checkbox"]):not([type="radio"]) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .filters .label {
+    color: var(--text-muted);
+  }
+  .filters .field-hint {
+    margin: 4px 0 0;
+    color: var(--text-faint);
+    font-size: 0.8rem;
+  }
+  .filters .range {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--text-muted);
+  }
+  .filters .range input {
+    width: 90px;
+  }
+  .filters .unit {
+    min-width: 2.5em;
+  }
+  /* Narrow screens: each label above its control. */
+  @media (max-width: 640px) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+    .filters > .label:not(:first-child) {
+      margin-top: 8px;
+    }
+  }
+/* TrackInfo.svelte (under .track-info) */
+  .track-info h3 {
+    margin: 20px 0 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .track-info dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    margin: 0;
+    font-size: 0.92rem;
+  }
+  .track-info dt {
+    color: var(--text-muted);
+  }
+  .track-info dd {
+    margin: 0;
+    min-width: 0;
+  }
+  .track-info .path {
+    word-break: break-all;
+    font-size: 0.85rem;
+  }
+  .track-info .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .track-info .chip {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 0.85rem;
+  }
+  .track-info .chip.detected {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .track-info .sub {
+    margin: 12px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .track-info .bars {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+  .track-info .bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(60px, 120px) 3.2em;
+    align-items: center;
+    gap: 10px;
+  }
+  .track-info .name small {
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+  .track-info .bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .track-info .bar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+  .track-info .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .track-info .muted, .track-info .hint {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin: 6px 0 0;
+  }
+  .track-info .actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+/* ChipInput.svelte (under .chip-input) */
+  .chip-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+  }
+  .chip-input input {
+    flex: 1;
+    min-width: 140px;
+    box-sizing: border-box;
+  }
+  .chip-input .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 4px 3px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: 0.88rem;
+  }
+  .chip-input .chip button {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .chip-input .chip button:hover {
+      background: var(--surface-1);
+      color: var(--text);
+    }
+  }
