@@ -591,7 +591,7 @@ export interface RuleField {
 export interface AutoPlaylist {
   id: number;
   key: string;
-  generator: "family" | "tag" | "rule" | "cluster" | "sound" | "chart" | "custom";
+  generator: "family" | "tag" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
   /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition ·
    * lists: a published list (charts, awards) · custom: own rule */
   origin: "tags" | "features" | "styles" | "lists" | "custom";

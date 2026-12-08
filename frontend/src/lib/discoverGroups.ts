@@ -38,7 +38,7 @@ const KNOWN: Group[] = [
   { id: "charts", title: msg("Charts"), test: (a) => a.generator === "chart" && !isCurated(a) },
   // The curated lists and the moods from the audio analysis (Workout, Chill, …).
   { id: "moods", title: msg("Stimmungen"), test: (a) => a.generator === "rule" || isCurated(a) },
-  { id: "mixes", title: msg("Mixe aus deiner Bibliothek"), test: (a) => a.generator === "cluster" },
+  { id: "mixes", title: msg("Mixe aus deiner Bibliothek"), test: (a) => a.generator === "cluster" || a.generator === "listmix" },
   { id: "sound", title: msg("Klang-Mixe"), test: (a) => a.generator === "sound" && !isGenre(a) },
   { id: "custom", title: msg("Eigene Regeln"), test: (a) => a.generator === "custom" },
   { id: "styles", title: msg("Stile (Klangerkennung)"), test: (a) => a.key.startsWith("style:") },

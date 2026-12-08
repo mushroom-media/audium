@@ -52,6 +52,7 @@ const LISTS = [
   auto("genre-decade:rock:1970"),
   auto("rule:workout", "rule"),
   auto("sound:ambient", "sound"),
+  auto("listmix:mix-party", "listmix"),
 ];
 const ids = (lists: AutoPlaylist[]) => lists.map((a) => a.key);
 
@@ -108,6 +109,8 @@ describe("Entdecken: ways in by country, decade and genre", () => {
     ]);
     expect(ids(facetLists("genre", "pop", LISTS))).toEqual(["genre:pop", "genre-decade:pop:1960", "genre-decade:pop:1980"]);
     expect(ids(facetLists("group", "moods", LISTS))).toEqual(["chart:mix-party", "rule:workout"]);
+    // A list's mix is a mix: with the mixes, not with the lists.
+    expect(ids(facetLists("group", "mixes", LISTS))).toEqual(["listmix:mix-party"]);
     expect(ids(facetLists("group", "charts", LISTS))).toEqual([
       "chart:nr1-de-1980s",
       "chart:nr1-de-1984",

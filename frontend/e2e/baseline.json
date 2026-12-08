@@ -424,8 +424,8 @@
   "ms": 119,
   "budget_ms": 1500,
   "requests": 10,
-  "covers": 31,
-  "dom_nodes": 404
+  "covers": 23,
+  "dom_nodes": 275
  },
  "perf-discover-decade": {
   "name": "perf-discover-decade",
@@ -434,7 +434,7 @@
   "budget_ms": 1500,
   "requests": 7,
   "covers": 5,
-  "dom_nodes": 153
+  "dom_nodes": 152
  },
  "perf-home": {
   "name": "perf-home",
