@@ -1,8 +1,9 @@
-// How Entdecken sorts the auto-playlists: into sections by kind (GROUPS), and into the ways in
-// by country, decade and genre (facets). All of it comes from the playlists' keys, e.g.
-// "chart:nr1-de-1980s", "chart:nr1-de-1984", "decade:1980", "genre-decade:pop:1980", so a
-// playlist can be in several (a German chart of the 80s: Germany and the 80s).
-import type { AutoPlaylist } from "./api";
+// How Entdecken sorts the auto-playlists: into sections by kind (GROUPS), and into countries,
+// decades and genres (facets), shown as tiles that open an overview page each. All of it comes from
+// the playlists' keys, e.g. "chart:nr1-de-1980s", "chart:nr1-de-1984", "decade:1980",
+// "genre-decade:pop:1980", so a playlist can be in several (a German chart of the 80s: Germany and
+// the 80s). Which genres belong to a broad genre (Rock: Brit-Rock, Punk, …) comes from the server.
+import type { AutoPlaylist, GenreFamily } from "./api";
 import { msg, t } from "./i18n.svelte";
 
 /** Entries per section on Entdecken; the rest is behind "Alle anzeigen". */
@@ -24,21 +25,40 @@ export interface Group {
   test: (a: AutoPlaylist) => boolean;
 }
 
+/** The curated lists ("Oldschool Hip-Hop", "Party", …: data/lists/mix-*.json on the server) are
+ * moods, not charts: only the lists' ids tell them apart. */
+export const isCurated = (a: AutoPlaylist) => a.key.startsWith("chart:mix-");
+
+/** Playlists of a decade or of a genre in one: on the overview pages of the decade and the genre,
+ * not in a section of Entdecken. */
+const inDecades = (a: AutoPlaylist) => a.key.startsWith("decade:") || a.key.startsWith("genre-decade:");
+
 const KNOWN: Group[] = [
-  { id: "charts", title: msg("Charts & Klassiker"), test: (a) => a.generator === "chart" },
-  { id: "moods", title: msg("Stimmung & Aktivität"), test: (a) => a.generator === "rule" },
+  // Number ones, Grammy, Eurovision.
+  { id: "charts", title: msg("Charts"), test: (a) => a.generator === "chart" && !isCurated(a) },
+  // The curated lists and the moods from the audio analysis (Workout, Chill, …).
+  { id: "moods", title: msg("Stimmungen"), test: (a) => a.generator === "rule" || isCurated(a) },
   { id: "mixes", title: msg("Mixe aus deiner Bibliothek"), test: (a) => a.generator === "cluster" || a.generator === "listmix" },
   { id: "sound", title: msg("Klang-Mixe"), test: (a) => a.generator === "sound" && !isGenre(a) },
   { id: "custom", title: msg("Eigene Regeln"), test: (a) => a.generator === "custom" },
   { id: "styles", title: msg("Stile (Klangerkennung)"), test: (a) => a.key.startsWith("style:") },
-  { id: "decades", title: msg("Jahrzehnte"), test: (a) => a.key.startsWith("decade:") },
-  { id: "genre-decades", title: msg("Genre & Jahrzehnt"), test: (a) => a.key.startsWith("genre-decade:") },
 ];
 
-/** The sections in their order; "more" takes what no other one does. */
+/** The sections of Entdecken in their order; "more" takes what no other one does. Countries,
+ * decades and genres are tiles there, each opening its overview page. */
 export const GROUPS: Group[] = [
   ...KNOWN,
-  { id: "more", title: msg("Weitere"), test: (a) => !isGenre(a) && !KNOWN.some((g) => g.test(a)) },
+  { id: "more", title: msg("Weitere"), test: (a) => !isGenre(a) && !inDecades(a) && !KNOWN.some((g) => g.test(a)) },
+];
+
+/** The sections of an overview page: every playlist is in exactly one. A decade's page shows its
+ * charts, the decade itself and its genres; a genre's page the genre, its genres and decades. */
+export const SECTIONS: Group[] = [
+  { id: "genres", title: msg("Genres"), test: isGenre },
+  ...KNOWN,
+  { id: "decades", title: msg("Jahrzehnte"), test: (a) => a.key.startsWith("decade:") },
+  { id: "genre-decades", title: msg("Genre & Jahrzehnt"), test: (a) => a.key.startsWith("genre-decade:") },
+  { id: "more", title: msg("Weitere"), test: (a) => !isGenre(a) && !inDecades(a) && !KNOWN.some((g) => g.test(a)) },
 ];
 
 export type FacetKind = "country" | "decade" | "genre";
@@ -82,62 +102,93 @@ export interface Facet {
   value: string;
   label: string;
   count: number;
+  /** The tile's picture: a decade's own playlist, else its first one; none for a country (its flag). */
+  cover: string | null;
 }
 
-/** The countries, decades and genres there are playlists for. A genre is a way in only with
- * playlists of its decades: the genre itself is a tile already. */
-export function facets(lists: AutoPlaylist[], locale: string): Record<FacetKind, Facet[]> {
-  const count = (kind: FacetKind, only?: (a: AutoPlaylist) => boolean) => {
-    const n = new Map<string, number>();
+/** The countries and decades there are playlists for, as tiles on Entdecken. */
+export function facets(lists: AutoPlaylist[], locale: string): Record<"country" | "decade", Facet[]> {
+  const found = (kind: FacetKind) => {
+    const by = new Map<string, AutoPlaylist[]>();
     for (const a of lists) {
       const v = facetOf(kind, a.key);
-      if (v != null && (!only || only(a))) n.set(v, (n.get(v) ?? 0) + 1);
+      if (v != null) by.set(v, [...(by.get(v) ?? []), a]);
     }
-    return n;
+    return [...by];
   };
-  const genreNames = new Map(lists.filter((a) => a.key.startsWith("genre:")).map((a) => [a.key.slice(6), a.name]));
-  const withDecades = count("genre", (a) => a.key.startsWith("genre-decade:"));
-  const genreCount = count("genre");
   return {
-    country: [...count("country")]
-      .map(([value, n]) => ({ value, label: countryName(value, locale), count: n }))
+    country: found("country")
+      .map(([value, of]) => ({ value, label: countryName(value, locale), count: of.length, cover: null }))
       .sort((a, b) => a.label.localeCompare(b.label, locale)),
-    decade: [...count("decade")]
+    decade: found("decade")
       .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([value, n]) => ({ value, label: decadeLabel(Number(value)), count: n })),
-    genre: [...withDecades.keys()]
-      .map((value) => ({ value, label: genreNames.get(value) ?? value, count: genreCount.get(value) ?? 0 }))
-      .sort((a, b) => a.label.localeCompare(b.label, locale)),
+      .map(([value, of]) => ({
+        value,
+        label: decadeLabel(Number(value)),
+        count: of.length,
+        cover: of.find((a) => a.key === `decade:${value}`)?.cover ?? of.find((a) => a.cover)?.cover ?? null,
+      })),
   };
 }
 
+/** "rock" for the broad genre Rock (its playlist family:rock). */
+export const familySlug = (f: GenreFamily) => f.playlist.key.replace(/^family:/, "");
+
+/** The broad genre of an overview page's address, if it is one. */
+export const familyOf = (value: string, families: GenreFamily[]) => families.find((f) => familySlug(f) === value) ?? null;
+
 /** The title of an overview page, or null when there is no such way in. */
-export function facetTitle(kind: string, value: string, lists: AutoPlaylist[], locale: string): string | null {
+export function facetTitle(
+  kind: string,
+  value: string,
+  lists: AutoPlaylist[],
+  locale: string,
+  families: GenreFamily[] = [],
+): string | null {
   if (kind === "country") return /^[a-z]{2}$/.test(value) ? countryName(value, locale) : null;
   if (kind === "decade") return /^\d{4}$/.test(value) ? t("Die {d}", { d: decadeLabel(Number(value)) }) : null;
   // While the playlists load, a genre is called by its address.
   if (kind === "genre") {
-    const name = lists.find((a) => a.key === `genre:${value}`)?.name;
+    const name = familyOf(value, families)?.name ?? lists.find((a) => a.key === `genre:${value}`)?.name;
     return name ?? (!lists.length || lists.some((a) => genreOf(a.key) === value) ? value : null);
   }
   if (kind === "group") {
-    const group = GROUPS.find((g) => g.id === value);
+    const group = SECTIONS.find((g) => g.id === value);
     return group ? t(group.title) : null;
   }
   return null;
 }
 
+const yearOf = (a: AutoPlaylist) => Number(/(\d{4})s?$/.exec(a.key)?.[1] ?? 0);
+
 /** The playlists of an overview page: of a section, or of a country, decade or genre. A
- * country's and a genre's in order of time. */
-export function facetLists(kind: string, value: string, lists: AutoPlaylist[]): AutoPlaylist[] {
+ * country's in order of time. A broad genre's: the whole genre, its genres, then their decades. */
+export function facetLists(kind: string, value: string, lists: AutoPlaylist[], families: GenreFamily[] = []): AutoPlaylist[] {
   if (kind === "group") {
-    const group = GROUPS.find((g) => g.id === value);
+    const group = SECTIONS.find((g) => g.id === value);
     return group ? lists.filter(group.test) : [];
   }
-  if (kind !== "country" && kind !== "decade" && kind !== "genre") return [];
+  if (kind === "genre") return genreLists(value, lists, familyOf(value, families));
+  if (kind !== "country" && kind !== "decade") return [];
   const found = lists.filter((a) => facetOf(kind, a.key) === value);
   if (kind === "decade") return found;
-  const year = (a: AutoPlaylist) => Number(/(\d{4})s?$/.exec(a.key)?.[1] ?? 0);
   // Of the same year: the whole decade ("1980s") before a year in it ("1980").
-  return found.sort((a, b) => year(a) - year(b) || Number(b.key.endsWith("s")) - Number(a.key.endsWith("s")));
+  return found.sort((a, b) => yearOf(a) - yearOf(b) || Number(b.key.endsWith("s")) - Number(a.key.endsWith("s")));
+}
+
+function genreLists(value: string, lists: AutoPlaylist[], family: GenreFamily | null): AutoPlaylist[] {
+  const slugs = new Set([value, ...(family?.genres.map((g) => g.key.replace(/^genre:/, "")) ?? [])]);
+  const rank = (a: AutoPlaylist) =>
+    a.key === `family:${value}` ? 0 : a.key === `genre:${value}` ? 1 : a.key.startsWith("genre:") ? 2 : 3;
+  // The genres as big as the server sorts them (biggest first), the decades in order of time.
+  const order = new Map(family?.genres.map((g, i) => [g.key, i]) ?? []);
+  return lists
+    .filter((a) => a.key === `family:${value}` || slugs.has(genreOf(a.key) ?? ""))
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0) ||
+        yearOf(a) - yearOf(b) ||
+        a.name.localeCompare(b.name),
+    );
 }
