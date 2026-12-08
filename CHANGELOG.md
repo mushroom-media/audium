@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Changed
+- Apps without a server: a file moved or renamed on the device, also into another of its music folders, stays the same track. It keeps its place in playlists, its heart and its plays instead of leaving them as a new track. audium knows it again by its size, length and title; a copy next to the original is still a new track.
+
 ## [0.2.7] - 2026-12-08
 
 ### Updating from 0.2.6

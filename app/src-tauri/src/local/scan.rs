@@ -117,6 +117,10 @@ pub fn scan_all(
     };
     let mut summary = Summary::default();
     let mut seen_files = 0;
+    // Across all folders, so a file moved from one to another is found: tracks whose file is
+    // gone, and tracks new in this scan. Matched up at the end (`relink_moved`).
+    let mut missing: Vec<i64> = Vec::new();
+    let mut new_ids: Vec<i64> = Vec::new();
     for (root_id, root) in roots {
         let root = PathBuf::from(root);
         // A folder that is not there (a card taken out, a share not mounted) keeps its tracks.
@@ -198,7 +202,7 @@ pub fn scan_all(
                         .clone()
                 }
             };
-            store(
+            let id = store(
                 tx,
                 root_id,
                 &key,
@@ -212,6 +216,7 @@ pub fn scan_all(
                 summary.updated += 1;
             } else {
                 summary.added += 1;
+                new_ids.push(id);
             }
             stored += 1;
             if stored % BATCH == 0 {
@@ -229,15 +234,86 @@ pub fn scan_all(
         for (path, (id, _, _)) in &known {
             let under_unreadable = unreadable.iter().any(|d| Path::new(path).starts_with(d));
             if !looks_unmounted && !under_unreadable && !seen.contains(path) {
-                tx.execute("DELETE FROM tracks WHERE id = ?1", [id])?;
-                summary.removed += 1;
+                missing.push(*id);
             }
         }
-        prune(tx)?;
         tx.execute_batch("COMMIT")?;
     }
+    conn.execute_batch("BEGIN")?;
+    let moved = relink_moved(conn, &missing, &new_ids)?;
+    for id in missing.iter().filter(|id| !moved.contains(id)) {
+        conn.execute("DELETE FROM tracks WHERE id = ?1", [id])?;
+    }
+    prune(conn)?;
+    conn.execute_batch("COMMIT")?;
+    // A moved file is the same track with a new place, not one gone and one new.
+    summary.added -= moved.len();
+    summary.updated += moved.len();
+    summary.removed = missing.len() - moved.len();
     progress(seen_files);
     Ok(summary)
+}
+
+/// The columns a track takes from the file it was found in again after a move.
+const FROM_FILE: &str = "root_id, path, size, mtime, title, artist_id, album_id, track_no, disc_no, year, genre, duration_ms, codec, bitrate, cover";
+
+/// Files moved or renamed: a track whose file is gone and a new one with the same size, length
+/// and title are the same music. The old track (with its playlists, favorites and plays) takes
+/// the new file, the new track goes. Returns the old tracks that were found again.
+fn relink_moved(
+    conn: &Connection,
+    missing: &[i64],
+    new_ids: &[i64],
+) -> rusqlite::Result<HashSet<i64>> {
+    let mut moved = HashSet::new();
+    if missing.is_empty() || new_ids.is_empty() {
+        return Ok(moved);
+    }
+    let print = |id: i64| {
+        conn.query_row(
+            "SELECT size, duration_ms, title FROM tracks WHERE id = ?1",
+            [id],
+            |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, i64>(1)?,
+                    r.get::<_, String>(2)?,
+                ))
+            },
+        )
+    };
+    let mut found: HashMap<(i64, i64, String), Vec<i64>> = HashMap::new();
+    for &id in new_ids.iter().rev() {
+        found.entry(print(id)?).or_default().push(id);
+    }
+    let update = format!(
+        "UPDATE tracks SET ({FROM_FILE}) = ({}) WHERE id = ?16",
+        (1..=15)
+            .map(|i| format!("?{i}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    for &old in missing {
+        let Some(new) = found.get_mut(&print(old)?).and_then(Vec::pop) else {
+            continue;
+        };
+        let file: Vec<rusqlite::types::Value> = conn.query_row(
+            &format!("SELECT {FROM_FILE} FROM tracks WHERE id = ?1"),
+            [new],
+            |r| (0..15).map(|i| r.get(i)).collect(),
+        )?;
+        // The new track first: the path is unique. It has nothing of its own yet.
+        conn.execute("DELETE FROM tracks WHERE id = ?1", [new])?;
+        conn.execute(
+            &update,
+            rusqlite::params_from_iter(
+                file.into_iter()
+                    .chain([rusqlite::types::Value::Integer(old)]),
+            ),
+        )?;
+        moved.insert(old);
+    }
+    Ok(moved)
 }
 
 fn is_audio(path: &Path) -> bool {
@@ -380,7 +456,7 @@ fn store(
     t: &Tags,
     cover: Option<&str>,
     existing: Option<i64>,
-) -> rusqlite::Result<()> {
+) -> rusqlite::Result<i64> {
     let artist = artist_id(conn, &t.artist)?;
     let album_artist = match &t.album_artist {
         Some(a) => artist_id(conn, a)?,
@@ -428,6 +504,7 @@ fn store(
                     t.duration_ms as i64, t.codec, t.bitrate, cover, id
                 ],
             )?;
+            Ok(id)
         }
         None => {
             conn.execute(
@@ -435,9 +512,9 @@ fn store(
                  duration_ms, codec, bitrate, cover, added_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)",
                 values,
             )?;
+            Ok(conn.last_insert_rowid())
         }
     }
-    Ok(())
 }
 
 /// Albums and artists without tracks go; an album's cover follows its tracks.
