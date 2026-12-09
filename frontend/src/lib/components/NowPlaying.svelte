@@ -338,7 +338,8 @@
     flex-direction: column;
     background: var(--bg);
     overflow: hidden auto;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    /* The status bar is already above it: --frame-top in app.css. */
+    padding: 0 0 env(safe-area-inset-bottom);
     animation: rise 0.22s ease-out;
     transition: transform 0.2s ease-out;
   }

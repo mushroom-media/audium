@@ -91,7 +91,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Room for the desktop app's own title bar strip, when it has one (WindowFrame.svelte). */
+/* Room above the page: the desktop app's own title bar strip when it has one (WindowFrame.svelte
+   sets --frame-top), otherwise the phone's status bar. The Android app and installed web apps on
+   iPhones draw edge to edge (viewport-fit=cover), and every height below the top is measured
+   from here; in a browser tab the inset is 0. */
+:root {
+  --frame-top: env(safe-area-inset-top, 0px);
+}
 #app {
   padding-top: var(--frame-top, 0px);
 }
