@@ -476,7 +476,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  button {
+  /* :global: the entries of child components (DownloadMenuEntry) look like the menu's own. */
+  [role="menu"] :global(button) {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -489,12 +490,12 @@
     text-align: left;
     cursor: pointer;
   }
-  button:hover,
-  button:focus-visible {
+  [role="menu"] :global(button:hover),
+  [role="menu"] :global(button:focus-visible) {
     background: var(--surface-2);
   }
   /* The app's focus ring, inside the entry so the scrolling list does not cut it off. */
-  button:focus-visible {
+  [role="menu"] :global(button:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
@@ -591,17 +592,17 @@
     overscroll-behavior: contain;
     padding: 6px 0 10px;
   }
-  .sheet button {
+  .sheet :global(button) {
     gap: 16px;
     min-height: 50px;
     padding: 12px;
     font-size: 1rem;
     border-radius: 10px;
   }
-  .sheet button:hover {
+  .sheet :global(button:hover) {
     background: none;
   }
-  .sheet button:active {
+  .sheet :global(button:active) {
     background: var(--surface-2);
   }
   .sheet .scroll {

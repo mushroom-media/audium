@@ -7,10 +7,18 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Added
+- When another of your devices plays music and this one plays nothing, a strip above the player bar says so ("Playing on Living room PC: title – artist"). "Control" turns this device into its remote control at once; the device's name opens the list of all devices; × hides the notice until that device starts playing again. With several devices playing, the one that started last is shown. Web, desktop and Android apps.
 - Album covers set by hand (admins): in the web UI, an album's "…" menu > "Change cover". Upload an image as the album's cover, look one up online (MusicBrainz and the Cover Art Archive, only when asked, sending only album title, artist and release id), take the one found, or remove it again. Such a cover comes first and survives every rescan; removing it brings back the cover from the folder or the files. The music files are never touched. Shown everywhere the album cover is, Subsonic apps included. Migration 0025 (automatic, with a backup). API: `POST /api/v1/albums/{id}/cover`, `POST .../cover/search`, `PUT .../cover/online`, `DELETE .../cover`.
 
 ### Changed
+- Web UI: about 1.9 kB less JavaScript and 0.2 kB less CSS (gzip). The window buttons of the desktop app and the connection to the Android player were in the browser's files too, though only the apps use them.
 - Album covers: an image in the album folder (`cover.jpg`, `folder.jpg`, … or the only image there) now comes before the covers embedded in the songs; without one the album shows the first embedded cover, without either none. Each song keeps its own embedded cover (a single on a sampler). Existing libraries get the new order with a full rescan (Settings > Library > Read everything again); until then albums keep their cover. Migration 0024 (automatic, with a backup).
+
+### Fixed
+- Discover and Genres: the name and track count on genre, country and decade tiles were hard to read on covers that carry big text of their own. The picture is now blurred behind a darker layer, so the white text has a contrast of at least 4.5:1 on any picture.
+- Accessibility (WCAG 2.5.8, target size): on phones the play button of a track row now lies on its cover instead of being an invisible 1 px stop for the keyboard; the A–Z strip is one 24 px wide strip to tap or drag instead of 27 tiny buttons; the button that shows the large cover, the album links in track rows and the "All albums"/"All genres" links are at least 24 px high.
+- Apps with a server: an album or playlist that is downloading shows a ring that fills up, with the percentage, instead of "Downloading: 2 of 10"; failed tracks are still named. Track lists have a column of their own for "downloaded" (on phones next to the buttons), the same wherever the track was downloaded from. The "…" menu's download entries look like the other entries.
+- Playlists: the star for "picked automatically" now stands after the title.
 
 ## [0.2.7] - 2026-12-08
 
