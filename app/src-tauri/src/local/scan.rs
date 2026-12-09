@@ -93,11 +93,152 @@ fn insert_root(conn: &Connection, path: &Path) -> rusqlite::Result<i64> {
     )
 }
 
-/// A folder no longer wanted: its tracks go, and with them albums and artists left empty.
+/// A folder no longer wanted: its tracks go, and with them albums and artists left empty. What
+/// pointed at them is remembered (`remember`), for the folder coming back.
 pub fn remove_root(conn: &Connection, id: i64) -> rusqlite::Result<()> {
-    conn.execute("DELETE FROM tracks WHERE root_id = ?1", [id])?;
-    conn.execute("DELETE FROM roots WHERE id = ?1", [id])?;
-    prune(conn)
+    let tx = conn.unchecked_transaction()?;
+    remember(&tx, id)?;
+    tx.execute("DELETE FROM tracks WHERE root_id = ?1", [id])?;
+    tx.execute("DELETE FROM roots WHERE id = ?1", [id])?;
+    // Favorite albums and artists that leave now (the same test as `prune`), by their key.
+    tx.execute_batch(
+        "INSERT OR REPLACE INTO removed_favorites (kind, key, added_at)
+         SELECT 'album', a.key, f.added_at FROM favorites f JOIN albums a ON a.id = f.item_id
+         WHERE f.kind = 'album' AND a.id NOT IN (SELECT DISTINCT album_id FROM tracks);
+         INSERT OR REPLACE INTO removed_favorites (kind, key, added_at)
+         SELECT 'artist', ar.key, f.added_at FROM favorites f JOIN artists ar ON ar.id = f.item_id
+         WHERE f.kind = 'artist' AND ar.id NOT IN (SELECT artist_id FROM tracks UNION
+             SELECT artist_id FROM albums WHERE id IN (SELECT album_id FROM tracks));",
+    )?;
+    prune(&tx)?;
+    tx.commit()
+}
+
+/// A folder is removed, maybe only for a while (moved on the device, added again): its tracks
+/// that are in a playlist, a favorite or played are kept with those, by size, length and title.
+/// `give_back` hands them to the same music when a scan finds it again.
+fn remember(conn: &Connection, root: i64) -> rusqlite::Result<()> {
+    let used: Vec<(i64, i64, i64, String, Option<i64>)> = {
+        let mut stmt = conn.prepare(
+            "SELECT t.id, t.size, t.duration_ms, t.title, f.added_at FROM tracks t
+             LEFT JOIN favorites f ON f.kind = 'track' AND f.item_id = t.id
+             WHERE t.root_id = ?1 AND (f.item_id IS NOT NULL
+                 OR EXISTS (SELECT 1 FROM playlist_items WHERE track_id = t.id)
+                 OR EXISTS (SELECT 1 FROM history WHERE track_id = t.id))",
+        )?;
+        let rows = stmt.query_map([root], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+        })?;
+        rows.collect::<Result<_, _>>()?
+    };
+    let now = now_ms();
+    for (id, size, duration_ms, title, favorite_at) in used {
+        conn.execute(
+            "INSERT INTO removed_tracks (size, duration_ms, title, favorite_at, removed_at)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![size, duration_ms, title, favorite_at, now],
+        )?;
+        let kept = conn.last_insert_rowid();
+        conn.execute(
+            "INSERT INTO removed_playlist_items (playlist_id, removed_id, position, added_at)
+             SELECT playlist_id, ?2, position, added_at FROM playlist_items WHERE track_id = ?1",
+            [id, kept],
+        )?;
+        conn.execute(
+            "INSERT INTO removed_history (removed_id, played_at, listened_ms, context)
+             SELECT ?2, played_at, listened_ms, context FROM history WHERE track_id = ?1",
+            [id, kept],
+        )?;
+    }
+    Ok(())
+}
+
+/// Tracks new in this scan that are music once removed with a folder: they get back its places
+/// in playlists, its favorite and its plays (`remember`), and favorite albums and artists that
+/// are there again are favorites again.
+fn give_back(conn: &Connection, new_ids: &[i64]) -> rusqlite::Result<()> {
+    let any: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM removed_tracks) OR EXISTS (SELECT 1 FROM removed_favorites)",
+        [],
+        |r| r.get(0),
+    )?;
+    if !any {
+        return Ok(());
+    }
+    let mut playlists: HashSet<i64> = HashSet::new();
+    for &id in new_ids {
+        // Gone again already: a move found it (`relink_moved`).
+        let Some((size, duration_ms, title)) = conn
+            .query_row(
+                "SELECT size, duration_ms, title FROM tracks WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        r.get::<_, i64>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, String>(2)?,
+                    ))
+                },
+            )
+            .optional()?
+        else {
+            continue;
+        };
+        let Some((kept, favorite_at)) = conn
+            .query_row(
+                "SELECT id, favorite_at FROM removed_tracks
+                 WHERE size = ?1 AND duration_ms = ?2 AND title = ?3 ORDER BY id LIMIT 1",
+                params![size, duration_ms, title],
+                |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Option<i64>>(1)?)),
+            )
+            .optional()?
+        else {
+            continue;
+        };
+        {
+            let mut stmt = conn.prepare(
+                "SELECT DISTINCT playlist_id FROM removed_playlist_items WHERE removed_id = ?1",
+            )?;
+            for p in stmt.query_map([kept], |r| r.get(0))? {
+                playlists.insert(p?);
+            }
+        }
+        conn.execute(
+            "INSERT INTO playlist_items (playlist_id, track_id, position, added_at)
+             SELECT playlist_id, ?1, position, added_at FROM removed_playlist_items WHERE removed_id = ?2",
+            [id, kept],
+        )?;
+        conn.execute(
+            "INSERT INTO history (track_id, played_at, listened_ms, context)
+             SELECT ?1, played_at, listened_ms, context FROM removed_history WHERE removed_id = ?2",
+            [id, kept],
+        )?;
+        if let Some(at) = favorite_at {
+            conn.execute(
+                "INSERT OR IGNORE INTO favorites (kind, item_id, added_at) VALUES ('track', ?1, ?2)",
+                [id, at],
+            )?;
+        }
+        conn.execute("DELETE FROM removed_tracks WHERE id = ?1", [kept])?;
+    }
+    // A playlist that changed has a new version (as own.rs counts changes).
+    let now = now_ms();
+    for p in playlists {
+        conn.execute(
+            "UPDATE playlists SET version = version + 1, updated_at = ?2 WHERE id = ?1",
+            [p, now],
+        )?;
+    }
+    conn.execute_batch(
+        "INSERT OR IGNORE INTO favorites (kind, item_id, added_at)
+         SELECT 'album', a.id, rf.added_at FROM removed_favorites rf JOIN albums a ON a.key = rf.key
+         WHERE rf.kind = 'album';
+         INSERT OR IGNORE INTO favorites (kind, item_id, added_at)
+         SELECT 'artist', ar.id, rf.added_at FROM removed_favorites rf JOIN artists ar ON ar.key = rf.key
+         WHERE rf.kind = 'artist';
+         DELETE FROM removed_favorites WHERE (kind = 'album' AND key IN (SELECT key FROM albums))
+             OR (kind = 'artist' AND key IN (SELECT key FROM artists));",
+    )
 }
 
 /// Written in batches of this many files: the library fills while the scan runs, and readers
@@ -245,6 +386,7 @@ pub fn scan_all(
         conn.execute("DELETE FROM tracks WHERE id = ?1", [id])?;
     }
     prune(conn)?;
+    give_back(conn, &new_ids)?;
     conn.execute_batch("COMMIT")?;
     // A moved file is the same track with a new place, not one gone and one new.
     summary.added -= moved.len();
