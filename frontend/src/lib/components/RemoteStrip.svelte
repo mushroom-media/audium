@@ -1,8 +1,10 @@
 <script lang="ts">
   // A strip above the player bar while the remote control is in use: here when this device
-  // steers another one, and on the steered device itself.
-  import { devices, self, stopControl, target } from "../devices.svelte";
+  // steers another one, and on the steered device itself. While this device plays nothing and
+  // another one of the user's does, it points that one out, with a tap to steer it.
+  import { controlDevice, devices, deviceId, self, stopControl, target } from "../devices.svelte";
   import { localPlayer, player } from "../player.svelte";
+  import { pick, type Elsewhere } from "../playingElsewhere";
   import { tabs } from "../tabs.svelte";
   import { t } from "../i18n.svelte";
 
@@ -10,6 +12,12 @@
   const steeredBy = $derived(self()?.controllers.map((c) => c.name) ?? []);
   // In another tab of this browser the tap works too: the player then moves into that tab.
   const blocked = $derived(tabs.role === "follower" ? !!tabs.mirror?.status?.blocked : localPlayer.blocked);
+
+  // Plain bookkeeping, brought up to date whenever the device list changes; `closed` counts the
+  // × taps (read here, always truthy), so the notice goes away at once.
+  const seen: Elsewhere = new Map();
+  let closed = $state(0);
+  const elsewhere = $derived(closed + 1 && pick(seen, devices.list, deviceId, player.playing));
 </script>
 
 {#if devices.target}
@@ -27,6 +35,17 @@
     {#if blocked}
       <button class="end" onclick={() => player.toggle()}>{t("Abspielen erlauben")}</button>
     {/if}
+  </div>
+{:else if elsewhere}
+  {@const track = elsewhere.status?.track}
+  <!-- Said once when it appears; it takes no focus. Like "Steuert:", the text opens the list of
+       all devices. -->
+  <div class="strip" role="status">
+    <button class="what" onclick={() => (devices.picker = true)}>
+      {t("Spielt auf")} <strong>{elsewhere.name}</strong>{track ? `: ${track.title} – ${track.artist}` : ""}
+    </button>
+    <button class="end" onclick={() => controlDevice(elsewhere.id)}>{t("Steuern")}</button>
+    <button class="end close" aria-label={t("Schließen")} onclick={() => (seen.set(elsewhere.id, false), closed++)}>✕</button>
   </div>
 {/if}
 
@@ -68,6 +87,7 @@
   }
   .end {
     flex: none;
+    min-height: 24px;
     padding: 2px 10px;
     border: 1px solid currentColor;
     border-radius: 12px;
@@ -76,5 +96,12 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    padding: 0;
+    border: 0;
   }
 </style>
