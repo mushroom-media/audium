@@ -10,6 +10,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Accessibility (WCAG 2.4.11, focus not hidden): moving back up a track list with Shift+Tab no longer leaves the focused row under the sticky column head; on phones the same for the top bar laid over the page and the floating top of the library, and a link in the top bar that scrolling pushed away comes back while it has the focus.
 - Accessibility (WCAG 2.4.7): on phones the focus ring of a track's play button (on its cover) was hidden behind the cover.
 - Accessibility: "Now playing" had a second banner landmark (its top row) for screen readers, and its album link was less than 24 px high (WCAG 2.5.8; on narrow phones too close to the artist link).
+- Accessibility (WCAG 1.4.3): offline devices in "Control a device" were dimmed below a readable contrast; they are now shown in the fainter text colour, which still has 4.5:1.
 
 ## [0.2.8] - 2026-12-09
 
