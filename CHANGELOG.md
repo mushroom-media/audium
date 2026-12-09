@@ -13,6 +13,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Accessibility (WCAG 1.4.3): offline devices in "Control a device" were dimmed below a readable contrast; they are now shown in the fainter text colour, which still has 4.5:1.
 - Phones: the player bar showed a hand cursor over its empty area when nothing was queued, though a tap there does nothing.
 - Remote control: right after a page loaded, or while the connection to the server was being restored, the browser sometimes reported what it plays before the server knew it, which showed a failed request (404) in the browser console. It now waits until it is connected.
+- Accessibility (WCAG 1.4.3, contrast): the example text in empty input fields (such as "e.g. 192.168.1.5:8091" for the server on the login page) used the browser's light grey. It now has a contrast of at least 4.5:1 in the light and the dark theme.
 
 ## [0.2.8] - 2026-12-09
 
