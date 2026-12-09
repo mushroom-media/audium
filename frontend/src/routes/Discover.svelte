@@ -231,6 +231,7 @@
   .section-head a {
     display: inline-flex;
     align-items: center;
+    min-height: 24px;
     gap: 2px;
     color: var(--text-muted);
     font-size: 0.88rem;
