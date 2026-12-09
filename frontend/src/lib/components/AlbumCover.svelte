@@ -72,7 +72,7 @@
       {@const f = result.found}
       <div class="found">
         <img src={f.preview} alt={t("Cover von {album}", { album: f.title })} width="240" height="240" />
-        <p>{f.title} – {f.artist}{f.year ? ` (${f.year})` : ""}</p>
+        <span class="note">{f.title} – {f.artist}{f.year ? ` (${f.year})` : ""}</span>
         <button class="btn primary" disabled={busy} onclick={() => run(() => put(`${url}/online`, { mbid: f.mbid }), t("Cover geändert"))}>
           {t("Übernehmen")}
         </button>
@@ -110,9 +110,9 @@
     gap: 10px;
   }
   .found {
-    margin: 0;
     display: grid;
     justify-items: center;
+    text-align: center;
     gap: 8px;
   }
   img {
@@ -120,11 +120,5 @@
     height: 240px;
     object-fit: cover;
     border-radius: var(--radius-sm);
-    background: var(--surface-2);
-  }
-  .found p {
-    margin: 0;
-    color: var(--text-muted);
-    text-align: center;
   }
 </style>
