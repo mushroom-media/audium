@@ -153,7 +153,19 @@ class Player {
    * order in queue.tracks); null when a pool fills the queue bit by bit. */
   get currentIndex(): number | null {
     if (this.#pool || this.queue.pos < 0) return null;
-    return this.queue.order[this.queue.pos] ?? null;
+    const i = this.queue.order[this.queue.pos];
+    return i === undefined ? null : this.#place(i);
+  }
+
+  /** After a restart the queue is a saved window of the play order, so a track's place in
+   * `tracks` is no longer its place in the list it came from: that is kept here, per track. */
+  #restoredPlaces = $state.raw<{ tracks: Track[]; at: number[] } | null>(null);
+
+  /** The place in its list of `queue.tracks[i]`. A restored track keeps its saved place while it
+   * is still at the same spot in the queue (more tracks may be added after it). */
+  #place(i: number): number {
+    const r = this.#restoredPlaces;
+    return r && i < r.at.length && this.queue.tracks[i] === r.tracks[i] ? r.at[i] : i;
   }
 
   #audio: HTMLAudioElement | null = null; // the element that is playing (Android: the NativeAudio)
@@ -1269,6 +1281,9 @@ class Player {
       const tracks = order.map((i) => q.tracks[i]);
       const data = {
         tracks,
+        // Each track's place in the list it came from: the rows of that list find the playing
+        // one by it (playingRow.ts), also after a restart while paused.
+        places: order.map((i) => this.#place(i)),
         pos: q.pos - from,
         queuedUntil: Math.max(0, (q.queuedUntil ?? 0) - from),
         shuffle: q.shuffle,
@@ -1305,6 +1320,8 @@ class Player {
           repeat: ["off", "all", "one"].includes(d.repeat) ? d.repeat : "off",
           queuedUntil: d.queuedUntil | 0,
         };
+        const places = Array.isArray(d.places) && d.places.length === d.tracks.length && d.places.every(Number.isInteger) ? d.places : null;
+        this.#restoredPlaces = places && { tracks: this.queue.tracks, at: places };
         this.radio = !!d.radio;
         this.source = d.source && typeof d.source.name === "string" ? d.source : null;
         // The ids come again from the server once they are needed.
