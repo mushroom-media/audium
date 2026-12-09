@@ -6,7 +6,10 @@
   import { t } from "../i18n.svelte";
   import { localPlayer } from "../player.svelte";
   import { TRACK_COLUMNS, TRACK_COLUMNS_NO_ALBUM, TRACK_GAP, TRACK_PAD_LEFT, TRACK_PAD_RIGHT } from "../trackColumns";
+  import { downloadColumnShown } from "../downloadState.svelte";
   import Icon from "./Icon.svelte";
+
+  const downloadColumn = $derived(downloadColumnShown());
 
   let {
     showCover = true,
@@ -47,6 +50,7 @@
     <span style:text-align="center">#</span>
     <span style:grid-column={showCover && showAlbum ? 3 : undefined}>{t("Titel|Spalte")}</span>
     {#if showAlbum}<span>{albumLabel ?? t("Album")}</span>{/if}
+    {#if downloadColumn}<span style="display: grid; place-items: center" title={t("Heruntergeladen")}><Icon name="download" size={14} /></span>{/if}
     <span style:justify-self="end" title={t("Dauer")}><Icon name="jobs" size={15} /></span>
   </div>
 {/if}

@@ -220,6 +220,15 @@ def test_cover_endpoint(small, app):
     assert small.get(f"/api/v1/covers/{'0' * 32}/64").status_code == 404
 
 
+def test_flag_endpoint(small):
+    r = small.get("/api/v1/flags/de")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content.startswith(b"\x89PNG")
+    assert "immutable" in r.headers["cache-control"]
+    assert small.get("/api/v1/flags/uk").status_code == 200  # the lists' code for Britain
+    for bad in ("xx", "DE", "deu", "..%2F..%2Fetc"):
+        assert small.get(f"/api/v1/flags/{bad}").status_code == 404, bad
+
+
 def test_total_count_follows_scans(small, library):
     assert small.get("/api/v1/tracks", params={"limit": 1}).json()["total"] == 3
     library.add("New/01.mp3", tags("Fresh"))

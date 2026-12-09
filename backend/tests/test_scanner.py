@@ -282,6 +282,45 @@ def test_cover_color_is_found_once_and_reaches_the_album(library, db, admin_clie
     assert admin_client.get(f"/api/v1/albums/{by_title['Red'].id}").json()["cover_color"] == color
 
 
+def _cover_sources(db, album_id):
+    """(source of the album cover, {track title: source of its cover})"""
+    with db.read() as conn:
+        album = conn.execute(
+            select(covers.c.source).join(albums, albums.c.cover_id == covers.c.id).where(albums.c.id == album_id)
+        ).scalar()
+        per_track = dict(
+            conn.execute(
+                select(tracks.c.title, covers.c.source)
+                .select_from(tracks.outerjoin(covers, covers.c.id == tracks.c.cover_id))
+                .where(tracks.c.album_id == album_id)
+            ).all()
+        )
+    return album, per_track
+
+
+def test_album_cover_prefers_the_folder_image_then_the_embedded_one(library, db):
+    embedded = cover_bytes((200, 30, 30))
+    # Folder image + embedded covers: the album shows the folder image, each track keeps its own
+    library.add("Band/Both/01.mp3", tags("Single", artist="Band", album="Both"), picture=embedded)
+    library.add("Band/Both/02.mp3", tags("Plain", artist="Band", album="Both", track=2))
+    (library.root / "Band/Both/cover.jpg").write_bytes(cover_bytes((0, 0, 255)))
+    # Only embedded covers: the first track's (by disc/track) that has one
+    library.add("Band/Embedded/01.mp3", tags("None", artist="Band", album="Embedded"))
+    library.add("Band/Embedded/02.mp3", tags("Pic", artist="Band", album="Embedded", track=2), picture=embedded)
+    # Neither: no cover
+    library.add("Band/Bare/01.mp3", tags("Bare", artist="Band", album="Bare"))
+    # Disc folders: the image in the album folder above still counts
+    library.add("Band/Live/CD1/01.mp3", tags("Live", artist="Band", album="Live"), picture=embedded)
+    (library.root / "Band/Live/folder.jpg").write_bytes(cover_bytes((0, 200, 0)))
+    library.scan()
+
+    by_title = {a.title: a for a in _albums(db)}
+    assert _cover_sources(db, by_title["Both"].id) == ("folder", {"Single": "embedded", "Plain": "folder"})
+    assert _cover_sources(db, by_title["Embedded"].id) == ("embedded", {"None": None, "Pic": "embedded"})
+    assert _cover_sources(db, by_title["Bare"].id) == (None, {"Bare": None})
+    assert _cover_sources(db, by_title["Live"].id) == ("folder", {"Live": "embedded"})
+
+
 def test_compilation_and_untagged_album_artist(library, db):
     # No album artist, different track artists in one folder -> one album by "Various Artists"
     library.add("Mix/01.mp3", tags("A", artist="One", album="Summer Mix"))

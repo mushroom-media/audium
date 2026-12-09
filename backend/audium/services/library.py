@@ -349,13 +349,14 @@ def list_albums(
 def get_album(conn: Connection, album_id: int) -> dict:
     row = conn.execute(
         album_select()
-        .add_columns(_album_cover.c.color.label("cover_color"))
+        .add_columns(_album_cover.c.color.label("cover_color"), albums.c.custom_cover_id)
         .where(albums.c.id == album_id, albums.c.track_count > 0)
     ).first()
     if row is None:
         raise NotFound("album not found")
     item = album_item(row)
     item["cover_color"] = row.cover_color or None
+    item["custom_cover"] = row.custom_cover_id is not None
     track_rows = conn.execute(
         track_select()
         .where(tracks.c.album_id == album_id, tracks.c.missing_since.is_(None))

@@ -131,6 +131,40 @@ const MIGRATIONS: &[&str] = &[
         PRIMARY KEY (server, track_id)
     );
     CREATE INDEX downloads_state ON downloads(state, added_at);",
+    // 5: tracks of a folder removed in the app, with what pointed at them (scan.rs `remember`).
+    // A later scan that finds the same music again (size, length, title) gives it back its places
+    // in playlists, its favorite and its plays. Only tracks somebody used are kept.
+    "CREATE TABLE removed_tracks (
+        id INTEGER PRIMARY KEY,
+        size INTEGER NOT NULL,
+        duration_ms INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        favorite_at INTEGER,
+        removed_at INTEGER NOT NULL
+    );
+    CREATE INDEX removed_tracks_print ON removed_tracks(size, duration_ms, title);
+    CREATE TABLE removed_playlist_items (
+        playlist_id INTEGER NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+        removed_id INTEGER NOT NULL REFERENCES removed_tracks(id) ON DELETE CASCADE,
+        position REAL NOT NULL,
+        added_at INTEGER NOT NULL
+    );
+    CREATE INDEX removed_playlist_items_track ON removed_playlist_items(removed_id);
+    CREATE INDEX removed_playlist_items_playlist ON removed_playlist_items(playlist_id);
+    CREATE TABLE removed_history (
+        removed_id INTEGER NOT NULL REFERENCES removed_tracks(id) ON DELETE CASCADE,
+        played_at INTEGER NOT NULL,
+        listened_ms INTEGER NOT NULL,
+        context TEXT
+    );
+    CREATE INDEX removed_history_track ON removed_history(removed_id);
+    -- Favorite albums and artists, by their key: they get a new id when they come back.
+    CREATE TABLE removed_favorites (
+        kind TEXT NOT NULL,
+        key TEXT NOT NULL,
+        added_at INTEGER NOT NULL,
+        PRIMARY KEY (kind, key)
+    );",
 ];
 
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {
