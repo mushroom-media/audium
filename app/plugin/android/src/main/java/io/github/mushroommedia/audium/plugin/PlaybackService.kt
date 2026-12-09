@@ -16,6 +16,7 @@ import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CacheBitmapLoader
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
@@ -59,6 +60,10 @@ class PlaybackService : MediaSessionService() {
             .setBitmapLoader(CacheBitmapLoader(DataSourceBitmapLoader(DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get(), sources)))
         openApp()?.let(builder::setSessionActivity)
         session = builder.build()
+        // The small icon in the status bar and the notification: audium's bars, not Media3's note.
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.audium_notification) },
+        )
     }
 
     /** HTTP for streams and covers, with the bearer token for the logged-in server (Auth). */

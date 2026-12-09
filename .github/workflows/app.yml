@@ -264,6 +264,8 @@ jobs:
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           npx tauri android init --ci
+          # The template brings Tauri's icon: audium's instead (app/src-tauri/icons/android).
+          node ../scripts/android-icons.mjs apply src-tauri/gen/android
           npx tauri android build --ci --debug --apk --target aarch64 --target x86_64
 
       # The APK must carry audium's icon, not the one of Tauri's template (scripts/android-icons.mjs).
