@@ -259,10 +259,13 @@ class Library:
     def _index(self, rows: Iterable) -> None:
         self.by_mbid: dict[str, int] = {}
         self.by_title: dict[str, list[tuple[int, str, str, str, int, str, bool]]] = {}
+        self.by_artist: dict[str, list[int]] = {}  # first artist of the credit -> tracks
         for r in rows:
             if r.mb_recording_id:
                 self.by_mbid.setdefault(r.mb_recording_id.lower(), r.id)
             whole, first = norm_artist(r.artist_name or "")
+            if first:
+                self.by_artist.setdefault(first, []).append(r.id)
             self.by_title.setdefault(norm_title(r.title or ""), []).append(
                 (
                     r.id,
@@ -299,6 +302,12 @@ class Library:
 
         return min(candidates, key=score)[0]
 
+    def of_artist(self, artist: str) -> list[int]:
+        """The tracks whose credit starts with the first artist of `artist` ("Jay-Z" also finds
+        "JAY-Z feat. Beyoncé")."""
+        _whole, first = norm_artist(artist)
+        return self.by_artist.get(first, []) if first else []
+
 
 def _year(note) -> int | None:
     m = re.search(r"\b(19|20)\d{2}\b", str(note or ""))
@@ -319,11 +328,11 @@ def match(library: Library, chart: ChartList) -> tuple[list[tuple[int, int, str 
     return found, missing
 
 
-def specs(conn: Connection, directory: Path | None = None) -> list[dict]:
+def specs(conn: Connection, directory: Path | None = None, library: Library | None = None) -> list[dict]:
     lists = load(directory)
     if not lists:
         return []
-    library = Library(conn)
+    library = library or Library(conn)
     out = []
     for chart in lists:
         found, missing = match(library, chart)

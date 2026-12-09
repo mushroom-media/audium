@@ -189,6 +189,37 @@ _ARTIST_AGG = """
 """
 
 
+_ALBUM_AGG = """
+    UPDATE albums SET
+      track_count = (SELECT count(*) FROM tracks t WHERE t.album_id = albums.id AND t.missing_since IS NULL),
+      duration_ms = (SELECT coalesce(sum(t.duration_ms), 0) FROM tracks t
+                     WHERE t.album_id = albums.id AND t.missing_since IS NULL),
+      year = coalesce((SELECT max(t.year) FROM tracks t
+                       WHERE t.album_id = albums.id AND t.missing_since IS NULL), 0),
+      added_at = coalesce((SELECT min(t.added_at) FROM tracks t WHERE t.album_id = albums.id), albums.added_at),
+      cover_id = coalesce(
+        custom_cover_id,
+        (SELECT t.folder_cover_id FROM tracks t
+         WHERE t.album_id = albums.id AND t.folder_cover_id IS NOT NULL AND t.missing_since IS NULL
+         ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1),
+        (SELECT t.cover_id FROM tracks t
+         WHERE t.album_id = albums.id AND t.cover_id IS NOT NULL AND t.missing_since IS NULL
+         ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1))
+"""
+
+
+def refresh_albums(conn: Connection, ids: set[int] | None = None) -> None:
+    """Counts, year and cover of the albums (all with `ids` None). The cover: one an admin set
+    (services/album_covers.py), else the folder image of the first track that has one, else the
+    first embedded cover."""
+    if ids is None:
+        conn.execute(text(_ALBUM_AGG))
+        return
+    stmt = text(_ALBUM_AGG + " WHERE id IN :ids").bindparams(bindparam("ids", expanding=True))
+    for chunk in _chunks(sorted(ids)):
+        conn.execute(stmt, {"ids": chunk})
+
+
 def refresh_artists(conn: Connection, ids: set[int] | None = None) -> None:
     """Counts and image of the artists (all with `ids` None). `cover_id` is the artist's own
     picture, else the cover of the newest album; whether that fallback shows is decided per
@@ -757,10 +788,10 @@ class Scanner:
                 for aid in dict.fromkeys(self._artist_id(conn, name, None) for name in r["featured"])
                 if aid not in artist_ids
             ]
-            cover_id = None
-            cover = w.cover or d.folder_cover
-            if cover:
-                cover_id = self._cover_id(conn, cover, "embedded" if w.cover else "folder")
+            # The track shows its own embedded cover (a single on a sampler), else the folder image;
+            # the album shows the folder image first (_ALBUM_AGG).
+            folder_cover_id = self._cover_id(conn, d.folder_cover, "folder") if d.folder_cover else None
+            cover_id = self._cover_id(conn, w.cover, "embedded") if w.cover else folder_cover_id
             meta = w.meta
             values = {
                 "root_id": root_id,
@@ -786,6 +817,7 @@ class Scanner:
                 "date": meta.date,
                 "genre_raw": "; ".join(meta.genres) or None,
                 "cover_id": cover_id,
+                "folder_cover_id": folder_cover_id,
                 "mb_track_id": meta.mb_track_id,
                 "mb_recording_id": meta.mb_recording_id,
                 "rg_track_gain": meta.rg_track_gain,
@@ -975,18 +1007,6 @@ class Scanner:
 
     # --- aggregates ----------------------------------------------------------------------
 
-    _ALBUM_AGG = """
-        UPDATE albums SET
-          track_count = (SELECT count(*) FROM tracks t WHERE t.album_id = albums.id AND t.missing_since IS NULL),
-          duration_ms = (SELECT coalesce(sum(t.duration_ms), 0) FROM tracks t
-                         WHERE t.album_id = albums.id AND t.missing_since IS NULL),
-          year = coalesce((SELECT max(t.year) FROM tracks t
-                           WHERE t.album_id = albums.id AND t.missing_since IS NULL), 0),
-          added_at = coalesce((SELECT min(t.added_at) FROM tracks t WHERE t.album_id = albums.id), albums.added_at),
-          cover_id = (SELECT t.cover_id FROM tracks t
-                      WHERE t.album_id = albums.id AND t.cover_id IS NOT NULL AND t.missing_since IS NULL
-                      ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1)
-    """
     _PLAYLIST_AGG = """
         UPDATE playlists SET
           item_count = (SELECT count(*) FROM playlist_items i WHERE i.playlist_id = playlists.id),
@@ -996,12 +1016,7 @@ class Scanner:
     """
 
     def _refresh_albums(self, conn: Connection, ids: set[int] | None) -> None:
-        if ids is None:
-            conn.execute(text(self._ALBUM_AGG))
-            return
-        stmt = text(self._ALBUM_AGG + " WHERE id IN :ids").bindparams(bindparam("ids", expanding=True))
-        for chunk in _chunks(sorted(ids)):
-            conn.execute(stmt, {"ids": chunk})
+        refresh_albums(conn, ids)
 
     def _refresh_artists(self, conn: Connection, ids: set[int] | None) -> None:
         refresh_artists(conn, ids)
@@ -1082,7 +1097,9 @@ class Scanner:
                     # all tracks per cover (no index on cover_id): minutes at 100k tracks.
                     "SELECT id, hash FROM covers WHERE id NOT IN ("
                     " SELECT cover_id FROM tracks WHERE cover_id IS NOT NULL"
+                    " UNION SELECT folder_cover_id FROM tracks WHERE folder_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM albums WHERE cover_id IS NOT NULL"
+                    " UNION SELECT custom_cover_id FROM albums WHERE custom_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM artists WHERE cover_id IS NOT NULL"
                     " UNION SELECT image_id FROM artists WHERE image_id IS NOT NULL"
                     " UNION SELECT cover_id FROM playlists WHERE cover_id IS NOT NULL)"

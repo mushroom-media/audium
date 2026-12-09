@@ -13,6 +13,7 @@ from audium.analysis.similarity import VectorIndex
 from audium.api import (
     admin_library,
     admin_users,
+    album_covers,
     auth,
     devices,
     discover,
@@ -109,6 +110,7 @@ def create_app(settings: Settings, db: Database | None = None) -> FastAPI:
         discover.admin,
         admin_users.router,
         admin_library.router,
+        album_covers.router,
         setup.router,
     )
     for r in routers:

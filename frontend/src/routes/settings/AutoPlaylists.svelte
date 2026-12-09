@@ -38,7 +38,7 @@
     { title: "Genres", test: (a) => a.key.startsWith("genre:") },
     { title: msg("Charts & Klassiker"), test: (a) => a.generator === "chart" },
     { title: msg("Stimmung & Aktivität"), test: (a) => a.generator === "rule" },
-    { title: msg("Mixe aus der Bibliothek"), test: (a) => a.generator === "cluster" },
+    { title: msg("Mixe aus der Bibliothek"), test: (a) => a.generator === "cluster" || a.generator === "listmix" },
     { title: "Klang-Mixe", test: (a) => a.key.startsWith("sound:") },
     { title: "Eigene Regeln", test: (a) => a.generator === "custom" },
     { title: "Stile (Klangerkennung)", test: (a) => a.key.startsWith("style:") },
