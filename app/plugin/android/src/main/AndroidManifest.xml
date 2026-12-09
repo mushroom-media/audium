@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- navigator.vibrate in the WebView, e.g. the tick of a swipe into the queue: without this
+         permission the WebView silently does not vibrate. A normal permission, nothing to ask. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application>
         <service
