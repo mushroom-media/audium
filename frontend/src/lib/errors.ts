@@ -55,7 +55,10 @@ const RULES: Rule[] = [
   [/^invite is invalid or expired$/, () => t("Diese Einladung ist ungültig oder abgelaufen.")],
   [/^admin only$/, () => t("Nur für Admins.")],
   [/^not possible in the demo$/, () => t("In der Demo ist das nicht möglich.")],
-  [/^(album|artist|track|auto-playlist|job|library folder|folder|item) not found$/, () => t("Nicht gefunden.")],
+  [/^(album|artist|track|auto-playlist|job|library folder|folder|item|cover) not found$/, () => t("Nicht gefunden.")],
+  // covers (playlists, albums); uploads are shrunk first (shrinkImage.ts), so never too big
+  [/^not a readable image$/, () => t("Das Bild lässt sich nicht lesen. Bitte ein JPG, PNG oder WebP wählen.")],
+  [/^the cover search is not reachable$/, () => t("Die Cover-Suche ist nicht erreichbar. Ist der Server mit dem Internet verbunden?")],
   [/^file not available$/, () => t("Die Datei ist gerade nicht erreichbar.")],
 ];
 
