@@ -235,6 +235,21 @@ export interface AlbumDetail extends Album {
   tracks: Track[];
   /** Only for albums with more than one disc; title from the disc's folder ("CD2 - Bonus" -> "Bonus"). */
   discs: { disc_no: number; title: string | null }[];
+  /** An admin set the cover by hand (upload or online); removing it brings the scanned one back. */
+  custom_cover?: boolean;
+}
+
+/** POST/DELETE /albums/{id}/cover, PUT .../cover/online (admin). */
+export interface AlbumCoverOut {
+  cover: string | null;
+  custom_cover: boolean;
+}
+
+/** POST /albums/{id}/cover/search (admin): what was searched for, and the cover found, if any. */
+export interface AlbumCoverSearch {
+  title: string;
+  artist: string;
+  found: null | { mbid: string; title: string; artist: string; year: number | null; preview: string };
 }
 
 /** GET /stats: plays in a period and the most played tracks, albums and artists. */

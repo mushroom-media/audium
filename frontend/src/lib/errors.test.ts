@@ -20,6 +20,12 @@ describe("uiMessage", () => {
   it("passes unknown messages through", () => {
     expect(uiMessage("something new")).toBe("something new");
   });
+  it("says what to do about a cover the server cannot read or find", () => {
+    expect(uiMessage("not a readable image")).toBe("Das Bild lässt sich nicht lesen. Bitte ein JPG, PNG oder WebP wählen.");
+    expect(uiMessage("cover not found")).toBe("Nicht gefunden.");
+    i18n.lang = "en";
+    expect(uiMessage("the cover search is not reachable")).toBe("The cover search cannot be reached. Is the server connected to the internet?");
+  });
   it("explains refusals of the demo mode", () => {
     expect(uiMessage("not possible in the demo")).toBe("In der Demo ist das nicht möglich.");
     i18n.lang = "en";
