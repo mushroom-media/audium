@@ -432,6 +432,9 @@
     }
     .now {
       align-self: stretch;
+    }
+    /* A tap opens "now playing": only with a track, empty it does nothing. */
+    .now:has(.slides) {
       cursor: pointer;
     }
     .slides {

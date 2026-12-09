@@ -11,6 +11,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Accessibility (WCAG 2.4.7): on phones the focus ring of a track's play button (on its cover) was hidden behind the cover.
 - Accessibility: "Now playing" had a second banner landmark (its top row) for screen readers, and its album link was less than 24 px high (WCAG 2.5.8; on narrow phones too close to the artist link).
 - Accessibility (WCAG 1.4.3): offline devices in "Control a device" were dimmed below a readable contrast; they are now shown in the fainter text colour, which still has 4.5:1.
+- Phones: the player bar showed a hand cursor over its empty area when nothing was queued, though a tap there does nothing.
 
 ## [0.2.8] - 2026-12-09
 
