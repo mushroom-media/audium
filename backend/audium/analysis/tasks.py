@@ -17,7 +17,7 @@ from datetime import datetime
 
 from sqlalchemy import Connection, Text, cast, func, literal, or_, select
 
-from audium.analysis import autoplaylists, features, styles
+from audium.analysis import autoplaylists, charts, features, list_mixes, styles
 from audium.analysis import genres as genre_norm
 from audium.analysis import models as model_files
 from audium.analysis.similarity import ANALYSIS_GENERATION
@@ -46,6 +46,7 @@ WAITING_STATE = "analysis.waiting"
 # Tracks per batch and process: settings (pause, window, processes) apply between batches.
 _BATCH_PER_WORKER = 4
 _RESUME_CHECK_S = 60
+_WEEK_CHECK_S = 3600  # a new week's list mixes come within the hour
 _GENRE_BATCH = 2000
 
 
@@ -374,7 +375,7 @@ def make_handlers(db: Database, settings: Settings):
         with db.write() as conn:
             ctx.progress(0, 1, tr(server_language(conn), "Auto-Playlists werden erzeugt"))
             refresh_detected_genres(conn)
-        return autoplaylists.generate_in(db, CoverStore(settings.covers_dir))
+        return autoplaylists.generate_in(db, CoverStore(settings.covers_dir), settings.vectors_dir)
 
     def backfill(ctx: JobContext, payload: dict) -> dict:
         return run_genre_backfill(ctx, db)
@@ -393,9 +394,11 @@ class AnalysisScheduler:
         self._started = False
         self._last_check = 0.0
         self._reset_at: str | None = None
+        self._week_check: float | None = None
 
     def __call__(self) -> None:
         if self._started:
+            self._new_week()
             self._resume_if_allowed()
             return
         with self.db.read() as conn:
@@ -413,6 +416,22 @@ class AnalysisScheduler:
                 enqueue_analysis(conn)
             enqueue_autoplaylists(conn)
         log.info("analysis.backend", backend=analyzer)
+
+    def _new_week(self) -> None:
+        """In a new week the list mixes are put together anew (list_mixes.py), even without a scan.
+        Only after a run in an earlier week: before the first one the start-up has queued one, and
+        after a reset to factory settings the first-run dialog comes first."""
+        if self._week_check is not None and time.monotonic() - self._week_check < _WEEK_CHECK_S:
+            return
+        self._week_check = time.monotonic()
+        week = list_mixes.week_of(charts.today())
+        with self.db.read() as conn:
+            last = get_state(conn, autoplaylists.WEEK_STATE)
+            if last is None or last == week or get_state(conn, RESET_STATE) != self._reset_at:
+                return
+        with self.db.write() as conn:
+            enqueue_autoplaylists(conn)
+        log.info("autoplaylists.new_week", week=week)
 
     def _resume_if_allowed(self) -> None:
         if time.monotonic() - self._last_check < _RESUME_CHECK_S or not self.settings.analysis_enabled:

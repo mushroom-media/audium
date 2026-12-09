@@ -11,6 +11,7 @@
 /** The Android app (Tauri with the audium plugin). A test at run time; the player's part of it is
  * in the app build only (Player.#setupNative). */
 export const nativePlayback =
+  import.meta.env.VITE_AUDIUM_APP === "1" &&
   typeof navigator !== "undefined" && /Android/.test(navigator.userAgent) && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 /** A track as the service gets it: the stream URL the player chose, and what the notification shows. */
@@ -39,8 +40,8 @@ export interface NativeState {
 }
 
 let core: Promise<typeof import("@tauri-apps/api/core")> | null = null;
-// Not behind the build constant like the other Tauri imports: nativeConnect stays in the web build
-// (a run-time check), and without this import the bundler splits the web build into more chunks.
+// Only reached in the app build (nativePlayback and nativeConnect check the build constant first),
+// so the web build leaves the Tauri API out: about 1.4 kB gzip and one chunk less.
 const api = () => (core ??= import("@tauri-apps/api/core"));
 
 function call<T = void>(command: string, args?: Record<string, unknown>): Promise<T> {
@@ -53,7 +54,9 @@ const quiet = (p: Promise<unknown>) => void p.catch(() => {});
 /** Logged in to `server` with `token`, or logged out (null): the service forgets the token and
  * its queue. On its own, not in `native`: api.ts calls it in every build, and the rest of this
  * file is left out of the web build. */
-export const nativeConnect = (server: string | null, token: string | null) => quiet(call("connect", { server, token }));
+export const nativeConnect = (server: string | null, token: string | null) => {
+  if (import.meta.env.VITE_AUDIUM_APP === "1") quiet(call("connect", { server, token }));
+};
 
 export const native = {
   load: (tracks: NativeTrack[], index: number, positionMs: number, play: boolean, repeatOne: boolean) =>

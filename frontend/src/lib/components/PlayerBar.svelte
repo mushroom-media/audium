@@ -277,10 +277,10 @@
   /* Top right on the cover, only while the pointer is over it (or it has the focus). */
   .cover-toggle {
     position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 22px;
-    height: 22px;
+    top: 2px;
+    right: 2px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 0;
     border-radius: 50%;
