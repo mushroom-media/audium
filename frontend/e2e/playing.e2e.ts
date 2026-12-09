@@ -35,3 +35,25 @@ test("a track from a playlist is only highlighted on its album, and a click ther
   await expect(row).not.toHaveClass(/\belsewhere\b/);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("audium.player") ?? "{}")?.source?.ref ?? null)).toBe(`album:${first.album_id}`);
 });
+
+// Android ends a paused app, the desktop app restarts for an update only while paused, a tab is
+// reloaded: the paused track stays the playing row of its list, also when the queue was shuffled.
+test("a paused track stays highlighted in its list after a reload, also shuffled", async ({ page }) => {
+  const albums = await apiJson<{ items: { id: number }[] }>(page, "/albums?limit=1");
+  await ready(page, `albums/${albums.items[0].id}`, "main .row .title");
+  const rows = page.locator("main .row");
+  const row = rows.nth(Math.min(4, (await rows.count()) - 1)); // not the first: shuffled, the current track is saved first
+  await row.locator("button.num").click();
+  await expect(row).toHaveClass(/\bactive\b/);
+  const shuffle = page.locator("footer.bar").getByRole("button", { name: "Zufallswiedergabe", exact: true });
+  if ((await shuffle.getAttribute("aria-pressed")) !== "true") await shuffle.click();
+  await expect(shuffle).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("audium.player") ?? "{}")?.shuffle ?? false)).toBe(true);
+
+  await page.reload();
+  await expect(page.locator("main .row .title").first()).toBeVisible({ timeout: 30_000 });
+  await expect(row).toHaveClass(/\bactive\b/);
+  await expect(row).not.toHaveClass(/\belsewhere\b/);
+  await expect(row.locator(".eq")).toHaveCount(0);
+  await expect(page.locator("main .row.active")).toHaveCount(1);
+});
