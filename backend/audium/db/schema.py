@@ -145,6 +145,9 @@ tracks = Table(
     Column("date", Text),
     Column("genre_raw", Text),
     Column("cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
+    # The image in the track's album folder (cover.jpg, ...), also when it has an embedded cover
+    # of its own: the album shows it before the embedded ones (migration 0024).
+    Column("folder_cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     Column("mb_track_id", Text),
     Column("mb_recording_id", Text),
     Column("rg_track_gain", Float),

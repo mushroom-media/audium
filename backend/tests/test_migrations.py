@@ -215,3 +215,50 @@ def test_upgrade_from_0021_adds_the_english_cover(tmp_path):
     engine.dispose()
     command.downgrade(alembic_config(url), "0021")
     assert "cover_hash_en" not in {c["name"] for c in inspect(create_engine(url)).get_columns("auto_playlists")}
+
+
+def test_upgrade_from_0023_adds_the_folder_cover_of_tracks(tmp_path):
+    """0024: existing tracks keep their cover and get the folder image in the next full scan."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0023")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO covers (id, hash, source, width, height, created_at) VALUES (7, 'h', 'embedded', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO library_roots (id, path, enabled, status, track_count, created_at) VALUES (1, '/m', 1, 'online', 0, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at) VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO albums (id, group_key, title, title_sort, album_artist_id, artist_sort, year, compilation, "
+                "cover_id, track_count, duration_ms, added_at, created_at) VALUES (1, 'k', 'T', 't', 1, 'a', 0, 0, 7, 1, 0, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO tracks (id, root_id, rel_path, size, mtime_ns, quick_hash, duration_ms, title, title_sort, "
+                "artist_name, artist_id, album_id, year, cover_id, tag_status, added_at, updated_at) "
+                "VALUES (1, 1, 'a.mp3', 1, 1, 'h', 0, 'T', 't', 'A', 1, 1, 0, 7, 'ok', 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT cover_id, folder_cover_id FROM tracks")).one() == (7, None)
+        assert conn.execute(text("SELECT cover_id FROM albums")).scalar() == 7
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0023")
+    assert "folder_cover_id" not in {c["name"] for c in inspect(create_engine(url)).get_columns("tracks")}

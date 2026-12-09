@@ -757,10 +757,10 @@ class Scanner:
                 for aid in dict.fromkeys(self._artist_id(conn, name, None) for name in r["featured"])
                 if aid not in artist_ids
             ]
-            cover_id = None
-            cover = w.cover or d.folder_cover
-            if cover:
-                cover_id = self._cover_id(conn, cover, "embedded" if w.cover else "folder")
+            # The track shows its own embedded cover (a single on a sampler), else the folder image;
+            # the album shows the folder image first (_ALBUM_AGG).
+            folder_cover_id = self._cover_id(conn, d.folder_cover, "folder") if d.folder_cover else None
+            cover_id = self._cover_id(conn, w.cover, "embedded") if w.cover else folder_cover_id
             meta = w.meta
             values = {
                 "root_id": root_id,
@@ -786,6 +786,7 @@ class Scanner:
                 "date": meta.date,
                 "genre_raw": "; ".join(meta.genres) or None,
                 "cover_id": cover_id,
+                "folder_cover_id": folder_cover_id,
                 "mb_track_id": meta.mb_track_id,
                 "mb_recording_id": meta.mb_recording_id,
                 "rg_track_gain": meta.rg_track_gain,
@@ -983,9 +984,13 @@ class Scanner:
           year = coalesce((SELECT max(t.year) FROM tracks t
                            WHERE t.album_id = albums.id AND t.missing_since IS NULL), 0),
           added_at = coalesce((SELECT min(t.added_at) FROM tracks t WHERE t.album_id = albums.id), albums.added_at),
-          cover_id = (SELECT t.cover_id FROM tracks t
-                      WHERE t.album_id = albums.id AND t.cover_id IS NOT NULL AND t.missing_since IS NULL
-                      ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1)
+          cover_id = coalesce(
+            (SELECT t.folder_cover_id FROM tracks t
+             WHERE t.album_id = albums.id AND t.folder_cover_id IS NOT NULL AND t.missing_since IS NULL
+             ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1),
+            (SELECT t.cover_id FROM tracks t
+             WHERE t.album_id = albums.id AND t.cover_id IS NOT NULL AND t.missing_since IS NULL
+             ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1))
     """
     _PLAYLIST_AGG = """
         UPDATE playlists SET
@@ -1082,6 +1087,7 @@ class Scanner:
                     # all tracks per cover (no index on cover_id): minutes at 100k tracks.
                     "SELECT id, hash FROM covers WHERE id NOT IN ("
                     " SELECT cover_id FROM tracks WHERE cover_id IS NOT NULL"
+                    " UNION SELECT folder_cover_id FROM tracks WHERE folder_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM albums WHERE cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM artists WHERE cover_id IS NOT NULL"
                     " UNION SELECT image_id FROM artists WHERE image_id IS NOT NULL"
