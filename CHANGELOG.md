@@ -13,6 +13,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Changed
 - Web UI: about 1.9 kB less JavaScript and 0.2 kB less CSS (gzip). The window buttons of the desktop app and the connection to the Android player were in the browser's files too, though only the apps use them.
 - Album covers: an image in the album folder (`cover.jpg`, `folder.jpg`, … or the only image there) now comes before the covers embedded in the songs; without one the album shows the first embedded cover, without either none. Each song keeps its own embedded cover (a single on a sampler). Existing libraries get the new order with a full rescan (Settings > Library > Read everything again); until then albums keep their cover. Migration 0024 (automatic, with a backup).
+- Apps without a server: a file moved or renamed on the device, also into another of its music folders, stays the same track. It keeps its place in playlists, its heart and its plays instead of leaving them as a new track. audium knows it again by its size, length and title; a copy next to the original is still a new track. A music folder removed in the app and added again later gets back the playlist places, hearts (also of albums and artists) and plays of its songs. Database version 5 (automatic, with a copy).
 
 ### Fixed
 - Discover and Genres: the name and track count on genre, country and decade tiles were hard to read on covers that carry big text of their own. The picture is now blurred behind a darker layer, so the white text has a contrast of at least 4.5:1 on any picture.
