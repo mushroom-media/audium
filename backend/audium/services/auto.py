@@ -89,7 +89,7 @@ def _origin(row) -> str:
     tempo, energy, ...), styles (the sound recognition model) or a custom rule."""
     if row.generator == "custom":
         return "custom"
-    if row.generator == "chart":
+    if row.generator in ("chart", "listmix"):
         return "lists"
     if row.generator in ("rule", "cluster"):
         return "features"
@@ -138,7 +138,7 @@ def list_auto(conn: Connection, user: User, status: str | None = None) -> list[d
         q = q.where(auto_playlists.c.status == status)
     elif not user.is_admin:
         q = q.where(auto_playlists.c.status == "published")
-    order = {"rule": 0, "cluster": 1, "sound": 1, "custom": 2, "family": 3, "tag": 3}
+    order = {"rule": 0, "cluster": 1, "listmix": 1, "sound": 1, "custom": 2, "family": 3, "tag": 3}
     access = _access_lists(conn)
     rows = [r for r in conn.execute(q) if _can_view(user, r, access)]
     rows.sort(key=lambda r: (order.get(r.generator, 9), r.key.startswith("genre-decade"), -r.track_count, r.name))

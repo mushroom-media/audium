@@ -22,7 +22,8 @@ test("own playlists are by you, generated ones by audium", async ({ page }) => {
   await ready(page, `discover/${auto.id}`, "main .row .title");
   await expect(page.locator("main .by")).toContainText("von audium");
 
-  await ready(page, "discover", "main a.card");
+  // The cards of an overview page (Entdecken itself may show only tiles: genres, decades).
+  await ready(page, "discover/decade/1980", "main a.card");
   await expect(page.locator("main a.card .sub").first()).toContainText(/^von audium · \d+ Titel$/);
 
   await ready(page, "profile", "h1");
@@ -37,7 +38,8 @@ test("a generated playlist says each thing once", async ({ page }) => {
   await expect(page.locator("main .hero .origin")).toHaveCount(0);
   expect(await page.locator("main .hero .info > p").count()).toBeLessThanOrEqual(3);
 
-  await ready(page, "discover", "main a.card");
+  // The cards of an overview page (Entdecken itself may show only tiles: genres, decades).
+  await ready(page, "discover/decade/1980", "main a.card");
   const labels = ["Tags", "Audio-Merkmale", "Klangerkennung", "Liste", "Eigene Regel"];
   expect(labels).toContain(await page.locator("main a.card .badge").first().getAttribute("aria-label"));
   await expect(page.locator("main .legend li[title]")).toHaveCount(0);

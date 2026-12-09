@@ -1073,6 +1073,198 @@ fn a_track_that_is_gone_leaves_its_playlists_and_history() {
     );
 }
 
+/// A playlist with every track, one play and a favorite of `fav`: what a move must keep.
+fn keep_these(l: &Lib, fav: i64) -> i64 {
+    let t = track_ids(&l.conn);
+    let p = call(
+        &l.conn,
+        "POST",
+        "/playlists",
+        serde_json::json!({ "name": "X", "track_ids": t }),
+    );
+    call(
+        &l.conn,
+        "POST",
+        "/history",
+        serde_json::json!({ "track_id": fav }),
+    );
+    call(
+        &l.conn,
+        "PUT",
+        &format!("/favorites/track/{fav}"),
+        serde_json::json!({}),
+    );
+    p["id"].as_i64().unwrap()
+}
+
+fn kept(l: &Lib, playlist: i64, fav: i64) {
+    assert_eq!(
+        get(
+            &l.conn,
+            &format!("/playlists/{playlist}"),
+            serde_json::json!({})
+        )["item_count"],
+        3
+    );
+    assert_eq!(get(&l.conn, "/stats", serde_json::json!({}))["plays"], 1);
+    assert_eq!(
+        get(&l.conn, "/favorites/track/ids", serde_json::json!({}))["ids"],
+        serde_json::json!([fav])
+    );
+}
+
+#[test]
+fn a_moved_or_renamed_file_keeps_its_id_playlists_favorites_and_plays() {
+    let l = sample();
+    let before = track_ids(&l.conn); // Abend, Beat, Morgen
+    let beat = before[1];
+    let playlist = keep_these(&l, beat);
+
+    // Into another folder, and renamed
+    std::fs::create_dir_all(l.music.join("Sorted/Ben")).unwrap();
+    std::fs::rename(
+        l.music.join("B/1.wav"),
+        l.music.join("Sorted/Ben/01 Beat.wav"),
+    )
+    .unwrap();
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!(
+        (s.added, s.removed, s.updated),
+        (0, 0, 1),
+        "a move, not a new track"
+    );
+    assert_eq!(track_ids(&l.conn), before);
+    let path: String = l
+        .conn
+        .query_row("SELECT path FROM tracks WHERE id = ?1", [beat], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert!(path.ends_with("01 Beat.wav"), "{path}");
+    kept(&l, playlist, beat);
+
+    // Renamed in place, a second time
+    std::fs::rename(
+        l.music.join("Sorted/Ben/01 Beat.wav"),
+        l.music.join("Sorted/Ben/beat.wav"),
+    )
+    .unwrap();
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!(track_ids(&l.conn), before);
+    kept(&l, playlist, beat);
+    assert_eq!(scan::count(&l.conn).unwrap(), 3);
+}
+
+#[test]
+fn a_file_moved_to_another_music_folder_keeps_its_id() {
+    let l = sample();
+    let before = track_ids(&l.conn);
+    let beat = before[1];
+    let playlist = keep_these(&l, beat);
+    let other = l.music.with_file_name("more");
+    std::fs::create_dir_all(&other).unwrap();
+    std::fs::write(other.join("notes.txt"), "a folder with something in it").unwrap();
+    scan::add_root(&l.conn, &other).unwrap();
+    std::fs::rename(l.music.join("B/1.wav"), other.join("beat.wav")).unwrap();
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((s.added, s.removed), (0, 0));
+    assert_eq!(track_ids(&l.conn), before);
+    kept(&l, playlist, beat);
+}
+
+#[test]
+fn a_copy_is_a_new_track_and_a_deleted_file_still_leaves() {
+    let l = sample();
+    let before = track_ids(&l.conn);
+    // A copy next to the original: both stay, the copy is new
+    std::fs::copy(l.music.join("B/1.wav"), l.music.join("B/copy.wav")).unwrap();
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((s.added, s.removed), (1, 0));
+    assert!(
+        track_ids(&l.conn).len() == 4 && before.iter().all(|id| track_ids(&l.conn).contains(id))
+    );
+    // Deleted, with no file like it anywhere: gone as before
+    std::fs::remove_file(l.music.join("A/2.wav")).unwrap();
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((s.added, s.removed), (0, 1));
+    assert!(!track_ids(&l.conn).contains(&before[0]));
+}
+
+fn id_of(conn: &rusqlite::Connection, title: &str) -> i64 {
+    conn.query_row("SELECT id FROM tracks WHERE title = ?1", [title], |r| {
+        r.get(0)
+    })
+    .unwrap()
+}
+
+#[test]
+fn a_folder_removed_and_added_again_gets_its_playlists_favorites_and_plays_back() {
+    let l = sample();
+    let beat = id_of(&l.conn, "Beat");
+    let playlist = keep_these(&l, beat);
+    let order = order_of(&l.conn, playlist);
+    let album: i64 = l
+        .conn
+        .query_row("SELECT album_id FROM tracks WHERE id = ?1", [beat], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    call(
+        &l.conn,
+        "PUT",
+        &format!("/favorites/album/{album}"),
+        serde_json::json!({}),
+    );
+    let root: i64 = l
+        .conn
+        .query_row("SELECT id FROM roots", [], |r| r.get(0))
+        .unwrap();
+
+    scan::remove_root(&l.conn, root).unwrap();
+    assert_eq!(scan::count(&l.conn).unwrap(), 0);
+    assert_eq!(order_of(&l.conn, playlist), Vec::<String>::new());
+    assert_eq!(get(&l.conn, "/stats", serde_json::json!({}))["plays"], 0);
+
+    scan::add_root(&l.conn, &l.music).unwrap();
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    let beat = id_of(&l.conn, "Beat");
+    kept(&l, playlist, beat);
+    assert_eq!(order_of(&l.conn, playlist), order, "the same places");
+    let album: i64 = l
+        .conn
+        .query_row("SELECT album_id FROM tracks WHERE id = ?1", [beat], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert_eq!(
+        get(&l.conn, "/favorites/album/ids", serde_json::json!({}))["ids"],
+        serde_json::json!([album])
+    );
+    // Given back once: a scan after that finds nothing more to give.
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    kept(&l, playlist, beat);
+    let left: i64 = l
+        .conn
+        .query_row("SELECT count(*) FROM removed_tracks", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(left, 0);
+}
+
+#[test]
+fn a_removed_folder_keeps_nothing_of_tracks_nobody_used() {
+    let l = sample();
+    let root: i64 = l
+        .conn
+        .query_row("SELECT id FROM roots", [], |r| r.get(0))
+        .unwrap();
+    scan::remove_root(&l.conn, root).unwrap();
+    let kept: i64 = l
+        .conn
+        .query_row("SELECT count(*) FROM removed_tracks", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(kept, 0);
+}
+
 fn order_of(conn: &rusqlite::Connection, playlist: i64) -> Vec<String> {
     get(
         conn,

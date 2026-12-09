@@ -6,7 +6,7 @@ told apart at a glance. Within a kind the covers differ by colour and text.
 | kind (Discover's groups)    | playlists                         | motif                          |
 |-----------------------------|-----------------------------------|--------------------------------|
 | mood: Stimmung & Aktivität  | generator "rule"                  | a soft glow in the top corner  |
-| mix: Mixe aus der Bibliothek| generator "cluster"               | rings from the bottom corner   |
+| mix: Mixe aus der Bibliothek| generator "cluster", "listmix"    | rings from the bottom corner   |
 | sound: Klang-Mixe           | generator "sound" (not genres)    | waves across the bottom        |
 | custom: Eigene Regeln       | generator "custom"                | a thin frame                   |
 | genre / style               | family:, genre:, style:           | diagonal stripes; the colour   |
@@ -75,7 +75,9 @@ def kind_of(key: str, generator: str) -> str | None:
         return "style"
     if key.startswith("decade:"):
         return "decade"
-    return {"rule": "mood", "cluster": "mix", "sound": "sound", "custom": "custom"}.get(generator, "other")
+    return {"rule": "mood", "cluster": "mix", "listmix": "mix", "sound": "sound", "custom": "custom"}.get(
+        generator, "other"
+    )
 
 
 @dataclass(frozen=True)

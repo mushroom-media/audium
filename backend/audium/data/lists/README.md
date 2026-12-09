@@ -1,8 +1,11 @@
-# Lists for "Charts & Klassiker"
+# Lists for "Charts" and "Stimmungen" (Discover)
 
 Every `*.json` file here becomes a playlist on the Discover page once the library has enough of
 its entries (`analysis/charts.py`). Entries the library does not have stay in the playlist,
 greyed out at their place, unless the list says `"show_missing": false` (curated mixes). The files ship with the image; audium fetches nothing at run time.
+
+The id decides where a list appears on Discover: `mix-*` (curated playlists) under "Stimmungen",
+all others (`nr1-*`, `grammy-*`, `eurovision-*`, …) under "Charts" (`frontend/src/lib/discoverGroups.ts`).
 
 ```json
 {

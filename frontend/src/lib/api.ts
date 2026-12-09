@@ -235,6 +235,21 @@ export interface AlbumDetail extends Album {
   tracks: Track[];
   /** Only for albums with more than one disc; title from the disc's folder ("CD2 - Bonus" -> "Bonus"). */
   discs: { disc_no: number; title: string | null }[];
+  /** An admin set the cover by hand (upload or online); removing it brings the scanned one back. */
+  custom_cover?: boolean;
+}
+
+/** POST/DELETE /albums/{id}/cover, PUT .../cover/online (admin). */
+export interface AlbumCoverOut {
+  cover: string | null;
+  custom_cover: boolean;
+}
+
+/** POST /albums/{id}/cover/search (admin): what was searched for, and the cover found, if any. */
+export interface AlbumCoverSearch {
+  title: string;
+  artist: string;
+  found: null | { mbid: string; title: string; artist: string; year: number | null; preview: string };
 }
 
 /** GET /stats: plays in a period and the most played tracks, albums and artists. */
@@ -491,6 +506,11 @@ export function coverUrl(hash: string | null, size: 64 | 256 | 600 = 256): strin
   return hash ? mediaUrl(`/covers/${hash}/${size}`) : null;
 }
 
+/** A country's flag ("de", "uk": the code of the chart lists), for the country tiles. */
+export function flagUrl(country: string): string {
+  return mediaUrl(`/flags/${country}`);
+}
+
 export function streamUrl(trackId: number, format: "raw" | "opus" | "aac" | "mp3", kbps?: number, start = 0) {
   return mediaUrl(`/tracks/${trackId}/stream`, {
     format,
@@ -586,7 +606,7 @@ export interface RuleField {
 export interface AutoPlaylist {
   id: number;
   key: string;
-  generator: "family" | "tag" | "rule" | "cluster" | "sound" | "chart" | "custom";
+  generator: "family" | "tag" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
   /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition ·
    * lists: a published list (charts, awards) · custom: own rule */
   origin: "tags" | "features" | "styles" | "lists" | "custom";

@@ -375,6 +375,43 @@ class VectorIndex:
         rows = sorted({s.pos[t] for t in track_ids if t in s.pos})
         return s.nearest(rows, k) if rows else None
 
+    def vectors_of(self, conn: Connection, track_ids: Iterable[int]) -> tuple[list[int], np.ndarray]:
+        """(the tracks that have a vector, their vectors) in the better space that has any of them."""
+        track_ids = list(track_ids)
+        for space in self._spaces(conn):
+            have = [t for t in track_ids if t in space.pos]
+            if have:
+                return have, space.z[[space.pos[t] for t in have]]
+        return [], np.empty((0, 0), dtype=np.float32)
+
+
+class FixedIndex(VectorIndex):
+    """Spaces that stay as given: for one pass of the auto-playlist generator in the worker."""
+
+    def __init__(self, embeddings: "_Space", features: "_Space") -> None:
+        super().__init__()
+        self._fixed = (embeddings, features)
+
+    def _spaces(self, conn: Connection) -> tuple["_Space", "_Space"]:
+        return self._fixed
+
+
+def generation_index(conn: Connection, directory: Path | None = None) -> VectorIndex:
+    """The vectors for the auto-playlist generator: the server's files where there are (stale by
+    a few minutes at worst), else the descriptors computed now (seconds). Fingerprints come only
+    from the files: building them takes minutes at 100k tracks, too long to hold up the worker."""
+    loaded = {
+        what: _load_space(directory / f"{what}.npz", cosine=what == "embeddings") if directory else None
+        for what in ("embeddings", "features")
+    }
+    embeddings = loaded["embeddings"][0] if loaded["embeddings"] else _EMPTY
+    if loaded["features"]:
+        features = loaded["features"][0]
+    else:
+        ids, z, _names = feature_matrix(conn)
+        features = _Space(ids, z, cosine=False)
+    return FixedIndex(embeddings, features)
+
 
 def fallback_similar(conn: Connection, track_id: int, k: int) -> list[int]:
     """Without audio features: same genre and a similar year first, then the same artist. The

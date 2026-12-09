@@ -13,7 +13,7 @@
   import { moveFocus, placeMenu } from "../contextMenu";
   import { tracksOf } from "../menuTracks";
   import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
-  import { isDemo } from "../session.svelte";
+  import { isDemo, session } from "../session.svelte";
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
   import { navigate } from "../router.svelte";
@@ -390,6 +390,11 @@
         <Icon name="heart" {size} /> {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
       </button>
     {/if}
+    {#if can("admin") && session.user?.role === "admin" && !isDemo()}
+      <button role="menuitem" onclick={async () => { await done(); ui.albumCover = album; }}>
+        <Icon name="image" {size} /> {t("Albumcover")}
+      </button>
+    {/if}
   {:else if s.kind === "artist"}
     {@const artist = s.artist}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Alle abspielen")}</button>
@@ -471,7 +476,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  button {
+  /* :global: the entries of child components (DownloadMenuEntry) look like the menu's own. */
+  [role="menu"] :global(button) {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -484,12 +490,12 @@
     text-align: left;
     cursor: pointer;
   }
-  button:hover,
-  button:focus-visible {
+  [role="menu"] :global(button:hover),
+  [role="menu"] :global(button:focus-visible) {
     background: var(--surface-2);
   }
   /* The app's focus ring, inside the entry so the scrolling list does not cut it off. */
-  button:focus-visible {
+  [role="menu"] :global(button:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
@@ -586,17 +592,17 @@
     overscroll-behavior: contain;
     padding: 6px 0 10px;
   }
-  .sheet button {
+  .sheet :global(button) {
     gap: 16px;
     min-height: 50px;
     padding: 12px;
     font-size: 1rem;
     border-radius: 10px;
   }
-  .sheet button:hover {
+  .sheet :global(button:hover) {
     background: none;
   }
-  .sheet button:active {
+  .sheet :global(button:active) {
     background: var(--surface-2);
   }
   .sheet .scroll {

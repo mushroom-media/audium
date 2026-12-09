@@ -8,6 +8,8 @@ Kinds (`generator`):
 - rule:    built-in rules over audio features ("Workout", "Zum Entspannen", ...)
 - cluster: k-means "mixes" over the feature vectors, named after their dominant traits
 - sound:   k-means "mixes" over the sound fingerprints, named after their most common styles
+- chart:   the published lists in data/lists (charts.py)
+- listmix: a mix to each curated list, its tracks and similar ones (list_mixes.py), new every week
 - custom:  rule playlists the admin created; only re-evaluated here
 
 The admin picks the source (state key SOURCE_STATE): "all" makes tag, rule, style and cluster
@@ -32,13 +34,14 @@ import math
 import random
 import zlib
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
-from audium.analysis import auto_covers, chart_covers, charts, explain, rules, sources
+from audium.analysis import auto_covers, chart_covers, charts, explain, list_mixes, rules, sources
 from audium.analysis import genres as genre_norm
-from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerprints_of
+from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerprints_of, generation_index
 from audium.analysis.styles import MIN_STYLE_PROB
 from audium.db.engine import Database
 from audium.db.schema import (
@@ -56,7 +59,7 @@ from audium.db.schema import (
     track_styles,
     tracks,
 )
-from audium.db.state import get_state
+from audium.db.state import get_state, set_state
 from audium.i18n import server_language, tr
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
@@ -82,8 +85,9 @@ MIN_ANALYZED_FOR_CLUSTERS = 200
 MIN_RULE_TRACKS = 15
 MIX_SIZE = 200
 # Published at once and gone again when they no longer qualify (_remove_gone).
-AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:")
+AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "listmix:")
 SOURCE_STATE = "autoplaylists.source"
+WEEK_STATE = "autoplaylists.week"  # the ISO week of the last run: a new week makes new list mixes
 SOURCES = ("all", "sound")  # the first one is the default
 # A genre gets a playlist of its own only with variety: at least `min_artists` artists, and the
 # biggest one has at most `max_artist_share` of its tracks. Otherwise its tracks count for its
@@ -883,8 +887,9 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
     return outcome
 
 
-def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
-    """What the auto-playlists should contain now (only reads): (source, analyzed tracks, specs)."""
+def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int, list[dict]]:
+    """What the auto-playlists should contain now (only reads): (source, analyzed tracks, specs).
+    `vectors_dir`: the server's vector files (similarity.generation_index), for the list mixes."""
     analyzed = conn.execute(
         select(func.count()).select_from(track_features).where(track_features.c.status == "ok")
     ).scalar_one()
@@ -898,13 +903,19 @@ def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
     # The radio sources' switches (analysis/sources.py) also decide which mixes there are.
     radio_sources = sources.load(conn)
     analyzed_for_mixes = analyzed if radio_sources["features"].on else 0  # 0: no mixes, see _cluster_specs
+    # One index of the lists' library for the lists and their mixes (matching takes a while).
+    library = charts.Library(conn) if charts.load() else None
+    lists = [
+        *charts.specs(conn, library=library),
+        *(list_mixes.specs(conn, generation_index(conn, vectors_dir), library) if library else []),
+    ]
     if src == "sound":
         # Without genre playlists a style may share a genre's name ("House"), so none is left out.
         specs = [
             *_family_specs(conn, detected_only=True),
             *_style_specs(conn, set()),
             *(_sound_cluster_specs(conn) if radio_sources["sound"].on else []),
-            *charts.specs(conn),
+            *lists,
             *_custom_specs(conn),
         ]
     else:
@@ -913,7 +924,7 @@ def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
             *_tag_specs(conn),
             *_rule_specs(conn, analyzed, mood_columns),
             *_cluster_specs(conn, analyzed_for_mixes),
-            *charts.specs(conn),
+            *lists,
             *_custom_specs(conn),
         ]
     _apply_exclusions(conn, specs)
@@ -948,6 +959,7 @@ def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     for spec in specs:
         stats[_store(conn, spec, ts)] += 1
     stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
+    set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     stats["smart"] = refresh_smart_playlists(conn)
     if store is not None:
         stats["covers"] = auto_covers.refresh(conn, store) + chart_covers.refresh(conn, store)
@@ -955,13 +967,13 @@ def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     return stats
 
 
-def generate_in(db: Database, store: CoverStore | None = None) -> dict:
+def generate_in(db: Database, store: CoverStore | None = None, vectors_dir: Path | None = None) -> dict:
     """Recompute all auto-playlists. Runs in the analysis worker after scans and analysis.
     Computes in a read snapshot and writes in short transactions: with a big library the
     computation takes a while, and holding the write lock that long made requests that write
     (session renewal, play history, ...) wait and then fail with "database is locked"."""
     with db.read() as conn:
-        src, analyzed, specs = _specs(conn)
+        src, analyzed, specs = _specs(conn, vectors_dir)
         smart = []
         for row in conn.execute(select(playlists.c.id, playlists.c.rule_json).where(playlists.c.kind == "smart")):
             try:
@@ -976,6 +988,7 @@ def generate_in(db: Database, store: CoverStore | None = None) -> dict:
                 stats[_store(conn, spec, ts)] += 1
     with db.write() as conn:
         stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
+        set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     for playlist_id, track_ids in smart:
         with db.write() as conn:
             present = set(conn.execute(select(tracks.c.id).where(tracks.c.id.in_(track_ids))).scalars())

@@ -40,6 +40,8 @@
   import { activeSource, can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
   import { usesDevice } from "./lib/localSource";
+  import { downloadColumnShown } from "./lib/downloadState.svelte";
+  import { DOWNLOAD_COLUMN } from "./lib/trackColumns";
 
   const pages = {
     album: lazyRoute(() => import("./routes/Album.svelte")),
@@ -134,6 +136,10 @@
       void findSources();
       followDownloads?.(!!session.user && !usesDevice());
     }
+  });
+  // The column "downloaded" of track lists (trackColumns.ts): one variable for every row and head.
+  $effect(() => {
+    if (import.meta.env.VITE_AUDIUM_APP === "1") document.documentElement.style.setProperty("--dl", downloadColumnShown() ? DOWNLOAD_COLUMN : "");
   });
 
   onMount(() => {
@@ -376,7 +382,7 @@
 {/snippet}
 
 {#if desktopApp}<SwipeHint />{/if}
-{#if ownFrame && !appFullscreen.on}<WindowFrame strip={!inShell || phone || player.nowPlayingOpen} />{/if}
+{#if import.meta.env.VITE_AUDIUM_APP === "1" && ownFrame && !appFullscreen.on}<WindowFrame strip={!inShell || phone || player.nowPlayingOpen} />{/if}
 
 {#if !session.ready}
   <!-- Not a logout: the server is starting (e.g. after an update) or not reachable; startSession tries again. -->

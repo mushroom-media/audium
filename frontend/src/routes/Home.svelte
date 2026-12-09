@@ -161,6 +161,8 @@
     color: var(--text-muted);
     font-size: 0.88rem;
     text-decoration: none;
+    /* 24 px hit area (WCAG 2.5.8) without moving the line */
+    padding-block: 4px;
   }
   .head-actions {
     display: flex;
