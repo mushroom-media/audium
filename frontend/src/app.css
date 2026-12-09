@@ -133,6 +133,16 @@ a {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* WCAG 2.4.11: what Tab scrolls into view stops below what covers the top of the scroll area, not
+   under it: the phone's top bar laid over the page (--page-top), the library's floating top on
+   phones (--covered), a sticky column head (--columns-h; VirtualList sets its own). */
+.page,
+.scroller {
+  scroll-padding-top: calc(var(--covered, var(--page-top, 0px)) + var(--columns-h, 0px));
+}
+.page:has(.track-head.sticky) {
+  --columns-h: 34px;
+}
 .page.narrow {
   max-width: 760px;
 }

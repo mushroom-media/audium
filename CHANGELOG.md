@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Accessibility (WCAG 2.4.11, focus not hidden): moving back up a track list with Shift+Tab no longer leaves the focused row under the sticky column head; on phones the same for the top bar laid over the page and the floating top of the library, and a link in the top bar that scrolling pushed away comes back while it has the focus.
+
 ## [0.2.8] - 2026-12-09
 
 ### Updating from 0.2.7

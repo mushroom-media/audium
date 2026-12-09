@@ -41,6 +41,7 @@
        sticky, so the rows scrolling under it do not show through. -->
   <div
     class="track-head"
+    class:sticky
     style="display: grid; align-items: center; height: 32px; border-bottom: 1px solid var(--surface-2); color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; gap: {TRACK_GAP}; grid-template-columns: {showAlbum
       ? TRACK_COLUMNS
       : TRACK_COLUMNS_NO_ALBUM}; padding: 0 {TRACK_PAD_RIGHT + actions * 36}px 0 {TRACK_PAD_LEFT}px; margin: {inset ??
