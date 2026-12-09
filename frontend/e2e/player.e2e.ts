@@ -198,7 +198,7 @@ test.describe("Now Playing on a phone", () => {
     test(`${size.width}x${size.height}: the controls sit at the bottom, the cover in the middle above`, async ({ page }) => {
       await page.setViewportSize(size);
       const { box } = await open(page);
-      const header = await box("header");
+      const header = await box(".top"); // its top row (not a <header>, see NowPlaying.svelte)
       const art = await box(".art");
       const info = await box(".info");
       // the last block: the controls, or the error line below them (here playback fails)
