@@ -6,6 +6,13 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-09
+
+### Updating from 0.2.7
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). Migrations 0024 and 0025 run on start, each after a backup in `data/backups/`.
+- Albums keep their cover until a full rescan (Settings > Library > Read everything again) applies the new order (folder image first).
+- Desktop apps update themselves once the app release is out.
+
 ### Added
 - When another of your devices plays music and this one plays nothing, a strip above the player bar says so ("Playing on Living room PC: title – artist"). "Control" turns this device into its remote control at once; the device's name opens the list of all devices; × hides the notice until that device starts playing again. With several devices playing, the one that started last is shown. Web, desktop and Android apps.
 - Album covers set by hand (admins): in the web UI, an album's "…" menu > "Change cover". Upload an image as the album's cover, look one up online (MusicBrainz and the Cover Art Archive, only when asked, sending only album title, artist and release id), take the one found, or remove it again. Such a cover comes first and survives every rescan; removing it brings back the cover from the folder or the files. The music files are never touched. Shown everywhere the album cover is, Subsonic apps included. Migration 0025 (automatic, with a backup). API: `POST /api/v1/albums/{id}/cover`, `POST .../cover/search`, `PUT .../cover/online`, `DELETE .../cover`.

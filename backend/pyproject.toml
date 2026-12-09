@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "audium"
-version = "0.2.7"
+version = "0.2.8"
 description = "Self-hosted music streaming server for large local libraries"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12"
