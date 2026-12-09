@@ -376,7 +376,7 @@
 {/snippet}
 
 {#if desktopApp}<SwipeHint />{/if}
-{#if ownFrame && !appFullscreen.on}<WindowFrame strip={!inShell || phone || player.nowPlayingOpen} />{/if}
+{#if import.meta.env.VITE_AUDIUM_APP === "1" && ownFrame && !appFullscreen.on}<WindowFrame strip={!inShell || phone || player.nowPlayingOpen} />{/if}
 
 {#if !session.ready}
   <!-- Not a logout: the server is starting (e.g. after an update) or not reachable; startSession tries again. -->
