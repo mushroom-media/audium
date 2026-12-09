@@ -11,6 +11,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Fixed
 - Discover and Genres: the name and track count on genre, country and decade tiles were hard to read on covers that carry big text of their own. The picture is now blurred behind a darker layer, so the white text has a contrast of at least 4.5:1 on any picture.
+- Accessibility (WCAG 2.5.8, target size): on phones the play button of a track row now lies on its cover instead of being an invisible 1 px stop for the keyboard; the A–Z strip is one 24 px wide strip to tap or drag instead of 27 tiny buttons; the button that shows the large cover, the album links in track rows and the "All albums"/"All genres" links are at least 24 px high.
 
 ## [0.2.7] - 2026-12-08
 

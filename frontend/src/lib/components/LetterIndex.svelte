@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Letter } from "../api";
-  import { t } from "../i18n.svelte";
 
   // A-Z strip at the right edge of long alphabetical lists (touch devices): drag along it to jump
   // straight to a letter, like the contacts app. Letters without entries jump to the one before.
@@ -42,6 +41,9 @@
   }
 </script>
 
+<!-- One target, the whole strip (24 px wide, WCAG 2.5.8): a tap or a drag picks the letter under
+     the finger. 27 letters do not fit a phone at 24 px each, so they are labels, not buttons. A
+     touch-only shortcut for a list that scrolls anyway: not offered to screen readers. -->
 <div
   class="index"
   bind:this={strip}
@@ -49,11 +51,10 @@
   onpointermove={(e) => active && pick(e.clientY)}
   onpointerup={() => (active = null)}
   onpointercancel={() => (active = null)}
-  role="navigation"
-  aria-label={t("Zu Buchstabe springen")}
+  aria-hidden="true"
 >
-  {#each ALL as l, i (l)}
-    <button class="l" class:off={!present.has(l)} class:here={l === here} tabindex="-1" aria-label={t("Zu {letter}", { letter: l })} onclick={() => onjump(offsetFor(i))}>{l}</button>
+  {#each ALL as l (l)}
+    <span class="l" class:off={!present.has(l)} class:here={l === here}>{l}</span>
   {/each}
   {#if active}<div class="bubble" style:top="{active.y}px" aria-hidden="true">{active.letter}</div>{/if}
 </div>
@@ -79,11 +80,8 @@
   }
   .l {
     flex: 1;
-    width: 22px;
+    width: 24px;
     min-height: 0;
-    padding: 0;
-    border: 0;
-    background: none;
     color: var(--accent);
     font-size: 0.66rem;
     font-weight: 600;

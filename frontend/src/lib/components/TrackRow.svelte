@@ -331,6 +331,8 @@
     font-size: 0.88rem;
     text-decoration: none;
     display: block;
+    /* the album link 24 px high (WCAG 2.5.8); its cell is centred, the row does not change */
+    padding-block: 3px;
     /* Only as wide as the text, so the empty space beside it isn't a link. */
     width: fit-content;
     max-width: 100%;
@@ -450,19 +452,19 @@
     .row.no-album .num {
       display: grid;
     }
-    /* The tap on the row plays; the button stays for keyboards and screen readers. */
+    /* The tap on the row plays; the button lies on the cover (28 px, WCAG 2.5.8), so a keyboard's
+       focus ring shows where it is. Its number and icon stay hidden there. Centred on the cover,
+       not as wide: short artist links beside it keep their 24 px of space (axe target-offset). */
     .row:not(.no-album) .num {
       position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+      top: 50%;
+      left: 16px;
+      width: 28px;
+      height: 28px;
+      margin-top: -14px;
     }
-    .row:not(.no-album) .num:focus-visible {
-      position: static;
-      width: 40px;
-      height: 40px;
-      clip-path: none;
+    .row:not(.no-album) .num > * {
+      visibility: hidden;
     }
   }
   @media (prefers-reduced-motion: reduce) {
