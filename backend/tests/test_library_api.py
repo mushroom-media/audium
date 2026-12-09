@@ -220,6 +220,15 @@ def test_cover_endpoint(small, app):
     assert small.get(f"/api/v1/covers/{'0' * 32}/64").status_code == 404
 
 
+def test_flag_endpoint(small):
+    r = small.get("/api/v1/flags/de")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content.startswith(b"\x89PNG")
+    assert "immutable" in r.headers["cache-control"]
+    assert small.get("/api/v1/flags/uk").status_code == 200  # the lists' code for Britain
+    for bad in ("xx", "DE", "deu", "..%2F..%2Fetc"):
+        assert small.get(f"/api/v1/flags/{bad}").status_code == 404, bad
+
+
 def test_total_count_follows_scans(small, library):
     assert small.get("/api/v1/tracks", params={"limit": 1}).json()["total"] == 3
     library.add("New/01.mp3", tags("Fresh"))
@@ -359,3 +368,55 @@ def test_letters_stay_until_the_library_changes(small, app, db):
         assert len(calls) == 2
     finally:
         lib.track_letters = original
+
+
+def _stats(client) -> dict:
+    res = client.get("/api/v1/admin/stats")
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def test_admin_stats_come_from_memory_until_the_library_changes(small, db):
+    from sqlalchemy import event
+
+    assert _stats(small)["tracks"] == 3
+    statements: list[str] = []
+    listener = lambda *a: statements.append(a[2])  # noqa: E731 - (conn, cursor, statement, ...)
+    event.listen(db.engine, "before_cursor_execute", listener)
+    try:
+        assert _stats(small)["tracks"] == 3
+    finally:
+        event.remove(db.engine, "before_cursor_execute", listener)
+    assert not [s for s in statements if "FROM tracks" in s], statements
+
+
+def test_admin_stats_follow_scans_folders_and_purges(small, library, db):
+    from sqlalchemy import update
+
+    from audium.db.schema import tracks
+
+    first = _stats(small)
+    assert (first["tracks"], first["albums"], first["missing_tracks"]) == (3, 2, 0)
+
+    library.add("New/01.mp3", tags("Fresh", artist="Newcomer", album="Debut"))
+    library.scan()
+    after_scan = _stats(small)
+    assert (after_scan["tracks"], after_scan["albums"], after_scan["artists"]) == (4, 3, first["artists"] + 1)
+
+    root_id = library.ensure_root()
+    assert small.patch(f"/api/v1/admin/roots/{root_id}", json={"enabled": False}).status_code == 200
+    disabled = _stats(small)
+    assert (disabled["tracks"], disabled["missing_tracks"]) == (0, 4)
+    assert small.patch(f"/api/v1/admin/roots/{root_id}", json={"enabled": True}).status_code == 200
+    library.scan()
+    assert _stats(small)["tracks"] == 4
+
+    (library.root / "New/01.mp3").unlink()
+    library.scan()
+    gone = _stats(small)
+    assert (gone["tracks"], gone["missing_tracks"]) == (3, 1)
+    with db.write() as conn:  # past the grace period: the next complete scan removes it
+        conn.execute(update(tracks).where(tracks.c.missing_since.is_not(None)).values(missing_since=1))
+    library.scan()
+    purged = _stats(small)
+    assert (purged["tracks"], purged["missing_tracks"], purged["albums"]) == (3, 0, 2)

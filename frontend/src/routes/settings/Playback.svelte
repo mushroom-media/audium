@@ -3,6 +3,7 @@
   import { player } from "../../lib/player.svelte";
   import { saveSettings, session } from "../../lib/session.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
+  import { can } from "../../lib/source.svelte";
 
   const QUALITIES: Record<StreamQuality, string> = {
     auto: msg("Original (wenn möglich)"),
@@ -18,6 +19,7 @@
 <section class="set-group">
   <h2>{t("Wiedergabe")}</h2>
   <div class="set-card">
+    {#if can("transcode")}
     <div class="set-row">
       <div class="set-label"><strong>{t("Streaming-Qualität")}</strong><small>{t("Niedriger spart Datenvolumen unterwegs.")}</small></div>
       <select
@@ -28,6 +30,7 @@
         {#each Object.entries(QUALITIES) as [k, v] (k)}<option value={k}>{t(v)}</option>{/each}
       </select>
     </div>
+    {/if}
     <label class="set-row">
       <span class="set-label">
         <strong>{t("Endlose Wiedergabe")}</strong>
@@ -36,7 +39,7 @@
       <input type="checkbox" class="toggle" checked={session.settings.endless === "on"} onchange={(e) => saveSettings({ endless: e.currentTarget.checked ? "on" : "off" })} />
     </label>
   </div>
-  <p class="set-note">{t("Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.")}</p>
+  {#if can("transcode")}<p class="set-note">{t("Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.")}</p>{/if}
 </section>
 
 <section class="set-group">

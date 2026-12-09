@@ -4,6 +4,7 @@
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { plural } from "../lib/format";
   import { pageTitle } from "../lib/headerTitle.svelte";
@@ -19,9 +20,10 @@
     return keptList<Track>("favorites", (offset, limit, signal) => get<Page<Track>>("/favorites/track", { offset, limit }, signal));
   });
 
-  async function playFrom(index: number, shuffle = false) {
-    const tracks = await list.slice(index, QUEUE_WINDOW);
-    player.playTracks(tracks, shuffle ? null : 0, shuffle, { kind: "Playlist", name: "Lieblingssongs", path: "/favorites", ref: "favorites" });
+  /** `index` null: the whole list, no particular track first. */
+  async function playFrom(index: number | null, shuffle: boolean | null = null) {
+    const tracks = await list.slice(index ?? 0, QUEUE_WINDOW);
+    player.playTracks(tracks, index === null ? null : 0, shuffle, { kind: "Playlist", name: "Lieblingssongs", path: "/favorites", ref: "favorites" });
   }
 </script>
 
@@ -34,15 +36,18 @@
         <h1 use:pageTitle={"Lieblingssongs"}>{t("Lieblingssongs")}</h1>
         {#if list.total !== null}<p class="count">{plural(list.total, "Titel", "Titel")}</p>{/if}
         <div class="actions">
-          <PlayToggle ref="favorites" disabled={!list.total} start={() => playFrom(0)} />
-          <ShuffleToggle ref="favorites" disabled={!list.total} start={() => playFrom(0, true)} />
+          <PlayToggle ref="favorites" disabled={!list.total} start={() => playFrom(null)} />
+          <ShuffleToggle ref="favorites" disabled={!list.total} start={() => playFrom(null, true)} />
         </div>
       </div>
     </header>
     {#if list.total === 0}<p class="empty">{t("Markiere Titel mit dem Herz, dann erscheinen sie hier.")}</p>{/if}
   {/snippet}
+  {#snippet columns()}
+    {#if list.total}<TrackListHead inset="0 16px" />{/if}
+  {/snippet}
   {#snippet row(i)}
-    <div class="pad"><TrackRow track={list.get(i)} number={i + 1} onplay={() => playFrom(i)} /></div>
+    <div class="pad"><TrackRow track={list.get(i)} source="favorites" number={i + 1} onplay={() => playFrom(i)} /></div>
   {/snippet}
 </VirtualList>
 

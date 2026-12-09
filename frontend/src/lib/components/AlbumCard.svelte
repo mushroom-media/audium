@@ -5,6 +5,9 @@
   import { openMenu } from "../ui.svelte";
   import CardPlay from "./CardPlay.svelte";
   import Cover from "./Cover.svelte";
+  import Icon from "./Icon.svelte";
+  import { downloads } from "../downloadState.svelte";
+  import { t } from "../i18n.svelte";
 
   /** `showYear`: the year sits right-aligned next to the artist (lists sorted by year). */
   let { album, showYear = false }: { album: Album | undefined; showYear?: boolean } = $props();
@@ -22,7 +25,8 @@
       <Cover hash={album.cover} alt="" />
       <CardPlay ref="album:{album.id}" name={album.title} start={play} />
     </div>
-    <div class="title">{album.title}</div>
+    <!-- Downloaded for offline (the app): a mark before the title, inline so no stylesheet grows. -->
+    <div class="title">{#if import.meta.env.VITE_AUDIUM_APP === "1" && downloads.sets[`album:${album.id}`]}<span title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img" style="margin-right: 4px; vertical-align: -2px"><Icon name="download" size={14} /></span>{/if}{album.title}</div>
     <div class="sub">
       <span class="artist">{album.artist}</span>
       {#if showYear && album.year}<span class="year">{album.year}</span>{/if}

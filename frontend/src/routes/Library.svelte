@@ -10,6 +10,7 @@
   import TrackRow from "../lib/components/TrackRow.svelte";
   import VirtualGrid from "../lib/components/VirtualGrid.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { plural } from "../lib/format";
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
@@ -181,8 +182,11 @@
 
   /** The whole (filtered) track list goes into the queue, so shuffle mixes all of it. On the
    * album and artist tabs the shuffle button plays the titles matching the filter. */
+  // Where the queue says it comes from; the rows compare with it (TrackRow source).
+  const playPath = $derived(`/library?tab=tracks${filter ? `&q=${encodeURIComponent(filter)}` : ""}`);
+
   function playAll(first: Track | null, shuffle?: boolean) {
-    const path = `/library?tab=tracks${filter ? `&q=${encodeURIComponent(filter)}` : ""}`;
+    const path = playPath;
     const sort = tab === "tracks" ? trackSort : "title";
     player.playPool({ sort, q: filter || undefined }, first?.id ?? null, shuffle, { kind: t("Bibliothek"), name: filter ? t("„{filter}“", { filter }) : t("Alle Titel"), path }, first);
   }
@@ -255,8 +259,11 @@
     {:else if tracks}
       {#key tracks}
         <VirtualList count={tracks.total ?? 0} rowHeight={56} onrange={(s, e) => tracks.ensure(s, e)} label={t("Titel")} {letters} header={phone ? spacer : undefined} keep="library:tracks:{trackSort}:{filter}">
+          {#snippet columns()}
+            <TrackListHead inset="0 16px" />
+          {/snippet}
           {#snippet row(i)}
-            <div class="pad"><TrackRow track={tracks.get(i)} number={i + 1} onplay={() => { const t = tracks.get(i); if (t) playAll(t); }} /></div>
+            <div class="pad"><TrackRow track={tracks.get(i)} source={playPath} number={i + 1} onplay={() => { const t = tracks.get(i); if (t) playAll(t); }} /></div>
           {/snippet}
         </VirtualList>
       {/key}

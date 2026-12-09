@@ -3,6 +3,7 @@
 // away, for the next start. Here the hint for that, "restart now", and the check by hand in
 // Settings > About. Nothing of this exists in the browser.
 import { isApp } from "./api";
+import { restartNow, saveRestore, type Restore } from "./idleRestart";
 
 /** "on-close" (Windows), "next-start" (macOS, Linux AppImage), "manual": the app cannot replace
  * itself (a .deb package, a Mac app not in a folder of the user's), so new versions only come
@@ -70,7 +71,7 @@ function noticeUpdate(current: string) {
 let started = false;
 
 export function watchAppUpdate() {
-  if (!isApp || started) return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || !isApp || started) return; // the constant first: the web build leaves out the Tauri API
   started = true;
   Promise.all([import("@tauri-apps/api/core"), import("@tauri-apps/api/event"), import("@tauri-apps/api/app")])
     .then(async ([{ invoke }, { listen }, { getVersion }]) => {
@@ -99,7 +100,7 @@ export function watchAppUpdate() {
 
 /** "Check for updates": asks GitHub now and downloads a newer version right away. */
 export async function checkForAppUpdate() {
-  if (appUpdate.checking || appUpdate.version || appUpdate.mode === "manual") return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || appUpdate.checking || appUpdate.version || appUpdate.mode === "manual") return;
   appUpdate.checking = true;
   appUpdate.result = null;
   try {
@@ -117,7 +118,7 @@ export async function checkForAppUpdate() {
 
 /** Installs the waiting update and starts the new version. Returns only if that failed. */
 export async function restartForUpdate() {
-  if (appUpdate.installing) return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || appUpdate.installing) return;
   appUpdate.installing = true;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
@@ -125,4 +126,49 @@ export async function restartForUpdate() {
   } finally {
     appUpdate.installing = false;
   }
+}
+
+/** What the idle restart needs to know of the rest of the app (App.svelte). */
+export interface IdleProbe {
+  playing: () => boolean;
+  /** The page and what is open on it, to come back to after the restart. */
+  place: () => Restore;
+  /** Saves what the app keeps in storage (the queue) before it goes. */
+  save: () => void;
+}
+
+const CHECK_IDLE_MS = 60_000;
+
+/** Restarts into a ready update once the app has not been used for a while (idleRestart.ts). */
+export function watchIdleRestart(probe: IdleProbe) {
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || !isApp) return; // the web build leaves this out
+  let lastUse = Date.now();
+  let failed = false;
+  const used = () => (lastUse = Date.now());
+  for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(type, used, { capture: true, passive: true });
+  setInterval(() => {
+    if (probe.playing()) used();
+    const active = document.activeElement;
+    const state = {
+      updateReady: !!appUpdate.version && !appUpdate.installing && appUpdate.mode !== "manual",
+      playing: probe.playing(),
+      focused: document.hasFocus(),
+      // Not "now playing" (.np): a view, not a dialog with input to lose.
+      dialogOpen: !!document.querySelector("dialog[open], [role=dialog]:not(.np), [role=alertdialog]"),
+      typing: !!active && (active.matches("input, textarea, select") || (active as HTMLElement).isContentEditable),
+      idleMs: Date.now() - lastUse,
+    };
+    if (failed || !restartNow(state)) return;
+    saveRestore(probe.place());
+    probe.save();
+    appUpdate.installing = true;
+    import("@tauri-apps/api/core")
+      .then(({ invoke }) => invoke("update_idle_restart"))
+      .catch(() => {
+        // Not restarted (the installer did not start): no more tries by itself in this session,
+        // so a failing installer does not hide and show the window every half hour.
+        failed = true;
+      })
+      .finally(() => (appUpdate.installing = false));
+  }, CHECK_IDLE_MS);
 }

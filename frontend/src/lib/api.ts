@@ -3,7 +3,10 @@ import type { Lang } from "./i18n.svelte";
 
 import { uiMessage } from "./errors";
 import { t } from "./i18n.svelte";
-import { linkDown, linkUp } from "./link.svelte";
+import { failing, GRACE_MS, link, linkFailed, linkUp, whenOnline } from "./link.svelte";
+import { cacheGeneration, recall, remember, setCacheScope } from "./offlineCache";
+import { nativeConnect, nativePlayback } from "./native";
+import { activeSource } from "./source.svelte";
 
 declare global {
   interface Window {
@@ -43,11 +46,15 @@ function loadConnection(): Connection | null {
 }
 
 let connection: Connection | null = typeof localStorage !== "undefined" ? loadConnection() : null;
+// The Android playback service streams by itself, with the token (native.ts); also after an update
+// of the app that had saved the token only here.
+if (nativePlayback && connection?.token) nativeConnect(connection.server, connection.token);
 let mediaToken: string | null = null;
 let mediaTimer: ReturnType<typeof setTimeout> | undefined;
 
 function saveConnection(c: Connection | null) {
   connection = c;
+  if (nativePlayback) nativeConnect(c?.token ? c.server : null, c?.token ?? null);
   try {
     if (c) localStorage.setItem(CONNECTION_KEY, JSON.stringify(c));
     else localStorage.removeItem(CONNECTION_KEY);
@@ -123,12 +130,16 @@ export async function refreshMediaToken() {
 
 /** A URL of a media endpoint, with the media token when the app uses one. */
 function mediaUrl(path: string, params?: Params): string {
+  const source = activeSource();
+  const own = source.mediaUrl?.(path, params);
+  if (own !== undefined) return own;
   return `${apiBase()}${path}${query({ ...params, mt: usesToken() ? mediaToken : undefined })}`;
 }
 
 /** `device`: this player takes part in the remote control (see devices.svelte.ts). */
 export function eventsUrl(device?: Params): string {
-  return mediaUrl("/events", device);
+  // The server's, also while another source is active: only a server has live events.
+  return `${apiBase()}/events${query({ ...device, mt: usesToken() ? mediaToken : undefined })}`;
 }
 
 export interface Page<T> {
@@ -224,6 +235,21 @@ export interface AlbumDetail extends Album {
   tracks: Track[];
   /** Only for albums with more than one disc; title from the disc's folder ("CD2 - Bonus" -> "Bonus"). */
   discs: { disc_no: number; title: string | null }[];
+  /** An admin set the cover by hand (upload or online); removing it brings the scanned one back. */
+  custom_cover?: boolean;
+}
+
+/** POST/DELETE /albums/{id}/cover, PUT .../cover/online (admin). */
+export interface AlbumCoverOut {
+  cover: string | null;
+  custom_cover: boolean;
+}
+
+/** POST /albums/{id}/cover/search (admin): what was searched for, and the cover found, if any. */
+export interface AlbumCoverSearch {
+  title: string;
+  artist: string;
+  found: null | { mbid: string; title: string; artist: string; year: number | null; preview: string };
 }
 
 /** GET /stats: plays in a period and the most played tracks, albums and artists. */
@@ -339,13 +365,20 @@ export class ApiError extends Error {
   }
 }
 
+/** What a 401 answered: the path, and whether the app's token went with it (a token the server
+ * no longer takes, not a wrong password at the login). */
+export interface Unauthorized {
+  path: string;
+  withToken: boolean;
+}
+
 /** Called on 401 so the app can show the login screen. */
-let onUnauthorized: (() => void) | null = null;
-export function setUnauthorizedHandler(fn: () => void) {
+let onUnauthorized: ((u: Unauthorized) => void) | null = null;
+export function setUnauthorizedHandler(fn: (u: Unauthorized) => void) {
   onUnauthorized = fn;
 }
 
-type Params = Record<string, string | number | boolean | readonly number[] | null | undefined>;
+export type Params = Record<string, string | number | boolean | readonly number[] | null | undefined>;
 
 function query(params?: Params): string {
   if (!params) return "";
@@ -358,17 +391,30 @@ function query(params?: Params): string {
   return s ? `?${s}` : "";
 }
 
-export async function request<T>(
-  method: string,
-  path: string,
-  // keepalive: the request outlives the page (sent while the tab closes).
-  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
-): Promise<T> {
+// Once the app runs (a session is there), a request without an answer does not fail: it waits for
+// the server and goes again, so a short gap (Wi-Fi change, server restart) costs nothing and an
+// action (a favourite, a track added to a playlist) is sent once the server is back instead of
+// being lost. A page opened meanwhile shows its last answer from the cache. Before that (at start)
+// requests fail at once, so the start can show the remembered session (session.svelte.ts).
+let waitForServer = false;
+export function setWaitForServer(on: boolean) {
+  waitForServer = on;
+}
+
+const unreachable = () => new ApiError(0, "unreachable", t("Keine Verbindung zum Server."));
+
+/** How often a request goes again while the server itself answers (its pings do), e.g. a proxy
+ * that times out on one slow request: then the request fails instead of being sent for ever. */
+const RETRIES_WHILE_UP = 3;
+
+/** One attempt: the answer, "network" when nothing came back at all, "proxy" when a reverse
+ * proxy answered for a server that did not (502/504). */
+async function send(method: string, url: string, options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean }): Promise<Response | "network" | "proxy"> {
   // A Blob (an image upload) is sent as it is, everything else as JSON.
   const file = options.body instanceof Blob ? options.body : null;
   let res: Response;
   try {
-    res = await fetch(`${apiBase()}${path}${query(options.params)}`, {
+    res = await fetch(url, {
       method,
       // Apps: the token, never cookies (the server allows the apps' origin only without them).
       credentials: usesToken() ? "omit" : "same-origin",
@@ -382,15 +428,54 @@ export async function request<T>(
       body: file ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
     });
   } catch (e) {
-    // No answer at all (not an error status): the server is out of reach. Cancelled requests say nothing.
+    // Cancelled requests say nothing; anything else is no answer at all (not an error status).
     if (e instanceof DOMException && e.name === "AbortError") throw e;
-    linkDown();
-    throw new ApiError(0, "unreachable", t("Keine Verbindung zum Server."));
+    return "network";
   }
   // 502/504: a reverse proxy (or the dev server) answers for a server that does not.
-  if (res.status === 502 || res.status === 504) {
-    linkDown();
-    throw new ApiError(0, "unreachable", t("Keine Verbindung zum Server."));
+  return res.status === 502 || res.status === 504 ? "proxy" : res;
+}
+
+export async function request<T>(
+  method: string,
+  path: string,
+  // keepalive: the request outlives the page (sent while the tab closes).
+  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
+): Promise<T> {
+  // A source of its own (the device's music) answers in the API's shapes; else the server.
+  const source = activeSource();
+  if (source.handle && !source.passes?.(path)) {
+    const answer = await source.handle(method, path, options.params, options.body, options.signal);
+    // A page that went on meanwhile must not get a late answer (as fetch does on its own).
+    options.signal?.throwIfAborted();
+    return answer as T;
+  }
+  const q = query(options.params);
+  const url = `${apiBase()}${path}${q}`;
+  setCacheScope(apiBase());
+  const cacheEra = cacheGeneration(); // a logout meanwhile: the answer is not kept
+  let res: Response | "network" | "proxy";
+  let retriesWhileUp = 0;
+  for (;;) {
+    res = await send(method, url, options);
+    if (res instanceof Response) break;
+    linkFailed();
+    // A request sent while the tab closes cannot wait; at start the caller decides (see above).
+    if (!waitForServer || options.keepalive) throw unreachable();
+    // A change that a proxy may have passed on already is not sent twice (a track added twice).
+    if (res === "proxy" && method !== "GET") throw unreachable();
+    const downs = link.downs;
+    const cached = method === "GET" ? recall<T>(path, q) : undefined;
+    if (cached !== undefined && link.offline) return cached;
+    if (cached !== undefined) {
+      // Within the grace period: wait for the server, but not longer than the notice would.
+      const gone = new Promise<"gone">((resolve) => setTimeout(() => resolve("gone"), GRACE_MS));
+      if ((await Promise.race([whenOnline(options.signal), gone])) === "gone" && failing()) return cached;
+    } else {
+      await whenOnline(options.signal);
+    }
+    // Back without the notice ever showing: the server was there, this request is the problem.
+    if (link.downs === downs && ++retriesWhileUp > RETRIES_WHILE_UP) throw unreachable();
   }
   if (res.status !== 503) linkUp(); // 503: audium is starting, not back yet
   if (!res.ok) {
@@ -404,10 +489,12 @@ export async function request<T>(
     } catch {
       /* non-JSON error body */
     }
-    if (res.status === 401 && onUnauthorized) onUnauthorized();
+    if (res.status === 401 && onUnauthorized) onUnauthorized({ path, withToken: usesToken() });
     throw new ApiError(res.status, code, uiMessage(message), Number(res.headers.get("Retry-After")) || undefined, message);
   }
-  return (res.status === 204 ? undefined : await res.json()) as T;
+  const data = (res.status === 204 ? undefined : await res.json()) as T;
+  if (method === "GET" && data !== undefined) remember(path, q, data, cacheEra);
+  return data;
 }
 
 export const get = <T>(path: string, params?: Params, signal?: AbortSignal) =>
@@ -417,6 +504,11 @@ export const patch = <T>(path: string, body: unknown) => request<T>("PATCH", pat
 
 export function coverUrl(hash: string | null, size: 64 | 256 | 600 = 256): string | null {
   return hash ? mediaUrl(`/covers/${hash}/${size}`) : null;
+}
+
+/** A country's flag ("de", "uk": the code of the chart lists), for the country tiles. */
+export function flagUrl(country: string): string {
+  return mediaUrl(`/flags/${country}`);
 }
 
 export function streamUrl(trackId: number, format: "raw" | "opus" | "aac" | "mp3", kbps?: number, start = 0) {
@@ -455,6 +547,19 @@ export interface Playlist {
   cover_source: "auto" | "preset" | "upload";
   created_at: number;
   updated_at: number;
+}
+
+/** An auto-playlist or mix the user saved: it follows the playlist audium makes and cannot be
+ * edited. Not available any more (hidden, deleted, empty): only key and its last name are known. */
+export interface Subscription {
+  kind: "subscription";
+  key: string;
+  auto_id: number | null;
+  available: boolean;
+  name: string;
+  cover: string | null;
+  item_count: number;
+  duration_ms: number;
 }
 
 export interface PlaylistItem {
@@ -501,7 +606,7 @@ export interface RuleField {
 export interface AutoPlaylist {
   id: number;
   key: string;
-  generator: "family" | "tag" | "rule" | "cluster" | "sound" | "chart" | "custom";
+  generator: "family" | "tag" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
   /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition ·
    * lists: a published list (charts, awards) · custom: own rule */
   origin: "tags" | "features" | "styles" | "lists" | "custom";
@@ -516,6 +621,11 @@ export interface AutoPlaylist {
   cover: string | null;
   generated_at: number | null;
   rule: Rule | null;
+  /** Playlists from a list with a season ("MM-DD", both days included; may run over New Year). */
+  season?: { from: string; to: string } | null;
+  /** Within its season today: suggested on Entdecken then, otherwise only found by search.
+   * null without a season. */
+  in_season?: boolean | null;
   status?: "suggested" | "published" | "dismissed" | null;
   access?: "all" | "restricted" | "admin_only" | null;
   user_ids?: number[] | null;

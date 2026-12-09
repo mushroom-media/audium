@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import select
 
-from audium.analysis import autoplaylists, chart_covers, charts, genre_covers
+from audium.analysis import auto_covers, autoplaylists, chart_covers, charts, cover_text
 from audium.api.subsonic import ids
 from audium.db.schema import auto_playlist_covers, auto_playlist_items, auto_playlists, covers, tracks
 from audium.devtools.gen_testlib import generate_db
@@ -91,19 +91,48 @@ def test_render_is_stable_and_differs_per_country_decade_and_language():
     assert _img(award).size == (chart_covers.SIZE, chart_covers.SIZE)
 
 
-def test_the_band_shows_the_flag():
-    def band(cc):
-        img = _img(chart_covers.render(f"nr1-{cc}-1990s", chart_covers.label(_chart(f"nr1-{cc}-1990s"), "de")))
-        return img, chart_covers.SIZE - chart_covers._BAND
+def _near(a: tuple, b: tuple) -> bool:
+    return all(abs(x - y) <= 4 for x, y in zip(a, b, strict=True))
 
-    de, top = band("de")  # black, red, gold from top to bottom
-    assert de.getpixel((300, top + 10)) == (0, 0, 0)
-    assert de.getpixel((300, chart_covers.SIZE - 10)) == (255, 206, 0)
-    fr, top = band("fr")  # blue, white, red from left to right
-    assert fr.getpixel((20, top + 50)) == (0, 38, 84) and fr.getpixel((580, top + 50)) == (206, 17, 38)
-    for cc in ("at", "es", "it", "ch", "jp", "kr", "ca", "us", "uk"):
-        img, top = band(cc)
-        assert len(img.crop((0, top, chart_covers.SIZE, chart_covers.SIZE)).getcolors(1 << 16)) >= 2
+
+def _cover(cc: str) -> Image.Image:
+    return _img(chart_covers.render(f"nr1-{cc}-1990s", chart_covers.label(_chart(f"nr1-{cc}-1990s"), "de")))
+
+
+def test_the_flag_sits_small_in_the_top_right_corner():
+    x0 = chart_covers.SIZE - cover_text.MARGIN - chart_covers._FLAG_W
+    y0 = cover_text.MARGIN
+    cx, h = x0 + chart_covers._FLAG_W // 2, chart_covers._FLAG_H
+    de = _cover("de")  # black, red, gold from top to bottom, from flag-icons
+    assert _near(de.getpixel((cx, y0 + h // 6)), (0, 0, 0))
+    assert _near(de.getpixel((cx, y0 + h * 5 // 6)), (255, 206, 0))
+    fr = _cover("fr")  # blue, white, red from left to right
+    blue, red = fr.getpixel((x0 + 15, y0 + h // 2)), fr.getpixel((x0 + chart_covers._FLAG_W - 15, y0 + h // 2))
+    assert blue[2] > 100 > blue[0] and red[0] > 200 > red[2]
+    # No band any more: the bottom is the plain gradient, without a flag's colours.
+    bottom = de.crop((0, chart_covers.SIZE - 60, chart_covers.SIZE, chart_covers.SIZE))
+    flag_colours = [(0, 0, 0), (255, 206, 0), (221, 0, 0)]
+    assert not any(_near(px, c) for _n, px in bottom.getcolors(1 << 16) for c in flag_colours)
+
+
+def test_a_list_without_a_country_has_no_flag():
+    award = _img(chart_covers.render("grammy-x", chart_covers.label(_chart("grammy-x", "Grammy: Song"), "de")))
+    corner = award.crop((chart_covers.SIZE - 160, 30, chart_covers.SIZE - 30, 140))
+    reds = [px for _n, px in corner.getcolors(1 << 16) if px[0] > 200 and px[1] < 60]
+    assert not reds  # only the gradient there
+
+
+def test_every_country_gets_a_flag_without_code_for_it():
+    # Also one audium has no name or colour for (Sweden): its code and its flag.
+    se = chart_covers.label(_chart("nr1-se-1970s"), "de")
+    assert (se.country, se.subtitle) == ("se", "SE")
+    img = _cover("se")
+    assert img.getpixel((chart_covers.SIZE - cover_text.MARGIN - 10, cover_text.MARGIN + 10))[2] > 100  # blue
+    # Every country of the shipped lists has its flag (uk is "gb" in flag-icons).
+    codes = {m.group(1) for c in charts.load() if (m := chart_covers._NR1.match(c.id))}
+    assert codes and all(chart_covers.flag_path(cc) for cc in codes)
+    assert chart_covers.flag_path("uk").name == "gb.png"
+    assert (chart_covers.FLAGS_DIR / "LICENSE").read_text().startswith("The MIT License")
 
 
 # --- made, stored and handed out ---------------------------------------------------------------
@@ -154,10 +183,10 @@ def test_every_chart_playlist_gets_a_cover_per_language(lists, db, store):
         assert saved[next(k for k in saved if k.startswith(f"{key}@de:"))] == row.cover_hash
         hashes |= {row.cover_hash, row.cover_hash_en}
     assert len(hashes) == 4
-    # Genre playlists keep their own covers next to the chart covers.
+    # The other auto-playlists have their own covers next to the chart covers (auto_covers.py).
     with db.read() as conn:
         genre = conn.execute(select(auto_playlists).where(auto_playlists.c.key.like("family:%"))).first()
-        assert genre.cover_hash == genre_covers.stored(conn, genre.key) and genre.cover_hash_en is None
+        assert (genre.cover_hash, genre.cover_hash_en) == auto_covers.stored(conn, genre.key)
 
 
 def test_chart_covers_stay_and_are_made_again_when_needed(lists, db, store):
@@ -222,20 +251,20 @@ def test_api_and_subsonic_show_the_cover_in_the_users_language(lists, db, store,
 def test_the_font_has_umlauts_and_falls_back_without_it(monkeypatch):
     # The image installs DejaVu (Dockerfile): "Ö", "ü" and "ß" get real glyphs, not the empty box
     # that stands for a missing one.
-    font = chart_covers._font(80)
-    assert getattr(font, "path", None) in chart_covers.FONT_PATHS
+    font = cover_text.font(80)
+    assert getattr(font, "path", None) in cover_text.FONT_PATHS
     missing = font.getmask("￿").getbbox()
     for ch in "ÖüßÄ":
         assert font.getmask(ch).getbbox() != missing
     # Without the font file audium still makes covers, with Pillow's own font.
-    monkeypatch.setattr(chart_covers, "FONT_PATHS", ("/nonexistent/font.ttf",))
-    chart_covers._font.cache_clear()
+    monkeypatch.setattr(cover_text, "FONT_PATHS", ("/nonexistent/font.ttf",))
+    cover_text.font.cache_clear()
     try:
-        assert getattr(chart_covers._font(80), "path", None) not in chart_covers.FONT_PATHS
+        assert getattr(cover_text.font(80), "path", None) not in cover_text.FONT_PATHS
         chart = _chart("nr1-at-1970s")
         assert _img(chart_covers.render(chart.id, chart_covers.label(chart, "de"))).size == (600, 600)
     finally:
-        chart_covers._font.cache_clear()
+        cover_text.font.cache_clear()
 
 
 def test_stored_takes_the_newest_cover_per_language_of_exactly_that_playlist(db):

@@ -46,18 +46,27 @@ EN: dict[str, str] = {
     "entspannt": "relaxed",
     "Mix: {traits}": "Mix: {traits}",
     "bunt gemischt": "all sorts",
-    "Ähnlich klingende Titel aus deiner Bibliothek, automatisch gruppiert.": "Tracks from your library that sound alike, grouped automatically.",
-    "Titel mit ähnlichem Klang-Fingerabdruck, automatisch gruppiert.": "Tracks with a similar sound fingerprint, grouped automatically.",
+    "Ähnlich klingende Titel.": "Tracks that sound alike.",
+    "{name} Mix": "{name} Mix",
+    "Titel aus „{name}“ und ähnliche aus deiner Bibliothek. Jede Woche neu.": (
+        "Tracks from “{name}” and similar ones from your library. New every week."
+    ),
     # auto-playlists: genres, decades, styles (genre names are English, except this one)
     "Klassik": "Classical",
     "{names} und mehr.": "{names} and more.",
-    "Alles aus dem Genre {name}.": "Everything from the genre {name}.",
-    "{name}, dazu {names}.": "{name}, plus {names}.",
+    "Mit {names}.": "With {names}.",
     "Die {d}er": "The {d}s",
     "{name} der {d}er": "{name} of the {d}s",
-    "Musik aus den Jahren {start} bis {end}.": "Music from the years {start} to {end}.",
-    "{name} aus den Jahren {start} bis {end}.": "{name} from the years {start} to {end}.",
-    "Vom Klang her als {name} erkannt.": "Recognized as {name} by its sound.",
+    "Gehört zu {genre}.": "Part of {genre}.",
+    # what kind of playlist, on the covers of the auto-playlists (analysis/auto_covers.py)
+    "Stimmung": "Mood",
+    "Mix": "Mix",
+    "Klang-Mix": "Sound mix",
+    "Eigene Regel": "Custom rule",
+    "Stil": "Style",
+    "Jahrzehnt": "Decade",
+    "Genre & Jahrzehnt": "Genre & decade",
+    "Playlist": "Playlist",
     # covers of the playlists from a list (analysis/chart_covers.py)
     "Nr.1 Hits": "No.1 Hits",
     "{d}er": "{d}s",
@@ -72,7 +81,6 @@ EN: dict[str, str] = {
     "Frankreich": "France",
     "Japan": "Japan",
     "Schweiz": "Switzerland",
-    "Vom Klang her als {name} erkannt (gehört zu {genre}).": "Recognized as {name} by its sound (part of {genre}).",
     # why a track is where it is (analysis/explain.py, analysis/why.py), for admins
     "hohe Energie": "high energy",
     "heller Klang": "bright sound",
@@ -108,12 +116,7 @@ EN: dict[str, str] = {
     "Noch nie gehört": "Never heard",
     "Noch nie gehört: {theme}": "Never heard: {theme}",
     "Ähnlich wie {name}": "Like {name}",
-    "Titel aus deiner Bibliothek, die du noch nie gehört hast. Jeden Montag neu.": (
-        "Tracks from your library you have never played. New every Monday."
-    ),
-    "Titel aus deiner Bibliothek, die du noch nie gehört hast – diese Woche: {theme}. Jeden Montag neu.": (
-        "Tracks from your library you have never played – this week: {theme}. New every Monday."
-    ),
+    "Aus deiner Bibliothek, bisher nie gespielt.": "From your library, never played yet.",
     # rule fields (analysis/rules.py)
     "Genre": "Genre",
     "Stil (erkannt)": "Style (detected)",

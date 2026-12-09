@@ -5,6 +5,18 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-album-cover": {
+  "name": "a11y-desktop-album-cover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-album-cover-found": {
+  "name": "a11y-desktop-album-cover-found",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-album-shuffle-on": {
   "name": "a11y-desktop-album-shuffle-on",
   "kind": "a11y",
@@ -13,6 +25,12 @@
  },
  "a11y-desktop-artist": {
   "name": "a11y-desktop-artist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-auto-saved": {
+  "name": "a11y-desktop-auto-saved",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -109,6 +127,12 @@
  },
  "a11y-desktop-dark-settings": {
   "name": "a11y-desktop-dark-settings",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-dark-settings-library": {
+  "name": "a11y-desktop-dark-settings-library",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -211,6 +235,12 @@
  },
  "a11y-desktop-settings": {
   "name": "a11y-desktop-settings",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-settings-library": {
+  "name": "a11y-desktop-settings-library",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -323,6 +353,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-phone-settings-library": {
+  "name": "a11y-phone-settings-library",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-website-desktop-dark-de": {
   "name": "a11y-website-desktop-dark-de",
   "kind": "a11y",
@@ -362,10 +398,10 @@
  "bundle": {
   "name": "bundle",
   "kind": "bundle",
-  "js_gzip_bytes": 110458,
-  "css_gzip_bytes": 9745,
+  "js_gzip_bytes": 109044,
+  "css_gzip_bytes": 9700,
   "all_css_gzip_bytes": 25739,
-  "all_js_gzip_bytes": 202003
+  "all_js_gzip_bytes": 203000
  },
  "perf-album": {
   "name": "perf-album",
@@ -400,8 +436,8 @@
   "ms": 119,
   "budget_ms": 1500,
   "requests": 10,
-  "covers": 31,
-  "dom_nodes": 404
+  "covers": 23,
+  "dom_nodes": 275
  },
  "perf-discover-decade": {
   "name": "perf-discover-decade",
@@ -410,7 +446,7 @@
   "budget_ms": 1500,
   "requests": 7,
   "covers": 5,
-  "dom_nodes": 153
+  "dom_nodes": 152
  },
  "perf-home": {
   "name": "perf-home",
@@ -501,5 +537,14 @@
   "requests": 2,
   "covers": 17,
   "dom_nodes": 816
+ },
+ "perf-settings-library": {
+  "name": "perf-settings-library",
+  "kind": "perf",
+  "ms": 549,
+  "budget_ms": 1500,
+  "requests": 11,
+  "covers": 2,
+  "dom_nodes": 339
  }
 }

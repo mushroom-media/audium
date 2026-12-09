@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from "../lib/source.svelte";
   import { untrack } from "svelte";
   import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
@@ -125,7 +126,7 @@
     return { destroy: () => io.disconnect() };
   }
 
-  function playAll(shuffle: boolean) {
+  function playAll(shuffle: boolean | null) {
     player.playPool({ artist_id: id, sort: "year", order: "asc" }, null, shuffle, source);
   }
 
@@ -144,9 +145,9 @@
         <p class="stats">{plural(artist.album_count, "Album", "Alben")} · {plural(artist.track_count, "Titel", "Titel")}</p>
         {#if artist.track_count > 0}
           <div class="actions">
-            <button class="btn primary" onclick={() => playAll(false)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
+            <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
             <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
-            <button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>
+            {#if can("radio")}<button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>{/if}
           </div>
         {/if}
       </div>
@@ -207,7 +208,7 @@
                   {#if d}
                     {#each d.tracks as t, i (t.id)}
                       <div class="row-h">
-                        <TrackRow track={t} number={t.track_no ?? i + 1} showCover={false} showAlbum={false} linkArtist={false} onplay={() => playAlbum(d, i)} />
+                        <TrackRow track={t} source="album:{d.id}" index={i} number={t.track_no ?? i + 1} showCover={false} showAlbum={false} onplay={() => playAlbum(d, i)} />
                       </div>
                     {/each}
                   {:else}

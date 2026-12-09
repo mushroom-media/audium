@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { byAudium, byLine } from "./lib/owner";
   import { onMount, tick, untrack } from "svelte";
-  import { setUnauthorizedHandler } from "./lib/api";
+  import { basePath, currentConnection, setUnauthorizedHandler, type Unauthorized } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
   import PlaylistCover from "./lib/components/PlaylistCover.svelte";
   import Cover from "./lib/components/Cover.svelte";
@@ -14,15 +15,17 @@
   import { devices } from "./lib/devices.svelte";
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
+  import { followWidgets, nativePlayback } from "./lib/native";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
-  import { openMenu } from "./lib/ui.svelte";
-  import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow } from "./lib/mine.svelte";
+  import { openMenu, toast } from "./lib/ui.svelte";
+  import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
   import { avatarInitial, avatarStyle } from "./lib/avatar";
   import { headerTitle } from "./lib/headerTitle.svelte";
-  import { appUpdate, watchAppUpdate } from "./lib/appUpdate.svelte";
+  import { appUpdate, watchAppUpdate, watchIdleRestart } from "./lib/appUpdate.svelte";
+  import { takeRestore } from "./lib/idleRestart";
   import { appFullscreen, desktopApp, setNowPlayingFullscreen } from "./lib/appFullscreen.svelte";
   import { startSwipeNav } from "./lib/swipeNav.svelte";
   import { startExternalLinks } from "./lib/externalLinks";
@@ -32,7 +35,13 @@
   import Auth from "./routes/Auth.svelte";
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
-  import { t } from "./lib/i18n.svelte";
+  import { newPlaylistDialog, trackInfoDialog } from "./lib/dialogs.svelte";
+  import { msg, t } from "./lib/i18n.svelte";
+  import { activeSource, can } from "./lib/source.svelte";
+  import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
+  import { usesDevice } from "./lib/localSource";
+  import { downloadColumnShown } from "./lib/downloadState.svelte";
+  import { DOWNLOAD_COLUMN } from "./lib/trackColumns";
 
   const pages = {
     album: lazyRoute(() => import("./routes/Album.svelte")),
@@ -89,12 +98,14 @@
   });
 
   const NAV: { name: string; path: string; label: string; icon: IconName }[] = [
-    { name: "home", path: "/", label: "Start", icon: "home" },
-    { name: "search", path: "/search", label: "Suche", icon: "search" },
-    { name: "library", path: "/library", label: "Bibliothek", icon: "album" },
-    { name: "discover", path: "/discover", label: "Entdecken", icon: "compass" },
-    { name: "profile", path: "/profile", label: "Profil", icon: "user" },
+    { name: "home", path: "/", label: msg("Start"), icon: "home" },
+    { name: "search", path: "/search", label: msg("Suche"), icon: "search" },
+    { name: "library", path: "/library", label: msg("Bibliothek"), icon: "album" },
+    { name: "discover", path: "/discover", label: msg("Entdecken"), icon: "compass" },
+    { name: "profile", path: "/profile", label: msg("Profil"), icon: "user" },
   ];
+  // Discover needs a server (auto-playlists, mixes); the device's own music has none.
+  const nav = $derived(NAV.filter((n) => n.name !== "discover" || can("discover")));
   const PUBLIC = new Set(["login", "setup", "invite"]);
 
   let searchInput: HTMLInputElement | undefined = $state();
@@ -102,9 +113,39 @@
   // While the field has focus it stays visible even when the page's title has pushed it away.
   let searchFocused = $state(false);
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  let skipFocused = $state(false);
+
+  // The app: what is set up (device folders, a server login), again after each login or logout.
+  // Downloads from the server (lib/downloads.svelte.ts): with its token after a login, without
+  // after a logout. The constant as a value: the web build leaves the import out.
+  const followDownloads =
+    import.meta.env.VITE_AUDIUM_APP === "1"
+      ? (fromServer: boolean) => void import("./lib/downloads.svelte").then((d) => (fromServer ? d.startDownloads() : d.stopDownloads()))
+      : null;
+  const forgetDownloads =
+    import.meta.env.VITE_AUDIUM_APP === "1"
+      ? (u: Unauthorized) => {
+          const server = currentConnection()?.server;
+          if (server) void import("./lib/downloads.svelte").then((d) => (d.revoked(u) ? d.forgetServer(server) : undefined));
+        }
+      : null;
+  // The constant as the condition of the block, not an early return: the web build leaves it out.
+  $effect(() => {
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && session.ready) {
+      void session.user; // read: the effect runs again on login and logout
+      void findSources();
+      followDownloads?.(!!session.user && !usesDevice());
+    }
+  });
+  // The column "downloaded" of track lists (trackColumns.ts): one variable for every row and head.
+  $effect(() => {
+    if (import.meta.env.VITE_AUDIUM_APP === "1") document.documentElement.style.setProperty("--dl", downloadColumnShown() ? DOWNLOAD_COLUMN : "");
+  });
 
   onMount(() => {
-    setUnauthorizedHandler(() => {
+    setUnauthorizedHandler((u) => {
+      // The app's password revoked on the server: its downloads go too (lib/downloads.svelte.ts).
+      forgetDownloads?.(u);
       session.user = null;
     });
     startRouter();
@@ -113,7 +154,27 @@
     watchLink();
     startSession();
     watchAppUpdate();
-    preloadRoutes(Object.values(pages));
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && desktopApp) {
+      // Back after a restart for an update (idleRestart.ts): the same page, with what was open.
+      const back = takeRestore();
+      if (back) {
+        navigate(back.path, { replace: true });
+        if (back.queueOpen) player.queueOpen = true;
+        // "Now playing" goes full screen, which would bring a window that came back behind the
+        // others to the front: it opens once the window is in front anyway.
+        const openNowPlaying = () => (player.nowPlayingOpen = true);
+        if (back.nowPlaying && document.hasFocus()) openNowPlaying();
+        else if (back.nowPlaying) addEventListener("focus", openNowPlaying, { once: true });
+      }
+      watchIdleRestart({
+        playing: () => localPlayer.playing || localPlayer.buffering,
+        place: () => ({ path: location.pathname.slice(basePath.length) + location.search, nowPlaying: player.nowPlayingOpen, queueOpen: player.queueOpen }),
+        save: () => localPlayer.saveNow(),
+      });
+    }
+    preloadRoutes([...Object.values(pages), trackInfoDialog, newPlaylistDialog]);
+    // The Android app: a widget opened it at an album or at the player.
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) followWidgets((path) => (path === "nowPlaying" ? (player.nowPlayingOpen = true) : navigate(path)));
     if (desktopApp) {
       startSwipeNav(); // browsers swipe back and forward themselves
       startExternalLinks();
@@ -280,6 +341,20 @@
   const lift = $derived(phone && overlay && !backTo ? Math.min(pageScroll, topHeight) : 0);
   // Pages without a watched heading turn solid as soon as anything scrolls under the bar.
   const solid = $derived(headerTitle.text ? headerTitle.shown : pageScroll > 4);
+
+  // WCAG 2.4.2: the browser tab and screen readers say which page this is. Pages with a heading of
+  // their own name it (headerTitle, also an album's or playlist's name); the others by route.
+  const ROUTE_TITLES: Record<string, string> = {
+    home: msg("Start"),
+    library: msg("Bibliothek"),
+    search: msg("Suche"),
+    discover: msg("Entdecken"),
+    profile: msg("Profil"),
+  };
+  $effect(() => {
+    const name = session.user ? (headerTitle.text || (ROUTE_TITLES[router.route.name] ? t(ROUTE_TITLES[router.route.name]) : "")) : t("Anmelden");
+    document.title = name ? `${name} – audium` : "audium";
+  });
   const initial = $derived(avatarInitial(session.user?.display_name));
   // The full layout with its top bar (see the {#if} chain below), where the title bar buttons fit.
   const inShell = $derived(session.ready && !!session.user && !PUBLIC.has(router.route.name) && router.route.name !== "setup");
@@ -307,7 +382,7 @@
 {/snippet}
 
 {#if desktopApp}<SwipeHint />{/if}
-{#if ownFrame && !appFullscreen.on}<WindowFrame strip={!inShell || phone || player.nowPlayingOpen} />{/if}
+{#if import.meta.env.VITE_AUDIUM_APP === "1" && ownFrame && !appFullscreen.on}<WindowFrame strip={!inShell || phone || player.nowPlayingOpen} />{/if}
 
 {#if !session.ready}
   <!-- Not a logout: the server is starting (e.g. after an update) or not reachable; startSession tries again. -->
@@ -326,6 +401,18 @@
     <Auth mode={session.needsSetup ? "setup" : "login"} />
   {/if}
 {:else}
+  <!-- WCAG 2.4.1: past the navigation to the page with the keyboard. Seen only while focused; the
+       look is inline, the CSS bundle is at its quality-gate limit. -->
+  <a
+    href="#main"
+    class:sr-only={!skipFocused}
+    style={skipFocused ? "position:fixed;top:8px;left:8px;z-index:1000;padding:10px 16px;border-radius:8px;background:var(--accent);color:var(--accent-contrast);font-weight:600" : undefined}
+    onfocus={() => (skipFocused = true)}
+    onblur={() => (skipFocused = false)}
+    onclick={(e) => {
+      e.preventDefault();
+      document.getElementById("main")?.focus();
+    }}>{t("Zum Inhalt springen")}</a>
   <div class="shell" class:framed={ownFrame} class:frame-buttons={frameKind === "buttons"} class:frame-mac={frameKind === "mac"} class:queue-open={player.queueOpen} class:own-top={router.route.name === "library"} class:overlay>
     <nav class="side" aria-label={t("Navigation")}>
       <a class="logo" href={href("/")} aria-label={t("audium Start")}>
@@ -333,12 +420,14 @@
         <span>audium</span>
       </a>
       <!-- Search and profile live in the top bar on wide screens. -->
-      {#each NAV.filter((n) => n.name !== "search" && n.name !== "profile") as n (n.name)}
+      {#each nav.filter((n) => n.name !== "search" && n.name !== "profile") as n (n.name)}
         <a href={href(n.path)} class:active={active(n.name)} aria-current={active(n.name) ? "page" : undefined}>
-          <Icon name={n.icon} /> <span>{n.label}</span>
+          <Icon name={n.icon} /> <span>{t(n.label)}</span>
         </a>
       {/each}
 
+      <!-- Own playlists and favorites: with a server, or once the device keeps them. -->
+      {#if can("playlists")}
       <div class="side-head">
         <span>{t("Playlists")}</span>
         <span class="side-btns">
@@ -350,13 +439,30 @@
           <span class="pl-art fav" aria-hidden="true"><Icon name="heart" size={14} filled /></span><span class="pl-name">{t("Lieblingssongs")}</span>
         </a>
         {#each mine.playlists as p (p.id)}
-          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title={p.role === "owner" ? p.name : t("{name} – von {owner}", { name: p.name, owner: p.owner.display_name })}>
+          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title="{p.name} · {byLine(p)}">
             <span class="pl-art"><PlaylistCover playlist={p} size={64} /></span>
             <span class="pl-name">{p.name}</span>
             {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
           </a>
         {/each}
+        <!-- Saved auto-playlists and mixes: they follow audium's playlist (a spark marks them). -->
+        {#each mine.subscriptions as s (s.key)}
+          {#if s.auto_id !== null}
+            <a href={href(`/discover/${s.auto_id}`)} class="pl" class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)} title="{s.name} · {byAudium()}">
+              <span class="pl-art"><Cover hash={s.cover} size={64} /></span>
+              <span class="pl-name">{s.name}</span>
+              <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
+            </a>
+          {:else}
+            <span class="pl gone" title={t("{name} ist nicht mehr verfügbar", { name: s.name })}>
+              <span class="pl-art" aria-hidden="true"><Icon name="spark" size={14} /></span>
+              <span class="pl-name">{s.name} · {t("nicht mehr verfügbar")}</span>
+              <button class="icon-btn small" aria-label={t("{name} entfernen", { name: s.name })} title={t("Entfernen")} onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}><Icon name="close" size={13} /></button>
+            </span>
+          {/if}
+        {/each}
       </div>
+      {/if}
       {#if sideCover.open && player.current}
         {@const now = player.current}
         <div class="side-cover">
@@ -411,15 +517,24 @@
         <!-- Desktop app: a new version is downloaded and will be installed on closing (Windows)
              or is installed for the next start (macOS, Linux). Settings > Apps has the details
              and "restart now". -->
-        {#if isDemo()}<span class="demo-pill" title={t("Demo: Hören und stöbern geht, ändern lässt sich nichts.")}>{t("Demo")}</span>{/if}
+        {#if session.settings.demo}<span class="demo-pill" title={t("Demo: Hören und stöbern geht, ändern lässt sich nichts.")}>{t("Demo")}</span>{/if}
         {#if appUpdate.version}<a class="update-pill" href={href("/settings/apps")} title={appUpdate.mode === "next-start" ? t("Version {version} ist ab dem nächsten Start da", { version: appUpdate.version }) : t("Version {version} wird beim Schließen installiert", { version: appUpdate.version })}>{t("Update bereit")}</a>{/if}
+        <!-- The app with both the device's music and a server: which one plays (sourceSwitch.svelte.ts). -->
+        {#if import.meta.env.VITE_AUDIUM_APP === "1" && sources.device && sources.server}
+          <!-- A button, not a select: a select changes with each arrow key, and a switch reloads. -->
+          {#if activeKind() === "local"}
+            <button class="btn" onclick={() => switchTo("server")}>{t("Zum Server wechseln")}</button>
+          {:else}
+            <button class="btn" onclick={() => switchTo("local")}>{t("Zum Gerät wechseln")}</button>
+          {/if}
+        {/if}
         {#if router.route.name === "profile"}<a class="icon-btn" href={href("/settings")} aria-label={t("Einstellungen")} title={t("Einstellungen")}><Icon name="settings" /></a>{/if}
         <a class="me" class:active={active("profile")} href={href("/profile")} aria-label={t("Profil")} title={session.user.display_name} style={avatarStyle(session.user.avatar_color)}>{initial}</a>
       </div>
     </header>
 
-    <main class="content" onscrollcapture={onPageScroll}>
-      <!-- link.epoch: the server is back, the page loads again what it missed meanwhile. -->
+    <main id="main" tabindex="-1" class="content" onscrollcapture={onPageScroll}>
+      <!-- link.epoch: the real session replaced the remembered one, the page loads again with it. -->
       <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
       {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + (router.route.params.value ?? "") + link.epoch}
         {#if router.route.name === "home"}<Home />
@@ -446,7 +561,11 @@
       {/key}
     </main>
     {#if link.offline}
-      <p class="offline" role="status"><Icon name="plug" size={15} />{t("Keine Verbindung zum Server. audium versucht es weiter …")}</p>
+      <p class="offline" role="status">
+        <Icon name="plug" size={15} />
+        <!-- The app with downloads plays them meanwhile (lib/offlineMode.svelte.ts). -->
+        {activeSource().kind === "offline" ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.") : t("Keine Verbindung zum Server. audium versucht es weiter …")}
+      </p>
     {/if}
 
     {#if player.queueOpen}<div class="queue"><QueuePanel /></div>{/if}
@@ -458,9 +577,9 @@
     {#if devices.picker}<DevicePicker />{/if}
 
     <nav class="tabs" aria-label={t("Navigation")}>
-      {#each NAV as n (n.name)}
+      {#each nav as n (n.name)}
         <a href={href(n.path)} class:active={active(n.name)} aria-current={active(n.name) ? "page" : undefined}>
-          <Icon name={n.icon} /><span>{n.label}</span>
+          <Icon name={n.icon} /><span>{t(n.label)}</span>
         </a>
       {/each}
     </nav>
@@ -473,6 +592,11 @@
     display: grid;
     place-items: center;
     color: var(--text-muted);
+  }
+  /* Desktop app: as tall as the window, see app.css. */
+  :global(html.own-frame) .boot,
+  :global(html.own-frame) .shell {
+    height: 100%;
   }
   .shell {
     display: grid;
@@ -523,7 +647,8 @@
     padding: 18px 12px;
     border-right: 1px solid var(--line);
   }
-  .side a {
+  .side a,
+  .side .pl.gone {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -600,7 +725,7 @@
   .cover-hide:hover {
     transform: scale(1.08);
   }
-  .side a.pl {
+  .side .pl {
     padding: 6px 8px;
     gap: 10px;
     font-weight: 450;
@@ -857,11 +982,6 @@
       background: transparent;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .overlay .back {
-        transition: none;
-      }
     }
     /* Phones reach the profile through the tab bar. */
     .me {

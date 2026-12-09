@@ -8,6 +8,8 @@ Kinds (`generator`):
 - rule:    built-in rules over audio features ("Workout", "Zum Entspannen", ...)
 - cluster: k-means "mixes" over the feature vectors, named after their dominant traits
 - sound:   k-means "mixes" over the sound fingerprints, named after their most common styles
+- chart:   the published lists in data/lists (charts.py)
+- listmix: a mix to each curated list, its tracks and similar ones (list_mixes.py), new every week
 - custom:  rule playlists the admin created; only re-evaluated here
 
 The admin picks the source (state key SOURCE_STATE): "all" makes tag, rule, style and cluster
@@ -32,13 +34,14 @@ import math
 import random
 import zlib
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
-from audium.analysis import chart_covers, charts, explain, genre_covers, rules, sources
+from audium.analysis import auto_covers, chart_covers, charts, explain, list_mixes, rules, sources
 from audium.analysis import genres as genre_norm
-from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerprints_of
+from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerprints_of, generation_index
 from audium.analysis.styles import MIN_STYLE_PROB
 from audium.db.engine import Database
 from audium.db.schema import (
@@ -56,7 +59,7 @@ from audium.db.schema import (
     track_styles,
     tracks,
 )
-from audium.db.state import get_state
+from audium.db.state import get_state, set_state
 from audium.i18n import server_language, tr
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
@@ -82,8 +85,9 @@ MIN_ANALYZED_FOR_CLUSTERS = 200
 MIN_RULE_TRACKS = 15
 MIX_SIZE = 200
 # Published at once and gone again when they no longer qualify (_remove_gone).
-AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:")
+AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "listmix:")
 SOURCE_STATE = "autoplaylists.source"
+WEEK_STATE = "autoplaylists.week"  # the ISO week of the last run: a new week makes new list mixes
 SOURCES = ("all", "sound")  # the first one is the default
 # A genre gets a playlist of its own only with variety: at least `min_artists` artists, and the
 # biggest one has at most `max_artist_share` of its tracks. Otherwise its tracks count for its
@@ -329,11 +333,13 @@ def _family_specs(conn: Connection, detected_only: bool) -> list[dict]:
         items = _capped(((t, a, ids[g]) for t, a, g in rows), total)
         if len(items) < MIN_GENRE_TRACKS:  # mostly one or two artists: not much of a broad genre
             continue
-        names = sorted(set(ids.values()), key=lambda n: (n != fam, n))
+        # The genres in it besides the one in its name, which the name already says.
+        names = sorted(set(ids.values()) - {fam})
         listed = ", ".join(names[:5])
-        description, description_en = (
-            _both("{names} und mehr.", names=listed) if len(names) > 5 else (f"{listed}.",) * 2
-        )
+        if len(names) > 5:
+            description, description_en = _both("{names} und mehr.", names=listed)
+        else:
+            description, description_en = (f"{listed}.", f"{listed}.") if names else (None, None)
         specs.append(
             {
                 "key": key,
@@ -367,9 +373,9 @@ def _tag_specs(conn: Connection) -> list[dict]:
         others = [n for n in g["names"] if n != g["name"]]
         if others:
             listed = ", ".join(sorted(others, key=lambda n: -sum(1 for m in members.values() if m[2] == n))[:4])
-            description, description_en = _both("{name}, dazu {names}.", name=g["name"], names=listed)
+            description, description_en = _both("Mit {names}.", names=listed)
         else:
-            description, description_en = _both("Alles aus dem Genre {name}.", name=g["name"])
+            description, description_en = None, None  # the name says it all
         specs.append(
             {
                 "key": key,
@@ -397,7 +403,7 @@ def _tag_specs(conn: Connection) -> list[dict]:
         stmt = select(tracks.c.id, tracks.c.year).where(_present(), tracks.c.year.between(d, d + 9))
         rows = conn.execute(stmt.order_by(rules.shuffle_key(seed_of(key))).limit(MAX_CANDIDATES)).all()
         name, name_en = _both("Die {d}er", d=_short(d))
-        description, description_en = _both("Musik aus den Jahren {start} bis {end}.", start=d, end=d + 9)
+        description, description_en = None, None  # "Die 70er" says it all
         specs.append(
             {
                 "key": key,
@@ -427,9 +433,7 @@ def _tag_specs(conn: Connection) -> list[dict]:
         order = _shuffled_members(members, key)
         rows = _capped(((t, members[t][0], f"{genre_name} · {members[t][1]}") for t in order), len(members))
         name, name_en = _both("{name} der {d}er", name=genre_name, d=_short(d))
-        description, description_en = _both(
-            "{name} aus den Jahren {start} bis {end}.", name=genre_name, start=d, end=d + 9
-        )
+        description, description_en = None, None  # "Rock der 70er" says it all
         specs.append(
             {
                 "key": key,
@@ -464,11 +468,8 @@ def _style_specs(conn: Connection, genre_playlists: set[str]) -> list[dict]:
             .where(track_styles.c.style_id == s.id, track_styles.c.prob >= MIN_STYLE_PROB, _present())
         )
         ids = [r[0] for r in conn.execute(_shuffled(stmt, key))]
-        description, description_en = (
-            _both("Vom Klang her als {name} erkannt (gehört zu {genre}).", name=s.name, genre=s.genre)
-            if s.genre
-            else _both("Vom Klang her als {name} erkannt.", name=s.name)
-        )
+        # That the sound decided it, the origin ("Klangerkennung") says already.
+        description, description_en = _both("Gehört zu {genre}.", genre=s.genre) if s.genre else (None, None)
         specs.append(
             {
                 "key": key,
@@ -584,7 +585,7 @@ def _cluster_specs(conn: Connection, analyzed: int) -> list[dict]:
             name += " +"
             name_en += " +"
         used_names.add(name)
-        description, description_en = _both("Ähnlich klingende Titel aus deiner Bibliothek, automatisch gruppiert.")
+        description, description_en = _both("Ähnlich klingende Titel.")
         track_ids = [int(ids[i]) for i in nearest]
         specs.append(
             {
@@ -652,7 +653,7 @@ def _sound_cluster_specs(conn: Connection) -> list[dict]:
         if n > 1:
             name += f" ({n})"
             name_en += f" ({n})"
-        description, description_en = _both("Titel mit ähnlichem Klang-Fingerabdruck, automatisch gruppiert.")
+        description, description_en = _both("Ähnlich klingende Titel.")
         track_ids = [int(ids[i]) for i in nearest]
         specs.append(
             {
@@ -771,14 +772,6 @@ def exclude(conn: Connection, auto_id: int, track_id: int) -> int:
     ids = [t for t, _ in kept]
     duration = conn.execute(select(func.sum(tracks.c.duration_ms)).where(tracks.c.id.in_(ids))).scalar() if ids else 0
     values = {"track_count": len(kept), "duration_ms": duration or 0, "updated_at": now_ms()}
-    if not _own_cover(row.key):
-        values["cover_hash"] = (
-            conn.execute(
-                select(covers.c.hash).join(tracks, tracks.c.cover_id == covers.c.id).where(tracks.c.id == ids[0])
-            ).scalar()
-            if ids
-            else None
-        )
     conn.execute(update(auto_playlists).where(auto_playlists.c.id == auto_id).values(**values))
     return len(items) - len(kept)
 
@@ -801,11 +794,6 @@ def include_again(conn: Connection, auto_id: int, track_id: int) -> bool:
 # --- writing -------------------------------------------------------------------------------
 
 
-def _own_cover(key: str) -> bool:
-    """Genre, style and chart playlists show a cover made for them, not their first track's."""
-    return genre_covers.is_genre_key(key) or chart_covers.is_chart_key(key)
-
-
 def _store(conn: Connection, spec: dict, ts: int) -> str:
     existing = conn.execute(select(auto_playlists).where(auto_playlists.c.key == spec["key"])).first()
     if existing is not None and existing.status == "dismissed":
@@ -820,13 +808,12 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
     items = [(t, reason) for t, reason in items if t in durations]
     track_ids = [t for t, _ in items]
     stats = (len(track_ids), sum(durations[t] or 0 for t in track_ids))
-    # Genre, style and chart playlists keep the cover made for them once (genre_covers,
-    # chart_covers); a new one shows its first track's cover until refresh has made its own.
-    cover = cover_en = None
-    if genre_covers.is_genre_key(spec["key"]):
-        cover = genre_covers.stored(conn, spec["key"])
-    elif chart_covers.is_chart_key(spec["key"]):
+    # Every auto-playlist keeps the cover made for it (chart_covers for the charts, auto_covers for
+    # all others); a new one shows its first track's cover until refresh has made its own.
+    if chart_covers.is_chart_key(spec["key"]):
         cover, cover_en = chart_covers.stored(conn, spec["key"])
+    else:
+        cover, cover_en = auto_covers.stored(conn, spec["key"])
     if cover is None and track_ids:
         cover = conn.execute(
             select(covers.c.hash).join(tracks, tracks.c.cover_id == covers.c.id).where(tracks.c.id == track_ids[0])
@@ -900,8 +887,9 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
     return outcome
 
 
-def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
-    """What the auto-playlists should contain now (only reads): (source, analyzed tracks, specs)."""
+def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int, list[dict]]:
+    """What the auto-playlists should contain now (only reads): (source, analyzed tracks, specs).
+    `vectors_dir`: the server's vector files (similarity.generation_index), for the list mixes."""
     analyzed = conn.execute(
         select(func.count()).select_from(track_features).where(track_features.c.status == "ok")
     ).scalar_one()
@@ -915,13 +903,19 @@ def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
     # The radio sources' switches (analysis/sources.py) also decide which mixes there are.
     radio_sources = sources.load(conn)
     analyzed_for_mixes = analyzed if radio_sources["features"].on else 0  # 0: no mixes, see _cluster_specs
+    # One index of the lists' library for the lists and their mixes (matching takes a while).
+    library = charts.Library(conn) if charts.load() else None
+    lists = [
+        *charts.specs(conn, library=library),
+        *(list_mixes.specs(conn, generation_index(conn, vectors_dir), library) if library else []),
+    ]
     if src == "sound":
         # Without genre playlists a style may share a genre's name ("House"), so none is left out.
         specs = [
             *_family_specs(conn, detected_only=True),
             *_style_specs(conn, set()),
             *(_sound_cluster_specs(conn) if radio_sources["sound"].on else []),
-            *charts.specs(conn),
+            *lists,
             *_custom_specs(conn),
         ]
     else:
@@ -930,7 +924,7 @@ def _specs(conn: Connection) -> tuple[str, int, list[dict]]:
             *_tag_specs(conn),
             *_rule_specs(conn, analyzed, mood_columns),
             *_cluster_specs(conn, analyzed_for_mixes),
-            *charts.specs(conn),
+            *lists,
             *_custom_specs(conn),
         ]
     _apply_exclusions(conn, specs)
@@ -957,7 +951,7 @@ def _remove_gone(conn: Connection, produced: set[str]) -> int:
 
 def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     """Recompute all auto-playlists in one transaction (the worker uses generate_in).
-    With `store`, genre, style and chart playlists also get their own cover (genre_covers,
+    With `store`, every auto-playlist also gets its own cover (auto_covers,
     chart_covers)."""
     ts = now_ms()
     src, analyzed, specs = _specs(conn)
@@ -965,20 +959,21 @@ def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     for spec in specs:
         stats[_store(conn, spec, ts)] += 1
     stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
+    set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     stats["smart"] = refresh_smart_playlists(conn)
     if store is not None:
-        stats["covers"] = genre_covers.refresh(conn, store) + chart_covers.refresh(conn, store)
+        stats["covers"] = auto_covers.refresh(conn, store) + chart_covers.refresh(conn, store)
     log.info("autoplaylists.generated", source=src, analyzed=analyzed, **stats)
     return stats
 
 
-def generate_in(db: Database, store: CoverStore | None = None) -> dict:
+def generate_in(db: Database, store: CoverStore | None = None, vectors_dir: Path | None = None) -> dict:
     """Recompute all auto-playlists. Runs in the analysis worker after scans and analysis.
     Computes in a read snapshot and writes in short transactions: with a big library the
     computation takes a while, and holding the write lock that long made requests that write
     (session renewal, play history, ...) wait and then fail with "database is locked"."""
     with db.read() as conn:
-        src, analyzed, specs = _specs(conn)
+        src, analyzed, specs = _specs(conn, vectors_dir)
         smart = []
         for row in conn.execute(select(playlists.c.id, playlists.c.rule_json).where(playlists.c.kind == "smart")):
             try:
@@ -993,13 +988,14 @@ def generate_in(db: Database, store: CoverStore | None = None) -> dict:
                 stats[_store(conn, spec, ts)] += 1
     with db.write() as conn:
         stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
+        set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     for playlist_id, track_ids in smart:
         with db.write() as conn:
             present = set(conn.execute(select(tracks.c.id).where(tracks.c.id.in_(track_ids))).scalars())
             if store_smart_items(conn, playlist_id, [t for t in track_ids if t in present]):
                 stats["smart"] += 1
     if store is not None:
-        stats["covers"] = genre_covers.refresh_in(db, store) + chart_covers.refresh_in(db, store)
+        stats["covers"] = auto_covers.refresh_in(db, store) + chart_covers.refresh_in(db, store)
     log.info("autoplaylists.generated", source=src, analyzed=analyzed, **stats)
     return stats
 

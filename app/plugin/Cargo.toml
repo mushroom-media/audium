@@ -1,0 +1,16 @@
+[package]
+name = "tauri-plugin-audium"
+version = "0.0.0"
+description = "audium app: the native parts on Android (playback service with a media session)"
+license = "MIT"
+edition = "2021"
+rust-version = "1.77.2"
+publish = false
+# Tauri finds the Android library of a plugin through this name (DEP_TAURI_PLUGIN_AUDIUM_...).
+links = "tauri-plugin-audium"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

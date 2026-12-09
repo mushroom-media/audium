@@ -2,7 +2,7 @@ import json
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
+from sqlalchemy import Connection, func, select
 
 from audium.analysis.tasks import analysis_blocked, enqueue_analysis
 from audium.api.deps import get_db, get_settings, require_admin
@@ -19,6 +19,7 @@ from audium.api.library_models import (
 )
 from audium.api.models import Interfaces, Ok, Page, ServerSettings, ServerSettingsUpdate
 from audium.config import Settings
+from audium.db.counts import CountCache
 from audium.db.engine import Database
 from audium.db.pagination import Sort, fetch_ordered, page_ids
 from audium.db.schema import albums, artists, jobs, tracks
@@ -197,21 +198,24 @@ def interfaces(_admin: User = Depends(require_admin), settings: Settings = Depen
     )
 
 
-@router.get("/stats", response_model=LibraryStats)
-def stats(_admin: User = Depends(require_admin), db: Database = Depends(get_db)):
-    with db.read() as conn:
-        present = tracks.c.missing_since.is_(None)
-        track_count, duration = conn.execute(
-            select(func.count(), func.coalesce(func.sum(tracks.c.duration_ms), 0)).where(present)
-        ).one()
-        missing = conn.execute(select(func.count()).where(tracks.c.missing_since.is_not(None))).scalar_one()
-        album_count = conn.execute(select(func.count()).where(albums.c.track_count > 0)).scalar_one()
-        artist_count = conn.execute(
-            select(func.count()).where((artists.c.track_count > 0) | (artists.c.album_count > 0))
-        ).scalar_one()
-        status_rows = conn.execute(
-            select(tracks.c.tag_status, func.count()).where(present).group_by(tracks.c.tag_status)
-        ).all()
+# The counts change only with the library (scan, folder on/off, purge), and each of those bumps the
+# library generation: until then they come from memory instead of several passes over all tracks.
+_stats_cache = CountCache()
+
+
+def _count_stats(conn: Connection) -> LibraryStats:
+    present = tracks.c.missing_since.is_(None)
+    track_count, duration = conn.execute(
+        select(func.count(), func.coalesce(func.sum(tracks.c.duration_ms), 0)).where(present)
+    ).one()
+    missing = conn.execute(select(func.count()).where(tracks.c.missing_since.is_not(None))).scalar_one()
+    album_count = conn.execute(select(func.count()).where(albums.c.track_count > 0)).scalar_one()
+    artist_count = conn.execute(
+        select(func.count()).where((artists.c.track_count > 0) | (artists.c.album_count > 0))
+    ).scalar_one()
+    status_rows = conn.execute(
+        select(tracks.c.tag_status, func.count()).where(present).group_by(tracks.c.tag_status)
+    ).all()
     return LibraryStats(
         tracks=track_count,
         albums=album_count,
@@ -220,3 +224,10 @@ def stats(_admin: User = Depends(require_admin), db: Database = Depends(get_db))
         duration_ms=duration,
         tag_status={s: n for s, n in status_rows},
     )
+
+
+@router.get("/stats", response_model=LibraryStats)
+def stats(_admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.read() as conn:
+        cached: LibraryStats = _stats_cache.remember(conn, "admin.stats", lambda: _count_stats(conn))
+    return cached.model_copy(deep=True)

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { can } from "../lib/source.svelte";
+  import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
   import { ApiError, del, get, patch, post, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
@@ -10,13 +12,17 @@
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
   import { loadPlaylists, mine } from "../lib/mine.svelte";
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { promptText, toast, ui } from "../lib/ui.svelte";
+  import { openMenu, promptText, toast, ui } from "../lib/ui.svelte";
+  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
+  // The app's only: the constant leaves it out of the web build.
+  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { t } from "../lib/i18n.svelte";
   import { isDemo } from "../lib/session.svelte";
 
@@ -95,12 +101,17 @@
   }
   const isOwner = $derived(meta?.role === "owner" && !isDemo());
 
+  // Each entry's place in the queue it was last played in (missing files are left out of it), so
+  // the row that plays is the one animated even when the playlist holds the track twice.
+  let queueIndex = $state(new Map<number, number>());
+
   /** `index` null: no particular track first (with `shuffle`, a random one). */
-  async function play(index: number | null = 0, shuffle = false) {
+  async function play(index: number | null = null, shuffle: boolean | null = null) {
     const items = await list.slice(0, Math.min(list.total ?? PLAY_LIMIT, PLAY_LIMIT));
     const playable = items.filter((i) => i.available);
     if (!playable.length) return;
     const start = index === null ? null : Math.max(0, playable.findIndex((i) => i.item_id === items[index]?.item_id));
+    queueIndex = new Map(playable.map((item, i) => [item.item_id, i]));
     player.playTracks(
       playable.map((i) => i.track),
       start,
@@ -192,7 +203,8 @@
   <VirtualList count={list.total ?? 0} rowHeight={56} onrange={(s, e) => list.ensure(s, e)} label={t("Titel der Playlist")} keep="playlist:{id}">
     {#snippet header()}
       <header class="hero">
-        {#if isOwner}
+        <!-- Covers are kept by a server; the device's playlists show their first track's. -->
+        {#if isOwner && can("users")}
           <button class="art edit" onclick={() => (pickingCover = true)} aria-label={t("Cover ändern")} title={t("Cover ändern")}>
             <PlaylistCover playlist={meta!} />
             <span class="edit-badge" aria-hidden="true"><Icon name="image" size={18} /></span>
@@ -202,7 +214,7 @@
         {/if}
         <div class="info">
           <p class="kind">
-            {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"} {t("· für alle sichtbar")}{/if}{#if meta!.role !== "owner"} · {t("von {name}", { name: meta!.owner.display_name })}{/if}
+            {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"} {t("· für alle sichtbar")}{/if} · {byLine(meta!)}
           </p>
           <h1 use:pageTitle={meta!.name}>{meta!.name}</h1>
           {#if meta!.description}<p class="desc">{meta!.description}</p>{/if}
@@ -211,12 +223,15 @@
             {#if meta!.role === "editor"} {t("· du kannst bearbeiten")}{:else if meta!.role === "viewer"} {t("· nur ansehen")}{/if}
           </p>
           <div class="actions">
-            <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(0, false)} />
+            <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play()} />
             <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
+            <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: meta!.name })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => openMenu(e, { kind: "playlist", playlist: meta! }, meta!.name)}><Icon name="more" size={20} /></button>
+            {#if DownloadStatus}<DownloadStatus subject={{ kind: "playlist", playlist: meta! }} key="playlist:{pid}" />{/if}
             {#if isOwner}
-              <button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>
+              {#if can("users")}<button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>{/if}
               {#if isSmart}<button class="btn ghost" onclick={() => (editingRule = true)}><Icon name="spark" size={18} /> {t("Regel")}</button>{/if}
-              {#if isSmart}
+              <!-- Filling with filters needs the server's rules: on the device, renaming only. -->
+              {#if isSmart || !can("analysis")}
                 <button class="icon-btn" title={t("Umbenennen")} aria-label={t("Umbenennen")} onclick={rename}><Icon name="edit" size={18} /></button>
               {:else}
                 <!-- Name and, for a playlist filled automatically, its filters (fill it anew). -->
@@ -234,6 +249,12 @@
         <p class="empty">
           {t("Noch leer. Füge Titel über das")} <Icon name="more" size={14} />{t("-Menü bei einem Titel oder Album hinzu.")}
         </p>
+      {/if}
+    {/snippet}
+    {#snippet columns()}
+      {#if list.total}
+        <!-- The rows start after the grip (16px) where the playlist can be edited. -->
+        <TrackListHead inset={canEdit ? "0 16px 0 20px" : "0 16px 0 4px"} actions={canEdit ? 3 : 2} />
       {/if}
     {/snippet}
     {#snippet row(i)}
@@ -255,6 +276,8 @@
         <div class="track">
           <TrackRow
             track={item?.track}
+            source="playlist:{pid}"
+            index={item ? queueIndex.get(item.item_id) : undefined}
             number={i + 1}
             unavailable={item ? !item.available : false}
             auto={!isSmart && !!item?.auto}

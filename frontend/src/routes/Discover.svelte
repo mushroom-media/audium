@@ -1,16 +1,28 @@
 <script lang="ts">
   // Entdecken: what to listen to. "Noch nie gehört" (this week's theme), "Wieder reinhören" (only
-  // when there is something), the broad genres as tiles (all of them under "Alle Genres"), the
-  // ways in by country, decade and genre, then the published auto-playlists by kind: a few of
-  // each, the rest on a page of its own (DiscoverBrowse.svelte). The admin manages the
-  // suggestions in Einstellungen > Auto-Playlists.
-  import { get, type AutoPlaylist, type GenreOverview, type NeverHeard, type Rediscover } from "../lib/api";
+  // when there is something), "Gerade passend" (lists in their season, e.g. Christmas songs; out
+  // of it they are left out here, search finds them all year), then tiles for the broad genres
+  // (all of them under "Alle Genres"), the countries and the decades, each opening its overview
+  // page, then the published auto-playlists by kind (Charts, Stimmungen, Mixe, …): a few of each,
+  // the rest on a page of its own. Every overview page is DiscoverBrowse.svelte. The admin manages
+  // the suggestions in Einstellungen > Auto-Playlists.
+  import { coverUrl, flagUrl, get, type AutoPlaylist, type GenreOverview, type NeverHeard, type Rediscover } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
+  import CategoryTile from "../lib/components/CategoryTile.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
-  import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, isGenre, type FacetKind } from "../lib/discoverGroups";
+  import {
+    GROUPS,
+    SECTION_LIMIT,
+    SECTION_LIMIT_PHONE,
+    facets,
+    familySlug,
+    inSeason,
+    isGenre,
+    suggested,
+  } from "../lib/discoverGroups";
   import { ORIGINS } from "../lib/origin";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -62,13 +74,16 @@
     return () => ctrl.abort();
   });
 
-  const shown = $derived(lists?.filter((a) => !isGenre(a)) ?? null);
-  const ways = $derived(lists ? facets(lists, locale()) : null);
-  const WAYS: { kind: FacetKind; title: string }[] = [
-    { kind: "country", title: msg("Länder") },
-    { kind: "decade", title: msg("Jahrzehnte") },
-    { kind: "genre", title: msg("Genres nach Jahrzehnt") },
-  ];
+  const offered = $derived(lists ? suggested(lists) : null);
+  // In their season up top, and not once more in their section below.
+  const now = $derived(offered?.filter(inSeason) ?? []);
+  const shown = $derived(offered?.filter((a) => !isGenre(a) && !inSeason(a)) ?? null);
+  const ways = $derived(offered ? facets(offered, locale()) : null);
+  // Countries with their flag, decades with their own playlist's cover.
+  const WAYS = [
+    { kind: "country", title: msg("Länder"), image: (value: string) => flagUrl(value) },
+    { kind: "decade", title: msg("Jahrzehnte"), image: (_value: string, cover: string | null) => coverUrl(cover, 256) },
+  ] as const;
 
   // The app's phone layout (see App.svelte).
   const phoneQuery = typeof matchMedia === "function" ? matchMedia("(max-width: 860px)") : null;
@@ -102,7 +117,7 @@
       <a class="weekly" href={href("/discover/never-heard")}>
         <span class="weekly-art"><Cover hash={neverHeard.cover} size={256} /></span>
         <span class="weekly-text">
-          <span class="kicker"><Icon name="spark" size={13} /> {t("Jede Woche neu")}</span>
+          <span class="kicker"><Icon name="spark" size={13} /> {t("Jeden Montag neu")}</span>
           <span class="weekly-name">{neverHeard.name}</span>
           <span class="sub">{t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}</span>
         </span>
@@ -125,6 +140,15 @@
     </section>
   {/if}
 
+  {#if now.length}
+    <section>
+      <div class="section-head"><h2>{t("Gerade passend")}</h2></div>
+      <div class="grid">
+        {#each now as a (a.id)}<AutoCard playlist={a} />{/each}
+      </div>
+    </section>
+  {/if}
+
   {#if tiles.length}
     <section>
       <div class="section-head">
@@ -134,26 +158,29 @@
         {/if}
       </div>
       <div class="tiles">
-        {#each tiles as f (f.name)}<GenreTile playlist={f.playlist} label={f.name} />{/each}
+        {#each tiles as f (f.name)}<GenreTile playlist={f.playlist} label={f.name} href={href(`/discover/genre/${familySlug(f)}`)} />{/each}
       </div>
     </section>
   {/if}
 
-  {#if ways && WAYS.some((w) => ways[w.kind].length)}
-    <section class="ways" aria-label={t("Stöbern")}>
-      {#each WAYS as w (w.kind)}
-        {#if ways[w.kind].length}
-          <div class="way">
-            <h2>{t(w.title)}</h2>
-            <ul class="chips">
-              {#each ways[w.kind] as f (f.value)}
-                <li><a class="chip" href={href(`/discover/${w.kind}/${f.value}`)}>{f.label} <span class="n">{f.count}<span class="sr-only"> {tn(f.count, "Playlist", "Playlists")}</span></span></a></li>
-              {/each}
-            </ul>
+  {#if ways}
+    {#each WAYS as w (w.kind)}
+      {#if ways[w.kind].length}
+        <section>
+          <div class="section-head"><h2>{t(w.title)}</h2></div>
+          <div class="tiles">
+            {#each ways[w.kind] as f (f.value)}
+              <CategoryTile
+                href={href(`/discover/${w.kind}/${f.value}`)}
+                label={f.label}
+                sub={tn(f.count, "{n} Playlist", "{n} Playlists")}
+                image={w.image(f.value, f.cover)}
+              />
+            {/each}
           </div>
-        {/if}
-      {/each}
-    </section>
+        </section>
+      {/if}
+    {/each}
   {/if}
 
   {#if lists === null || genres === null}
@@ -182,7 +209,7 @@
       {/if}
     {/each}
     <ul class="legend" aria-label={t("Herkunft")}>
-      {#each Object.values(ORIGINS) as o (o.label)}<li title={t(o.hint)}><Icon name={o.icon} size={14} /> {t(o.label)}</li>{/each}
+      {#each Object.values(ORIGINS) as o (o.label)}<li><Icon name={o.icon} size={14} /> {t(o.label)}</li>{/each}
     </ul>
   {/if}
 </div>
@@ -204,6 +231,7 @@
   .section-head a {
     display: inline-flex;
     align-items: center;
+    min-height: 24px;
     gap: 2px;
     color: var(--text-muted);
     font-size: 0.88rem;
@@ -304,45 +332,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* The ways in: countries, decades, genres as rows of links. */
-  .ways {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 28px 24px 0;
-  }
-  .way h2 {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    margin: 0 0 8px;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 14px;
-    border-radius: 16px;
-    background: var(--surface-1);
-    color: var(--text);
-    font-size: 0.9rem;
-    text-decoration: none;
-  }
-  .chip:hover {
-    background: var(--surface-2);
-  }
-  .chip .n {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-  }
   .legend {
     display: flex;
     flex-wrap: wrap;
@@ -386,9 +375,6 @@
     }
     .weekly-art {
       width: 72px;
-    }
-    .ways {
-      margin: 24px 16px 0;
     }
     .legend {
       margin: 24px 16px 0;

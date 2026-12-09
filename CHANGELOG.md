@@ -7,6 +7,102 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Added
+- When another of your devices plays music and this one plays nothing, a strip above the player bar says so ("Playing on Living room PC: title – artist"). "Control" turns this device into its remote control at once; the device's name opens the list of all devices; × hides the notice until that device starts playing again. With several devices playing, the one that started last is shown. Web, desktop and Android apps.
+- Album covers set by hand (admins): in the web UI, an album's "…" menu > "Change cover". Upload an image as the album's cover, look one up online (MusicBrainz and the Cover Art Archive, only when asked, sending only album title, artist and release id), take the one found, or remove it again. Such a cover comes first and survives every rescan; removing it brings back the cover from the folder or the files. The music files are never touched. Shown everywhere the album cover is, Subsonic apps included. Migration 0025 (automatic, with a backup). API: `POST /api/v1/albums/{id}/cover`, `POST .../cover/search`, `PUT .../cover/online`, `DELETE .../cover`.
+
+### Changed
+- Web UI: about 1.9 kB less JavaScript and 0.2 kB less CSS (gzip). The window buttons of the desktop app and the connection to the Android player were in the browser's files too, though only the apps use them.
+- Album covers: an image in the album folder (`cover.jpg`, `folder.jpg`, … or the only image there) now comes before the covers embedded in the songs; without one the album shows the first embedded cover, without either none. Each song keeps its own embedded cover (a single on a sampler). Existing libraries get the new order with a full rescan (Settings > Library > Read everything again); until then albums keep their cover. Migration 0024 (automatic, with a backup).
+- Apps without a server: a file moved or renamed on the device, also into another of its music folders, stays the same track. It keeps its place in playlists, its heart and its plays instead of leaving them as a new track. audium knows it again by its size, length and title; a copy next to the original is still a new track. A music folder removed in the app and added again later gets back the playlist places, hearts (also of albums and artists) and plays of its songs. Database version 5 (automatic, with a copy).
+
+### Fixed
+- Discover and Genres: the name and track count on genre, country and decade tiles were hard to read on covers that carry big text of their own. The picture is now blurred behind a darker layer, so the white text has a contrast of at least 4.5:1 on any picture.
+- Accessibility (WCAG 2.5.8, target size): on phones the play button of a track row now lies on its cover instead of being an invisible 1 px stop for the keyboard; the A–Z strip is one 24 px wide strip to tap or drag instead of 27 tiny buttons; the button that shows the large cover, the album links in track rows and the "All albums"/"All genres" links are at least 24 px high.
+- Apps with a server: an album or playlist that is downloading shows a ring that fills up, with the percentage, instead of "Downloading: 2 of 10"; failed tracks are still named. Track lists have a column of their own for "downloaded" (on phones next to the buttons), the same wherever the track was downloaded from. The "…" menu's download entries look like the other entries.
+- Playlists: the star for "picked automatically" now stands after the title.
+
+## [0.2.7] - 2026-12-08
+
+### Updating from 0.2.6
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). No database migration. The new list mixes appear once audium has made its playlists anew in the background after the start.
+- Desktop apps update themselves once the app release is out.
+
+### Added
+- Apps (Windows, macOS, Linux, Android): audium plays the music on the device itself, without a server and without an account. On the first start choose "Music on this device" and pick a folder (on Android: the phone's music, with the permission for music and audio). The library fills while the folder is scanned. Library, search, album and artist pages and playback work as with a server; what needs a server (Discover, mixes, radio, similar tracks, sharing, other devices) is left out. Settings > Music on this device adds and removes folders and scans again. audium only reads the folders and never changes your files.
+- Apps without a server: playlists, favorite songs and albums, and the listening history (recently played on Home, statistics in your profile) are kept on the device. Playlists can be created, renamed, filled, reordered and deleted as with a server; sharing and auto-filled playlists need a server. A file moved or renamed on the device counts as a new track for now: it leaves playlists, favorites and the history.
+- Apps with both: connect an audium server later (Settings > Music on this device > Connect to a server) without losing the device's library. With music folders and a server set up, a switch at the top chooses which one plays ("This device" / "Server"); each keeps its own playlists, favorites and history, and nothing of the device's music is sent to the server. Logging out of the server leaves the device's music, and "Music on this device" goes straight back to it without choosing the folders again.
+- Apps with a server: Settings > Downloads shows the space downloads take, deletes them all, and sets the quality of new downloads (Original, or Opus at 256, 128 or 64 kbit/s) and, on Android, downloading only over Wi-Fi. Downloads are kept in the app's own storage, not in the device's music folder.
+- Apps with a server: albums, playlists and single tracks can be downloaded for offline from their "…" menu (album and playlist pages now have one too); on Android also with a button on the page. Downloaded tracks and albums are marked in lists, and the page shows how far a download is. Favorite songs are downloaded by themselves and deleted again without the heart; Settings > Downloads turns that off.
+- Apps offline: when the server cannot be reached, the app shows only what is downloaded (library, search, albums, artists, playlists, favorite songs) and plays it from the files, with the notice "You are offline – only downloaded tracks are shown". When the server answers again, "Connected again" and everything is there again, without a restart. Changes (playlists, favorites) wait for the server. A downloaded original in a format the app cannot play itself (WAV/AIFF, WMA, APE …) is downloaded converted in high quality, so it plays offline.
+- Apps offline: covers of downloaded tracks are downloaded too and shown offline. Plays while offline are reported when the server answers again, with when they were, so recently played, statistics and the rewind count them (the server takes `played_at` on POST /history for that). Downloaded playlists and saved mixes follow the server: new tracks are downloaded, removed ones deleted, at the start and when the server is back. Mixes and auto-playlists can be downloaded from their "…" menu. If the app's password was revoked on the server, the app logs out at the next contact and deletes that server's downloads; until then it stays logged in offline without a time limit.
+- Discover: every curated playlist (Oldschool Hip-Hop, Rock of the 90s, Party, Indie, …) gets a mix next to it, "Oldschool Hip-Hop Mix": about half of it the playlist's tracks, the other half tracks from your library that sound close to them, with no song twice and no artist taking over. A playlist that wanders between styles is split into groups, and each group gets its own neighbours. The mix is put together anew every week, the playlist stays as it is. It also appears when the library has too few of the list for the playlist itself (from about 10 tracks of the list and its artists), and without audio analysis (arm64) genre, year and similar artists fill it. Charts and award lists get no mix.
+- Android app: three widgets for the home screen, each in a small and a larger size, light or dark with the system and labelled for TalkBack.
+  - **Player:** cover, title and artist of what plays, with back, play/pause and next. It works without opening the app and shows the last track once the music has ended. Tapping the cover opens the player in the app.
+  - **Playlist:** when placing it you choose one of your playlists, saved mixes, or a mix or auto-playlist of the server. A tap plays it straight away, shuffled if shuffle is on in the app.
+  - **Album of the day:** another album with a cover from your library each day. A tap opens it in the app.
+  - Logged out or without the server, a widget says so instead of staying empty. The widgets do not poll the server: the player follows the music, and the album changes once a day.
+
+### Changed
+- Discover is sorted anew. Genres, countries and decades are tiles with a picture (a country with its flag); a tile opens an overview page that looks the same for all of them, with the playlists by section, on a phone one row per section that scrolls sideways. A genre's page shows the whole genre, its genres (Rock: Brit-Rock, Punk, …) and their decades. "Charts & classics" is split: number ones, Grammy and Eurovision are "Charts", the curated playlists (Party, Indie, …) are "Moods", together with the moods of the audio analysis (Workout, Chill, …), which were "Mood & activity". Playlists such as "Rock of the 2000s" are no section of their own any more: they are on the pages of their decade and of their genre. Old links to these pages keep working.
+- Web UI: the dialogs for a new playlist and for a track's details load when first opened (or in the background after the start), not with every visit: about 6.6 kB less JavaScript (gzip) before the first page shows.
+- Desktop app: updates also arrive when the app is never closed. Once an update is downloaded and the app has not been used for about half an hour (nothing plays, the window is not in front, nobody types), it restarts into the new version on its own. It comes back as it was: the same page, window size and place, the queue at the same place (paused), and on Windows still minimized or behind other windows if it was ("now playing" opens again once the window is in front). On macOS and Linux the window may come to the front. While music plays, a dialog is open or someone types, it never restarts. As before, the short "Updated to …" notice follows.
+
+### Fixed
+- Android app: after a long pause, play on the headphones, a Bluetooth device, the notification or the lock screen goes on where the music stopped, without opening the app. The app now plays through a native Android playback service (a media session with its notification) instead of the web view, which Android froze or ended in the background. If Android has ended the app during the pause, play starts it again with the queue as it was. The service plays the following tracks by itself, gapless, also while the app is in the background. Crossfade is not available in the Android app for now.
+- Android app: it builds again (the window and its permissions were set up for the desktop only).
+
+## [0.2.6] - 2026-12-06
+
+### Updating from 0.2.5
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). No database migration. audium makes its playlists anew in the background after the start; until then they show the old descriptions, and the mixes their greyed-out entries.
+
+### Added
+- Track lists on the desktop have a column head ("# · Title · Album · clock") that stays at the top while the list scrolls: albums, playlists, auto-playlists, "Never heard", Library > Tracks, favorite songs, radio and the tracks in the search. It sits on the same columns as the rows and is not shown on phones.
+
+### Changed
+- Shuffle is remembered on each device. "Play" on a playlist, auto-playlist, mix, favorite songs, the library or an artist plays shuffled when shuffle is on: the first track at random, or the track you clicked first and the rest at random. An album always plays in its order and leaves the setting as it is, so the next playlist plays shuffled again. Switching shuffle in the player (also during an album) changes the setting; the button in the player shows the mode of what plays now. Radio stays without shuffle. When you play on another device, its own setting counts.
+- Curated mixes (e.g. "Old School Hip-Hop", "90s Rock") list only the tracks in your library, numbered 1, 2, 3, without greyed-out entries and without "x of y tracks in your library". Charts and classics (number-one hits, Grammy, Eurovision) still show what you are missing at its place. Which kind a list is says the list file (`"show_missing": false`); the CSV importer writes it for new mixes.
+- Shorter heads on the playlists audium makes, with every piece of information once: "Never heard" says "New every Monday" on top and "From your library, never played yet." below the name, without the theme a second time and without "The next one comes on …". Genres, decades and "genre of the decade" lose descriptions that only repeated the name; styles say only which genre they belong to, mixes "Tracks that sound alike." The sentence on where the tracks come from ("From a published list …, matched against your library", "From the genre and year tags of your files", ...) is gone from the playlist pages, the cover badges and the legend on Discover. Tracks added by sound recognition are still counted, in the line with the length. Subsonic apps get the shorter descriptions too.
+
+## [0.2.5] - 2026-12-06
+
+### Updating from 0.2.4
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). No database migration.
+
+### Added
+- Charts & classics: five new mixes for every mood, "Party", "Calm", "Good Feelings", "Indie" and "Dinner". Like the other lists they appear on Discover once the library has enough of their tracks.
+
+### Fixed
+- A track that cannot be played no longer leaves the player saying it plays: the play button shows play again, the track is not marked as playing in lists and the queue stays on it. Pressing play tries the track again.
+- Phones, tablets and the Android app: a tap on the artist or the album in a track list plays the track, like a tap anywhere else on the row, instead of opening the artist or album. The row's menu (…) leads to them; with a mouse they stay links.
+
+## [0.2.4] - 2026-12-05
+
+### Updating from 0.2.3
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself).
+- One database migration runs at the first start (saved auto-playlists). Playlists saved from an auto-playlist or mix before become saved mixes that follow it, but only when they were not changed since; all others stay your own playlists. audium copies the database to `data/backups/` first.
+- After the update, audium makes the new covers of the auto-playlists and charts once in the background. Until then the old covers show.
+
+### Changed
+- Radio from the song that plays: "Play" on its station no longer starts the song over. It goes on where it is (or where it was paused), now as the first track of the station, and the station follows. The same for the radio of an album or artist whose first track is the song that plays. Any other track of the station starts from the beginning as before.
+- Settings > Library folders is ready at once with a big library: the folders, the scan button and the scan status no longer wait for the counts of tracks, albums and artists. The server keeps the counts until the library changes (a scan, a folder switched on or off, missing tracks removed) instead of counting all tracks on every visit, and the page asks for them every 10 seconds instead of every 1.5 seconds during a scan.
+- "Back" leaves out detours: opening a page that is already on the way back (playlist, artist, album, the same artist again) cuts the way back to it, so "back" from there leads to the playlist instead of through the album and the artist again. A way through different pages stays as it was. The arrow, the browser's and the phone's back button and the swipe all do the same, and the pages left out never show on the way.
+- A track played from the search comes into the queue alone, without the other hits. With endless playback on, its radio follows right after it (preloaded, so there is no gap); tracks queued meanwhile come first. Without endless playback, playback ends after the track.
+- Covers of the country charts (e.g. "No. 1 hits · 70s · Germany"): the real flag, small in the top right corner, instead of a drawn band across the bottom; the text sits in the middle of the gradient, on all chart covers. Every country of a list gets its flag, also ones added later. The flags come from flag-icons (MIT). All chart covers are made once more, in German and English.
+- Every playlist audium makes has a cover of its own with its name in your language, no longer the album cover of its first track. A small line on top says what kind it is ("Mood", "Mix", "Sound mix", "Custom rule", "Genre", "Style", "Decade", "Genre & decade"), and each kind has its own look: a glow for moods, rings for mixes, waves for sound mixes, a frame for custom rules, stripes in their own colour for genres and styles (the colour of their albums, as before), the decade large over a dot grid. A cover only changes with the name or the design, not with the tracks. Genres and styles lose their blurred collage of album covers. The web player, the apps and Subsonic apps show the covers without doing anything.
+- "Save as playlist" on an auto-playlist or mix no longer makes a copy: it saves the playlist audium makes, which then shows with your playlists (in the sidebar and on your profile, marked with a small spark) and changes along with it: name, cover and tracks. The button then says "Saved"; a click on it stops saving it. A saved playlist cannot be edited; to have its tracks in a playlist of your own, the new "…" menu next to it adds them to one. If audium hides, deletes or empties the playlist, it stays in your list as "no longer available" until you remove it. Playlists saved before are turned into such subscriptions when that is safe (unchanged, private, matching exactly one auto-playlist you can see); all others stay your own playlists. Subsonic apps show them as before, read-only.
+- Every playlist says who it is by: "by you" for your own, "by Anna" for one shared with you, "by audium" for every playlist audium makes (auto-playlists, mixes, charts, saved mixes). On the playlist's page and in the line under its name on the start page, your profile, Discover and in the search, e.g. "by audium · 50 tracks"; the sidebar says it when you point at a playlist.
+
+### Fixed
+- Desktop app on Windows: the whole window could get a scrollbar of its own, right after the start too, and move the title bar, the window buttons and the player out of place. The window itself never scrolls now, only the page, lists and the queue do.
+- Warnings in the settings (e.g. "folder not found") had too little contrast in the light theme.
+- A short loss of the connection (a Wi-Fi change, a server restart) no longer turns the app black for a moment. Requests are retried quietly and wait for the server; only after 5 seconds without an answer does the notice "No connection to the server" show. The page stays as it was (scroll position, filters, open menus), loads what it missed once the server is back, and actions taken meanwhile (a favourite, a track added to a playlist, a play reported) are sent then. Pages opened during a longer gap show what they showed last time, also after restarting the app. A track whose stream broke off goes on at the same place instead of skipping to the next.
+- The "playing" animation shows only in the list the music plays from, and there only on the entry that plays (a playlist may hold a track twice). Another list with the same track, e.g. its album while it plays from a playlist, only highlights the track's number; a click there plays it anew from that list instead of pausing it.
+
+## [0.2.3] - 2026-12-03
+
+### Added
+- Lists can have a season, e.g. `"season": {"from": "11-25", "to": "12-26"}` for Christmas songs (also over New Year, e.g. `12-20` to `01-06`; see `backend/audium/data/lists/README.md`). Within it, Discover suggests the playlist at the top under "Right for now". Outside it, the playlist is not suggested on Discover but is still there and search finds it. Lists without a season stay as they were. The server's time zone (`TZ`) decides the day.
 - Charts & classics: two new mixes, "Old School Hip-Hop" and "90s Rock". Like the other lists they appear on Discover once the library has enough of their tracks.
 - Playlists from a list (number-one hits per country and decade, Grammys, Eurovision) get a cover of their own that says what is in them, e.g. "No. 1 hits · 70s · Germany" or "2000s · USA" over a band in the flag's colours. The server makes it in German and English and hands out the one in each user's language, so the web player, the apps and Subsonic apps show it without doing anything. The image now includes the DejaVu fonts (about 1 MB) for the text.
 - Discover: "Noch nie gehört" ("Never heard"), every user's weekly playlist of 30 tracks from the library they have never played, around one theme: a genre, a sound mix (after the audio analysis) or artists like one they play a lot (while similar artists come from ListenBrainz), e.g. "Never heard: Jazz". Themes close to your taste come more often, and the same theme never twice in a row. A new one is there every Monday early in the morning (server time); during the week it stays the same, also while you play it. It is a card at the top of Discover and a page of its own. Nothing is stored for it; Subsonic apps do not show it yet.
@@ -14,8 +110,6 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Changed
 - Discover stays short with a big library: each section shows at most 8 playlists (4 on a phone), the rest behind "Show all", also the charts. The filter field at the top is gone; the ways in and search take its place.
-
-### Changed
 - Number-one playlists have a shorter name that fits on tiles and in the sidebar: "Nr.1 Hits Deutschland: 80er" / "No.1 Hits Germany: 1980s" instead of "Nummer-eins-Hits …", also on their covers. Existing ones are renamed with the next update of the auto-playlists, unless you renamed them yourself.
 
 ### Fixed
@@ -164,7 +258,11 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/mushroom-media/audium/compare/v0.2.5...v0.2.6
+[0.2.5]: https://github.com/mushroom-media/audium/compare/v0.2.4...v0.2.5
+[0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4
+[0.2.3]: https://github.com/mushroom-media/audium/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/mushroom-media/audium/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/mushroom-media/audium/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/mushroom-media/audium/compare/v0.1.3...v0.2.0

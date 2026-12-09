@@ -1,5 +1,6 @@
 """Playlists from published lists (charts, award winners, "best of" lists), matched against the
-library. Entries the library does not have stay in the playlist, greyed out at their place.
+library. Entries the library does not have stay in the playlist, greyed out at their place,
+unless the list says "show_missing": false (curated mixes: only the tracks one has, numbered 1, 2, 3).
 
 Each list is a JSON file in LISTS_DIR (audium/data/lists/, shipped with the image, so nothing is
 fetched at run time):
@@ -9,12 +10,15 @@ fetched at run time):
      "description": "...", "description_en": "...",
      "source": "Wikidata", "license": "CC0 1.0", "url": "https://www.wikidata.org/...",
      "min_found": 15,                               # optional, see min_found()
+     "season": {"from": "11-25", "to": "12-26"},    # optional, see Season
+     "show_missing": false,                         # optional, default true: grey out what is missing
      "entries": [{"artist": "...", "title": "...", "mbid": "<recording mbid>", "note": "1985"}]}
 
 The order of the entries is the order of the playlist. A track matches by its MusicBrainz
 recording id (from the tags) or else by artist and title, with additions like "(Remastered)",
 "- Live" and "feat. ..." ignored. A playlist exists only while the library has at least
-min_found() of its entries; then it is published at once, like the genre playlists.
+min_found() of its entries; then it is published at once, like the genre playlists. A list with
+a season is suggested on Discover only in that time of the year; search finds it all year.
 """
 
 import json
@@ -23,6 +27,7 @@ import re
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import Connection, select
@@ -42,6 +47,49 @@ _FEAT = re.compile(r"\s+(feat\.?|ft\.?|featuring)\s+.*$")
 _SPLIT = re.compile(r"\s*(?:,|&|/|;|\+|\s+x\s+|\s+and\s+|\s+und\s+|\s+with\s+|\s+feat\.?\s+|\s+ft\.?\s+)\s*")
 
 
+@dataclass(frozen=True)
+class Season:
+    """A time of the year, both days included, as (month, day). It runs over New Year when it
+    starts later in the year than it ends (12-20 to 01-06)."""
+
+    start: tuple[int, int]
+    end: tuple[int, int]
+
+    def contains(self, day: date) -> bool:
+        d = (day.month, day.day)
+        if self.start <= self.end:
+            return self.start <= d <= self.end
+        return d >= self.start or d <= self.end
+
+    def out(self) -> dict[str, str]:
+        return {"from": f"{self.start[0]:02d}-{self.start[1]:02d}", "to": f"{self.end[0]:02d}-{self.end[1]:02d}"}
+
+
+def _month_day(value: object) -> tuple[int, int]:
+    """(12, 24) for "12-24"; ValueError for anything that is no day of the year."""
+    m = re.fullmatch(r"(\d{2})-(\d{2})", str(value))
+    if not m:
+        raise ValueError(f"season: {value!r} is not MM-DD")
+    month, day = int(m.group(1)), int(m.group(2))
+    date(2024, month, day)  # a leap year, so 02-29 counts as a day; raises ValueError otherwise
+    return month, day
+
+
+def season_of(raw: dict) -> Season | None:
+    """The list's "season": {"from": "MM-DD", "to": "MM-DD"}, or None without one."""
+    given = raw.get("season")
+    if given is None:
+        return None
+    if not isinstance(given, dict):
+        raise ValueError("season must be an object with from and to")
+    return Season(_month_day(given["from"]), _month_day(given["to"]))
+
+
+def today() -> date:
+    """The server's day (in its time zone, TZ). Tests replace it."""
+    return date.today()
+
+
 @dataclass
 class ChartList:
     id: str
@@ -54,6 +102,8 @@ class ChartList:
     url: str | None
     entries: list[dict]
     min_found: int
+    season: Season | None = None
+    show_missing: bool = True  # False for curated mixes: only the tracks the library has
 
 
 def _fold(s: str) -> str:
@@ -156,11 +206,26 @@ def _read(paths: list[Path]) -> list[ChartList]:
                     url=raw.get("url"),
                     entries=entries,
                     min_found=min_found(raw, len(entries)),
+                    season=season_of(raw),
+                    show_missing=raw.get("show_missing", True) is not False,
                 )
             )
         except (OSError, ValueError, KeyError, TypeError) as e:
             log.warning("charts.list_broken", file=path.name, error=str(e))
     return out
+
+
+_seasons: dict[Path, dict[str, Season]] = {}
+
+
+def seasons(directory: Path | None = None) -> dict[str, Season]:
+    """The seasons by playlist key ("chart:<id>") of the lists that have one. Read once per
+    process: the lists ship with the image and change only with it, and looking at all files on
+    every request (as load() does) made Discover a hundred times slower. No database query."""
+    directory = directory or LISTS_DIR
+    if directory not in _seasons:
+        _seasons[directory] = {f"chart:{c.id}": c.season for c in load(directory) if c.season}
+    return _seasons[directory]
 
 
 class Library:
@@ -194,10 +259,13 @@ class Library:
     def _index(self, rows: Iterable) -> None:
         self.by_mbid: dict[str, int] = {}
         self.by_title: dict[str, list[tuple[int, str, str, str, int, str, bool]]] = {}
+        self.by_artist: dict[str, list[int]] = {}  # first artist of the credit -> tracks
         for r in rows:
             if r.mb_recording_id:
                 self.by_mbid.setdefault(r.mb_recording_id.lower(), r.id)
             whole, first = norm_artist(r.artist_name or "")
+            if first:
+                self.by_artist.setdefault(first, []).append(r.id)
             self.by_title.setdefault(norm_title(r.title or ""), []).append(
                 (
                     r.id,
@@ -234,6 +302,12 @@ class Library:
 
         return min(candidates, key=score)[0]
 
+    def of_artist(self, artist: str) -> list[int]:
+        """The tracks whose credit starts with the first artist of `artist` ("Jay-Z" also finds
+        "JAY-Z feat. Beyoncé")."""
+        _whole, first = norm_artist(artist)
+        return self.by_artist.get(first, []) if first else []
+
 
 def _year(note) -> int | None:
     m = re.search(r"\b(19|20)\d{2}\b", str(note or ""))
@@ -254,11 +328,11 @@ def match(library: Library, chart: ChartList) -> tuple[list[tuple[int, int, str 
     return found, missing
 
 
-def specs(conn: Connection, directory: Path | None = None) -> list[dict]:
+def specs(conn: Connection, directory: Path | None = None, library: Library | None = None) -> list[dict]:
     lists = load(directory)
     if not lists:
         return []
-    library = Library(conn)
+    library = library or Library(conn)
     out = []
     for chart in lists:
         found, missing = match(library, chart)
@@ -273,9 +347,12 @@ def specs(conn: Connection, directory: Path | None = None) -> list[dict]:
                 "description": chart.description,
                 "description_en": chart.description_en,
                 "items": [(t, note) for _pos, t, note in found],
-                "positions": {t: pos for pos, t, _note in found},
-                "missing": [(pos, e["artist"], e["title"], e.get("note")) for pos, e in missing],
-                "list_size": len(chart.entries),
+                # A mix lists only what the library has, numbered without gaps (rank = place in items).
+                "positions": {t: pos for pos, t, _note in found} if chart.show_missing else {},
+                "missing": [(pos, e["artist"], e["title"], e.get("note")) for pos, e in missing]
+                if chart.show_missing
+                else [],
+                "list_size": len(chart.entries) if chart.show_missing else None,
                 "size": len(found),  # the whole list, also beyond autoplaylists.MAX_ITEMS
                 "status": "published",
             }

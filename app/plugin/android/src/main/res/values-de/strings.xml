@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_player_name">audium Player</string>
+    <string name="widget_player_description">Was gerade läuft, mit Zurück, Abspielen und Weiter</string>
+    <string name="widget_playlist_name">audium Playlist</string>
+    <string name="widget_playlist_description">Eine Playlist oder ein Mix, der beim Antippen losspielt</string>
+    <string name="widget_album_name">Album des Tages</string>
+    <string name="widget_album_description">Jeden Tag ein anderes Album aus deiner Bibliothek</string>
+    <string name="widget_nothing_played">Noch nichts gespielt</string>
+    <string name="widget_play">Abspielen</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_next">Nächster Titel</string>
+    <string name="widget_previous">Vorheriger Titel</string>
+    <string name="widget_open_player">%1$s. Öffnet den Player in audium.</string>
+    <string name="widget_play_playlist">Spielt %1$s</string>
+    <string name="widget_open_album">Album des Tages: %1$s von %2$s. Öffnet das Album in audium.</string>
+    <string name="widget_logged_out">Nicht angemeldet. Öffne audium und melde dich an.</string>
+    <string name="widget_offline">Server nicht erreichbar. Zum erneuten Versuch antippen.</string>
+    <string name="widget_playlist_gone">Diese Playlist gibt es nicht mehr. Richte das Widget neu ein.</string>
+    <string name="widget_empty">Hier gibt es nichts zu spielen</string>
+    <string name="widget_no_album">Noch kein Album mit Cover</string>
+    <string name="widget_pick_title">Welche Playlist?</string>
+    <string name="widget_loading">Wird geladen …</string>
+    <string name="widget_kind_playlist">Playlist</string>
+    <string name="widget_kind_saved">Gespeicherter Mix</string>
+    <string name="widget_kind_auto">Mix oder Auto-Playlist</string>
+</resources>

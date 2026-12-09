@@ -8,6 +8,7 @@ from sqlalchemy import Connection, func, select, update
 
 from audium.config import Settings
 from audium.db.schema import library_excludes, library_roots, tracks
+from audium.db.state import bump_library_generation
 from audium.errors import BadRequest, Conflict, NotFound
 from audium.logging import get_logger
 from audium.scanner.formats import IGNORED_DIRS
@@ -73,6 +74,7 @@ def set_enabled(conn: Connection, root_id: int, enabled: bool):
             .where(tracks.c.root_id == root_id, tracks.c.missing_since.is_(None))
             .values(missing_since=now_ms())
         )
+    bump_library_generation(conn)  # lists and counts change either way
     return get_root(conn, root_id)
 
 

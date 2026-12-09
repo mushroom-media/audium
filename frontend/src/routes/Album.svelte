@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { can } from "../lib/source.svelte";
   import { untrack } from "svelte";
   import { get, type AlbumDetail } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
@@ -7,7 +8,11 @@
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
-  import { openTrackMenu } from "../lib/ui.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
+  import { openMenu, ui } from "../lib/ui.svelte";
+  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
+  // The app's only: the constant leaves it out of the web build.
+  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { longDuration, plural } from "../lib/format";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { player } from "../lib/player.svelte";
@@ -21,6 +26,7 @@
   let error = $state<string | null>(null);
 
   $effect(() => {
+    void ui.coverChanged; // an admin set or removed an album cover: load again, for cover and colour
     const ctrl = new AbortController();
     error = null;
     get<AlbumDetail>(`/albums/${id}`, undefined, ctrl.signal)
@@ -59,13 +65,15 @@
         <div class="actions">
           <PlayToggle ref="album:{album.id}" start={() => play(0, false)} />
           <ShuffleToggle ref="album:{album.id}" start={() => play(null, true)} />
-          <button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>
+          {#if can("radio")}<button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>{/if}
           <Heart kind="album" id={album.id} size={22} />
-          <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: album.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => album && openTrackMenu(e, album.tracks, album.title)}><Icon name="more" size={20} /></button>
+          <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: album.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => album && openMenu(e, { kind: "album", album }, album.title)}><Icon name="more" size={20} /></button>
+          {#if DownloadStatus}<DownloadStatus subject={{ kind: "album", album }} key="album:{album.id}" />{/if}
         </div>
       </div>
     </header>
     <div class="tracks">
+      <TrackListHead showCover={false} showAlbum={false} sticky />
       {#each album.tracks as track, i (track.id)}
         {#if multiDisc && (i === 0 || (album.tracks[i - 1].disc_no ?? 1) !== (track.disc_no ?? 1))}
           <h2 class="disc">
@@ -75,7 +83,7 @@
           </h2>
         {/if}
         <div class="row-h">
-          <TrackRow {track} number={track.track_no ?? i + 1} showCover={false} showAlbum={false} linkArtist={false} onplay={() => play(i, false)} />
+          <TrackRow {track} source="album:{album.id}" index={i} number={track.track_no ?? i + 1} showCover={false} showAlbum={false} onplay={() => play(i, false)} />
         </div>
       {/each}
     </div>

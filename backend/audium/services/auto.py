@@ -4,14 +4,16 @@ Visibility (decided in phase 0):
 - the admin sees everything: suggestions, published and dismissed playlists
 - users see published playlists with access "all", or "restricted" when they are listed
 - "admin_only" and unpublished playlists are invisible to users (404)
-Users cannot change auto-playlists; they can save a copy ("freeze") as their own playlist.
+Users cannot change auto-playlists; saving one subscribes to it (services/subscriptions.py), and
+its tracks can be added to a playlist of their own. "freeze" (a copy) stays for older apps.
 """
 
 import json
+from datetime import date
 
 from sqlalchemy import Connection, delete, func, insert, select, update
 
-from audium.analysis import autoplaylists, rules
+from audium.analysis import autoplaylists, charts, rules
 from audium.db.schema import (
     auto_playlist_access,
     auto_playlist_items,
@@ -63,6 +65,17 @@ def _get(conn: Connection, user: User, auto_id: int):
     return row
 
 
+def get_visible(conn: Connection, user: User, auto_id: int):
+    """The playlist row if the user can see it, else NotFound."""
+    return _get(conn, user, auto_id)
+
+
+def visible_ids(conn: Connection, user: User, rows: list) -> set[int]:
+    """The ids among the given auto_playlists rows that the user can see."""
+    access = _access_lists(conn, [r.id for r in rows])
+    return {r.id for r in rows if _can_view(user, r, access)}
+
+
 def require(conn: Connection, auto_id: int):
     """The playlist row for the admin (any status), or NotFound."""
     row = conn.execute(select(auto_playlists).where(auto_playlists.c.id == auto_id)).first()
@@ -76,14 +89,16 @@ def _origin(row) -> str:
     tempo, energy, ...), styles (the sound recognition model) or a custom rule."""
     if row.generator == "custom":
         return "custom"
-    if row.generator == "chart":
+    if row.generator in ("chart", "listmix"):
         return "lists"
     if row.generator in ("rule", "cluster"):
         return "features"
     return "styles" if row.generator == "sound" or row.key.startswith("style:") else "tags"
 
 
-def _out(row, admin: bool, access: dict[int, list[int]], lang: str) -> dict:
+def _out(
+    row, admin: bool, access: dict[int, list[int]], lang: str, seasons: dict[str, charts.Season], today: date
+) -> dict:
     # The generator writes name and description in German and English; a name the admin gave
     # (name_locked) and the admin's own playlists have one text for everybody.
     english = lang == "en" and not row.name_locked
@@ -99,11 +114,15 @@ def _out(row, admin: bool, access: dict[int, list[int]], lang: str) -> dict:
         "description": (english and row.description_en) or row.description,
         "track_count": row.track_count,
         "duration_ms": row.duration_ms,
-        # Playlists from a list have their own cover in each language (analysis/chart_covers.py).
+        # Auto-playlists have their own cover in each language (analysis/auto_covers.py, chart_covers.py).
         "cover": (lang == "en" and row.cover_hash_en) or row.cover_hash,
         "generated_at": row.generated_at,
         "rule": json.loads(row.rule_json) if row.rule_json else None,
     }
+    # A list with a season (Christmas songs, ...) is suggested only then; search finds it all year.
+    season = seasons.get(row.key)
+    out["season"] = season.out() if season else None
+    out["in_season"] = season.contains(today) if season else None
     if admin:
         out["status"] = row.status
         out["access"] = row.access
@@ -119,16 +138,19 @@ def list_auto(conn: Connection, user: User, status: str | None = None) -> list[d
         q = q.where(auto_playlists.c.status == status)
     elif not user.is_admin:
         q = q.where(auto_playlists.c.status == "published")
-    order = {"rule": 0, "cluster": 1, "sound": 1, "custom": 2, "family": 3, "tag": 3}
+    order = {"rule": 0, "cluster": 1, "listmix": 1, "sound": 1, "custom": 2, "family": 3, "tag": 3}
     access = _access_lists(conn)
     rows = [r for r in conn.execute(q) if _can_view(user, r, access)]
     rows.sort(key=lambda r: (order.get(r.generator, 9), r.key.startswith("genre-decade"), -r.track_count, r.name))
     lang = user_language(conn, user.id)
-    return [_out(r, user.is_admin, access, lang) for r in rows]
+    seasons, today = charts.seasons(), charts.today()
+    return [_out(r, user.is_admin, access, lang, seasons, today) for r in rows]
 
 
 def get_auto(conn: Connection, user: User, auto_id: int) -> dict:
-    return _out(_get(conn, user, auto_id), user.is_admin, _access_lists(conn, [auto_id]), user_language(conn, user.id))
+    row = _get(conn, user, auto_id)
+    lang = user_language(conn, user.id)
+    return _out(row, user.is_admin, _access_lists(conn, [auto_id]), lang, charts.seasons(), charts.today())
 
 
 def list_items(conn: Connection, user: User, auto_id: int, limit: int, offset: int):

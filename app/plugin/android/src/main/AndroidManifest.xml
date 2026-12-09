@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Playback in the background: a foreground service of the media kind, which keeps Wi-Fi and
+         the CPU awake while music plays (PlaybackService). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The device's own music, without a server (app/src-tauri/src/local): read only. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
+    <application>
+        <service
+            android:name="io.github.mushroommedia.audium.plugin.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <!-- Play on headphones or Bluetooth also when Android has ended the app meanwhile: Media3
+             starts the service again, which resumes the saved queue (onPlaybackResumption). -->
+        <receiver
+            android:name="androidx.media3.session.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Home screen widgets (Widgets.kt). -->
+        <receiver
+            android:name="io.github.mushroommedia.audium.plugin.PlayerWidget"
+            android:exported="false"
+            android:label="@string/widget_player_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_player" />
+        </receiver>
+        <receiver
+            android:name="io.github.mushroommedia.audium.plugin.PlaylistWidget"
+            android:exported="false"
+            android:label="@string/widget_playlist_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_playlist" />
+        </receiver>
+        <receiver
+            android:name="io.github.mushroommedia.audium.plugin.AlbumWidget"
+            android:exported="false"
+            android:label="@string/widget_album_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_album" />
+        </receiver>
+        <receiver
+            android:name="io.github.mushroommedia.audium.plugin.WidgetRefresh"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name="io.github.mushroommedia.audium.plugin.PlaylistPicker"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/AudiumPicker">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

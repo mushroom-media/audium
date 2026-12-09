@@ -71,24 +71,54 @@
     });
   });
 
-  // Scan progress and counts: poll quickly while a scan runs, slowly otherwise.
+  // Scan progress: poll quickly while a scan runs, slowly otherwise. On its own, so the scan area
+  // never waits for the counts.
   $effect(() => {
     let timer: ReturnType<typeof setTimeout>;
     let wasRunning = false;
+    let stopped = false;
     const tick = async () => {
       try {
-        const [j, s] = await Promise.all([get<{ items: Job[] }>("/admin/jobs", { queue: "scan", limit: 1 }), get<Stats>("/admin/stats")]);
+        const j = await get<{ items: Job[] }>("/admin/jobs", { queue: "scan", limit: 1 });
+        if (stopped) return;
         job = j.items[0] ?? null;
         jobLoaded = true;
-        stats = s;
-        if (wasRunning && !running) reload++; // track counts per folder changed
+        if (wasRunning && !running) reload++; // track counts per folder and the totals changed
         wasRunning = running;
       } finally {
-        timer = setTimeout(tick, running ? 1500 : 10000);
+        if (!stopped) timer = setTimeout(tick, running ? 1500 : 10000);
       }
     };
     tick();
-    return () => clearTimeout(timer);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  });
+
+  // The counts change only with the library, and the server keeps them until then: every 10 s
+  // (also while scanning) and after each change made here is enough.
+  $effect(() => {
+    void reload;
+    let timer: ReturnType<typeof setTimeout>;
+    // A request still under way when the page goes (or reloads) must not plan another round or
+    // put its older counts over newer ones.
+    let stopped = false;
+    const tick = async () => {
+      try {
+        const s = await get<Stats>("/admin/stats");
+        if (!stopped) stats = s;
+      } catch {
+        // keeps the last counts; the next round tries again
+      } finally {
+        if (!stopped) timer = setTimeout(tick, 10000);
+      }
+    };
+    tick();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   });
 
   $effect(() => {

@@ -10,12 +10,21 @@ import {
   patch,
   post,
   refreshMediaToken,
+  setWaitForServer,
   type Theme,
   type User,
   type UserSettings,
 } from "./api";
 import { browserLanguage, setLanguage, type Lang } from "./i18n.svelte";
 import { link, linkDown } from "./link.svelte";
+import { clearCache } from "./offlineCache";
+import { localSource, onLibraryChanged, startLocal, usesDevice } from "./localSource";
+import { router } from "./router.svelte";
+import { can, useSource } from "./source.svelte";
+import { msg, t } from "./i18n.svelte";
+
+/** Who "logged in" when the app plays the device's music without a server. */
+const DEVICE_USER = msg("Dieses Gerät");
 
 interface SetupStatus {
   needs_setup: boolean;
@@ -78,6 +87,30 @@ export function applyTheme(theme: Theme) {
 /** Who is logged in. Only a 401 means "nobody"; anything else (the server is starting, busy or
  * unreachable) throws and leaves the session as it was, so it never looks like a logout. */
 export async function loadSession() {
+  // The constant first: the web build leaves the device out.
+  if (import.meta.env.VITE_AUDIUM_APP === "1" && usesDevice()) {
+    // Music on this device: no server, no account; the local library answers (localSource.ts).
+    useSource(localSource);
+    await startLocal();
+    // A scan ended with changes: the page shown loads again (not the settings, where it runs).
+    onLibraryChanged(() => {
+      if (!router.route.name.startsWith("settings")) link.epoch++;
+    });
+    try {
+      session.settings = { ...session.settings, ...JSON.parse(localStorage.getItem(DEVICE_SETTINGS) ?? "{}") };
+    } catch {
+      /* broken: the defaults */
+    }
+    applyTheme(session.settings.theme);
+    if (session.settings.language === "server") setLanguage(browserLanguage());
+    else applyLanguage(session.settings);
+    session.user = { id: 0, username: "device", display_name: t(DEVICE_USER), role: "user" } as User;
+    session.needsSetup = false;
+    session.waiting = null;
+    setWaitForServer(false);
+    session.ready = true;
+    return;
+  }
   if (isApp && !currentConnection()?.token) {
     // An app that is not connected yet: the login screen asks for the server too.
     session.user = null;
@@ -114,6 +147,7 @@ export async function loadSession() {
   // Pages shown from the remembered session load again, now with the media token for covers.
   if (session.remembered) link.epoch++;
   session.remembered = false;
+  setWaitForServer(!!session.user);
   session.ready = true;
 }
 
@@ -138,6 +172,7 @@ function remember() {
 }
 
 function forget() {
+  clearCache(); // nothing of this account stays on the device
   try {
     localStorage.removeItem(rememberKey());
   } catch {
@@ -160,6 +195,7 @@ function useRemembered(): boolean {
   applyTheme(session.settings.theme);
   applyLanguage(session.settings);
   session.remembered = true;
+  setWaitForServer(true);
   session.ready = true;
   linkDown();
   return true;
@@ -192,6 +228,7 @@ export async function login(username: string, password: string, server?: string)
 }
 
 export async function logout() {
+  setWaitForServer(false); // logging out must not wait for a server that is away
   try {
     await post("/auth/logout"); // in an app this revokes its token on the server
   } finally {
@@ -208,10 +245,13 @@ function deviceName(): string {
   return os ? `audium (${os})` : "audium";
 }
 
-/** Demo mode (AUDIUM_DEMO): one shared account, nothing can be changed on the server. */
+/** Read-only: the shared demo account (AUDIUM_DEMO), a source that keeps no playlists of its own,
+ * or the downloads offline (changes wait for the server). */
 export function isDemo(): boolean {
-  return session.settings.demo === true;
+  return session.settings.demo === true || !can("playlists") || !can("edit");
 }
+
+const DEVICE_SETTINGS = "audium.deviceSettings";
 
 /** Shows the change at once and takes it back if the server refuses. */
 export async function saveSettings(changes: Partial<UserSettings>) {
@@ -219,6 +259,15 @@ export async function saveSettings(changes: Partial<UserSettings>) {
   session.settings = { ...before, ...changes };
   applyTheme(session.settings.theme);
   applyLanguage(session.settings);
+  if (import.meta.env.VITE_AUDIUM_APP === "1" && usesDevice()) {
+    // Without a server the device keeps them itself.
+    try {
+      localStorage.setItem(DEVICE_SETTINGS, JSON.stringify(session.settings));
+    } catch {
+      /* private mode */
+    }
+    return;
+  }
   if (isDemo()) return; // the shared demo account stores nothing: the change lasts for this tab
   try {
     session.settings = await patch<UserSettings>("/auth/me/settings", changes);

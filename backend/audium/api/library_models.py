@@ -72,6 +72,9 @@ class AlbumDetail(AlbumOut):
     cover_color: str | None = Field(
         description='Main color of the cover ("#rrggbb"); null without a clear color or before the next scan'
     )
+    custom_cover: bool = Field(
+        False, description="An admin set the cover by hand (upload or online); removing it brings the scanned one back"
+    )
     tracks: list[TrackOut]
     discs: list[DiscOut] = Field(description="Only for albums with more than one disc")
 

@@ -12,7 +12,7 @@ let entered = false;
 let queue: Promise<void> = Promise.resolve();
 
 export function setNowPlayingFullscreen(open: boolean): void {
-  if (!desktopApp) return;
+  if (import.meta.env.VITE_AUDIUM_APP !== "1" || !desktopApp) return; // the constant first: the web build leaves out the Tauri API
   // One after the other: opening and closing quickly must not end in the wrong state.
   queue = queue.then(async () => {
     try {

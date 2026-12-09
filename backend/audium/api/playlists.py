@@ -17,12 +17,14 @@ from audium.api.playlist_models import (
     PlaylistUpdate,
     ShareOut,
     ShareSet,
+    SubscriptionOut,
 )
 from audium.config import Settings
 from audium.db.engine import Database
 from audium.errors import BadRequest
 from audium.scanner.covers import CoverStore
 from audium.services import playlists as svc
+from audium.services import subscriptions as subscription_service
 from audium.services.permissions import require_playlist
 from audium.services.users import User
 
@@ -46,16 +48,22 @@ def _publish(request: Request, *events) -> None:
     request.app.state.bus.publish(*events)
 
 
-@router.get("", response_model=list[PlaylistOut], summary="Playlists you can see")
+@router.get("", response_model=list[PlaylistOut | SubscriptionOut], summary="Playlists you can see")
 def list_playlists(
     scope: Literal["all", "mine", "shared", "public"] = "all",
     limit: int = Query(500, ge=1, le=1000),
     offset: int = Query(0, ge=0),
+    include: Literal["subscriptions"] | None = Query(
+        None, description="subscriptions: also your saved auto-playlists (kind subscription), after your playlists"
+    ),
     user: User = Depends(current_user),
     db: Database = Depends(get_db),
 ):
     with db.read() as conn:
-        return svc.list_playlists(conn, user, scope, limit, offset)
+        out = svc.list_playlists(conn, user, scope, limit, offset)
+        if include == "subscriptions" and offset == 0:
+            out += subscription_service.list_subscriptions(conn, user)
+    return out
 
 
 @router.post("", response_model=PlaylistOut, status_code=201)

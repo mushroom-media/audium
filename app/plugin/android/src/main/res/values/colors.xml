@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widgets in the light system theme (values-night: dark). Text on the background at
+         least 4.5:1, icons at least 3:1. -->
+    <color name="widget_bg">#FFF9F8F5</color>
+    <color name="widget_text">#FF1A1A1C</color>
+    <color name="widget_text2">#FF55555C</color>
+    <color name="widget_button_bg">#FF1A1A1C</color>
+    <color name="widget_button_fg">#FFFFFFFF</color>
+    <color name="widget_placeholder">#FFE4E1DA</color>
+</resources>

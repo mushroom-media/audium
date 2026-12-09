@@ -1,15 +1,17 @@
 <script lang="ts">
+  import { byLine, subLine } from "../lib/owner";
   import { untrack } from "svelte";
   import { get, type Album, type Artist, type AutoPlaylist, type SearchResult } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import AutoCard from "../lib/components/AutoCard.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
   import { mine } from "../lib/mine.svelte";
-  import { plural } from "../lib/format";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { player } from "../lib/player.svelte";
+  import { can } from "../lib/source.svelte";
   import { clearSearches, forgetSearch, recentSearches, rememberSearch, type RecentSearch } from "../lib/recentSearches.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry, router } from "../lib/router.svelte";
@@ -42,12 +44,16 @@
   // Discover playlists (genres, decades, mixes, ...), loaded once per visit. Every word must
   // appear in the name, case and accents ignored, like the Discover filter.
   let autos = $state<AutoPlaylist[]>([]);
+  // Asked once, not "while there are none": an empty answer (no published auto-playlists, the
+  // device's own music, offline) would ask again with every answer, endlessly.
+  let autosAsked = false;
   $effect(() => {
-    if (q.length < 2 || autos.length) return;
+    if (q.length < 2 || autosAsked || !can("discover")) return;
+    autosAsked = true;
     const ctrl = new AbortController();
     get<AutoPlaylist[]>("/autoplaylists", undefined, ctrl.signal)
       .then((l) => (autos = l.filter((a) => (a.status ?? "published") === "published")))
-      .catch(() => {});
+      .catch(() => (autosAsked = false));
     return () => ctrl.abort();
   });
   const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -124,7 +130,7 @@
           <a class="pl" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
             <PlaylistCover playlist={p} />
             <span class="name">{p.name}</span>
-            <span class="sub">{plural(p.item_count, "Titel", "Titel")} · {p.owner.display_name}</span>
+            <span class="sub">{subLine(byLine(p), p.item_count)}</span>
           </a>
         {/each}
         {#each autoLists as a (`a:${a.id}`)}
@@ -144,15 +150,18 @@
     {#if result.tracks.length}
       <h2 class="section">{t("Titel")}</h2>
       <div class="tracks">
+        <TrackListHead sticky />
         {#each result.tracks as track, i (track.id)}
           <div class="row-h">
             <TrackRow
               {track}
+              source="/search?q={encodeURIComponent(q)}"
               number={i + 1}
               onplay={() => {
                 if (!result) return;
                 rememberSearch({ kind: "query", q });
-                player.playTracks(result.tracks, i, undefined, { kind: t("Suche"), name: t("„{filter}“", { filter: q }), path: `/search?q=${encodeURIComponent(q)}` });
+                // The track alone, not the other hits: with endless playback its radio follows.
+                player.playTracks([track], 0, null, { kind: t("Suche"), name: t("„{filter}“", { filter: q }), path: `/search?q=${encodeURIComponent(q)}` });
               }}
             />
           </div>

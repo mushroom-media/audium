@@ -1,15 +1,21 @@
 // The current user's own data: playlists they can see, favorites, and live updates (SSE).
 
-import { currentConnection, del, eventsUrl, get, post, put, refreshMediaToken, type Playlist, type Rule, type Track } from "./api";
+import { currentConnection, del, eventsUrl, get, post, put, refreshMediaToken, type Playlist, type Rule, type Subscription, type Track } from "./api";
 import { deviceParams, unwireDevices, wireDevices } from "./devices.svelte";
 import { onRole, ready } from "./tabs.svelte";
+import { can } from "./source.svelte";
 import { ui } from "./ui.svelte";
 
 export const mine = $state({
   playlists: [] as Playlist[],
+  /** Saved auto-playlists and mixes (they follow audium's playlist, see services/subscriptions.py). */
+  subscriptions: [] as Subscription[],
   /** The playlists came from the server at least once; until then the start page shows placeholders. */
   playlistsLoaded: false,
   favoriteTracks: new Set<number>(),
+  /** The favorites came from the server: an empty set then means "none", not "not known yet"
+   * (offline, at the start), which the favorites' downloads must not take as "delete all". */
+  favoritesLoaded: false,
   favoriteAlbums: new Set<number>(),
   /** Latest version the server announced per playlist id; pages reload when it is newer. */
   changed: {} as Record<number, number>,
@@ -22,7 +28,10 @@ export const editable = () => mine.playlists.filter((p) => p.role !== "viewer");
 
 export async function loadPlaylists() {
   try {
-    mine.playlists = await get<Playlist[]>("/playlists");
+    // The saved auto-playlists come with the same request (no extra one on every page).
+    const all = await get<(Playlist | Subscription)[]>("/playlists", { include: "subscriptions" });
+    mine.playlists = all.filter((p): p is Playlist => p.kind !== "subscription");
+    mine.subscriptions = all.filter((p): p is Subscription => p.kind === "subscription");
   } finally {
     // Also on failure: then no placeholders that never fill.
     mine.playlistsLoaded = true;
@@ -32,7 +41,9 @@ export async function loadPlaylists() {
 /** Logged out: the next user must not see these playlists, and their start page waits for its own. */
 export function forgetPlaylists() {
   mine.playlists = [];
+  mine.subscriptions = [];
   mine.playlistsLoaded = false;
+  mine.favoritesLoaded = false;
 }
 
 export type FavoriteKind = "track" | "album";
@@ -45,6 +56,7 @@ export async function loadFavorites() {
   ]);
   mine.favoriteTracks = new Set(t.ids);
   mine.favoriteAlbums = new Set(a.ids);
+  mine.favoritesLoaded = true;
 }
 
 export function isFavorite(trackId: number): boolean {
@@ -77,6 +89,19 @@ export async function createPlaylist(name: string, trackIds: number[] = [], fill
   return pl;
 }
 
+export const isSubscribed = (key: string) => mine.subscriptions.some((s) => s.key === key);
+
+/** Saves an auto-playlist or mix: a subscription, not a copy. */
+export async function subscribe(autoId: number) {
+  await put(`/autoplaylists/${autoId}/subscription`);
+  await loadPlaylists();
+}
+
+export async function unsubscribe(key: string) {
+  await del(`/autoplaylists/subscriptions/${encodeURIComponent(key)}`);
+  await loadPlaylists();
+}
+
 export async function addToPlaylist(playlistId: number, trackIds: number[]) {
   await post(`/playlists/${playlistId}/items`, { track_ids: trackIds });
 }
@@ -95,6 +120,8 @@ function scheduleReload() {
 let wanted = false;
 
 export function connectEvents() {
+  // Live updates and the remote control come from a server; the device's own music has none.
+  if (!can("remote")) return;
   wanted = true;
   if (source) return;
   // First settle whether this tab leads: only the leading tab is the device (tabs.svelte.ts).

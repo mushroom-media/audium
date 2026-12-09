@@ -8,12 +8,13 @@
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
+  import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { longDuration, plural } from "../lib/format";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { player } from "../lib/player.svelte";
   import { recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { locale, t } from "../lib/i18n.svelte";
+  import { t } from "../lib/i18n.svelte";
 
   const REF = "never-heard";
   let list = $state<NeverHeard | null>(untrack(() => recallEntry<NeverHeard>("never-heard")) ?? null);
@@ -35,9 +36,8 @@
   });
 
   const total = $derived(list?.tracks.reduce((sum, tr) => sum + tr.duration_ms, 0) ?? 0);
-  const next = $derived(list ? new Date(list.next_at).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }) : "");
 
-  function play(index: number | null = 0, shuffle = false) {
+  function play(index: number | null = null, shuffle: boolean | null = null) {
     if (list?.tracks.length) player.playTracks(list.tracks, index, shuffle, { kind: "Playlist", name: list.name, path: "/discover/never-heard", ref: REF });
   }
 </script>
@@ -51,14 +51,14 @@
         {#if list.cover}<Cover hash={list.cover} size={256} />{:else}<div class="blank"><Icon name="compass" size={64} /></div>{/if}
       </div>
       <div class="info">
-        <p class="kind"><Icon name="spark" size={13} /> {t("Jede Woche neu")}</p>
+        <p class="kind"><Icon name="spark" size={13} /> {t("Jeden Montag neu")}</p>
         <h1 use:pageTitle={list.name}>{list.name}</h1>
         <p class="desc">{list.description}</p>
         {#if list.tracks.length}
-          <p class="by">{plural(list.tracks.length, "Titel", "Titel")}, {longDuration(total)} · {t("Die nächste kommt {day}", { day: next })}</p>
+          <p class="by">{plural(list.tracks.length, "Titel", "Titel")}, {longDuration(total)}</p>
         {/if}
         <div class="actions">
-          <PlayToggle ref={REF} disabled={!list.tracks.length} start={() => play(0)} />
+          <PlayToggle ref={REF} disabled={!list.tracks.length} start={() => play()} />
           <ShuffleToggle ref={REF} disabled={!list.tracks.length} start={() => play(null, true)} />
         </div>
       </div>
@@ -67,6 +67,7 @@
       <p class="empty">{t("Gerade gibt es kein Thema mit genug Titeln, die du noch nie gehört hast. Schau nächste Woche wieder rein.")}</p>
     {:else}
       <div class="list">
+        <TrackListHead sticky />
         {#each list.tracks as track, i (track.id)}
           <div class="row-h"><TrackRow {track} number={i + 1} onplay={() => play(i)} /></div>
         {/each}

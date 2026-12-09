@@ -67,7 +67,13 @@ def list_favorites(
 def record_play(body: HistoryIn, user: User = Depends(current_user), db: Database = Depends(get_db)):
     with db.write() as conn:
         play_id = personal.record_play(
-            conn, user.id, body.track_id, body.played_ms, body.context, listened_ms=body.listened_ms
+            conn,
+            user.id,
+            body.track_id,
+            body.played_ms,
+            body.context,
+            listened_ms=body.listened_ms,
+            played_at=body.played_at,
         )
     return HistoryRecorded(id=play_id)
 

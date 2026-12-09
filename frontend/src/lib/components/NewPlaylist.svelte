@@ -15,6 +15,7 @@
   import Modal from "./Modal.svelte";
   import RuleFilters, { emptyFilters, filterConditions, parseRule, type FilterValues } from "./RuleFilters.svelte";
   import { locale, t } from "../i18n.svelte";
+  import { can } from "../source.svelte";
 
   let { playlist = null, ondone }: { playlist?: Playlist | null; ondone: (playlist: Playlist | null) => void } = $props();
 
@@ -124,11 +125,12 @@
     <!-- svelte-ignore a11y_autofocus -->
     <input class="full" bind:value={name} autofocus maxlength="200" aria-label={t("Name")} placeholder={t("Name der Playlist")} />
 
-    {#if !auto}
+    {#if !auto && can("analysis")}
+      <!-- Filled by rules (mood, tempo, ...) of the server's audio analysis: not on the device alone. -->
       <button type="button" class="btn ghost auto-btn" onclick={() => (auto = true)}>
         <Icon name="spark" size={16} /> {t("Automatisch füllen")}
       </button>
-    {:else}
+    {:else if auto}
       <div class="auto">
         <div class="auto-head">
           <strong>{t("Automatisch füllen")}</strong>
@@ -218,143 +220,3 @@
   </form>
 </Modal>
 
-<style>
-  .new {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-  }
-  .full {
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .auto-btn {
-    align-self: flex-start;
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .auto {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--surface-2);
-  }
-  .auto-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .count {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    color: var(--text-muted);
-  }
-  .count input {
-    width: 90px;
-  }
-  .hint {
-    margin: 0;
-    color: var(--text-faint);
-    font-size: 0.8rem;
-  }
-  .preview {
-    background: var(--surface-1);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    min-height: 44px;
-  }
-  .preview p {
-    margin: 0;
-  }
-  .preview-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 12px;
-    flex-wrap: wrap;
-  }
-  .head-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .small {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    padding: 4px 10px;
-    font-size: 0.85rem;
-  }
-  .link {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--accent);
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.85rem;
-  }
-  .tracks {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 0;
-    max-height: min(40vh, 360px);
-    overflow-y: auto;
-    transition: opacity 0.15s;
-  }
-  .tracks.stale {
-    opacity: 0.6;
-  }
-  .tracks li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 4px 0;
-  }
-  .tracks img,
-  .nocover {
-    width: 36px;
-    height: 36px;
-    flex: none;
-    border-radius: 4px;
-    object-fit: cover;
-    background: var(--surface-2);
-    display: grid;
-    place-items: center;
-    color: var(--text-faint);
-  }
-  .what {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .what > * {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  small,
-  .muted,
-  .time {
-    color: var(--text-muted);
-  }
-  .time {
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .err {
-    margin: 0;
-    color: var(--danger);
-  }
-  .buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-</style>

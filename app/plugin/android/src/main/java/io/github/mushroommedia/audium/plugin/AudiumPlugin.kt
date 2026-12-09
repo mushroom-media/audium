@@ -1,0 +1,297 @@
+package io.github.mushroommedia.audium.plugin
+
+import android.app.Activity
+import android.content.ComponentName
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.webkit.WebView
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import app.tauri.annotation.Command
+import app.tauri.annotation.InvokeArg
+import android.Manifest
+import app.tauri.annotation.Permission
+import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSObject
+import app.tauri.plugin.Plugin
+import com.google.common.util.concurrent.MoreExecutors
+
+@InvokeArg
+class ConnectArgs {
+    var server: String? = null
+    var token: String? = null
+}
+
+@InvokeArg
+class LoadArgs {
+    var tracks: List<Track> = emptyList()
+    var index: Int = 0
+    var positionMs: Long = 0
+    var play: Boolean = false
+    var repeatOne: Boolean = false
+}
+
+@InvokeArg
+class UpcomingArgs {
+    var current: Long = 0
+    var tracks: List<Track> = emptyList()
+    var repeatOne: Boolean = false
+}
+
+@InvokeArg
+class PrefsArgs {
+    var shuffle: Boolean = false
+}
+
+@InvokeArg
+class SeekArgs {
+    var positionMs: Long = 0
+}
+
+@InvokeArg
+class VolumeArgs {
+    var volume: Float = 1f
+}
+
+/**
+ * The frontend's way to the playback service (frontend/src/lib/native.ts): commands to load and
+ * steer the queue, and the event "state" with what the player does, in the words of an <audio>
+ * element (play, pause, playing, waiting, timeupdate, ended, error) plus "advanced" when the
+ * service moved on to another track by itself or through the notification.
+ */
+@TauriPlugin(
+    permissions = [
+        // Reading the music folder for the device's own music (READ_MEDIA_* from Android 13,
+        // before that READ_EXTERNAL_STORAGE). Images: cover.jpg next to the music.
+        // Each on its own: audio is needed, images (cover.jpg) only nice to have.
+        Permission(strings = [Manifest.permission.READ_MEDIA_AUDIO], alias = "audio"),
+        Permission(strings = [Manifest.permission.READ_MEDIA_IMAGES], alias = "images"),
+        Permission(strings = [Manifest.permission.READ_EXTERNAL_STORAGE], alias = "storage"),
+    ],
+)
+class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
+    private val main = Handler(Looper.getMainLooper())
+    private var controller: MediaController? = null
+    private var connecting = false
+    /** Calls waiting for the controller, each with what to do if it cannot connect. */
+    private val waiting = mutableListOf<Pair<(MediaController) -> Unit, () -> Unit>>()
+
+    /** Where a widget asked to open the app ("/albums/5", "nowPlaying"), until the frontend asks. */
+    private var opening: String? = null
+
+    override fun load(webView: WebView) {
+        opening = activity.intent?.getStringExtra(Widgets.OPEN)
+        activity.intent?.removeExtra(Widgets.OPEN)
+        withController({ }) { }
+    }
+
+    /** A widget tapped while the app runs: the frontend goes there at once. */
+    override fun onNewIntent(intent: Intent) {
+        val path = intent.getStringExtra(Widgets.OPEN) ?: return
+        intent.removeExtra(Widgets.OPEN)
+        trigger("open", JSObject().apply { put("path", path) })
+    }
+
+    /** Where a widget opened the app, once (the frontend asks at its start). */
+    @Command
+    fun takeOpen(invoke: Invoke) {
+        val path = opening
+        opening = null
+        invoke.resolve(JSObject().apply { put("path", path) })
+    }
+
+    @Command
+    fun setPrefs(invoke: Invoke) {
+        Store.setShuffle(activity.applicationContext, invoke.parseArgs(PrefsArgs::class.java).shuffle)
+        invoke.resolve()
+    }
+
+    /** Runs `fn` on the main thread once the controller is connected to the service (`failed`
+     * if it cannot connect, so no call waits for ever). */
+    private fun withController(failed: () -> Unit, fn: (MediaController) -> Unit) {
+        main.post {
+            controller?.let { return@post fn(it) }
+            waiting.add(fn to failed)
+            if (connecting) return@post
+            connecting = true
+            val token = SessionToken(activity, ComponentName(activity, PlaybackService::class.java))
+            val future = MediaController.Builder(activity, token).buildAsync()
+            future.addListener({
+                connecting = false
+                val c = try {
+                    future.get()
+                } catch (e: Exception) {
+                    val failed = waiting.toList()
+                    waiting.clear()
+                    failed.forEach { it.second() }
+                    return@addListener
+                }
+                controller = c
+                c.addListener(Events(c))
+                val ready = waiting.toList()
+                waiting.clear()
+                ready.forEach { it.first(c) }
+            }, MoreExecutors.directExecutor())
+        }
+    }
+
+    private fun run(invoke: Invoke, fn: (MediaController) -> Unit) = withController({ invoke.reject("playback service not available") }) {
+        try {
+            fn(it)
+            invoke.resolve()
+        } catch (e: Exception) {
+            invoke.reject(e.message)
+        }
+    }
+
+    @Command
+    fun connect(invoke: Invoke) {
+        val args = invoke.parseArgs(ConnectArgs::class.java)
+        val app = activity.applicationContext
+        if (!args.token.isNullOrEmpty()) {
+            Store.setCredentials(app, args.server, args.token)
+            return invoke.resolve()
+        }
+        // Logged out: the token goes first (PlaybackService saves no queue without one), then the
+        // music and the saved queue, which another user of the device should not get.
+        Store.setCredentials(app, null, null)
+        run(invoke) {
+            it.clearMediaItems()
+            it.stop()
+            Store.forgetQueue(app)
+        }
+    }
+
+    @Command
+    fun load(invoke: Invoke) {
+        val args = invoke.parseArgs(LoadArgs::class.java)
+        run(invoke) { c ->
+            c.repeatMode = if (args.repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+            c.setMediaItems(args.tracks.map(Track::toMediaItem), args.index, args.positionMs)
+            c.prepare()
+            c.playWhenReady = args.play
+        }
+    }
+
+    /** What follows the current track (after the queue changed or the track did): replaces what
+     * the service had after it, and drops what played more than one track ago. Not if the service
+     * plays another track by now: the frontend sends again once it has followed. */
+    @Command
+    fun setUpcoming(invoke: Invoke) {
+        val args = invoke.parseArgs(UpcomingArgs::class.java)
+        run(invoke) { c ->
+            if (c.mediaItemCount == 0 || c.currentMediaItem?.mediaId != args.current.toString()) return@run
+            c.repeatMode = if (args.repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+            val cur = c.currentMediaItemIndex
+            c.replaceMediaItems(cur + 1, c.mediaItemCount, args.tracks.map(Track::toMediaItem))
+            if (cur > 1) c.removeMediaItems(0, cur - 1)
+        }
+    }
+
+    @Command
+    fun play(invoke: Invoke) = run(invoke) { c ->
+        // After an error or the end the player is idle: prepare loads the stream again at its position.
+        if (c.playbackState == Player.STATE_IDLE) c.prepare()
+        if (c.playbackState == Player.STATE_ENDED) c.seekToDefaultPosition()
+        c.play()
+    }
+
+    @Command
+    fun pause(invoke: Invoke) = run(invoke) { it.pause() }
+
+    @Command
+    fun seek(invoke: Invoke) {
+        val args = invoke.parseArgs(SeekArgs::class.java)
+        run(invoke) { it.seekTo(args.positionMs) }
+    }
+
+    @Command
+    fun setVolume(invoke: Invoke) {
+        val args = invoke.parseArgs(VolumeArgs::class.java)
+        run(invoke) { it.volume = args.volume.coerceIn(0f, 1f) }
+    }
+
+    @Command
+    fun stop(invoke: Invoke) = run(invoke) {
+        it.stop()
+        it.clearMediaItems()
+    }
+
+    /** What plays now, e.g. after the WebView was gone while the service played on. */
+    @Command
+    fun state(invoke: Invoke) = withController({ invoke.reject("playback service not available") }) { c ->
+        val out = snapshot(c)
+        out.put("ids", org.json.JSONArray((0 until c.mediaItemCount).map { c.getMediaItemAt(it).mediaId.toLongOrNull() ?: 0L }))
+        invoke.resolve(out)
+    }
+
+    private fun snapshot(c: MediaController): JSObject = JSObject().apply {
+        put("id", c.currentMediaItem?.mediaId?.toLongOrNull())
+        put("index", c.currentMediaItemIndex)
+        put("positionMs", c.currentPosition)
+        put("durationMs", c.duration.takeIf { it != C.TIME_UNSET } ?: 0L)
+        put("playing", c.playWhenReady)
+    }
+
+    private fun emit(c: MediaController, type: String, extra: JSObject.() -> Unit = {}) {
+        trigger("state", snapshot(c).apply { put("type", type) }.apply(extra))
+    }
+
+    /** The controller's events, as the frontend's player knows them from <audio>. */
+    private inner class Events(private val c: MediaController) : Player.Listener {
+        private val tick = object : Runnable {
+            override fun run() {
+                emit(c, "timeupdate")
+                if (c.isPlaying) main.postDelayed(this, TICK_MS)
+            }
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) =
+            emit(c, if (playWhenReady) "play" else "pause")
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            main.removeCallbacks(tick)
+            if (isPlaying) {
+                emit(c, "playing")
+                main.post(tick)
+            } else {
+                emit(c, "timeupdate")
+            }
+        }
+
+        override fun onPlaybackStateChanged(state: Int) {
+            when (state) {
+                Player.STATE_BUFFERING -> if (c.playWhenReady) emit(c, "waiting")
+                Player.STATE_READY -> emit(c, "durationchange")
+                Player.STATE_ENDED -> emit(c, "ended")
+            }
+        }
+
+        override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
+            if (item == null || reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) return
+            emit(c, "advanced") { put("auto", reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) }
+        }
+
+        override fun onPlayerError(error: PlaybackException) = emit(c, "error") {
+            put(
+                "error",
+                when (error.errorCode) {
+                    // The server answered, but not with the stream (404 gone, 401 not allowed).
+                    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> "source"
+                    in 2000..2999 -> "network"
+                    else -> "decode"
+                },
+            )
+        }
+    }
+
+    companion object {
+        private const val TICK_MS = 500L
+    }
+}

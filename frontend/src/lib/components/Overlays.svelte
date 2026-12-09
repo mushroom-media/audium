@@ -5,11 +5,40 @@
   import { toast, ui } from "../ui.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import NewPlaylist from "./NewPlaylist.svelte";
-  import TrackInfo from "./TrackInfo.svelte";
+  import { albumCoverDialog, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
+  // Their styles now, their code when opened (see dialogs.css).
+  import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
   import { t } from "../i18n.svelte";
+  import { tick } from "svelte";
+
+  // The live region's text: emptied for a moment before each notice, so the same notice twice in a
+  // row is said twice.
+  let said = $state("");
+  $effect(() => {
+    const text = ui.toast?.text ?? "";
+    void ui.toast?.id;
+    said = "";
+    if (text) void tick().then(() => (said = text));
+  });
   import { appReleaseUrl, appUpdate } from "../appUpdate.svelte";
+
+  // A dialog whose file could not be loaded (offline before it was preloaded, say): said, and
+  // the request let go, so the next try loads it again instead of waiting for nothing.
+  $effect(() => {
+    if (ui.info && trackInfoDialog.failed) {
+      ui.info = null;
+      toast(t("Die Infos konnten nicht geladen werden."));
+      trackInfoDialog.retry();
+    }
+    if (ui.newPlaylist && newPlaylistDialog.failed) {
+      const p = ui.newPlaylist;
+      ui.newPlaylist = null;
+      p.resolve(null);
+      toast(t("Diese Seite konnte nicht geladen werden."));
+      newPlaylistDialog.retry();
+    }
+  });
 
   // After an update of the desktop app: which version this is now, for a while or until closed.
   $effect(() => {
@@ -76,9 +105,12 @@
 </script>
 
 <ContextMenu />
-{#if ui.info}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}
+{#if ui.info}{@const TrackInfo = trackInfoDialog.component}{#if TrackInfo}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}{/if}
 
+{#if ui.albumCover}{@const AlbumCover = albumCoverDialog.component}{#if AlbumCover}<AlbumCover album={ui.albumCover} onclose={() => (ui.albumCover = null)} />{/if}{/if}
 {#if ui.newPlaylist}
+  {@const NewPlaylist = newPlaylistDialog.component}
+  {#if NewPlaylist}
   <NewPlaylist
     ondone={(pl) => {
       const p = ui.newPlaylist;
@@ -86,6 +118,7 @@
       p?.resolve(pl);
     }}
   />
+{/if}
 {/if}
 
 {#if ui.prompt}
@@ -150,8 +183,11 @@
   </Modal>
 {/if}
 
+<!-- WCAG 4.1.3: one live region that is always there, so screen readers say each notice; the
+     toast below only shows it. -->
+<div class="sr-only" role="status">{said}</div>
 {#if ui.toast}
-  {#key ui.toast.id}<div class="toast" role="status">{ui.toast.text}</div>{/key}
+  {#key ui.toast.id}<div class="toast" aria-hidden="true">{ui.toast.text}</div>{/key}
 {:else if appUpdate.updatedTo}
   <div class="toast updated" role="status">
     <span>{t("audium wurde auf Version {version} aktualisiert", { version: appUpdate.updatedTo })}</span>

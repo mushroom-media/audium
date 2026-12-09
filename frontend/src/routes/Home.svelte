@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { can } from "../lib/source.svelte";
+  import { byLine, subLine } from "../lib/owner";
   import { get, type Album, type Page, type RecentItem } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
@@ -13,7 +15,7 @@
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { openMenu } from "../lib/ui.svelte";
   import { isDemo, session } from "../lib/session.svelte";
-  import { t } from "../lib/i18n.svelte";
+  import { msg, t } from "../lib/i18n.svelte";
 
   let recent = $state<Album[] | null>(recallEntry("home:recent") ?? null);
   // null while loading.
@@ -62,12 +64,13 @@
 
   const greeting = $derived.by(() => {
     const h = new Date().getHours();
-    return h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
+    return t(h < 11 ? msg("Guten Morgen") : h < 18 ? msg("Hallo") : msg("Guten Abend"));
   });
 </script>
 
 <div class="page" use:keepScroll>
-  <div class="toolbar"><h1>{greeting}, {session.user?.display_name}</h1></div>
+  <!-- No name without an account (the device's own music): "Good evening", not "Good evening, This device". -->
+  <div class="toolbar"><h1>{greeting}{session.user?.id ? `, ${session.user.display_name}` : ""}</h1></div>
 
   {#if show.played}
     <div class="section-head"><h2>{t("Zuletzt gehört")}</h2></div>
@@ -95,7 +98,7 @@
     </div>
   {/if}
 
-  {#if show.lists}
+  {#if show.lists && can("playlists")}
     <div class="section-head">
       <h2>{t("Playlists")}</h2>
       <span class="head-actions">
@@ -112,7 +115,7 @@
           <span class="art"><PlaylistCover playlist={p} size={64} /></span>
           <span class="meta">
             <strong>{p.name}</strong>
-            <small>{p.role === "owner" ? plural(p.item_count, "Titel", "Titel") : t("von {name}", { name: p.owner.display_name })}</small>
+            <small>{subLine(byLine(p), p.item_count)}</small>
           </span>
         </a>
       {/each}
@@ -158,6 +161,8 @@
     color: var(--text-muted);
     font-size: 0.88rem;
     text-decoration: none;
+    /* 24 px hit area (WCAG 2.5.8) without moving the line */
+    padding-block: 4px;
   }
   .head-actions {
     display: flex;

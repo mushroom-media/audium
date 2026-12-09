@@ -58,6 +58,7 @@
 </script>
 
 <Modal title={info?.track.title ?? "Info"} {onclose} width={520}>
+  <div class="track-info">
   {#if failed}
     <p class="muted">{t("Die Infos konnten nicht geladen werden.")}</p>
   {:else if !info}
@@ -149,99 +150,6 @@
     </dl>
   {/if}
   <div class="actions"><button class="btn" onclick={onclose}>{t("Schließen")}</button></div>
+  </div>
 </Modal>
 
-<style>
-  h3 {
-    margin: 20px 0 8px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-  }
-  dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 4px 14px;
-    margin: 0;
-    font-size: 0.92rem;
-  }
-  dt {
-    color: var(--text-muted);
-  }
-  dd {
-    margin: 0;
-    min-width: 0;
-  }
-  .path {
-    word-break: break-all;
-    font-size: 0.85rem;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .chip {
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    font-size: 0.85rem;
-  }
-  .chip.detected {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--accent);
-  }
-  .sub {
-    margin: 12px 0 0;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-  .bars {
-    list-style: none;
-    margin: 8px 0 0;
-    padding: 0;
-    display: grid;
-    gap: 6px;
-    font-size: 0.9rem;
-  }
-  .bars li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(60px, 120px) 3.2em;
-    align-items: center;
-    gap: 10px;
-  }
-  .name small {
-    color: var(--text-muted);
-    margin-left: 4px;
-  }
-  .bar {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--surface-2);
-    overflow: hidden;
-  }
-  .bar i {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-  }
-  .num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
-  .muted,
-  .hint {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    margin: 6px 0 0;
-  }
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
-  }
-</style>

@@ -6,8 +6,9 @@ import { t } from "./i18n.svelte";
 
 /** What a context menu is about; each kind has its own entries (see ContextMenu.svelte). */
 export type MenuSubject =
-  /** `dislike`: radio stations, the track doesn't fit. `remove`: take it out of the queue. */
-  | { kind: "tracks"; tracks: Track[]; dislike?: () => void; remove?: () => void }
+  /** `dislike`: radio stations, the track doesn't fit. `remove`: take it out of the queue.
+   * `download`: the list is a set of its own to download (an auto-playlist or mix). */
+  | { kind: "tracks"; tracks: Track[]; dislike?: () => void; remove?: () => void; download?: { kind: "auto"; ref: string; name: string } }
   | { kind: "album"; album: Album }
   | { kind: "artist"; artist: Artist }
   | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset"> };
@@ -33,6 +34,10 @@ export const ui = $state({
   info: null as null | { trackId: number },
   /** The "new playlist" dialog is open; it resolves with the created playlist (or null). */
   newPlaylist: null as null | { resolve: (p: Playlist | null) => void },
+  /** An admin changes this album's cover (AlbumCover.svelte). */
+  albumCover: null as null | { id: number; title: string; artist: string },
+  /** Counts album covers set or removed by hand; the album page loads again when it changes. */
+  coverChanged: 0,
 });
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;

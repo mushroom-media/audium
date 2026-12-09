@@ -1,11 +1,12 @@
-# audium app (desktop)
+# audium app (desktop and Android)
 
 The audium web interface as a desktop app, built with [Tauri 2](https://tauri.app). It connects to an
 audium server you enter on the first start, logs in with a bearer token and plays from there. The
 app has no music, database or audio analysis of its own: everything comes from the server.
 
 Status: Windows, macOS (Apple silicon and Intel, one universal app) and Linux (AppImage, .deb).
-Windows is tested in daily use; macOS and Linux are new. Android follows.
+Windows is tested in daily use; macOS and Linux are new. Android builds (see below), with no
+release yet.
 
 License: MIT (like `frontend/`), see [LICENSE](LICENSE).
 
@@ -79,10 +80,73 @@ For development, `npm run dev` starts the frontend in app mode (Vite, port 5173)
 the app window with hot reload. A local server to connect to: `docker compose -f
 docker-compose.dev.yml up app` in the repository root, then `http://localhost:8080` in the app.
 
+## Android
+
+The same frontend in the Android WebView, with one native part: the music plays in a playback
+service (`plugin/`, a Tauri plugin in Kotlin with Media3), not in the WebView. Android freezes or
+ends a WebView that sits in the background, and with it the player; the service keeps the
+notification, answers headphones, Bluetooth and the lock screen, and plays the queue on by
+itself. When Android has ended the app during a pause, play on the headphones starts the
+service again (`MediaButtonReceiver`) and it resumes the queue it saved
+(`onPlaybackResumption`). The frontend hands it the current track and the next ten and
+follows when it moves on (`frontend/src/lib/native.ts`, `nativeQueue.ts`). The service gets
+the server address and the bearer token for its own requests and keeps the token encrypted with
+a key in the Android Keystore, so streams resumed hours later do not depend on the short-lived
+media token in their URLs.
+
+Widgets for the home screen (`plugin/android/.../Widgets.kt`, layouts in `res/`) are native
+too, since the WebView cannot draw them:
+- **Player:** its buttons send media buttons, as headphones would.
+- **Playlist:** a tap fetches the playlist's tracks with the stored token and hands them to the service. `PlaylistPicker` chooses the playlist when the widget is placed.
+- **Album of the day:** taken from `/albums` at a place given by the date; only albums with a cover count.
+
+A widget that opens the app passes the page in the launch intent, and the frontend goes there
+(`followWidgets` in `native.ts`). Widget texts are Android string resources (`values`,
+`values-de`), so they follow the phone's language, not the language set in audium.
+
+Swiping the notification away while paused ends the service on purpose: play on the headphones
+then starts it again with the saved queue. Crossfade is not available on Android.
+
+Building (Android Studio with its SDK and NDK, and the Rust targets
+`rustup target add aarch64-linux-android x86_64-linux-android`); `app/src-tauri/gen/android`
+is generated and not in the repository:
+
+```powershell
+$env:JAVA_HOME = "C:Program FilesAndroidAndroid Studiojbr"
+$env:ANDROID_HOME = "$env:LOCALAPPDATAAndroidSdk"
+$env:NDK_HOME = "$env:ANDROID_HOME
+dk<version>"
+npx tauri android init
+npx tauri android build --debug --apk
+```
+
+The unit tests of the service: `gradlew :tauri-plugin-audium:testDebugUnitTest` in
+`src-tauri/gen/android`. The workflow `.github/workflows/app.yml` builds a debug APK on every
+pull request that changes `app/`.
+
+## Local music (in progress)
+
+The apps are to play music on the device itself, without a server (ticket "lokale Musik").
+`src-tauri/src/local/` holds the library:
+- **Database** (`db.rs`): SQLite in the app's data folder. Its migrations only append.
+- **Scan** (`scan.rs`): reads tags (`lofty`), length and covers (embedded, or `cover.jpg`/`folder.jpg` in the folder). It reads only new or changed files and drops the ones that are gone. It never writes into the music folders.
+- **Covers** (`cover.rs`): made small once, in 64, 256 and 600 px.
+- **Tests:** `cargo test` in `src-tauri`, on generated WAV files.
+
+The frontend reaches it through `frontend/src/lib/source.svelte.ts` and `localSource.ts`:
+- **Requests:** `api.ts` passes them to the command `local_request`. `local/api.rs` answers the library's paths (`/albums`, `/artists`, `/tracks`, `/search`, ...) in the REST API's JSON shapes, so the pages stay the same.
+- **Streams and covers:** they come from the files through Tauri's asset protocol. Its scope holds only the chosen folders and the cover folder. On Android the playback service reads `file://` paths itself, with the permission `READ_MEDIA_AUDIO`.
+- **Start without a server:** the start page offers "Music on this device" (folder dialog on the desktop, the Music folder on Android). The choice is kept as `audium.mode = local`, and the session runs without a server and without a login.
+- **Hidden features:** the source's capabilities (`can()`) hide what needs a server.
+
+Still to come: local playlists and favorites, connecting a server later.
+
 ## Updates
 
 The installed app updates itself from the GitHub releases: it downloads a new version in the
 background. Windows installs it when you close the app; macOS and the Linux AppImage put it in
-place right away, for the next start. The .deb package and a Mac app outside a folder of the user's
+place right away, for the next start. An app that is never closed restarts into a downloaded
+update once it has not been used for about half an hour (frontend/src/lib/idleRestart.ts) and
+comes back as it was (on Windows minimized or behind other windows included). The .deb package and a Mac app outside a folder of the user's
 (still on the disk image, say) do not update themselves; Settings > About links to the downloads. How it works and how to release:
 [docs/development.md](../docs/development.md#app-updates).

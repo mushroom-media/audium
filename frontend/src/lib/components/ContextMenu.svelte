@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { can } from "../source.svelte";
+  import DownloadMenuEntry from "./DownloadMenuEntry.svelte";
+  // Downloads are the app's: the constant leaves the entry (and what it loads) out of the web build.
+  const DownloadEntry = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadMenuEntry : null;
   // The context menu of tracks, albums, artists and playlists, opened by a … button, a right-click
   // or the context menu key: play, queue, add to a playlist, favorite, go to. Rendered once in App.
   // Wide screens get a popover next to the mouse or button; phones a sheet that rises from the bottom.
@@ -9,7 +13,7 @@
   import { moveFocus, placeMenu } from "../contextMenu";
   import { tracksOf } from "../menuTracks";
   import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
-  import { isDemo } from "../session.svelte";
+  import { isDemo, session } from "../session.svelte";
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
   import { navigate } from "../router.svelte";
@@ -60,6 +64,12 @@
     if (e.key === "ArrowLeft" && sub) {
       e.preventDefault();
       showSub(false);
+      return;
+    }
+    // Into the list of playlists, as menus do (Enter does too).
+    if (e.key === "ArrowRight" && !sub && (document.activeElement as HTMLElement | null)?.getAttribute("aria-haspopup")) {
+      e.preventDefault();
+      (document.activeElement as HTMLElement).click();
       return;
     }
     const items = [...(el?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
@@ -174,17 +184,17 @@
   }
 
   /** Plays an album or a playlist from the top, an artist's tracks by year (like their page). */
-  function play(s: MenuSubject, shuffle = false) {
+  function play(s: MenuSubject, shuffle: boolean | null = null) {
     if (s.kind === "artist") {
       done();
       const { id, name } = s.artist;
       player.playPool({ artist_id: id, sort: "year", order: "asc" }, null, shuffle, { kind: t("Künstler|einzeln"), name, path: `/artists/${id}` });
     } else if (s.kind === "album") {
       const { id, title } = s.album;
-      withTracks((list) => player.playTracks(list, 0, false, { kind: "Album", name: title, path: `/albums/${id}`, ref: `album:${id}` }));
+      withTracks((list) => player.playTracks(list, shuffle ? null : 0, shuffle ?? false, { kind: "Album", name: title, path: `/albums/${id}`, ref: `album:${id}` }));
     } else if (s.kind === "playlist") {
       const { id, name } = s.playlist;
-      withTracks((list) => player.playTracks(list, 0, false, { kind: "Playlist", name, path: `/playlists/${id}`, ref: `playlist:${id}` }));
+      withTracks((list) => player.playTracks(list, null, shuffle, { kind: "Playlist", name, path: `/playlists/${id}`, ref: `playlist:${id}` }));
     }
   }
 
@@ -204,7 +214,7 @@
   async function addToNew() {
     const s = menu!.subject;
     await done();
-    const name = await promptText("Neue Playlist", "", "Erstellen");
+    const name = await promptText(t("Neue Playlist"), "", t("Erstellen"));
     if (!name) return;
     try {
       await createPlaylist(name, (await tracksOf(s)).map((t) => t.id));
@@ -280,6 +290,10 @@
   }
 </script>
 
+{#snippet downloadEntry(size: number, key: string)}
+  {#if DownloadEntry}<DownloadEntry subject={menu!.subject} {key} {size} done={() => void done()} />{/if}
+{/snippet}
+
 {#snippet queueEntries(size: number)}
   <button role="menuitem" onclick={() => withTracks((list) => player.playNext(list), t("Wird als Nächstes gespielt"))}>
     <Icon name="next" {size} /> {t("Als Nächstes spielen")}
@@ -323,12 +337,16 @@
       </button>
     {/if}
     {#if single}
-      <button role="menuitem" onclick={() => go(radioPath("track", single.id))}>
-        <Icon name="radio" {size} /> {t("Zum Radio")}
-      </button>
-      <button role="menuitem" onclick={() => go(`/tracks/${single.id}/similar`)}>
-        <Icon name="spark" {size} /> {t("Ähnliche Titel")}
-      </button>
+      {#if can("radio")}
+        <button role="menuitem" onclick={() => go(radioPath("track", single.id))}>
+          <Icon name="radio" {size} /> {t("Zum Radio")}
+        </button>
+      {/if}
+      {#if can("analysis")}
+        <button role="menuitem" onclick={() => go(`/tracks/${single.id}/similar`)}>
+          <Icon name="spark" {size} /> {t("Ähnliche Titel")}
+        </button>
+      {/if}
       {#if single.artists && single.artists.length > 1}
         {#each single.artists as a (a.id)}
           <button role="menuitem" onclick={() => go(`/artists/${a.id}`)}>
@@ -343,6 +361,7 @@
       <button role="menuitem" onclick={() => go(`/albums/${single.album_id}`)}>
         <Icon name="album" {size} /> {t("Zum Album")}
       </button>
+      {@render downloadEntry(size, `track:${single.id}`)}
       <button role="menuitem" onclick={async () => { const id = single.id; await done(); ui.info = { trackId: id }; }}>
         <Icon name="info" {size} /> {t("Info")}
       </button>
@@ -352,31 +371,43 @@
         </button>
       {/if}
     {/if}
+    {#if s.download}{@render downloadEntry(size, `${s.download.kind}:${s.download.ref}`)}{/if}
   {:else if s.kind === "album"}
     {@const album = s.album}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}
-    <button role="menuitem" onclick={() => go(radioPath("album", album.id))}>
-      <Icon name="radio" {size} /> {t("Zum Radio")}
-    </button>
+    {#if can("radio")}
+      <button role="menuitem" onclick={() => go(radioPath("album", album.id))}>
+        <Icon name="radio" {size} /> {t("Zum Radio")}
+      </button>
+    {/if}
     <button role="menuitem" onclick={() => go(`/artists/${album.artist_id}`)}>
       <Icon name="artist" {size} /> {t("Zum Künstler / zur Künstlerin")}
     </button>
+    {@render downloadEntry(size, `album:${album.id}`)}
     {#if !isDemo()}
       <button role="menuitem" onclick={() => { toggleFavoriteOf("album", album.id); done(); }}>
         <Icon name="heart" {size} /> {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
+      </button>
+    {/if}
+    {#if can("admin") && session.user?.role === "admin" && !isDemo()}
+      <button role="menuitem" onclick={async () => { await done(); ui.albumCover = album; }}>
+        <Icon name="image" {size} /> {t("Albumcover")}
       </button>
     {/if}
   {:else if s.kind === "artist"}
     {@const artist = s.artist}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Alle abspielen")}</button>
     <button role="menuitem" onclick={() => play(s, true)}><Icon name="shuffle" {size} /> {t("Zufällig abspielen")}</button>
-    <button role="menuitem" onclick={() => go(radioPath("artist", artist.id))}>
-      <Icon name="radio" {size} /> {t("Zum Radio")}
-    </button>
+    {#if can("radio")}
+      <button role="menuitem" onclick={() => go(radioPath("artist", artist.id))}>
+        <Icon name="radio" {size} /> {t("Zum Radio")}
+      </button>
+    {/if}
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}
+    {@render downloadEntry(size, `playlist:${s.playlist.id}`)}
   {/if}
 {/snippet}
 
@@ -445,7 +476,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  button {
+  /* :global: the entries of child components (DownloadMenuEntry) look like the menu's own. */
+  [role="menu"] :global(button) {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -458,12 +490,12 @@
     text-align: left;
     cursor: pointer;
   }
-  button:hover,
-  button:focus-visible {
+  [role="menu"] :global(button:hover),
+  [role="menu"] :global(button:focus-visible) {
     background: var(--surface-2);
   }
   /* The app's focus ring, inside the entry so the scrolling list does not cut it off. */
-  button:focus-visible {
+  [role="menu"] :global(button:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
@@ -560,17 +592,17 @@
     overscroll-behavior: contain;
     padding: 6px 0 10px;
   }
-  .sheet button {
+  .sheet :global(button) {
     gap: 16px;
     min-height: 50px;
     padding: 12px;
     font-size: 1rem;
     border-radius: 10px;
   }
-  .sheet button:hover {
+  .sheet :global(button:hover) {
     background: none;
   }
-  .sheet button:active {
+  .sheet :global(button:active) {
     background: var(--surface-2);
   }
   .sheet .scroll {

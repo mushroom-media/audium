@@ -257,3 +257,14 @@ test("never heard", async ({ page }) => {
 test("discover, a decade", async ({ page }) => {
   await measure(page, "discover-decade", { before: blank, act: goto("discover/decade/1980"), ready: (p) => p.locator("main a.card"), budget_ms: 1500 });
 });
+
+// Settings > Library folders: usable (scan button ready) without waiting for the library counts,
+// which the server keeps in memory until the library changes.
+test("settings: library folders", async ({ page }) => {
+  await measure(page, "settings-library", {
+    before: blank,
+    act: goto("settings/library"),
+    ready: (p) => p.getByRole("button", { name: "Jetzt scannen", disabled: false }),
+    budget_ms: 1500,
+  });
+});

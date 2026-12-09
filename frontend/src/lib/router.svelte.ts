@@ -1,6 +1,7 @@
 // Minimal history router. Paths are relative to the base path the backend injected.
 
 import { basePath } from "./api";
+import { backSteps, pageOf, trailFor, type TrailStep } from "./backTrail";
 
 export interface Route {
   name: string;
@@ -48,10 +49,13 @@ interface EntryState {
   /** Tells the history entries apart, e.g. for the scroll position each one had. */
   key?: string;
   overlay?: string;
+  /** The pages "back" leads to, without detours (see backTrail.ts). */
+  trail?: TrailStep[];
 }
 
 const newKey = () => Math.random().toString(36).slice(2, 10);
 let entryKey = "";
+let entryTrail: TrailStep[] = [];
 
 // Each history entry we push carries its depth, so we know whether "back" stays inside the app.
 function update() {
@@ -60,6 +64,16 @@ function update() {
   router.depth = state.depth ?? 0;
   router.overlay = state.overlay ?? null;
   entryKey = state.key ?? "";
+  entryTrail = state.trail ?? [];
+}
+
+/** The trail of a page opened from the one in view (an overlay belongs to the page under it). */
+function trailTo(path: string): TrailStep[] {
+  if (router.overlay) {
+    const page = entryTrail.at(-1);
+    return page ? trailFor(entryTrail.slice(0, -1), page.p, page.d, pageOf(path)) : [];
+  }
+  return trailFor(entryTrail, pageOf(router.route.path), router.depth, pageOf(path));
 }
 
 export function href(path: string): string {
@@ -68,10 +82,10 @@ export function href(path: string): string {
 
 export function navigate(path: string, { replace = false } = {}) {
   const url = href(path);
-  if (replace) history.replaceState({ depth: router.depth, key: entryKey }, "", url);
+  if (replace) history.replaceState({ depth: router.depth, key: entryKey, trail: entryTrail }, "", url);
   // Leaving an overlay for a page takes its place: "back" then returns to the page under it.
-  else if (router.overlay) history.replaceState({ depth: router.depth, key: newKey() }, "", url);
-  else history.pushState({ depth: router.depth + 1, key: newKey() }, "", url);
+  else if (router.overlay) history.replaceState({ depth: router.depth, key: newKey(), trail: trailTo(path) }, "", url);
+  else history.pushState({ depth: router.depth + 1, key: newKey(), trail: trailTo(path) }, "", url);
   update();
 }
 
@@ -79,7 +93,9 @@ export function navigate(path: string, { replace = false } = {}) {
  * "back" (the system's swipe back too) closes them and leaves the page under them as it was. */
 export function openOverlay(name: string) {
   if (router.overlay === name) return;
-  const state: EntryState = { depth: router.depth + 1, key: entryKey, overlay: name };
+  const page = { p: pageOf(router.route.path), d: router.depth };
+  const trail = router.overlay ? entryTrail : [...entryTrail, page];
+  const state: EntryState = { depth: router.depth + 1, key: entryKey, overlay: name, trail };
   if (router.overlay) history.replaceState({ ...state, depth: router.depth }, "", window.location.href);
   else history.pushState(state, "", window.location.href);
   update();
@@ -135,23 +151,50 @@ export function rememberEntry(id: string, value: unknown) {
   if (kept.size > MAX_KEPT) kept.delete(kept.keys().next().value!);
 }
 
+/** Another source answers now (offline with downloads and back): what pages kept came from the
+ * other one, they load anew. */
+export function forgetEntries() {
+  kept.clear();
+}
+
 export function recallEntry<T>(id: string): T | undefined {
   return kept.get(`${entryKey}|${id}`) as T | undefined;
 }
 
-/** Back to the previous page of the app, or to `fallback` when the app was opened right here. */
+/** Back to the previous page of the app, past detours (backTrail.ts), or to `fallback` when the
+ * app was opened right here. */
 export function goBack(fallback: string) {
-  if (router.depth > 0) history.back();
+  const steps = backSteps(entryTrail, router.depth);
+  if (steps) history.go(-steps);
+  else if (router.depth > 0) history.back(); // an entry from before trails existed
   else navigate(fallback, { replace: true });
+}
+
+// The browser's or the phone's back (and the swipe) go one entry back; a page that is a detour
+// is gone over at once, without showing it (no update, so it loads nothing).
+function onPopState() {
+  const fromDepth = router.depth;
+  const fromTrail = entryTrail;
+  const fromOverlay = router.overlay;
+  const state = (history.state as EntryState | null) ?? {};
+  const depth = state.depth ?? 0;
+  if (!fromOverlay && depth === fromDepth - 1) {
+    const steps = backSteps(fromTrail, fromDepth);
+    if (steps > 1) {
+      history.go(-(steps - 1));
+      return;
+    }
+  }
+  update();
 }
 
 export function startRouter() {
   // A reload opens the page itself, not an overlay that was open; each entry gets its key.
   const state = (history.state as EntryState | null) ?? {};
-  history.replaceState({ depth: state.depth ?? 0, key: state.key ?? newKey() }, "", window.location.href);
+  history.replaceState({ depth: state.depth ?? 0, key: state.key ?? newKey(), trail: state.trail ?? [] }, "", window.location.href);
   update();
   loadScrolls();
-  window.addEventListener("popstate", update);
+  window.addEventListener("popstate", onPopState);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") saveScrolls();
   });
