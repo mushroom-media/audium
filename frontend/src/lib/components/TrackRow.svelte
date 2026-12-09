@@ -470,6 +470,8 @@
       width: 28px;
       height: 28px;
       margin-top: -14px;
+      /* above the cover, which comes later and would hide the focus ring (WCAG 2.4.7, 2.4.11) */
+      z-index: 1;
     }
     .row:not(.no-album) .num > * {
       visibility: hidden;
