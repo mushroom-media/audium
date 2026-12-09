@@ -31,7 +31,12 @@ let conn: { server: string; token: string | null } | null = { server: "http://na
 vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), currentConnection: () => conn }));
 
 const syncFavorites = vi.fn();
-vi.mock("./downloadActions", () => ({ syncFavorites }));
+vi.mock("./downloadActions", () => ({ syncFavorites, syncSets: vi.fn() }));
+// startDownloads loads these with a fire-and-forget import(); not under test here. Unmocked, the
+// import could still be loading their dependencies when the file's tests are over, and vitest
+// failed the run with "Cannot load … after the environment was torn down".
+vi.mock("./offlineMode.svelte", () => ({ watchOffline: vi.fn() }));
+vi.mock("./offlinePlays", () => ({ sendPlays: vi.fn() }));
 
 let D: typeof import("./downloads.svelte");
 beforeAll(async () => {

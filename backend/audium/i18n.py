@@ -47,6 +47,10 @@ EN: dict[str, str] = {
     "Mix: {traits}": "Mix: {traits}",
     "bunt gemischt": "all sorts",
     "Ähnlich klingende Titel.": "Tracks that sound alike.",
+    "{name} Mix": "{name} Mix",
+    "Titel aus „{name}“ und ähnliche aus deiner Bibliothek. Jede Woche neu.": (
+        "Tracks from “{name}” and similar ones from your library. New every week."
+    ),
     # auto-playlists: genres, decades, styles (genre names are English, except this one)
     "Klassik": "Classical",
     "{names} und mehr.": "{names} and more.",

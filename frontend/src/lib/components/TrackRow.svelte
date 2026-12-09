@@ -10,7 +10,7 @@
   import Cover from "./Cover.svelte";
   import Heart from "./Heart.svelte";
   import Icon from "./Icon.svelte";
-  import { downloads } from "../downloadState.svelte";
+  import { downloadColumnShown, downloads } from "../downloadState.svelte";
   import { locale, t } from "../i18n.svelte";
 
   let {
@@ -60,6 +60,7 @@
     rowPlaying({ current: player.current, sourceRef: player.source?.ref ?? player.source?.path, index: player.currentIndex }, track?.id, source, index),
   );
   const active = $derived(playing === "here");
+  const downloadColumn = $derived(downloadColumnShown());
   const touch = typeof matchMedia !== "undefined" && matchMedia("(hover: none)").matches;
 
   // Desktop: double-click plays (single click selects nothing, like other players).
@@ -144,7 +145,7 @@
     </button>
     {#if showCover}<div class="thumb"><Cover hash={track.cover} size={64} /></div>{/if}
     <div class="main">
-      <div class="title">{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img"><Icon name="spark" size={13} /></span>{/if}{#if import.meta.env.VITE_AUDIUM_APP === "1" && downloads.tracks[track.id] === "done"}<span class="auto" title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img"><Icon name="download" size={13} /></span>{/if}{track.title}</div>
+      <div class="title">{track.title}{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img"><Icon name="spark" size={13} /></span>{/if}</div>
       <div class="artist"><ArtistLinks {track} link={!touch} /></div>
     </div>
     {#if showAlbum}
@@ -153,6 +154,13 @@
       {:else}<a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>{/if}
     {/if}
     {#if count != null}<div class="count">{count.toLocaleString(locale())}</div>{/if}
+    {#if downloadColumn}
+      <!-- A column of its own (trackColumns.ts), from the track's own state: the same whichever
+           album or playlist downloaded it. Styled inline: only the apps have it. -->
+      <div style="display: grid; place-items: center; color: var(--text-muted)">
+        {#if downloads.tracks[track.id] === "done"}<span title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img" style="display: grid"><Icon name="download" size={14} /></span>{/if}
+      </div>
+    {/if}
     <div class="dur">{duration(track.duration_ms)}</div>
     <div class="actions">
       {#if ondislike}
@@ -234,7 +242,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 40px 44px minmax(0, 1fr) minmax(0, 0.8fr) 56px auto;
+    grid-template-columns: 40px 44px minmax(0, 1fr) minmax(0, 0.8fr) var(--dl,) 56px auto;
     align-items: center;
     gap: 12px;
     height: 100%;
@@ -246,10 +254,10 @@
     -webkit-user-select: none;
   }
   .row.no-album {
-    grid-template-columns: 40px minmax(0, 1fr) 56px auto;
+    grid-template-columns: 40px minmax(0, 1fr) var(--dl,) 56px auto;
   }
   .row.has-count {
-    grid-template-columns: 40px 44px minmax(0, 1fr) minmax(0, 0.8fr) 56px 56px auto;
+    grid-template-columns: 40px 44px minmax(0, 1fr) minmax(0, 0.8fr) 56px var(--dl,) 56px auto;
   }
   .row:has(:focus-visible) {
     background: var(--surface-1);
@@ -315,11 +323,11 @@
     border-radius: 50%;
     background: var(--accent);
   }
-  /* Picked automatically: a small spark before the title, quieter than the title itself. */
+  /* Picked automatically: a small spark after the title, quieter than the title itself. */
   .title .auto {
     display: inline-flex;
     vertical-align: -1px;
-    margin-right: 5px;
+    margin-left: 5px;
     color: var(--text-muted);
   }
   .active .title .auto {
@@ -331,6 +339,8 @@
     font-size: 0.88rem;
     text-decoration: none;
     display: block;
+    /* the album link 24 px high (WCAG 2.5.8); its cell is centred, the row does not change */
+    padding-block: 3px;
     /* Only as wide as the text, so the empty space beside it isn't a link. */
     width: fit-content;
     max-width: 100%;
@@ -424,17 +434,17 @@
   }
   @media (max-width: 720px) {
     .row {
-      grid-template-columns: 44px minmax(0, 1fr) auto;
+      grid-template-columns: 44px minmax(0, 1fr) var(--dl,) auto;
       gap: 8px;
       padding: 0 4px 0 8px;
     }
     .row.no-album {
-      grid-template-columns: 32px minmax(0, 1fr) auto;
+      grid-template-columns: 32px minmax(0, 1fr) var(--dl,) auto;
     }
     /* Heart + menu at a fixed width: the heart only shows when filled, and the count
        in front of it has to line up from row to row. */
     .row.has-count {
-      grid-template-columns: 44px minmax(0, 1fr) 40px 72px;
+      grid-template-columns: 44px minmax(0, 1fr) 40px var(--dl,) 72px;
     }
     .album,
     .dur {
@@ -450,19 +460,19 @@
     .row.no-album .num {
       display: grid;
     }
-    /* The tap on the row plays; the button stays for keyboards and screen readers. */
+    /* The tap on the row plays; the button lies on the cover (28 px, WCAG 2.5.8), so a keyboard's
+       focus ring shows where it is. Its number and icon stay hidden there. Centred on the cover,
+       not as wide: short artist links beside it keep their 24 px of space (axe target-offset). */
     .row:not(.no-album) .num {
       position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+      top: 50%;
+      left: 16px;
+      width: 28px;
+      height: 28px;
+      margin-top: -14px;
     }
-    .row:not(.no-album) .num:focus-visible {
-      position: static;
-      width: 40px;
-      height: 40px;
-      clip-path: none;
+    .row:not(.no-album) .num > * {
+      visibility: hidden;
     }
   }
   @media (prefers-reduced-motion: reduce) {
