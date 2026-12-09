@@ -15,9 +15,9 @@ on:
   push:
     branches: [main]
     tags: ["app-v*"]
-    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs"]
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs"]
   release:
     types: [published]
   workflow_dispatch:
@@ -265,6 +265,10 @@ jobs:
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           npx tauri android init --ci
           npx tauri android build --ci --debug --apk --target aarch64 --target x86_64
+
+      # The APK must carry audium's icon, not the one of Tauri's template (scripts/android-icons.mjs).
+      - name: App icon
+        run: node scripts/android-icons.mjs check app/src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
 
       - name: Unit tests of the playback service
         working-directory: app/src-tauri/gen/android
