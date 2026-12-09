@@ -144,11 +144,15 @@ async function loadDevices() {
 
 /** Wires the device events into the app's event connection. */
 export function wireDevices(source: EventSource) {
+  connected = false;
   source.addEventListener("open", () => {
+    connected = true;
     loadDevices();
     sentQueue = null;
-    report();
+    reportState();
   });
+  // The server forgets the device with its connection; it reports again on the next "open".
+  source.addEventListener("error", () => (connected = false));
   source.addEventListener("resync", () => loadDevices());
   source.addEventListener("device", (e) => upsert(JSON.parse((e as MessageEvent).data)));
   source.addEventListener("device-queue", (e) => {
@@ -172,6 +176,8 @@ export function wireDevices(source: EventSource) {
 export function unwireDevices() {
   stopReporting?.();
   stopReporting = null;
+  connected = false;
+  clearTimeout(reportTimer);
   stopControl();
   devices.list = [];
 }
@@ -182,6 +188,7 @@ const REPORT_DELAY_MS = 150;
 const CONTROLLED_REFRESH_MS = 15_000; // position refresh while someone watches
 
 let stopReporting: (() => void) | null = null;
+let connected = false; // this device's event connection is open, so the server knows it
 let reportTimer: ReturnType<typeof setTimeout> | undefined;
 let sentQueue: { tracks: unknown; order: unknown; offset: number } | null = null;
 
@@ -198,10 +205,12 @@ function changedQueue(): QueueWindow | undefined {
   return w;
 }
 
-function report() {
+/** Sends this device's state soon, only over an open connection (else the server answers 404).
+ * Exported for the tests. */
+export function reportState() {
   clearTimeout(reportTimer);
   reportTimer = setTimeout(() => {
-    if (tabs.role !== "leader") return;
+    if (tabs.role !== "leader" || !connected) return;
     const status = $state.snapshot(playerStatus());
     const queue = changedQueue();
     put(`/devices/${deviceId}/state`, { status, queue: queue && $state.snapshot(queue) }).catch(() => {
@@ -216,12 +225,12 @@ function startReporting() {
   stopReporting = $effect.root(() => {
     $effect(() => {
       watchPlayer();
-      if (tabs.role === "leader") report();
+      if (tabs.role === "leader") reportState();
     });
     $effect(() => {
       // Someone steers this device: keep its position fresh (a stalled stream drifts).
       if (tabs.role !== "leader" || !self()?.controllers.length) return;
-      refresh = setInterval(() => report(), CONTROLLED_REFRESH_MS);
+      refresh = setInterval(() => reportState(), CONTROLLED_REFRESH_MS);
       return () => clearInterval(refresh);
     });
   });
