@@ -236,7 +236,8 @@
     {/key}
   {/if}
 
-  <header>
+  <!-- Not a <header>: inside the dialog it would be a second banner landmark of the page. -->
+  <div class="top">
     <button class="icon-btn" onclick={close} aria-label={t("Schließen")} title={t("Schließen (Esc)")}><Icon name="down" size={24} /></button>
     <div class="source">
       {#if player.source}
@@ -252,7 +253,7 @@
       <button class="icon-btn" class:on={!!devices.target} onclick={() => (devices.picker = true)} aria-label={t("Gerät steuern")} title={t("Gerät steuern")}><Icon name="devices" size={20} /></button>
     {/if}
     <button class="icon-btn" onclick={showQueue} aria-label={t("Warteschlange")} title={t("Warteschlange")}><Icon name="queue" size={20} /></button>
-  </header>
+  </div>
 
   {#if track}
     <div class="body">
@@ -393,12 +394,12 @@
       transform: translate(-3%, -4%) rotate(160deg) scale(-1.05, 1.05);
     }
   }
-  header,
+  .top,
   .body,
   .idle {
     position: relative;
   }
-  header {
+  .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -488,6 +489,8 @@
   }
   .meta .album {
     font-size: 0.88rem;
+    /* WCAG 2.5.8: 24 px to tap, also on a narrow phone where it lies close to the artist link */
+    line-height: 24px;
     color: var(--text-faint);
   }
   .seek input {
