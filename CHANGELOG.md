@@ -7,6 +7,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Fixed
+- Android app: its icon was Tauri's logo (blue and yellow circles) instead of audium's. Home screen, app overview, Settings > Apps and the install dialog now show audium's icon, as an adaptive icon that fits every mask (circle, squircle, square) and with a round variant; the small icon in the status bar and the playback notification is audium's bars in white. CI checks every APK for it.
 - Android app (and web apps installed on an iPhone): the top bar lay behind the phone's status bar with the clock and battery, so settings, search and back could not be tapped. Every top bar now starts below the status bar, the library's and those of "now playing" and the queue included, and the start page's logo bar scrolls away completely. Phone browsers and the desktop apps look as before.
 - Accessibility (WCAG 2.4.11, focus not hidden): moving back up a track list with Shift+Tab no longer leaves the focused row under the sticky column head; on phones the same for the top bar laid over the page and the floating top of the library, and a link in the top bar that scrolling pushed away comes back while it has the focus.
 - Accessibility (WCAG 2.4.7): on phones the focus ring of a track's play button (on its cover) was hidden behind the cover.

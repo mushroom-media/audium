@@ -117,8 +117,16 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATAAndroidSdk"
 $env:NDK_HOME = "$env:ANDROID_HOME
 dk<version>"
 npx tauri android init
+node ../scripts/android-icons.mjs apply src-tauri/gen/android
 npx tauri android build --debug --apk
 ```
+
+The second step replaces the icon of Tauri's template by audium's (`src-tauri/icons/android`:
+an adaptive icon with background and foreground apart, a round one and pictures for phones before
+Android 8; made by `frontend/scripts/make_icons.py`). The notification's small icon is in the plugin
+(`plugin/android/src/main/res/drawable/audium_notification.xml`). CI checks the built APK with
+`node scripts/android-icons.mjs check <apk>`: it fails if audium's icons are missing or Tauri's
+are in it.
 
 The unit tests of the service: `gradlew :tauri-plugin-audium:testDebugUnitTest` in
 `src-tauri/gen/android`. The workflow `.github/workflows/app.yml` builds a debug APK on every
