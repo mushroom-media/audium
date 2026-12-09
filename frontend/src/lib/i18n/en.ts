@@ -117,6 +117,7 @@ export const en: Record<string, string> = {
   "Wird von": "Controlled by",
   "gesteuert": "",
   "Abspielen erlauben": "Allow playback",
+  "Spielt auf": "Playing on",
   "ist": "is",
   "ist nicht": "is not",
   "kleiner als": "less than",
