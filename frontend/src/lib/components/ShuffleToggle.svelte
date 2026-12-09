@@ -25,9 +25,3 @@
 >
   <Icon name="shuffle" size={18} />
 </button>
-
-<style>
-  .on {
-    color: var(--accent);
-  }
-</style>

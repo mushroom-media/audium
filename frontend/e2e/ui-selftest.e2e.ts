@@ -1,0 +1,47 @@
+// The checks of ui.ts find what they are for: faults planted in a page. Without this, a check that
+// went blind (a selector that matches nothing any more) would pass every page quietly.
+import { expect, test } from "@playwright/test";
+import { ready } from "./axe";
+import { layout, moving, structure, tabWalk, unreachable, watchErrors } from "./ui";
+
+test.use({ reducedMotion: "reduce", viewport: { width: 320, height: 640 } });
+
+test("the UI checks find planted faults", async ({ page }) => {
+  await ready(page, "./", ".page h1");
+  const errors = watchErrors(page);
+  await page.addStyleTag({
+    content: `.page a { outline-color: transparent !important }
+      .page button:focus-visible { outline: 2px solid #fbfaf7 !important }
+      @keyframes planted { to { opacity: 0.5 } } .page h1 { animation: planted 2s infinite !important }`,
+  });
+  await page.evaluate(() => {
+    const pageEl = document.querySelector(".page")!;
+    const add = (html: string, into: Element = pageEl) => into.insertAdjacentHTML("beforeend", html);
+    add(`<div style="cursor: pointer">mouse only</div>`);
+    add(`<span role="button" tabindex="-1">no tab stop</span>`);
+    add(`<h1>second</h1>`);
+    add(`<h2 style="width: 900px">too wide</h2>`);
+    add(`<div style="overflow: hidden; width: 30px"><button style="width: 80px">cut</button></div>`, document.querySelector("footer")!);
+    const target = document.querySelector(".page button")!.getBoundingClientRect();
+    add(`<div style="position: fixed; left: ${target.left}px; top: ${target.top}px; width: ${target.width}px; height: ${target.height}px; z-index: 9"></div>`, document.body);
+    document.title = "";
+    console.error("planted error");
+    void fetch("/api/v1/no-such-thing");
+  });
+
+  expect(await structure(page)).toEqual([expect.stringContaining("2 h1"), expect.stringContaining("title")]);
+  const found = await layout(page);
+  expect(found).toContainEqual(expect.stringMatching(/^scrolls sideways: <div class="page">/));
+  expect(found).toContainEqual(expect.stringMatching(/^sticks out of the window sideways: <h2.*"too wide"/));
+  expect(found).toContainEqual(expect.stringMatching(/^cut off by .*"cut"$/));
+  expect(found).toContainEqual(expect.stringMatching(/^under <div/));
+  expect(await unreachable(page)).toEqual([expect.stringContaining('"no tab stop"'), expect.stringContaining('"mouse only"')]);
+  expect(await moving(page)).toContainEqual(expect.stringContaining("planted"));
+  const walk = await tabWalk(page, { max: 6 });
+  expect(walk.findings).toContainEqual(expect.stringMatching(/<a .*no visible focus indicator/));
+  expect(walk.findings).toContainEqual(expect.stringMatching(/<button .*contrast of 1\.\d\d:1/));
+  await errors.settle();
+  const logged = errors.stop();
+  expect(logged).toContainEqual(expect.stringContaining("planted error"));
+  expect(logged).toContainEqual(expect.stringMatching(/^HTTP 404: GET .*no-such-thing/));
+});

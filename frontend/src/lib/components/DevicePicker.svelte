@@ -93,8 +93,9 @@
   .dev.on strong {
     color: var(--accent);
   }
-  .dev.off {
-    opacity: 0.55;
+  /* Offline: fainter, but by colour, not opacity, so its text keeps 4.5:1 (WCAG 1.4.3). */
+  .dev.off:not(.on) :is(strong, small, .icon) {
+    color: var(--text-faint);
   }
   .meta {
     flex: 1;

@@ -398,7 +398,7 @@
  "bundle": {
   "name": "bundle",
   "kind": "bundle",
-  "js_gzip_bytes": 109044,
+  "js_gzip_bytes": 108092,
   "css_gzip_bytes": 9700,
   "all_css_gzip_bytes": 25739,
   "all_js_gzip_bytes": 203000
@@ -419,7 +419,7 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 32,
-  "dom_nodes": 2724
+  "dom_nodes": 2723
  },
  "perf-artist-heavy-appears-on": {
   "name": "perf-artist-heavy-appears-on",
@@ -428,7 +428,7 @@
   "budget_ms": 800,
   "requests": 0,
   "covers": 22,
-  "dom_nodes": 2626
+  "dom_nodes": 2625
  },
  "perf-discover": {
   "name": "perf-discover",
@@ -455,7 +455,7 @@
   "budget_ms": 1500,
   "requests": 9,
   "covers": 14,
-  "dom_nodes": 278
+  "dom_nodes": 277
  },
  "perf-library-albums": {
   "name": "perf-library-albums",
@@ -464,7 +464,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 26,
-  "dom_nodes": 540
+  "dom_nodes": 539
  },
  "perf-library-artists": {
   "name": "perf-library-artists",
@@ -473,7 +473,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 28,
-  "dom_nodes": 382
+  "dom_nodes": 381
  },
  "perf-library-tracks": {
   "name": "perf-library-tracks",
@@ -481,8 +481,8 @@
   "ms": 205,
   "budget_ms": 1500,
   "requests": 8,
-  "covers": 18,
-  "dom_nodes": 661
+  "covers": 17,
+  "dom_nodes": 643
  },
  "perf-library-tracks-jump": {
   "name": "perf-library-tracks-jump",
@@ -490,7 +490,7 @@
   "ms": 115,
   "budget_ms": 800,
   "requests": 1,
-  "covers": 20,
+  "covers": 19,
   "dom_nodes": 811
  },
  "perf-never-heard": {
@@ -508,8 +508,8 @@
   "ms": 207,
   "budget_ms": 1500,
   "requests": 8,
-  "covers": 19,
-  "dom_nodes": 801
+  "covers": 18,
+  "dom_nodes": 779
  },
  "perf-playlist-20000": {
   "name": "perf-playlist-20000",
@@ -518,7 +518,7 @@
   "budget_ms": 1500,
   "requests": 8,
   "covers": 18,
-  "dom_nodes": 804
+  "dom_nodes": 779
  },
  "perf-playlist-20000-end": {
   "name": "perf-playlist-20000-end",
@@ -526,8 +526,8 @@
   "ms": 175,
   "budget_ms": 800,
   "requests": 1,
-  "covers": 18,
-  "dom_nodes": 798
+  "covers": 17,
+  "dom_nodes": 776
  },
  "perf-search": {
   "name": "perf-search",

@@ -336,6 +336,7 @@
   .title {
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap; /* on a narrow phone the shuffle button goes below rather than out of the window */
     gap: 12px;
   }
   .title .count {

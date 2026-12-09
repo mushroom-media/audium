@@ -83,6 +83,7 @@
     class="scroller"
     bind:this={scroller}
     bind:clientHeight={viewport}
+    style:--columns-h="{columnsHeight}px"
     onscroll={onScroll}
     onpointerdown={() => (restore = 0)}
     role="presentation"

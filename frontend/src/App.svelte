@@ -954,6 +954,10 @@
     .overlay .content :global(:is(.page, .scroller)) {
       padding-top: var(--page-top);
     }
+    /* WCAG 2.4.11: a link in the bar pushed away by scrolling comes back while it has the focus. */
+    .overlay .top:focus-within {
+      transform: none !important;
+    }
     .overlay .top.solid {
       background: color-mix(in srgb, var(--bg) 96%, transparent);
       backdrop-filter: blur(14px);

@@ -17,6 +17,7 @@ of the UI: one artist with 400 albums who also appears on 300 albums of others, 
 | API requests of the heavy pages and of Subsonic apps: artist, its albums and "appears on", library pages and jumps, A–Z index, playlist start and end, search, discover and "Noch nie gehört", the library counts of Settings > Library folders, the sidebar's playlists with the saved mixes, `getArtists`, a sync page | `backend/perf/test_api_perf.py` | SQL statements per request ≤ `backend/perf/baseline.json`; median time ≤ the request's budget |
 | Load time in the browser: start page, library (tracks, albums, artists, jump far down), artist with 400 albums, its "appears on", album, playlist with 20,000 tracks (start and end), playlist with 2,000, search as you type, discover, a decade's overview, "Noch nie gehört" (with fixed tracks: the real ones change every week), Settings > Library folders (until the scan button is ready) | `frontend/e2e/perf.e2e.ts` | time ≤ budget; API requests, covers loaded, DOM elements (in `<body>`: the `<link>`s in `<head>` come and go with lazily loaded pages) ≤ `frontend/e2e/baseline.json` |
 | Accessibility (axe, WCAG 2.2 A and AA plus best practices): every page logged in, on desktop light, desktop dark and phone; the login page; the website (en, de) | `frontend/e2e/a11y.e2e.ts` | no rule broken on more elements than in the baseline. The baseline is empty, so no violation at all is allowed |
+| What a person used to check by hand after each UI change (below): console and network, structure, keyboard and focus, layout at 320 px, reduced motion; every page on desktop light, desktop dark, phone and 320 px, and the important dialogs and menus | `frontend/e2e/ui.e2e.ts`, `ui-dialogs.e2e.ts` (checks in `ui.ts`) | no finding at all: the test fails and names the element |
 | Size of the web UI (JS and CSS, gzip): at start (`dist/index.html` and its static imports, what a phone loads first) and all files (pages loaded later with `import()` included) | `frontend/e2e/bundle.mjs`, `gate.mjs` | each ≤ baseline (+5 %: a normal feature fits, a heavy new library does not) |
 
 Times have absolute budgets. CI machines are slower or faster than yours, so a time baseline would
@@ -26,6 +27,49 @@ fixed scroll positions, the smallest of three runs). Those are what catch most r
 query, a list that is no longer virtual, or a page that loads too much. `node e2e/gate.mjs
 --timing` also holds the times to the baseline. That is useful locally, on the machine that wrote
 the baseline.
+
+## UI checks: what runs by itself and what a person still looks at
+
+Every UI change used to get a look in the browser by the assistant `ui-pruefer`. Most of that is
+now a test. The pages come from one list, `frontend/e2e/pages.ts` (`PAGES`, `SCREENS`): a page
+added there gets the axe scan and all UI checks below without another line. The dialogs and menus
+have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every screen unless `screens` names fewer (the device picker only on desktop: on phones its button sits in "Now playing"; the picker opened from there is not checked yet).
+
+| What is checked | Test | How |
+|---|---|---|
+| No console error, no uncaught exception | `ui.e2e.ts` (each page, 4 screens), `ui-dialogs.e2e.ts` (each dialog) | listens from opening the page until it has loaded everything it asked for |
+| No failed request: 4xx, 5xx, aborted loading | same | the same; only the event stream is left out (it stays open for good). Dialogs that play: the synthetic library has no audio, so the stream's errors are expected there |
+| Exactly one heading of level 1, a page title "<page> – audium", one `main`, a navigation | `ui.e2e.ts` | `structure()` |
+| Every button, link and field has a name; alt texts; contrast of text; ARIA | `a11y.e2e.ts` (axe: `button-name`, `link-name`, `label`, `image-alt`, `color-contrast`, ...) | axe on every page, 3 screens, through the gate; 320 px and the open dialogs in `ui*.e2e.ts`, where any finding fails |
+| Every control can be reached with Tab (WCAG 2.1.1) | `ui.e2e.ts`, `ui-dialogs.e2e.ts` | `unreachable()`: no control (native or ARIA role) is taken out of the tab order, except in a group with a roving tabindex, and no area with a pointer cursor holds nothing focusable (clickable with the mouse only). Plus the walk: Tab up to 120 times from the start, Shift+Tab 40 times back from there and 40 times from the end of the page |
+| Visible focus with a contrast of 3:1 (2.4.7, 1.4.11) | same | each element the walk reaches has an outline or box shadow (on it or a wrapper up to two levels up, for `:focus-within`), measured against the colour behind it |
+| Focus never hidden (2.4.11) | same | each focused element is in the window and not under other content (a sticky head, the player) |
+| No keyboard trap; dialogs keep the focus inside | same | Tab moves on each time and only comes round through the start; in a dialog it stays in (a modal `<dialog>` may let it out to the browser once) |
+| Focus goes into a dialog or menu and back to its opener | `ui-dialogs.e2e.ts`, `keyboard.e2e.ts`, `contextmenu.e2e.ts` | opened with Enter, closed with Escape |
+| Skip link, live region, page title in the tab | `keyboard.e2e.ts` | |
+| No sideways scrolling at 320 px (1.4.10) | `ui.e2e.ts` (screen `narrow`) | the document and no scroll area is wider than it may be; a row made to scroll sideways (a shelf of covers) may |
+| Nothing cut off or covered; landmarks apart (player, queue, navigation, page) | `ui.e2e.ts` (each screen), `ui-dialogs.e2e.ts` | `layout()`: no control or heading cut off by a container that does not scroll (text shortened with "…" is fine), none outside the window sideways, the middle of each control in view belongs to it, the landmarks do not overlap |
+| The window itself never scrolls (app and web) | `frame.e2e.ts` | |
+| Target size at least 24 px (2.5.8) | `a11y.e2e.ts` and at 320 px `ui.e2e.ts` | axe `target-size` |
+| `prefers-reduced-motion` is followed (2.3.3) | `ui.e2e.ts`, `ui-dialogs.e2e.ts` | all UI checks run with reduced motion; no animation or transition runs longer than a moment, on a page or in a just opened dialog (the bar of a task without known end may) |
+| Light and dark theme, phone and desktop | all of the above | `SCREENS` and `NARROW` in `pages.ts` |
+
+`ui-selftest.e2e.ts` plants one fault of each kind in a page and makes sure the checks find it,
+so a check that went blind fails too. What the checks cannot see: content laid over a control
+with `pointer-events: none` (the hit test looks through it), and contrast over pictures.
+
+The UI checks fail on any finding; there is no baseline for them. They are deterministic: fixed
+test data, reduced motion (the app then has no animations), and they wait for conditions (the
+requests have finished, a transition has ended), never for a fixed time. Visual regression
+(comparing screenshots) is not part of it: covers, fonts and anti-aliasing differ between machines
+and Chromium versions, so the pictures would not be identical on CI and locally; the checks above
+measure the layout instead.
+
+**Still for a person (`ui-pruefer` or by hand):** how it sounds with a real screen reader (NVDA,
+VoiceOver, TalkBack: order, announcements, whether the names make sense), whether it looks right as
+a whole (alignment, spacing, consistency, texts), contrast over pictures (text and focus ring on
+covers; the checks skip a colour behind which lies an image), behaviour on real touch devices, and
+the native clients (Tauri, Android), which these tests do not run.
 
 ## Running it locally
 
@@ -90,7 +134,11 @@ Windows run it in Git Bash. Remove a library with `docker volume rm audium-perf-
   `npm run gate -- --accept`, or edit `backend/perf/baseline.json`. Say why in the commit. A
   reviewer decides; the gate never gets looser on its own.
 - **A new page or heavy endpoint:** add a step to `perf.e2e.ts` / `test_api_perf.py` and the page
-  to `a11y.e2e.ts`, then `--update` to record its first values.
+  to `PAGES` in `e2e/pages.ts` (axe and the UI checks), then `--update` to record its first values.
+  A new dialog goes into `DIALOGS` in `ui-dialogs.e2e.ts`.
+- **A UI check fails:** its message names the check (`keyboard`, `layout`, `structure`, `motion`,
+  `unreachable`, `console`, `axe`, `focusReturn`) and the element. Fix the page; the checks have
+  no baseline to raise.
 
 ## Rules that came out of it
 

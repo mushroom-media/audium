@@ -5,6 +5,8 @@ import { defineConfig } from "@playwright/test";
 //   perf.e2e.ts  load times, requests and DOM size of the heavy pages
 //   a11y.e2e.ts  axe accessibility scan of every page, and of the website
 // Both compare with e2e/baseline.json (the gate, scripts in e2e/gate.ts).
+//   ui.e2e.ts, ui-dialogs.e2e.ts  console, structure, keyboard, layout and motion of every page
+//                                 (e2e/pages.ts) and dialog; any finding fails, no baseline
 const base = process.env.AUDIUM_E2E_URL ?? "http://localhost:8099";
 
 export default defineConfig({

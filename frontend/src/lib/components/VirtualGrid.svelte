@@ -41,7 +41,7 @@
   const rowLetters = $derived(letters?.map((l) => ({ letter: l.letter, offset: Math.floor(l.offset / cols) })));
 </script>
 
-<div class="grid-host" bind:clientWidth={width}>
+<div class="grid-host" style:height="100%" bind:clientWidth={width}>
   {#if width > 0}
     <VirtualList
       count={rows}
@@ -55,10 +55,10 @@
       onrange={(s, e) => onrange?.(s * cols, Math.min(count, e * cols))}
     >
       {#snippet row(r)}
-        <div class="grid-row" style:grid-template-columns="repeat({cols}, 1fr)" style:gap="{gap}px" style:padding="0 {padding}px">
+        <div class="grid-row" style:display="grid" style:grid-template-columns="repeat({cols}, 1fr)" style:gap="{gap}px" style:padding="0 {padding}px">
           {#each { length: cols } as _, c}
             {#if r * cols + c < count}
-              <div class="cell">{@render cell(r * cols + c)}</div>
+              <div class="cell" style:min-width="0">{@render cell(r * cols + c)}</div>
             {/if}
           {/each}
         </div>
@@ -66,15 +66,3 @@
     </VirtualList>
   {/if}
 </div>
-
-<style>
-  .grid-host {
-    height: 100%;
-  }
-  .grid-row {
-    display: grid;
-  }
-  .cell {
-    min-width: 0;
-  }
-</style>
