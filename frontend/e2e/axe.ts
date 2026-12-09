@@ -1,9 +1,18 @@
-// The axe scan and page loading shared by the accessibility checks (a11y.e2e.ts, contextmenu.e2e.ts).
+// The axe scan and page loading shared by the accessibility checks (a11y.e2e.ts, contextmenu.e2e.ts,
+// ui.e2e.ts).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { save } from "./metrics";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+/** What axe finds on the page (or only in `include`), as one line per rule for a test's output. */
+export async function axeFindings(page: Page, include?: string): Promise<string[]> {
+  const builder = new AxeBuilder({ page }).withTags(TAGS);
+  if (include) builder.include(include);
+  const result = await builder.analyze();
+  return result.violations.map((v) => `${v.impact} ${v.id} (${v.nodes.length}): ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
+}
 
 /** `include`: only this part of the page, e.g. "main" for a state of the page's own controls. */
 export async function scan(page: Page, name: string, include?: string) {
