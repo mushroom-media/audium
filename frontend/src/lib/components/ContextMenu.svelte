@@ -13,7 +13,7 @@
   import { moveFocus, placeMenu } from "../contextMenu";
   import { tracksOf } from "../menuTracks";
   import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
-  import { isDemo } from "../session.svelte";
+  import { isDemo, session } from "../session.svelte";
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
   import { navigate } from "../router.svelte";
@@ -388,6 +388,11 @@
     {#if !isDemo()}
       <button role="menuitem" onclick={() => { toggleFavoriteOf("album", album.id); done(); }}>
         <Icon name="heart" {size} /> {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
+      </button>
+    {/if}
+    {#if can("admin") && session.user?.role === "admin" && !isDemo()}
+      <button role="menuitem" onclick={async () => { await done(); ui.albumCover = album; }}>
+        <Icon name="image" {size} /> {t("Albumcover")}
       </button>
     {/if}
   {:else if s.kind === "artist"}

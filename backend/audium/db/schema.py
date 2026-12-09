@@ -110,6 +110,8 @@ albums = Table(
     Column("year", Integer, nullable=False, default=0),  # 0 = unknown
     Column("compilation", Boolean, nullable=False, default=False),
     Column("cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
+    # set by an admin (upload or online); comes before what the scanner finds (services/album_covers.py)
+    Column("custom_cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     Column("mb_release_id", Text),
     Column("track_count", Integer, nullable=False, default=0),
     Column("duration_ms", BigInteger, nullable=False, default=0),

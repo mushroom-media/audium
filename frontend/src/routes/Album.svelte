@@ -9,7 +9,7 @@
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
-  import { openMenu } from "../lib/ui.svelte";
+  import { openMenu, ui } from "../lib/ui.svelte";
   import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
   // The app's only: the constant leaves it out of the web build.
   const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
@@ -26,6 +26,7 @@
   let error = $state<string | null>(null);
 
   $effect(() => {
+    void ui.coverChanged; // an admin set or removed an album cover: load again, for cover and colour
     const ctrl = new AbortController();
     error = null;
     get<AlbumDetail>(`/albums/${id}`, undefined, ctrl.signal)

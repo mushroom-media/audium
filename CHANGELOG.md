@@ -8,6 +8,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Added
 - When another of your devices plays music and this one plays nothing, a strip above the player bar says so ("Playing on Living room PC: title – artist"). "Control" turns this device into its remote control at once; the device's name opens the list of all devices; × hides the notice until that device starts playing again. With several devices playing, the one that started last is shown. Web, desktop and Android apps.
+- Album covers set by hand (admins): in the web UI, an album's "…" menu > "Change cover". Upload an image as the album's cover, look one up online (MusicBrainz and the Cover Art Archive, only when asked, sending only album title, artist and release id), take the one found, or remove it again. Such a cover comes first and survives every rescan; removing it brings back the cover from the folder or the files. The music files are never touched. Shown everywhere the album cover is, Subsonic apps included. Migration 0025 (automatic, with a backup). API: `POST /api/v1/albums/{id}/cover`, `POST .../cover/search`, `PUT .../cover/online`, `DELETE .../cover`.
 
 ### Changed
 - Web UI: about 1.9 kB less JavaScript and 0.2 kB less CSS (gzip). The window buttons of the desktop app and the connection to the Android player were in the browser's files too, though only the apps use them.

@@ -5,6 +5,18 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-album-cover": {
+  "name": "a11y-desktop-album-cover",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-album-cover-found": {
+  "name": "a11y-desktop-album-cover-found",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-album-shuffle-on": {
   "name": "a11y-desktop-album-shuffle-on",
   "kind": "a11y",

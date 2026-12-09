@@ -1102,4 +1102,12 @@ export const en: Record<string, string> = {
   "Oder melde dich an mit Benutzername {user} und Passwort {password}.": "Or log in with the username {user} and the password {password}.",
   "Demo: Hören und stöbern geht, ändern lässt sich nichts.": "Demo: you can listen and browse, but not change anything.",
   "Demo": "Demo",
+  // album covers set by an admin (AlbumCover.svelte)
+  "Albumcover": "Album cover",
+  "Online suchen": "Search online",
+  "Eigenes hochladen": "Upload your own",
+  "Übernehmen": "Use it",
+  "Die Suche schickt Titel und Künstler an MusicBrainz.": "The search sends the title and the artist to MusicBrainz.",
+  "Das Bild lässt sich nicht lesen. Bitte ein JPG, PNG oder WebP wählen.": "The image cannot be read. Please choose a JPG, PNG or WebP.",
+  "Die Cover-Suche ist nicht erreichbar. Ist der Server mit dem Internet verbunden?": "The cover search cannot be reached. Is the server connected to the internet?",
 };
