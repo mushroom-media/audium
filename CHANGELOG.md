@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Accessibility (WCAG 1.4.3, contrast): the example text in empty input fields (such as "e.g. 192.168.1.5:8091" for the server on the login page) used the browser's light grey. It now has a contrast of at least 4.5:1 in the light and the dark theme.
+
 ## [0.2.8] - 2026-12-09
 
 ### Updating from 0.2.7

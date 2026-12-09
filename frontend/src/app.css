@@ -314,6 +314,11 @@ select {
   color: var(--text);
   font: inherit;
 }
+/* The browser's grey is below 4.5:1 on some fields; opacity: older Firefox fades it on top. */
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
 select {
   padding-right: 28px;
   cursor: pointer;
