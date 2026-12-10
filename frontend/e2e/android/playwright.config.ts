@@ -10,7 +10,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1, // one emulator
   retries: 0,
-  timeout: 120_000,
+  timeout: 240_000, // with the app's start, which is slow the first time after a boot
   expect: { timeout: 15_000 },
   reporter: [["list"]],
 });

@@ -92,7 +92,8 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice; link: Lin
     await device.shell(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
     adb(device, "logcat", "-c");
     await device.shell(`am start -W -n ${PKG}/.MainActivity`);
-    const webView = await device.webView({ pkg: PKG });
+    // The first start after the emulator booted takes long (the WebView sets itself up).
+    const webView = await device.webView({ pkg: PKG, timeout: 120_000 });
     await pageTarget(device, webView.pid());
     await use({ page: await webView.page() });
     online(device, link);
