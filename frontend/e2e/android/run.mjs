@@ -177,8 +177,9 @@ try {
   }, 600_000);
   // About a minute after a boot, SystemUI applies the wallpaper's colours as theme overlays. That
   // relaunches every running activity, the app's too, and its WebView starts over mid-test. Wait
-  // until SystemUI's theme controller has nothing pending and, with dynamic colours on, its
-  // overlays are applied.
+  // until SystemUI's theme controller has nothing pending and, with dynamic colours on, has its
+  // colour scheme (it sets it where it applies the overlays). Whether `cmd overlay list` then
+  // shows the overlays as on differs between emulators (not in CI), so that is not asked.
   let theme = "";
   try {
     await until("the system theme to settle", () => {
@@ -187,7 +188,7 @@ try {
         const pending = !theme.includes("mNeedsOverlayCreation=false") || !theme.includes("mDeferredThemeEvaluation=false");
         if (pending) return false;
         if (!theme.includes("mIsMonetEnabled=true")) return true;
-        return theme.includes("mColorScheme=ColorScheme") && shell("cmd", "overlay", "list").includes("[x] com.android.systemui:accent");
+        return theme.includes("mColorScheme=ColorScheme");
       } catch {
         return false;
       }
