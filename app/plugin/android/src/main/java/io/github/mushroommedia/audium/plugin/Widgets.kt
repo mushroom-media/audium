@@ -9,6 +9,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -29,8 +34,8 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The three home screen widgets: the player, a playlist that plays at a tap, and an album of the
- * day. They draw with RemoteViews (no WebView out there) in a small and a large layout, light or
- * dark with the system. Nothing polls the server: the player widget is updated by the playback
+ * day. They draw with RemoteViews (no WebView out there) in a layout for each size (WidgetSizes),
+ * light or dark with the system. Nothing polls the server: the player widget is updated by the playback
  * service, the album once a day, the playlist when placed. Work that reaches the server runs off
  * the main thread while the broadcast that asked for it is kept alive (goAsync), and every
  * failure ends in a message on the widget, never in a crash.
@@ -62,15 +67,19 @@ object Widgets {
         return PendingIntent.getBroadcast(context, keyCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    /** One layout for small widgets and one from `largeFrom` (dp) on; Android picks while resizing. */
-    private fun sized(manager: AppWidgetManager, id: Int, small: RemoteViews, large: RemoteViews, largeFrom: SizeF): RemoteViews {
+    /** A layout for each size of `sizes` (WidgetSizes); from Android 12 on the launcher picks while
+     * resizing, before that the widget's size when it is drawn decides. */
+    private fun sized(manager: AppWidgetManager, id: Int, sizes: List<Sized<RemoteViews>>, unknown: RemoteViews): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            return RemoteViews(mapOf(SizeF(60f, 40f) to small, largeFrom to large))
+            return RemoteViews(sizes.associate { SizeF(it.width, it.height) to it.layout })
         }
         val opts = manager.getAppWidgetOptions(id)
-        val big = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= largeFrom.width &&
-            opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) >= largeFrom.height
-        return if (big) large else small
+        return WidgetSizes.pick(
+            opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat(),
+            opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).toFloat(),
+            sizes,
+            unknown,
+        )
     }
 
     fun ids(context: Context, cls: Class<*>): IntArray =
@@ -166,8 +175,8 @@ object Widgets {
     private fun drawPlayer(context: Context, now: NowPlaying?, cover: Bitmap?) {
         val manager = AppWidgetManager.getInstance(context)
         for (id in ids(context, PlayerWidget::class.java)) {
-            val views = listOf(R.layout.widget_player_small, R.layout.widget_player_large).map { layout ->
-                RemoteViews(context.packageName, layout).apply {
+            val views = WidgetSizes.PLAYER.map { size ->
+                size.with(RemoteViews(context.packageName, size.layout).apply {
                     val title = now?.title ?: context.getString(R.string.widget_nothing_played)
                     setTextViewText(R.id.title, title)
                     setTextViewText(R.id.subtitle, now?.artist ?: "")
@@ -185,9 +194,9 @@ object Widgets {
                     val playing = now?.playing == true && PlaybackService.running
                     setImageViewResource(R.id.play, if (playing) R.drawable.widget_pause else R.drawable.widget_play)
                     setContentDescription(R.id.play, context.getString(if (playing) R.string.widget_pause else R.string.widget_play))
-                }
+                })
             }
-            manager.updateAppWidget(id, sized(manager, id, views[0], views[1], SizeF(200f, 100f)))
+            manager.updateAppWidget(id, sized(manager, id, views, views[0].layout))
         }
     }
 
@@ -379,7 +388,8 @@ object Widgets {
 
     // --- shared -------------------------------------------------------------------------------
 
-    /** A cover with a line or two below: the playlist and the album widget. */
+    /** A cover with a line or two beside or below it: the playlist and the album widget. At one
+     * cell (WidgetSizes.COVER) only the cover, with round corners; TalkBack reads the same label. */
     private fun drawCover(
         context: Context,
         manager: AppWidgetManager,
@@ -390,18 +400,67 @@ object Widgets {
         click: PendingIntent?,
         description: String?,
     ) {
-        val views = listOf(R.layout.widget_cover_small, R.layout.widget_cover_large).map { layout ->
-            RemoteViews(context.packageName, layout).apply {
-                setTextViewText(R.id.title, title)
-                setTextViewText(R.id.subtitle, subtitle ?: "")
-                setViewVisibility(R.id.subtitle, if (subtitle.isNullOrEmpty()) View.GONE else View.VISIBLE)
-                if (cover != null) setImageViewBitmap(R.id.cover, cover) else setImageViewResource(R.id.cover, R.drawable.widget_no_cover)
-                setContentDescription(R.id.root, listOfNotNull(description ?: title, subtitle.takeIf { description == null }).joinToString(". "))
+        val label = listOfNotNull(description ?: title, subtitle.takeIf { description == null }).joinToString(". ")
+        val rounded = cover?.let { roundCorners(it) }
+        val views = WidgetSizes.COVER.map { size ->
+            size.with(RemoteViews(context.packageName, size.layout).apply {
+                if (size.layout == R.layout.widget_cover_only) {
+                    if (rounded != null) setImageViewBitmap(R.id.cover, rounded) else setImageViewResource(R.id.cover, R.drawable.widget_no_cover)
+                } else {
+                    setTextViewText(R.id.title, title)
+                    setTextViewText(R.id.subtitle, subtitle ?: "")
+                    setViewVisibility(R.id.subtitle, if (subtitle.isNullOrEmpty()) View.GONE else View.VISIBLE)
+                    if (cover != null) setImageViewBitmap(R.id.cover, cover) else setImageViewResource(R.id.cover, R.drawable.widget_no_cover)
+                }
+                setContentDescription(R.id.root, label)
                 click?.let { setOnClickPendingIntent(R.id.root, it) }
-            }
+            })
         }
-        // From two cells high the cover gets the space above the name.
-        manager.updateAppWidget(id, sized(manager, id, views[0], views[1], SizeF(100f, 110f)))
+        manager.updateAppWidget(id, sized(manager, id, views, views[1].layout))
+    }
+
+    /** The cover with round corners, as the placeholder has them (a widget of one cell has no
+     * frame around the cover that would round it). */
+    private fun roundCorners(bmp: Bitmap): Bitmap {
+        val out = Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+        val radius = minOf(bmp.width, bmp.height) * WidgetSizes.CORNER
+        Canvas(out).drawRoundRect(RectF(0f, 0f, bmp.width.toFloat(), bmp.height.toFloat()), radius, radius, paint)
+        return out
+    }
+}
+
+/** A widget layout (or what is drawn with it) for a size in dp and up. */
+data class Sized<T>(val width: Float, val height: Float, val layout: T) {
+    fun <U> with(value: U) = Sized(width, height, value)
+}
+
+/** Which layout a widget shows at which size. Pure, for tests. */
+object WidgetSizes {
+    /** Playlist and album: one cell (under two cells wide) only the cover; then the cover beside
+     * the name; from two cells high the cover above the name. One cell is about 57 to 100 dp,
+     * depending on the launcher; two cells 110 dp and more. */
+    val COVER = listOf(
+        Sized(40f, 40f, R.layout.widget_cover_only),
+        Sized(110f, 40f, R.layout.widget_cover_small),
+        Sized(110f, 110f, R.layout.widget_cover_large),
+    )
+
+    val PLAYER = listOf(
+        Sized(60f, 40f, R.layout.widget_player_small),
+        Sized(200f, 100f, R.layout.widget_player_large),
+    )
+
+    /** Corner radius of the cover alone, as part of its width (like the 12 dp of the placeholder). */
+    const val CORNER = 0.12f
+
+    /** The layout for a widget of `width` x `height` dp, as Android picks from a map of sizes
+     * since Android 12: the largest that fits, else the smallest. `unknown` when the size is not
+     * known yet (0: older launchers before the first resize). */
+    fun <T> pick(width: Float, height: Float, sizes: List<Sized<T>>, unknown: T): T {
+        if (width <= 0f || height <= 0f) return unknown
+        val fits = sizes.filter { it.width <= width && it.height <= height }
+        return (fits.maxByOrNull { it.width * it.height } ?: sizes.minByOrNull { it.width * it.height }!!).layout
     }
 }
 

@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AudiumPicker" parent="android:Theme.Material.Light.Dialog" />
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The playlist picker: a whole screen in audium's colours (values-night: dark). -->
+    <style name="AudiumPicker" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/audium_bg</item>
+        <item name="android:statusBarColor">@color/audium_bg</item>
+        <item name="android:navigationBarColor">@color/audium_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:colorAccent">@color/audium_accent</item>
+        <item name="android:colorControlHighlight">@color/audium_highlight</item>
+        <item name="android:textColorPrimary">@color/audium_text</item>
+        <item name="android:textColorSecondary">@color/audium_text_muted</item>
+    </style>
 </resources>

@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AudiumPicker" parent="android:Theme.Material.Dialog" />
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="AudiumPicker" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/audium_bg</item>
+        <item name="android:statusBarColor">@color/audium_bg</item>
+        <item name="android:navigationBarColor">@color/audium_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:colorAccent">@color/audium_accent</item>
+        <item name="android:colorControlHighlight">@color/audium_highlight</item>
+        <item name="android:textColorPrimary">@color/audium_text</item>
+        <item name="android:textColorSecondary">@color/audium_text_muted</item>
+    </style>
 </resources>

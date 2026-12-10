@@ -22,7 +22,11 @@
     <string name="widget_no_album">Noch kein Album mit Cover</string>
     <string name="widget_pick_title">Welche Playlist?</string>
     <string name="widget_loading">Wird geladen …</string>
-    <string name="widget_kind_playlist">Playlist</string>
-    <string name="widget_kind_saved">Gespeicherter Mix</string>
-    <string name="widget_kind_auto">Mix oder Auto-Playlist</string>
+    <string name="picker_close">Schließen</string>
+    <string name="picker_saved">Gespeicherte Playlists</string>
+    <string name="picker_more">Weitere Playlists</string>
+    <string name="picker_row">%1$s, von %2$s</string>
+    <string name="picker_offline">Server nicht erreichbar. Prüfe die Verbindung und versuche es noch einmal.</string>
+    <string name="picker_empty">Noch keine Playlists. Lege in audium eine an oder speichere einen Mix und füge das Widget dann noch einmal hinzu.</string>
+    <string name="picker_retry">Erneut versuchen</string>
 </resources>

@@ -165,7 +165,7 @@
         <div class="set-label">
           <strong>{job.status === "queued" ? t("Scan wartet …") : t("Scan läuft")}</strong>
           <small>{t("{n} Dateien geprüft", { n: job.progress })}{#if job.message}<br /><span class="set-mono">{job.message}</span>{/if}</small>
-          <div class="set-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent ?? undefined}>
+          <div class="set-progress" role="progressbar" aria-label={job.status === "queued" ? t("Scan wartet …") : t("Scan läuft")} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent ?? undefined}>
             <div style:width="{percent ?? 100}%" class:indeterminate={percent === null}></div>
           </div>
         </div>

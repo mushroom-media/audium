@@ -6,4 +6,13 @@
     <color name="widget_button_bg">#FFF2F2F4</color>
     <color name="widget_button_fg">#FF111214</color>
     <color name="widget_placeholder">#FF2C2D31</color>
+
+    <color name="audium_bg">#FF111214</color>
+    <color name="audium_surface">#FF1E2026</color>
+    <color name="audium_line">#FF24262D</color>
+    <color name="audium_text">#FFECEBE8</color>
+    <color name="audium_text_muted">#FF9C9EA6</color>
+    <color name="audium_accent">#FFE9B872</color>
+    <color name="audium_accent_contrast">#FF1A1408</color>
+    <color name="audium_highlight">#24ECEBE8</color>
 </resources>
