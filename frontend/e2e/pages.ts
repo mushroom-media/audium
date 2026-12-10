@@ -52,7 +52,7 @@ export const PAGES: AppPage[] = [
   { name: "settings-library", path: () => "settings/library", ready: ".tiles" },
 ];
 
-async function apiJson<T>(page: Page, path: string): Promise<T> {
+export async function apiJson<T>(page: Page, path: string): Promise<T> {
   const res = await page.request.get(`/api/v1${path}`, { headers: { "X-Requested-With": "audium" } });
   if (!res.ok()) throw new Error(`${path}: ${res.status()}`);
   return res.json() as Promise<T>;
