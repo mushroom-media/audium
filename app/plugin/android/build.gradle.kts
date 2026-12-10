@@ -37,6 +37,8 @@ dependencies {
     implementation("androidx.media3:media3-session:1.8.0")
     implementation("androidx.media3:media3-datasource:1.8.0")
     implementation("androidx.core:core-ktx:1.13.1")
+    // Back walks the page's history (WebBack): the activity's back dispatcher.
+    implementation("androidx.activity:activity:1.8.0")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.15.3")
     implementation(project(":tauri-android"))
     testImplementation("junit:junit:4.13.2")

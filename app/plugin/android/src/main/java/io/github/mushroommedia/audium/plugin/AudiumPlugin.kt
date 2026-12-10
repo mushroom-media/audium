@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.webkit.WebView
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -88,7 +90,22 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     override fun load(webView: WebView) {
         opening = activity.intent?.getStringExtra(Widgets.OPEN)
         activity.intent?.removeExtra(Widgets.OPEN)
+        (activity as? ComponentActivity)?.let { backThroughHistory(it, webView) }
         withController({ }) { }
+    }
+
+    /** Back walks the page's history entry by entry (WebBack). Added after the WebView's own
+     * handler, so it comes first; with no entry before, it lets that one close the app. */
+    private fun backThroughHistory(owner: ComponentActivity, webView: WebView) {
+        val back = WebBack(webView::canGoBackOrForward, webView::goBackOrForward)
+        owner.onBackPressedDispatcher.addCallback(owner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (back.press()) return
+                isEnabled = false
+                owner.onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
+            }
+        })
     }
 
     /** A widget tapped while the app runs: the frontend goes there at once. */
