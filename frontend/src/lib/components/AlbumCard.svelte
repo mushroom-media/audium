@@ -8,9 +8,12 @@
   import Icon from "./Icon.svelte";
   import { downloads } from "../downloadState.svelte";
   import { t } from "../i18n.svelte";
+  import { partLabel } from "../offlineAlbums";
 
   /** `showYear`: the year sits right-aligned next to the artist (lists sorted by year). */
   let { album, showYear = false }: { album: Album | undefined; showYear?: boolean } = $props();
+  // Offline, found with a search or filter: only some of its tracks are downloaded.
+  const part = $derived(album ? partLabel(album) : null);
 
   async function play() {
     if (!album) return;
@@ -30,6 +33,7 @@
     <div class="sub">
       <span class="artist">{album.artist}</span>
       {#if showYear && album.year}<span class="year">{album.year}</span>{/if}
+      {#if part}<span class="part">{part}</span>{/if}
     </div>
   </a>
 {:else}
@@ -77,7 +81,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .year {
+  .year,
+  .part {
     flex: none;
     font-variant-numeric: tabular-nums;
   }

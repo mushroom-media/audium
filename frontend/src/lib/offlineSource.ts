@@ -29,11 +29,14 @@ export interface Catalog {
 let catalog: Catalog = { sets: [], tracks: [] };
 let byId = new Map<number, Item>();
 let covers = new Set<string>();
+/** The albums downloaded as albums: their tracks then, by album id. */
+let albumSets = new Map<string, number[]>();
 
 /** The downloads to answer from (again after more came). */
 export function useCatalog(c: Catalog) {
   catalog = c;
   byId = new Map(c.tracks.map((t) => [t.id, t]));
+  albumSets = new Map(c.sets.filter((s) => s.kind === "album").map((s) => [s.ref, s.tracks]));
   covers = new Set(c.covers ?? []);
 }
 
@@ -66,6 +69,16 @@ interface Album {
   compilation: boolean;
   added_at: number;
   cover: string | null;
+  /** Only some of its tracks are downloaded: how many, and of how many (null: not known). */
+  partial?: { have: number; of: number | null };
+}
+
+/** All tracks of an album are there only if it was downloaded as an album and each track it had
+ * then is done. Tracks downloaded alone or with a playlist say nothing about the rest of it. */
+function partOf(a: Album): Album["partial"] {
+  const set = albumSets.get(String(a.id));
+  if (set && set.every((id) => byId.has(id))) return undefined;
+  return { have: a.track_count, of: set ? set.length : null };
 }
 
 function albums(): Album[] {
@@ -88,7 +101,10 @@ function albums(): Album[] {
     out.set(t.album_id, a);
   }
   // An album's artist is the one of its first downloaded track (the track list has no other).
-  return [...out.values()];
+  return [...out.values()].map((a) => {
+    const partial = partOf(a);
+    return partial ? { ...a, partial } : a;
+  });
 }
 
 function artists() {
@@ -132,13 +148,16 @@ function letters<T>(list: T[], key: (x: T) => string) {
 }
 
 /** As the server and app/src-tauri/src/local/api.rs: an artist's albums are theirs; the albums
- * they "appear on" are others' with a track of theirs. */
+ * they "appear on" are others' with a track of theirs. `complete` (the library's albums without a
+ * filter, offlineAlbums.ts): only the albums that are there whole. */
 function albumList(p: Params | undefined) {
   const q = text(p, "q");
   const own = int(p, "artist_id");
   const guest = int(p, "appears_on");
+  const whole = !!int(p, "complete");
   const list = albums().filter(
     (a) =>
+      (!whole || !a.partial) &&
       matches(q, a.title, a.artist) &&
       (own === undefined || a.artist_id === own) &&
       (guest === undefined || (a.artist_id !== guest && catalog.tracks.some((t) => t.album_id === a.id && t.artist_id === guest))),
