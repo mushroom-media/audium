@@ -70,6 +70,8 @@ export const native = {
   setVolume: (volume: number) => quiet(call("set_volume", { volume })),
   stop: () => quiet(call("stop")),
   state: () => call<NativeState & { ids: number[] }>("state"),
+  /** The equalizer (equalizer.ts): the service applies it in its playback and keeps it. */
+  setEqualizer: (on: boolean, gains: number[]) => quiet(call("set_equalizer", { on, gains })),
   /** Shuffle as the app has it, for the playlist widget. */
   setPrefs: (shuffle: boolean) => quiet(call("set_prefs", { shuffle })),
   listen: (fn: (s: NativeState) => void) => api().then(({ addPluginListener }) => addPluginListener("audium", "state", fn)),

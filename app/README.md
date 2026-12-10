@@ -107,7 +107,10 @@ A widget that opens the app passes the page in the launch intent, and the fronte
 `values-de`), so they follow the phone's language, not the language set in audium.
 
 Swiping the notification away while paused ends the service on purpose: play on the headphones
-then starts it again with the saved queue. Crossfade is not available on Android.
+then starts it again with the saved queue. Crossfade is not available on Android. The equalizer
+(Settings > Playback) is part of the service too, an audio processor in ExoPlayer (`Equalizer.kt`),
+so it keeps playing in the background; the frontend hands over its settings (`set_equalizer`) and
+the service keeps them for a start without the app.
 
 Building (Android Studio with its SDK and NDK, and the Rust targets
 `rustup target add aarch64-linux-android x86_64-linux-android`); `app/src-tauri/gen/android`
