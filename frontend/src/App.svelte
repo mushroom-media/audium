@@ -1019,7 +1019,9 @@
     .tabs {
       grid-area: tabs;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      /* One column per tab, all of one width: four without Entdecken (no server), five with it. */
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
       background: var(--surface-0);
       border-top: 1px solid var(--line);
       padding-bottom: env(safe-area-inset-bottom);
