@@ -56,4 +56,9 @@ export const enApp: Record<string, string> = {
   "Wieder verbunden": "Connected again",
   "Das ist nicht heruntergeladen.": "This is not downloaded.",
   "Offline geht das nicht. Versuch es wieder, wenn der Server erreichbar ist.": "This does not work offline. Try again when the server can be reached.",
+  "{have} von {n} Titel": "{have} of {n} track",
+  "{have} von {n} Titeln": "{have} of {n} tracks",
+  "nur {n} Titel|eins": "only {n} track",
+  "nur {n} Titel": "only {n} tracks",
+  "Noch kein Album ist ganz heruntergeladen. Filtere, um auch teilweise heruntergeladene Alben zu sehen.": "No album is fully downloaded yet. Filter to see partly downloaded albums too.",
 };

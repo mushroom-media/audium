@@ -227,6 +227,9 @@ export interface Album {
   compilation: boolean;
   added_at: number;
   cover: string | null;
+  /** The app offline only (offlineSource.ts): just some of its tracks are downloaded, `have` of
+   * `of` (null: not known). Never from the server. */
+  partial?: { have: number; of: number | null };
 }
 
 export interface AlbumDetail extends Album {

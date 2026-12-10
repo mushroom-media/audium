@@ -12,7 +12,9 @@
   import VirtualList from "../lib/components/VirtualList.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { plural } from "../lib/format";
+  import { libraryAlbumParams } from "../lib/offlineAlbums";
   import { keptList } from "../lib/paged.svelte";
+  import { activeSource } from "../lib/source.svelte";
   import { player } from "../lib/player.svelte";
   import { href, navigate, router } from "../lib/router.svelte";
   import { saveSettings, session } from "../lib/session.svelte";
@@ -99,10 +101,13 @@
         )
       : null,
   );
+  // Offline without a filter: only the albums downloaded whole (offlineAlbums.ts).
+  const offline = $derived(activeSource().kind === "offline");
+  const albumParams = $derived(libraryAlbumParams(albumSort, filter, offline));
   const albums = $derived(
     tab === "albums"
-      ? keptList<Album>(`library:albums:${albumSort}:${filter}`, (offset, limit, signal) =>
-          get<Page<Album>>("/albums", { sort: albumSort, q: filter, offset, limit }, signal),
+      ? keptList<Album>(`library:albums:${albumSort}:${filter}${albumParams.complete ? ":complete" : ""}`, (offset, limit, signal) =>
+          get<Page<Album>>("/albums", { ...albumParams, offset, limit }, signal),
         )
       : null,
   );
@@ -124,7 +129,7 @@
       : tab === "tracks" ? (trackSort === "title" ? "/tracks/letters" : null)
       : albumSort === "title" || albumSort === "artist" ? "/albums/letters" : null;
     if (!path) return;
-    const params = tab === "artists" ? { role: artistRole, q: filter } : { sort: tab === "albums" ? albumSort : undefined, q: filter };
+    const params = tab === "artists" ? { role: artistRole, q: filter } : tab === "albums" ? albumParams : { sort: undefined, q: filter };
     const ctrl = new AbortController();
     get<Letter[]>(path, params, ctrl.signal)
       .then((l) => (letters = l))
@@ -254,6 +259,7 @@
       {#if phone}{@render spacer()}{/if}
       <p class="empty">
         {#if filter}{t(NONE_FOR[tab], { filter })}
+        {:else if tab === "albums" && albumParams.complete}{t("Noch kein Album ist ganz heruntergeladen. Filtere, um auch teilweise heruntergeladene Alben zu sehen.")}
         {:else}{t(NONE_YET[tab])}{/if}
       </p>
     {:else if tracks}

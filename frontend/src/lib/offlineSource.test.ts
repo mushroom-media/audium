@@ -93,6 +93,55 @@ describe("an artist's page offline", () => {
   });
 });
 
+describe("the library's albums offline: whole ones first", () => {
+  // Album 7 downloaded whole (its set: tracks 1, 2); album 9 as an album, but only 1 of its 3
+  // tracks done yet; album 8 with a single track downloaded alone (how many it has: not known).
+  const withParts = {
+    ...catalog,
+    sets: [...catalog.sets, { kind: "album", ref: "9", meta: { name: "Album 9" }, tracks: [5, 6, 7] }],
+    tracks: [...catalog.tracks, track(5, 9, "Neun")],
+  };
+  type Listed = { items: { id: number; partial?: { have: number; of: number | null } }[]; total: number };
+  const list = (p: Record<string, string | number>) => O.answer("GET", "/albums", { sort: "title", ...p }) as Listed;
+
+  it("without a filter lists only the albums downloaded whole, the A–Z index too", async () => {
+    const { libraryAlbumParams } = await import("./offlineAlbums");
+    O.useCatalog(withParts as never);
+    const params = libraryAlbumParams("title", "", true);
+    expect(list(params).items.map((a) => [a.id, a.partial])).toEqual([[7, undefined]]);
+    expect(list(params).total).toBe(1);
+    expect(O.answer("GET", "/albums/letters", params)).toEqual([{ letter: "A", offset: 0 }]);
+    O.useCatalog(catalog as never);
+  });
+
+  it("with a filter also the partly downloaded ones, saying how much of them is there", async () => {
+    const { libraryAlbumParams } = await import("./offlineAlbums");
+    O.useCatalog(withParts as never);
+    expect(list(libraryAlbumParams("title", "album", true)).items.map((a) => [a.id, a.partial])).toEqual([
+      [7, undefined],
+      [8, { have: 1, of: null }],
+      [9, { have: 1, of: 3 }],
+    ]);
+    O.useCatalog(catalog as never);
+  });
+
+  it("with a search too", () => {
+    O.useCatalog(withParts as never);
+    const found = O.answer("GET", "/search", { q: "album 9" }) as { albums: { id: number; partial?: unknown }[] };
+    expect(found.albums).toEqual([expect.objectContaining({ id: 9, partial: { have: 1, of: 3 } })]);
+    O.useCatalog(catalog as never);
+  });
+
+  it("leaves artists, tracks and playlists as they were", () => {
+    O.useCatalog(withParts as never);
+    expect((O.answer("GET", "/albums", { artist_id: 2 }) as Listed).items.map((a) => a.id)).toEqual([8]);
+    expect((O.answer("GET", "/tracks", { sort: "title" }) as { total: number }).total).toBe(4);
+    expect((O.answer("GET", "/artists", {}) as { total: number }).total).toBe(2);
+    expect((O.answer("GET", "/playlists", undefined) as unknown[]).length).toBe(2);
+    O.useCatalog(catalog as never);
+  });
+});
+
 describe("offline and back", () => {
   it("switches to the downloads when the server is away, back when it answers", async () => {
     const { link } = await import("./link.svelte");
