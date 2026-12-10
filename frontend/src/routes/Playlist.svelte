@@ -2,7 +2,7 @@
   import { can } from "../lib/source.svelte";
   import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
-  import { ApiError, del, get, patch, post, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
+  import { ApiError, del, get, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import NewPlaylist from "../lib/components/NewPlaylist.svelte";
   import CoverPicker from "../lib/components/CoverPicker.svelte";
@@ -92,6 +92,13 @@
   let editingRule = $state(false);
   let editing = $state(false);
   let pickingCover = $state(false);
+
+  async function changeCover(request: Promise<Playlist>) {
+    const p = await request;
+    meta = p;
+    loadedVersion = p.version;
+    loadPlaylists();
+  }
 
   async function saveRule(_name: string, rule: Rule) {
     await patch(`/playlists/${pid}`, { rule });
@@ -294,12 +301,12 @@
 
 {#if pickingCover && meta}
   <CoverPicker
-    playlist={meta}
-    onchange={(p) => {
-      meta = p;
-      loadedVersion = p.version;
-      loadPlaylists();
-    }}
+    preset={meta.cover_preset}
+    custom={meta.cover_source !== "auto"}
+    resetLabel={t("Cover des ersten Titels")}
+    choosePreset={(n) => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: n }))}
+    upload={(image) => changeCover(post<Playlist>(`/playlists/${pid}/cover`, image))}
+    reset={() => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: null }))}
     onclose={() => (pickingCover = false)}
   />
 {/if}

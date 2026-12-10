@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Choose a playlist cover: a built-in design, an own image, or back to the first track's cover.
-  import { ApiError, post, put, type Playlist } from "../api";
+  // Choose a cover: a built-in design, an own image, or back to the cover it had before (the first
+  // track's for a playlist, audium's for an auto-playlist). The caller stores the choice.
+  import { ApiError } from "../api";
   import { COVER_PRESETS } from "../coverPresets";
   import { toast } from "../ui.svelte";
   import Icon from "./Icon.svelte";
@@ -9,16 +10,36 @@
   import { t } from "../i18n.svelte";
   import { shrinkImage } from "../shrinkImage";
 
-  let { playlist, onchange, onclose }: { playlist: Playlist; onchange: (p: Playlist) => void; onclose: () => void } =
-    $props();
+  let {
+    preset,
+    custom,
+    resetLabel,
+    note,
+    choosePreset,
+    upload,
+    reset,
+    onclose,
+  }: {
+    /** The built-in design chosen now (1-25), if any. */
+    preset: number | null;
+    /** A design or an own image is chosen: offer to go back. */
+    custom: boolean;
+    resetLabel: string;
+    /** Shown above the designs, e.g. who sees the cover. */
+    note?: string;
+    choosePreset: (n: number) => Promise<unknown>;
+    upload: (image: Blob) => Promise<unknown>;
+    reset: () => Promise<unknown>;
+    onclose: () => void;
+  } = $props();
 
   let busy = $state(false);
   let fileInput: HTMLInputElement;
 
-  async function save(fn: () => Promise<Playlist>, done: string) {
+  async function save(fn: () => Promise<unknown>, done: string) {
     busy = true;
     try {
-      onchange(await fn());
+      await fn();
       toast(done);
       onclose();
     } catch (e) {
@@ -31,22 +52,23 @@
   async function onFile(e: Event) {
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     if (!file) return;
-    save(async () => post<Playlist>(`/playlists/${playlist.id}/cover`, await shrinkImage(file)), "Cover hochgeladen");
+    save(async () => upload(await shrinkImage(file)), t("Cover hochgeladen"));
   }
 </script>
 
 <Modal title={t("Cover ändern")} onclose={onclose} width={520}>
+  {#if note}<p class="note">{note}</p>{/if}
   <div class="grid">
-    {#each COVER_PRESETS as preset, i (preset.name)}
+    {#each COVER_PRESETS as design, i (design.name)}
       {@const n = i + 1}
       <button
         class="choice"
-        class:on={playlist.cover_preset === n}
+        class:on={preset === n}
         disabled={busy}
-        title={t(preset.name)}
-        aria-label={t("Cover „{name}“", { name: t(preset.name) })}
-        aria-pressed={playlist.cover_preset === n}
-        onclick={() => save(() => put<Playlist>(`/playlists/${playlist.id}/cover`, { preset: n }), t("Cover geändert"))}
+        title={t(design.name)}
+        aria-label={t("Cover „{name}“", { name: t(design.name) })}
+        aria-pressed={preset === n}
+        onclick={() => save(() => choosePreset(n), t("Cover geändert"))}
       >
         <PlaylistCover playlist={{ cover: null, cover_preset: n }} />
       </button>
@@ -55,9 +77,9 @@
 
   <div class="actions">
     <button class="btn" disabled={busy} onclick={() => fileInput.click()}><Icon name="upload" size={18} /> {t("Eigenes Bild")}</button>
-    {#if playlist.cover_source !== "auto"}
-      <button class="btn ghost" disabled={busy} onclick={() => save(() => put<Playlist>(`/playlists/${playlist.id}/cover`, { preset: null }), t("Cover zurückgesetzt"))}>
-        {t("Cover des ersten Titels")}
+    {#if custom}
+      <button class="btn ghost" disabled={busy} onclick={() => save(reset, t("Cover zurückgesetzt"))}>
+        {resetLabel}
       </button>
     {/if}
     <input bind:this={fileInput} type="file" accept="image/*" hidden onchange={onFile} />
@@ -65,6 +87,11 @@
 </Modal>
 
 <style>
+  .note {
+    margin: 0 0 14px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
