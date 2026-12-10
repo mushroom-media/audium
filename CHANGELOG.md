@@ -15,6 +15,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Apps offline (Android and desktop): Library > Albums now shows only the albums that are downloaded whole. With a filter in the library, or in the search, albums of which only some tracks are downloaded show up too, and their card says how much of them is there ("3 of 12 tracks", or "only 3 tracks" for tracks downloaded alone, where audium cannot know the album's size). An emptied filter goes back to the whole albums. Online nothing changes, and artists, tracks and playlists offline stay as they were.
 
 ### Fixed
+- Accessibility (WCAG 2.4.7): in "Change cover" of a playlist, the built-in designs showed no focus ring when reached with the keyboard.
 - After uploading a playlist cover, the message said "Cover hochgeladen" in German also in the English UI; it now says "Cover uploaded".
 - Android app: every start while the playback service held no queue reported an error in the console ("Cannot read properties of null (reading 'duration_ms')"). Nothing visible went wrong, but the error hid real ones; the start is now quiet.
 - Phones (Android app, mobile browser, installed web app): without a server (the app's own music, or offline with downloads) the tab bar at the bottom has no "Discover" and so four tabs, but it kept room for five: "Profile" stood in the middle with an empty space at its right. The tabs now share the whole width, four or five of them, each at least 48 px wide and high.
