@@ -85,8 +85,10 @@
 
   const threshold = () => Math.min(QUEUE_MAX_PX, (rowEl?.offsetWidth ?? 0) * QUEUE_SHARE);
 
+  // Not tied to `touch`: the Android app's WebView can report a touch screen as able to hover
+  // (Samsung phones, display scaling), and the swipe was off there. swipe.ts follows fingers only.
   const queueSwipe = {
-    enabled: () => touch && !!track && !unavailable,
+    enabled: () => !!track && !unavailable,
     onmove(dx: number) {
       const finger = Math.max(0, -dx);
       const t = threshold();
@@ -187,18 +189,16 @@
 {/if}
 
 <style>
+  /* touch-action for every pointer kind, not only under (hover: none): without it a sideways finger
+     is the browser's, which ends the swipe with a pointercancel. A mouse is not affected by it. */
   .swipe {
     position: relative;
     height: 100%;
+    touch-action: pan-y;
   }
   .swipe.open {
     overflow: hidden;
     border-radius: var(--radius-sm);
-  }
-  @media (hover: none) {
-    .swipe {
-      touch-action: pan-y;
-    }
   }
   .to-queue {
     position: absolute;

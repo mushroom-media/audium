@@ -5,7 +5,7 @@
 // A new dialog goes into DIALOGS.
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { axeFindings, ready } from "./axe";
-import { libraryIds, NARROW, otherDevice, PAGES, SCREENS, type Ids } from "./pages";
+import { apiJson, libraryIds, NARROW, otherDevice, PAGES, SCREENS, type Ids } from "./pages";
 import { layout, moving, tabWalk, unreachable, watchErrors } from "./ui";
 
 interface Dialog {
@@ -32,6 +32,13 @@ const playAlbum = async (page: Page) => {
   await expect(page.locator("footer.bar .slide:not([inert]) .title")).not.toBeEmpty();
 };
 const NO_AUDIO = /\/(stream|audio)\b|playback|Wiedergabe|media/i;
+/** The devices of earlier tests' closed pages stay in the list for a grace period (20 s,
+ * api/devices.py) and then leave it. Leaving while the picker is walked with Tab took the focused
+ * row with it, depending on timing: wait until all listed devices are connected. */
+const devicesSettled = (page: Page) =>
+  expect
+    .poll(async () => (await apiJson<{ online: boolean }[]>(page, "/devices")).filter((d) => !d.online).length, { timeout: 40_000 })
+    .toBe(0);
 
 const DIALOGS: Dialog[] = [
   {
@@ -71,7 +78,7 @@ const DIALOGS: Dialog[] = [
   {
     ...pagePath("album"),
     name: "device-picker",
-    prepare: playAlbum,
+    prepare: async (page) => (await playAlbum(page), await devicesSettled(page)),
     // in the player bar; phones open it from "now playing" (opened there the same way, as a Modal)
     opener: (page) => page.locator("footer.bar").getByRole("button", { name: "Gerät steuern" }),
     screens: ["desktop", "desktop-dark"],
