@@ -74,6 +74,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # Without a running adb server the emulator cannot register with it at start ("Unable to
+      # connect to adb daemon") and stays "offline" to adb for a while after the boot; the
+      # action's first command after the boot then failed once.
+      - name: adb server
+        run: $ANDROID_HOME/platform-tools/adb start-server
+
       # Pinned to a commit like the other third-party actions. The image, API level and profile
       # are run.mjs's (API_LEVEL, SYSTEM_IMAGE, PROFILE); run.mjs checks the API level and sets
       # screen size, density and animations itself.

@@ -223,6 +223,15 @@ try {
       } catch {
         /* the emulator is gone already */
       }
+      if (startedEmulator) {
+        // `emu kill` returns before the emulator has quit. A run right after this one would
+        // otherwise start a second emulator on the same AVD, which quits at once.
+        await until(
+          "the emulator to quit",
+          () => !adb("devices").split("\n").some((l) => l.startsWith(serial)),
+          120_000,
+        ).catch((e) => console.error(`e2e:android: ${e.message}`));
+      }
     }
     stopServer();
   }
