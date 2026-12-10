@@ -45,6 +45,7 @@ let atStart: Call[] = [];
 beforeAll(async () => {
   storage.set("audium.connection", JSON.stringify({ server: "https://music.example.org", token: "tok" }));
   storage.set("audium.player", JSON.stringify({ tracks: [track(7), track(8)], pos: 1, position: 12 }));
+  storage.set("audium.equalizer", JSON.stringify({ on: true, gains: [6, 4, 0, 0, 0] }));
   serviceState = { id: 8, index: 1, positionMs: 64_000, durationMs: 200_000, playing: true, ids: [7, 8] };
   ({ localPlayer: player } = await import("./player.svelte"));
   player.init();
@@ -64,6 +65,15 @@ describe("the Android app plays through the native service", () => {
     // From beforeAll: the saved queue was at track 8, 12 s; the service played on to 64 s.
     expect(player.current?.id).toBe(8);
     expect(player.playing).toBe(true);
+  });
+
+  it("hands the equalizer to the service, which plays it also in the background: at the start and when it changes", async () => {
+    expect(player.eqAvailable).toBe(true);
+    expect(atStart.find((c) => c.cmd === "set_equalizer")?.args).toEqual({ on: true, gains: [6, 4, 0, 0, 0] });
+    player.setEqualizer({ on: false, gains: [0, 0, 0, 3, 6] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(last("set_equalizer")!.args).toEqual({ on: false, gains: [0, 0, 0, 3, 6] });
+    expect(JSON.parse(storage.get("audium.equalizer")!)).toEqual({ on: false, gains: [0, 0, 0, 3, 6] });
   });
 
   it("hands over the current track and those ahead, with the track before for previous", async () => {

@@ -17,6 +17,9 @@
 // both elements. The service gets the tracks ahead and plays them one after the other itself
 // (gapless, also while the WebView sleeps); the player follows when it says it moved on. No
 // crossfade there.
+//
+// The equalizer (equalizer.ts) is this device's: in the browser and the desktop app the elements go
+// through Web Audio (eqGraph.ts) once it is on, on Android the service has it in its own playback.
 
 import { coverUrl, get, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
@@ -28,6 +31,8 @@ import { msg, t } from "./i18n.svelte";
 import { NativeAudio, native, nativePlayback, type NativeTrack } from "./native";
 import { activeSource, can } from "./source.svelte";
 import { aheadOf, followNative } from "./nativeQueue";
+import { EQ_KEY, loadEq, saveEq, webEq, type EqSettings } from "./equalizer";
+import { eqGraph, type EqGraph } from "./eqGraph";
 
 const STORAGE_KEY = "audium.player";
 /** The app build: only there is any of the Android playback service's code (the web build leaves
@@ -147,6 +152,9 @@ class Player {
   endless = false;
   /** Volume levelling with the tracks' ReplayGain tags (a user setting). */
   #replayGain: ReplayGainMode = "off";
+  /** The equalizer, as this device keeps it. */
+  eq = $state<EqSettings>(loadEq());
+  #eqGraph: EqGraph | null = null;
 
   current = $derived(Q.current(this.queue));
   /** The current track's place in the list the queue was started from (Q.create keeps that
@@ -214,6 +222,8 @@ class Player {
     if (!this.#audio) {
       this.#audio = this.#wire(new Audio());
       this.#spare = this.#wire(new Audio());
+      // With CORS, so the equalizer may read them (eqGraph.ts); a server allows the apps' origins.
+      this.#audio.crossOrigin = this.#spare.crossOrigin = "anonymous";
     }
     this.#restore();
     if (APP) this.#native?.adopt();
@@ -230,6 +240,14 @@ class Player {
       if (document.visibilityState === "hidden") this.#sendListened();
     });
     this.#applyVolume();
+    this.#applyEq();
+    // Changed in another tab of this browser.
+    addEventListener("storage", (e) => {
+      if (e.key === EQ_KEY) {
+        this.eq = loadEq();
+        this.#applyEq();
+      }
+    });
     this.#setupMediaSession();
   }
 
@@ -252,7 +270,10 @@ class Player {
     });
     on("durationchange", () => this.#updateDuration());
     on("seeking", () => (this.#lastPos = null));
-    on("play", () => (this.playing = true));
+    on("play", () => {
+      this.playing = true;
+      this.#eqGraph?.wake();
+    });
     on("pause", () => (this.playing = false));
     on("waiting", () => (this.buffering = true));
     on("playing", () => {
@@ -283,9 +304,34 @@ class Player {
         ];
     for (const [el, track, gain] of pairs) {
       if (!el) continue;
-      el.volume = Math.min(1, this.volume * replayGainFactor(track?.replaygain, this.#replayGain) * gain);
-      el.muted = this.muted;
+      const volume = Math.min(1, this.volume * replayGainFactor(track?.replaygain, this.#replayGain) * gain);
+      if (this.#eqGraph) this.#eqGraph.volume(el, volume, this.muted);
+      else {
+        el.volume = volume;
+        el.muted = this.muted;
+      }
     }
+  }
+
+  /** The equalizer here: in the Android app the service's, elsewhere Web Audio. */
+  get eqAvailable(): boolean {
+    return (APP && !!this.#native) || webEq();
+  }
+
+  setEqualizer(eq: EqSettings) {
+    this.eq = eq;
+    saveEq(eq);
+    this.#applyEq();
+  }
+
+  #applyEq() {
+    const eq = $state.snapshot(this.eq);
+    if (APP && this.#native) return native.setEqualizer(eq.on, eq.gains);
+    // Web Audio only once it is on: off from the start, the elements play as they always did.
+    if (!this.#eqGraph && (!eq.on || !this.#spare || !webEq())) return;
+    this.#eqGraph ??= eqGraph([this.#audio!, this.#spare!]);
+    this.#eqGraph.set(eq);
+    this.#applyVolume();
   }
 
   setReplayGain(mode: ReplayGainMode) {
