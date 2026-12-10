@@ -7,6 +7,7 @@ import numpy as np
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import exists, func, select
+from starlette.concurrency import run_in_threadpool
 
 from audium.analysis import autoplaylists, rules, sources, taste, why
 from audium.analysis.similarity import Blend, blend, group_radio, radio
@@ -15,6 +16,7 @@ from audium.api.deps import current_user, get_db, get_settings, require_admin, v
 from audium.api.library_models import TrackOut
 from audium.api.models import Ok
 from audium.api.playlist_models import PlaylistOut
+from audium.api.playlists import read_cover_body
 from audium.config import Settings
 from audium.db.engine import Database
 from audium.db.pagination import fetch_ordered
@@ -22,6 +24,7 @@ from audium.db.schema import artist_similar, genres, library_roots, styles, trac
 from audium.db.state import set_state
 from audium.errors import BadRequest, Conflict, NotFound
 from audium.i18n import tr, user_language
+from audium.scanner.covers import CoverStore
 from audium.services import auto as auto_service
 from audium.services import discover as discover_service
 from audium.services import never_heard, similar_artists
@@ -67,6 +70,15 @@ class AutoPlaylistOut(BaseModel):
     status: str | None = Field(None, description="Admins only: suggested | published | dismissed")
     access: str | None = Field(None, description="Admins only: all | restricted | admin_only")
     user_ids: list[int] | None = Field(None, description="Admins only: users with access when restricted")
+    custom_cover: bool | None = Field(
+        None, description="Admins only: the cover is the admin's (for everybody); resetting brings audium's back"
+    )
+    cover_preset: int | None = Field(
+        None, description="Admins only: the built-in design (1-25) the admin's cover was drawn from"
+    )
+    cover_changeable: bool | None = Field(
+        None, description="Admins only: the admin can set its cover (not for mixes: they change all the time)"
+    )
 
 
 class FamilyOut(BaseModel):
@@ -516,6 +528,49 @@ def admin_delete(auto_id: int, _admin: User = Depends(require_admin), db: Databa
     with db.write() as conn:
         auto_service.admin_delete(conn, auto_id)
     return Ok()
+
+
+@admin.post(
+    "/autoplaylists/{auto_id}/cover",
+    response_model=AutoPlaylistOut,
+    summary="Set the cover for everybody (not for mixes). The body is the image itself (JPEG, PNG, WebP, ...).",
+)
+async def admin_upload_cover(
+    auto_id: int,
+    request: Request,
+    preset: int | None = Query(
+        None, ge=1, le=25, description="The built-in design the image was drawn from (the web UI draws it)"
+    ),
+    admin_user: User = Depends(require_admin),
+    db: Database = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+):
+    data = await read_cover_body(request)
+    return await run_in_threadpool(_store_cover, auto_id, data, preset, admin_user, db, settings)
+
+
+def _store_cover(auto_id: int, data: bytes, preset: int | None, admin_user: User, db: Database, settings: Settings):
+    with db.read() as conn:
+        row = auto_service.require(conn, auto_id)  # before spending time on the image
+    if not auto_service.cover_changeable(row.key):
+        raise BadRequest("mixes are made anew all the time and keep their own cover")
+    rendered = CoverStore(settings.covers_dir).ingest(data)
+    if rendered is None:
+        raise BadRequest("not a readable image")
+    with db.write() as conn:
+        auto_service.set_custom_cover(conn, auto_id, rendered, preset)
+        return auto_service.get_auto(conn, admin_user, auto_id)
+
+
+@admin.delete(
+    "/autoplaylists/{auto_id}/cover",
+    response_model=AutoPlaylistOut,
+    summary="Back to the cover audium makes for the playlist",
+)
+def admin_reset_cover(auto_id: int, admin_user: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        auto_service.clear_custom_cover(conn, auto_id)
+        return auto_service.get_auto(conn, admin_user, auto_id)
 
 
 class ExcludeOut(BaseModel):

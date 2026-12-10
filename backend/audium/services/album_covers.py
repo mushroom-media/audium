@@ -178,7 +178,8 @@ def _drop_if_unused(conn: Connection, cover_id: int) -> str | None:
             "SELECT 1 FROM tracks WHERE cover_id = :id OR folder_cover_id = :id"
             " UNION ALL SELECT 1 FROM albums WHERE cover_id = :id OR custom_cover_id = :id"
             " UNION ALL SELECT 1 FROM artists WHERE cover_id = :id OR image_id = :id"
-            " UNION ALL SELECT 1 FROM playlists WHERE cover_id = :id LIMIT 1"
+            " UNION ALL SELECT 1 FROM playlists WHERE cover_id = :id"
+            " UNION ALL SELECT 1 FROM auto_playlist_custom_covers WHERE cover_id = :id LIMIT 1"
         ),
         {"id": cover_id},
     ).first()

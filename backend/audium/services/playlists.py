@@ -345,6 +345,18 @@ def update_playlist(
     return playlist_out(conn, new, "owner"), _event(conn, new, "updated", user, rec)
 
 
+def uploaded_cover_id(conn: Connection, rendered: tuple[str, int, int]) -> int:
+    """The covers row of an uploaded image (already rendered by the cover store: hash, width,
+    height), made if it is new. Also for the admin's covers of auto-playlists (services/auto.py)."""
+    digest, width, height = rendered
+    cover_id = conn.execute(select(covers.c.id).where(covers.c.hash == digest)).scalar()
+    if cover_id is None:
+        cover_id = conn.execute(
+            insert(covers).values(hash=digest, source="upload", width=width, height=height, created_at=now_ms())
+        ).inserted_primary_key[0]
+    return cover_id
+
+
 def set_cover(
     conn: Connection,
     user: User,
@@ -359,14 +371,7 @@ def set_cover(
     row, _ = require_playlist(conn, user, playlist_id, "manage")
     if preset is not None and not 1 <= preset <= COVER_PRESETS:
         raise BadRequest(f"preset must be between 1 and {COVER_PRESETS}")
-    cover_id = None
-    if upload is not None:
-        digest, width, height = upload
-        cover_id = conn.execute(select(covers.c.id).where(covers.c.hash == digest)).scalar()
-        if cover_id is None:
-            cover_id = conn.execute(
-                insert(covers).values(hash=digest, source="upload", width=width, height=height, created_at=now_ms())
-            ).inserted_primary_key[0]
+    cover_id = uploaded_cover_id(conn, upload) if upload is not None else None
     # The previous upload is left to the scanner's orphan cleanup.
     conn.execute(update(playlists).where(playlists.c.id == row.id).values(cover_id=cover_id, cover_preset=preset))
     new = _touch(conn, playlist_id, items_changed=False)

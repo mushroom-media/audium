@@ -136,14 +136,22 @@ async def upload_cover(
     db: Database = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ):
+    data = await read_cover_body(request)
+    return await run_in_threadpool(_store_upload, playlist_id, data, request, user, db, settings)
+
+
+async def read_cover_body(request: Request) -> bytes:
+    """The uploaded image (the request body), at most MAX_COVER_BYTES. Also for the admin's covers
+    of auto-playlists (api/discover.py)."""
+    too_big = f"the image must be smaller than {MAX_COVER_BYTES // 1_000_000} MB"
     if int(request.headers.get("content-length") or 0) > MAX_COVER_BYTES:
-        raise BadRequest(f"the image must be smaller than {MAX_COVER_BYTES // 1_000_000} MB")
+        raise BadRequest(too_big)
     data = bytearray()
     async for chunk in request.stream():
         data += chunk
         if len(data) > MAX_COVER_BYTES:
-            raise BadRequest(f"the image must be smaller than {MAX_COVER_BYTES // 1_000_000} MB")
-    return await run_in_threadpool(_store_upload, playlist_id, bytes(data), request, user, db, settings)
+            raise BadRequest(too_big)
+    return bytes(data)
 
 
 def _store_upload(playlist_id: int, data: bytes, request: Request, user: User, db: Database, settings: Settings):

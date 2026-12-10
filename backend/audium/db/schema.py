@@ -540,6 +540,18 @@ auto_playlist_covers = Table(
     Column("created_at", BigInteger, nullable=False),
 )
 
+# A cover the admin set for a generated playlist, for every user (services/auto.py, migration 0026).
+# By playlist key like the generated covers: it stays when the playlist is generated anew or comes
+# back, and comes before them in every language. Mixes have none (they change every time).
+auto_playlist_custom_covers = Table(
+    "auto_playlist_custom_covers",
+    metadata,
+    Column("key", Text, primary_key=True),
+    Column("cover_id", Integer, ForeignKey("covers.id", ondelete="CASCADE"), nullable=False),
+    Column("preset", Integer),  # the built-in design the image was drawn from (1-25); null: the admin's own
+    Column("updated_at", BigInteger, nullable=False),
+)
+
 # Tracks the admin took out of a generated playlist because they do not fit (migration 0020), by
 # playlist key like the covers: it holds when the playlist is made again or comes back later.
 # Tracks that sound very much like one of them are left out too (autoplaylists._excluded).
