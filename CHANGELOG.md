@@ -7,6 +7,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Added
+- A double click on one of your playlists in the sidebar plays it from the top (a single click still opens it), like "Play" in its menu.
 - Admins can give an auto-playlist (genres, decades, moods, charts, own rules; not the mixes, which are made anew all the time) a cover of its own: on the playlist's page, "Change cover" offers the 25 built-in designs and an own picture, and "audium's cover" goes back. The cover is the same for every user of the server and in every language, in the web, the desktop and Android apps and in Subsonic apps (a built-in design is uploaded as an image for them). It stays when the playlist is made anew (new tracks, a new design of audium's covers) or comes back later. Users without admin rights do not see the button, and the server refuses it to them. API: `POST`/`DELETE /api/v1/admin/autoplaylists/{id}/cover`. A database migration (0026) adds a table; nothing existing changes.
 - Android app, playlist and album widget: both can be made as small as one cell. Then they show only the cover, with round corners: a tap plays the playlist or opens the album, and TalkBack reads "Plays <playlist>" or the album and its artist. From two cells on they look as before.
 
