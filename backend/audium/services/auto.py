@@ -6,6 +6,10 @@ Visibility (decided in phase 0):
 - "admin_only" and unpublished playlists are invisible to users (404)
 Users cannot change auto-playlists; saving one subscribes to it (services/subscriptions.py), and
 its tracks can be added to a playlist of their own. "freeze" (a copy) stays for older apps.
+
+The admin can give a generated playlist a cover of its own, for every user and in every language
+(auto_playlist_custom_covers): by key, so it stays when the playlist is generated anew. Not mixes:
+they are made anew all the time and keep their generated cover.
 """
 
 import json
@@ -16,9 +20,11 @@ from sqlalchemy import Connection, delete, func, insert, select, update
 from audium.analysis import autoplaylists, charts, rules
 from audium.db.schema import (
     auto_playlist_access,
+    auto_playlist_custom_covers,
     auto_playlist_items,
     auto_playlist_missing,
     auto_playlists,
+    covers,
     playlists,
     tracks,
 )
@@ -31,6 +37,34 @@ from audium.util import now_ms
 
 STATUSES = ("suggested", "published", "dismissed")
 ACCESS = ("all", "restricted", "admin_only")
+# Mixes (autoplaylists._cluster_specs, _sound_cluster_specs, list_mixes): made anew all the time,
+# so they keep the cover audium makes for them.
+MIX_PREFIXES = ("cluster:", "sound:", "listmix:")
+
+
+def cover_changeable(key: str) -> bool:
+    """Whether the admin can give the playlist a cover of its own (not for mixes)."""
+    return not key.startswith(MIX_PREFIXES)
+
+
+def with_custom_cover():
+    """auto_playlists rows with the admin's cover (custom_cover: its hash, custom_preset), in the
+    same statement: lists of auto-playlists stay one query."""
+    return select(
+        auto_playlists,
+        covers.c.hash.label("custom_cover"),
+        auto_playlist_custom_covers.c.preset.label("custom_preset"),
+    ).select_from(
+        auto_playlists.outerjoin(
+            auto_playlist_custom_covers, auto_playlist_custom_covers.c.key == auto_playlists.c.key
+        ).outerjoin(covers, covers.c.id == auto_playlist_custom_covers.c.cover_id)
+    )
+
+
+def cover_of(row, lang: str) -> str | None:
+    """The cover a user sees: the admin's (one for all languages), else the generated one in the
+    user's language. `row` from with_custom_cover()."""
+    return row.custom_cover or (lang == "en" and row.cover_hash_en) or row.cover_hash
 
 
 def _access_lists(conn: Connection, ids: list[int] | None = None) -> dict[int, list[int]]:
@@ -59,7 +93,7 @@ def _can_view(user: User, row, access: dict[int, list[int]]) -> bool:
 
 
 def _get(conn: Connection, user: User, auto_id: int):
-    row = conn.execute(select(auto_playlists).where(auto_playlists.c.id == auto_id)).first()
+    row = conn.execute(with_custom_cover().where(auto_playlists.c.id == auto_id)).first()
     if row is None or not _can_view(user, row, _access_lists(conn, [auto_id])):
         raise NotFound("auto-playlist not found")
     return row
@@ -114,8 +148,9 @@ def _out(
         "description": (english and row.description_en) or row.description,
         "track_count": row.track_count,
         "duration_ms": row.duration_ms,
-        # Auto-playlists have their own cover in each language (analysis/auto_covers.py, chart_covers.py).
-        "cover": (lang == "en" and row.cover_hash_en) or row.cover_hash,
+        # Auto-playlists have their own cover in each language (analysis/auto_covers.py, chart_covers.py),
+        # unless the admin gave them one.
+        "cover": cover_of(row, lang),
         "generated_at": row.generated_at,
         "rule": json.loads(row.rule_json) if row.rule_json else None,
     }
@@ -127,11 +162,14 @@ def _out(
         out["status"] = row.status
         out["access"] = row.access
         out["user_ids"] = access.get(row.id, [])
+        out["custom_cover"] = row.custom_cover is not None
+        out["cover_preset"] = row.custom_preset
+        out["cover_changeable"] = cover_changeable(row.key)
     return out
 
 
 def list_auto(conn: Connection, user: User, status: str | None = None) -> list[dict]:
-    q = select(auto_playlists)
+    q = with_custom_cover()
     if status:
         if status not in STATUSES:
             raise BadRequest("status must be suggested, published or dismissed")
@@ -296,7 +334,37 @@ def admin_delete(conn: Connection, auto_id: int) -> None:
         raise NotFound("auto-playlist not found")
     if row.generator == "custom":
         conn.execute(delete(auto_playlists).where(auto_playlists.c.id == auto_id))
+        # Its key never comes back; the image itself is left to the scanner's orphan cleanup.
+        conn.execute(delete(auto_playlist_custom_covers).where(auto_playlist_custom_covers.c.key == row.key))
     else:
         admin_update(
             conn, auto_id, name=None, description=None, status="dismissed", access=None, user_ids=None, rule=None
         )
+
+
+def set_custom_cover(conn: Connection, auto_id: int, rendered: tuple[str, int, int], preset: int | None) -> None:
+    """The admin's cover for a generated playlist (not a mix), for everybody: an uploaded image,
+    already rendered by the cover store (hash, width, height). `preset`: the built-in design
+    (1..COVER_PRESETS) the web UI drew it from, so the picker can show it as chosen."""
+    row = require(conn, auto_id)
+    if not cover_changeable(row.key):
+        raise BadRequest("mixes are made anew all the time and keep their own cover")
+    if preset is not None and not 1 <= preset <= playlist_service.COVER_PRESETS:
+        raise BadRequest(f"preset must be between 1 and {playlist_service.COVER_PRESETS}")
+    values = {
+        "cover_id": playlist_service.uploaded_cover_id(conn, rendered),
+        "preset": preset,
+        "updated_at": now_ms(),
+    }
+    # The previous image is left to the scanner's orphan cleanup, like a playlist's.
+    changed = conn.execute(
+        update(auto_playlist_custom_covers).where(auto_playlist_custom_covers.c.key == row.key).values(**values)
+    ).rowcount
+    if not changed:
+        conn.execute(insert(auto_playlist_custom_covers).values(key=row.key, **values))
+
+
+def clear_custom_cover(conn: Connection, auto_id: int) -> None:
+    """Back to the cover audium makes for the playlist."""
+    row = require(conn, auto_id)
+    conn.execute(delete(auto_playlist_custom_covers).where(auto_playlist_custom_covers.c.key == row.key))

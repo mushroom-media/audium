@@ -632,6 +632,12 @@ export interface AutoPlaylist {
   status?: "suggested" | "published" | "dismissed" | null;
   access?: "all" | "restricted" | "admin_only" | null;
   user_ids?: number[] | null;
+  /** Admins only: the cover is the admin's, for everybody (resetting brings audium's back). */
+  custom_cover?: boolean | null;
+  /** Admins only: the built-in design the admin's cover was drawn from. */
+  cover_preset?: number | null;
+  /** Admins only: the admin can set the cover (not for mixes: they change all the time). */
+  cover_changeable?: boolean | null;
 }
 
 /** A broad genre on the Discover page (Rock = Rock, Alternative, Punk, …). */

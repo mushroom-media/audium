@@ -122,6 +122,17 @@ const DIALOGS: Dialog[] = [
     dialog: "dialog[open]",
   },
   {
+    // The admin's cover of an auto-playlist (for everybody): on a decade's first playlist (no mix).
+    ...pagePath("discover-decade"),
+    name: "auto-playlist-cover",
+    prepare: async (page) => {
+      await page.locator("main a.card").first().click();
+      await page.locator("main h1").waitFor();
+    },
+    opener: (page) => page.locator("main").getByRole("button", { name: "Cover ändern", exact: true }),
+    dialog: "dialog[open]",
+  },
+  {
     name: "reset-server",
     path: () => "settings/reset",
     ready: "h1:visible", // on phones the list of sections (its h1) is hidden there

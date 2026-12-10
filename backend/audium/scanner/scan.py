@@ -1102,7 +1102,8 @@ class Scanner:
                     " UNION SELECT custom_cover_id FROM albums WHERE custom_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM artists WHERE cover_id IS NOT NULL"
                     " UNION SELECT image_id FROM artists WHERE image_id IS NOT NULL"
-                    " UNION SELECT cover_id FROM playlists WHERE cover_id IS NOT NULL)"
+                    " UNION SELECT cover_id FROM playlists WHERE cover_id IS NOT NULL"
+                    " UNION SELECT cover_id FROM auto_playlist_custom_covers)"
                 )
             ).all()
             for chunk in _chunks(orphan_covers):

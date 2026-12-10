@@ -23,6 +23,9 @@ describe("uiMessage", () => {
   it("says what to do about a cover the server cannot read or find", () => {
     expect(uiMessage("not a readable image")).toBe("Das Bild lässt sich nicht lesen. Bitte ein JPG, PNG oder WebP wählen.");
     expect(uiMessage("cover not found")).toBe("Nicht gefunden.");
+    expect(uiMessage("mixes are made anew all the time and keep their own cover")).toBe(
+      "Mixe werden laufend neu erstellt und behalten ihr eigenes Cover.",
+    );
     i18n.lang = "en";
     expect(uiMessage("the cover search is not reachable")).toBe("The cover search cannot be reached. Is the server connected to the internet?");
   });

@@ -4,6 +4,8 @@
   import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Rule, type Track,
     type UserRef } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
+  import CoverPicker from "../lib/components/CoverPicker.svelte";
+  import { presetImage } from "../lib/presetImage";
   import Icon from "../lib/components/Icon.svelte";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
@@ -15,7 +17,7 @@
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
   import { ORIGINS, originNote } from "../lib/origin";
-  import { isSubscribed, subscribe, unsubscribe } from "../lib/mine.svelte";
+  import { isSubscribed, loadPlaylists, subscribe, unsubscribe } from "../lib/mine.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
@@ -152,6 +154,15 @@
     reload++;
   }
 
+  // The admin's cover is for everybody and every language. It is an image on the server, also when
+  // it is a built-in design: Subsonic apps cannot draw those (presetImage.ts).
+  let pickingCover = $state(false);
+  async function changeCover(request: Promise<AutoPlaylist>) {
+    auto = await request;
+    reload++;
+    loadPlaylists(); // a saved one shows the cover with the playlists
+  }
+
   async function saveRule(_name: string, rule: Rule) {
     await patch(`/admin/autoplaylists/${id}`, { rule });
     editingRule = false;
@@ -199,6 +210,7 @@
               {/if}
               <button class="btn small ghost" onclick={openAccess}>{t("Zugriff")}</button>
               <button class="btn small ghost" onclick={rename}>{t("Umbenennen")}</button>
+              {#if auto!.cover_changeable}<button class="btn small ghost" onclick={() => (pickingCover = true)}>{t("Cover ändern")}</button>{/if}
               {#if auto!.generator === "custom"}<button class="btn small ghost" onclick={() => (editingRule = true)}>{t("Regel bearbeiten")}</button>{/if}
               <button class="btn small ghost" onclick={openExcluded}>{t("Entfernte Titel")}</button>
               <button class="btn small ghost" onclick={remove}>{auto!.generator === "custom" ? t("Löschen") : t("Ausblenden")}</button>
@@ -272,6 +284,19 @@
       <div class="buttons"><button class="btn primary" onclick={() => (excludedOpen = false)}>{t("Fertig")}</button></div>
     </div>
   </Modal>
+{/if}
+
+{#if pickingCover && auto}
+  <CoverPicker
+    preset={auto.cover_preset ?? null}
+    custom={!!auto.custom_cover}
+    resetLabel={t("Cover von audium")}
+    note={t("Das Cover gilt für alle Nutzer dieses Servers, in jeder Sprache und in den Apps.")}
+    choosePreset={async (n) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover?preset=${n}`, await presetImage(n)))}
+    upload={(image) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover`, image))}
+    reset={() => changeCover(del<AutoPlaylist>(`/admin/autoplaylists/${id}/cover`))}
+    onclose={() => (pickingCover = false)}
+  />
 {/if}
 
 {#if editingRule && auto?.rule}

@@ -52,7 +52,8 @@ def list_subscriptions(conn: Connection, user: User) -> list[dict]:
     if not subs:
         return []
     rows = {
-        r.key: r for r in conn.execute(select(auto_playlists).where(auto_playlists.c.key.in_([s.key for s in subs])))
+        r.key: r
+        for r in conn.execute(auto_service.with_custom_cover().where(auto_playlists.c.key.in_([s.key for s in subs])))
     }
     visible = auto_service.visible_ids(conn, user, [r for r in rows.values()])
     lang = user_language(conn, user.id)
@@ -74,7 +75,7 @@ def list_subscriptions(conn: Connection, user: User) -> list[dict]:
             english = lang == "en" and not row.name_locked
             entry |= {
                 "name": (english and row.name_en) or row.name,
-                "cover": (lang == "en" and row.cover_hash_en) or row.cover_hash,
+                "cover": auto_service.cover_of(row, lang),
                 "item_count": row.track_count,
                 "duration_ms": row.duration_ms,
             }
