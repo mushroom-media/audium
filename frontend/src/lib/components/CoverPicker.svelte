@@ -25,7 +25,7 @@
     /** A design or an own image is chosen: offer to go back. */
     custom: boolean;
     resetLabel: string;
-    /** Shown above the designs, e.g. who sees the cover. */
+    /** Shown below the buttons, e.g. who sees the cover. */
     note?: string;
     choosePreset: (n: number) => Promise<unknown>;
     upload: (image: Blob) => Promise<unknown>;
