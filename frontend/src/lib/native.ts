@@ -29,7 +29,8 @@ export interface NativeTrack {
  * when it moved on to another track by itself (`auto`) or through the notification. */
 export interface NativeState {
   type: "play" | "pause" | "playing" | "waiting" | "timeupdate" | "durationchange" | "ended" | "error" | "advanced";
-  id: number | null;
+  /** Missing without a track: the plugin's JSON object drops a key put as null. */
+  id?: number | null;
   index: number;
   positionMs: number;
   durationMs: number;
