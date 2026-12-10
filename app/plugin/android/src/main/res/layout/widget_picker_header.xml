@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A section's heading in the picker ("Saved playlists", "More playlists"); a heading for
+     TalkBack, not a tap target. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="8dp"
+    android:textColor="@color/audium_text"
+    android:textSize="18sp"
+    android:textStyle="bold"
+    tools:targetApi="28" />

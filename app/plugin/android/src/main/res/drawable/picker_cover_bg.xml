@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shape a cover in the picker is clipped to (PlaylistPicker sets clipToOutline). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/audium_surface" />
+    <corners android:radius="8dp" />
+</shape>

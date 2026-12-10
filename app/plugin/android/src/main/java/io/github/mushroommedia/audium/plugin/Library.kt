@@ -4,10 +4,23 @@ import com.fasterxml.jackson.databind.JsonNode
 import java.util.TimeZone
 
 /** Something to play from a widget: a playlist of the user's, a saved auto-playlist or mix
- * ("subscription"), or an auto-playlist or mix of the server ("auto"). */
-data class Choice(val kind: String, val id: Long, val name: String, val cover: String?) {
+ * ("subscription"), or an auto-playlist or mix of the server ("auto"). `owner`: whose playlist it
+ * is; null for audium's own (auto-playlists and mixes). */
+data class Choice(val kind: String, val id: Long, val name: String, val cover: String?, val owner: String? = null) {
+    /** Saved: the user's playlists (own and shared) and the auto-playlists they saved. */
+    val section: Section get() = if (kind == "auto") Section.MORE else Section.SAVED
+
     /** The server's address of its tracks (the first 1000: a widget plays no longer list). */
     fun itemsPath(): String = if (kind == "playlist") "/api/v1/playlists/$id/items?limit=1000" else "/api/v1/autoplaylists/$id/items?limit=1000"
+}
+
+/** The two parts of the playlist widget's picker, in this order. */
+enum class Section { SAVED, MORE }
+
+/** A line of the picker: a section's heading or a playlist. */
+sealed class PickerRow {
+    data class Header(val section: Section) : PickerRow()
+    data class Item(val choice: Choice) : PickerRow()
 }
 
 /** An album as the album widget shows it. */
@@ -42,7 +55,8 @@ object Library {
                 saved.add(id)
                 out.add(Choice("subscription", id, p.path("name").asText(), p.text("cover")))
             } else {
-                out.add(Choice("playlist", p.path("id").asLong(), p.path("name").asText(), p.text("cover")))
+                val owner = p.path("owner").let { it.text("display_name") ?: it.text("username") }
+                out.add(Choice("playlist", p.path("id").asLong(), p.path("name").asText(), p.text("cover"), owner))
             }
         }
         for (a in autos) {
@@ -51,6 +65,14 @@ object Library {
             out.add(Choice("auto", id, a.path("name").asText(), a.text("cover")))
         }
         return out
+    }
+
+    /** The picker's lines: the saved playlists under their heading first, then the others under
+     * theirs, each in the server's order (as in the app). A section without playlists has no
+     * heading either. */
+    fun rows(choices: List<Choice>): List<PickerRow> = Section.values().flatMap { section ->
+        val items = choices.filter { it.section == section }
+        if (items.isEmpty()) emptyList() else listOf(PickerRow.Header(section)) + items.map { PickerRow.Item(it) }
     }
 
     /** The tracks of a playlist's or auto-playlist's items, without missing ones. */

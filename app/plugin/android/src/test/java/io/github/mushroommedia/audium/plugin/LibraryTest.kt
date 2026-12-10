@@ -44,6 +44,53 @@ class LibraryTest {
     }
 
     @Test
+    fun aPlaylistSaysWhoseItIsAndAudiumsOwnSayNobody() {
+        val playlists = json.readTree(
+            """[
+              {"kind":"manual","id":1,"name":"Sommer","cover":null,"owner":{"id":1,"username":"jo","display_name":"Jo"}},
+              {"kind":"smart","id":2,"name":"Neu","cover":null,"owner":{"id":2,"username":"sam","display_name":""}},
+              {"kind":"subscription","key":"rule:workout","auto_id":7,"available":true,"name":"Workout","cover":"w"}
+            ]"""
+        )
+        val autos = json.readTree("""[{"id":8,"name":"90er Rock","track_count":31,"cover":"r"}]""")
+        assertEquals(listOf("Jo", "sam", null, null), Library.choices(playlists, autos).map { it.owner })
+    }
+
+    @Test
+    fun thePickerShowsTheSavedPlaylistsFirstThenTheOthersEachUnderItsHeading() {
+        val own = Choice("playlist", 1, "Sommer", "c1", "Jo")
+        val shared = Choice("playlist", 2, "Party", null, "Sam")
+        val saved = Choice("subscription", 7, "Workout", "w")
+        val rock = Choice("auto", 8, "90er Rock", "r")
+        val jazz = Choice("auto", 9, "Jazz", null)
+        // Mixed up on purpose: the sections decide, the order within one stays the server's.
+        val rows = Library.rows(listOf(rock, own, saved, jazz, shared))
+        assertEquals(
+            listOf(
+                PickerRow.Header(Section.SAVED), PickerRow.Item(own), PickerRow.Item(saved), PickerRow.Item(shared),
+                PickerRow.Header(Section.MORE), PickerRow.Item(rock), PickerRow.Item(jazz),
+            ),
+            rows,
+        )
+    }
+
+    @Test
+    fun aSectionWithoutPlaylistsHasNoHeading() {
+        val own = Choice("playlist", 1, "Sommer", null, "Jo")
+        val rock = Choice("auto", 8, "90er Rock", "r")
+        assertEquals(listOf(PickerRow.Header(Section.SAVED), PickerRow.Item(own)), Library.rows(listOf(own)))
+        assertEquals(listOf(PickerRow.Header(Section.MORE), PickerRow.Item(rock)), Library.rows(listOf(rock)))
+        assertEquals(emptyList<PickerRow>(), Library.rows(emptyList()))
+    }
+
+    @Test
+    fun savedMixesCountAsSavedAndTheServersAsMore() {
+        assertEquals(Section.SAVED, Choice("playlist", 1, "A", null).section)
+        assertEquals(Section.SAVED, Choice("subscription", 1, "A", null).section)
+        assertEquals(Section.MORE, Choice("auto", 1, "A", null).section)
+    }
+
+    @Test
     fun theTracksLeaveOutWhatIsMissing() {
         val items = json.readTree(
             """{"items":[

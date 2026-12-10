@@ -6,7 +6,11 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Android app, playlist and album widget: both can be made as small as one cell. Then they show only the cover, with round corners: a tap plays the playlist or opens the album, and TalkBack reads "Plays <playlist>" or the album and its artist. From two cells on they look as before.
+
 ### Changed
+- Android app, playlist widget: choosing the playlist when placing the widget now looks like audium (its colours, light or dark with the system, a top bar with close) instead of a plain Android list. Your saved playlists come first (your own, shared ones and saved mixes), then "More playlists" with audium's auto-playlists and mixes that you have not saved, each with its cover (or audium's placeholder), its name and whose it is ("audium" for audium's own). Loading, a server out of reach (with "Try again"), being logged out and having no playlists yet say what to do. English and German.
 - Apps offline (Android and desktop): Library > Albums now shows only the albums that are downloaded whole. With a filter in the library, or in the search, albums of which only some tracks are downloaded show up too, and their card says how much of them is there ("3 of 12 tracks", or "only 3 tracks" for tracks downloaded alone, where audium cannot know the album's size). An emptied filter goes back to the whole albums. Online nothing changes, and artists, tracks and playlists offline stay as they were.
 
 ### Fixed

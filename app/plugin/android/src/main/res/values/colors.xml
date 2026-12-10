@@ -8,4 +8,15 @@
     <color name="widget_button_bg">#FF1A1A1C</color>
     <color name="widget_button_fg">#FFFFFFFF</color>
     <color name="widget_placeholder">#FFE4E1DA</color>
+
+    <!-- The playlist picker (PlaylistPicker): the app's design tokens (frontend/src/app.css),
+         light here, dark in values-night. -->
+    <color name="audium_bg">#FFFBFAF7</color>
+    <color name="audium_surface">#FFF1EFEA</color>
+    <color name="audium_line">#FFE8E5DF</color>
+    <color name="audium_text">#FF1B1B1D</color>
+    <color name="audium_text_muted">#FF5C5C62</color>
+    <color name="audium_accent">#FF94590B</color>
+    <color name="audium_accent_contrast">#FFFFFFFF</color>
+    <color name="audium_highlight">#1F1B1B1D</color>
 </resources>
