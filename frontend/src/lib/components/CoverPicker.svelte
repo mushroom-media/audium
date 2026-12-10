@@ -114,6 +114,14 @@
   .choice.on {
     outline-color: var(--accent);
   }
+  /* The transparent outline above would hide the global focus ring (WCAG 2.4.7). The chosen design
+     already has the accent outline: a keyboard focus on it gets a wider one. */
+  .choice:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+  .choice.on:focus-visible {
+    outline-width: 3px;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
