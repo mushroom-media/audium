@@ -172,15 +172,19 @@ object Widgets {
                     setTextViewText(R.id.title, title)
                     setTextViewText(R.id.subtitle, now?.artist ?: "")
                     if (cover != null) setImageViewBitmap(R.id.cover, cover) else setImageViewResource(R.id.cover, R.drawable.widget_no_cover)
-                    setContentDescription(R.id.cover, context.getString(R.string.widget_open_player, title))
-                    openApp(context, "nowPlaying", 1)?.let { setOnClickPendingIntent(R.id.cover, it) }
+                    val (label, track) = PlayerTaps.label(now)
+                    setContentDescription(R.id.root, if (track == null) context.getString(label) else context.getString(label, track))
+                    for ((view, tap) in PlayerTaps.of(now)) {
+                        val intent = when (tap) {
+                            is Tap.Open -> openApp(context, tap.path, 1)
+                            is Tap.Key -> mediaButton(context, tap.keyCode)
+                        }
+                        intent?.let { setOnClickPendingIntent(view, it) }
+                    }
                     // Saved as playing, but the app was ended or updated since: nothing plays.
                     val playing = now?.playing == true && PlaybackService.running
                     setImageViewResource(R.id.play, if (playing) R.drawable.widget_pause else R.drawable.widget_play)
                     setContentDescription(R.id.play, context.getString(if (playing) R.string.widget_pause else R.string.widget_play))
-                    setOnClickPendingIntent(R.id.play, mediaButton(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
-                    setOnClickPendingIntent(R.id.next, mediaButton(context, KeyEvent.KEYCODE_MEDIA_NEXT))
-                    setOnClickPendingIntent(R.id.prev, mediaButton(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS))
                 }
             }
             manager.updateAppWidget(id, sized(manager, id, views[0], views[1], SizeF(200f, 100f)))
@@ -399,6 +403,29 @@ object Widgets {
         // From two cells high the cover gets the space above the name.
         manager.updateAppWidget(id, sized(manager, id, views[0], views[1], SizeF(100f, 110f)))
     }
+}
+
+/** What a tap on a part of a widget does: open the app at a path, or press a media key. */
+sealed class Tap {
+    data class Open(val path: String) : Tap()
+    data class Key(val keyCode: Int) : Tap()
+}
+
+/** The player widget's taps and its name for TalkBack, by what was played last. */
+object PlayerTaps {
+    /** A tap anywhere on the widget opens the app: at Now Playing when a track is loaded (playing
+     * or paused), else at the start page. Cover, title and artist have no tap of their own, so a
+     * tap on them reaches the root; the buttons keep theirs, they come first. */
+    fun of(now: Widgets.NowPlaying?): Map<Int, Tap> = mapOf(
+        R.id.root to Tap.Open(if (now != null) "nowPlaying" else "/"),
+        R.id.prev to Tap.Key(KeyEvent.KEYCODE_MEDIA_PREVIOUS),
+        R.id.play to Tap.Key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE),
+        R.id.next to Tap.Key(KeyEvent.KEYCODE_MEDIA_NEXT),
+    )
+
+    /** The string that names what a tap opens, and the track's title it takes (if any). */
+    fun label(now: Widgets.NowPlaying?): Pair<Int, String?> =
+        if (now != null) R.string.widget_open_player to now.title else R.string.widget_open_app to null
 }
 
 /** After an update of the app the launcher shows the widgets' first layout again, empty: all of
