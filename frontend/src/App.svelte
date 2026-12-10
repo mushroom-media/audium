@@ -19,6 +19,7 @@
   import { widgetStep } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
+  import { playPlaylist } from "./lib/playPlaylist";
   import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
@@ -447,7 +448,7 @@
           <span class="pl-art fav" aria-hidden="true"><Icon name="heart" size={14} filled /></span><span class="pl-name">{t("Lieblingssongs")}</span>
         </a>
         {#each mine.playlists as p (p.id)}
-          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title="{p.name} · {byLine(p)}">
+          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} ondblclick={() => playPlaylist(p).catch(() => toast(t("Fehlgeschlagen")))} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title="{p.name} · {byLine(p)}">
             <span class="pl-art"><PlaylistCover playlist={p} size={64} /></span>
             <span class="pl-name">{p.name}</span>
             {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
