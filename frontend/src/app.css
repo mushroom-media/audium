@@ -475,6 +475,37 @@ input[type="range"]:disabled {
   flex-wrap: wrap;
   margin: 14px 0 0;
 }
+/* The cover picker (CoverPicker.svelte), shared by two lazily loaded pages: here, because a
+   stylesheet of its own cost more than these rules. */
+.cover-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.cover-choice {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .cover-choice:hover {
+    outline-color: var(--text-faint);
+  }
+}
+/* :focus-visible too: the transparent outline above would hide the global focus ring (WCAG 2.4.7). */
+.cover-choice.on,
+.cover-choice:focus-visible {
+  outline-color: var(--accent);
+}
+@media (max-width: 420px) {
+  .cover-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
 .set-chip {
   display: inline-flex;
   align-items: center;

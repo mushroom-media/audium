@@ -57,12 +57,13 @@
 </script>
 
 <Modal title={t("Cover ändern")} onclose={onclose} width={520}>
-  {#if note}<p class="note">{note}</p>{/if}
-  <div class="grid">
+  <!-- Styled in app.css (cover-grid, set-actions, set-note): the picker is shared by two lazily
+       loaded pages, and a stylesheet of its own cost more than its rules in the bundle gate. -->
+  <div class="cover-grid">
     {#each COVER_PRESETS as design, i (design.name)}
       {@const n = i + 1}
       <button
-        class="choice"
+        class="cover-choice"
         class:on={preset === n}
         disabled={busy}
         title={t(design.name)}
@@ -75,7 +76,7 @@
     {/each}
   </div>
 
-  <div class="actions">
+  <div class="set-actions">
     <button class="btn" disabled={busy} onclick={() => fileInput.click()}><Icon name="upload" size={18} /> {t("Eigenes Bild")}</button>
     {#if custom}
       <button class="btn ghost" disabled={busy} onclick={() => save(reset, t("Cover zurückgesetzt"))}>
@@ -84,53 +85,5 @@
     {/if}
     <input bind:this={fileInput} type="file" accept="image/*" hidden onchange={onFile} />
   </div>
+  {#if note}<p class="set-note">{note}</p>{/if}
 </Modal>
-
-<style>
-  .note {
-    margin: 0 0 14px;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
-  }
-  .choice {
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    cursor: pointer;
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-  }
-  @media (hover: hover) {
-    .choice:hover {
-      outline-color: var(--text-faint);
-    }
-  }
-  .choice.on {
-    outline-color: var(--accent);
-  }
-  /* The transparent outline above would hide the global focus ring (WCAG 2.4.7). The chosen design
-     already has the accent outline: a keyboard focus on it gets a wider one. */
-  .choice:focus-visible {
-    outline: 2px solid var(--accent);
-  }
-  .choice.on:focus-visible {
-    outline-width: 3px;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 18px;
-  }
-  @media (max-width: 420px) {
-    .grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-</style>
