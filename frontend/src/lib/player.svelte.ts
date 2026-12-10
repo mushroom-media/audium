@@ -1236,7 +1236,7 @@ class Player {
       // where it is. A queue the service started without the app (a widget) is taken over too.
       adopt: async () => {
         const s = await native.state().catch(() => null);
-        if (!s || s.id === null) return;
+        if (!s || s.id == null) return;
         let q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
         if (!q) {
           // In batches: the server gives at most POOL_BATCH tracks by id at a time.
