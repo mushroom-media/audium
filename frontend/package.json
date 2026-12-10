@@ -12,6 +12,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test",
+    "e2e:android": "node e2e/android/run.mjs",
     "gate": "node e2e/gate.mjs"
   },
   "devDependencies": {
