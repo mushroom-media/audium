@@ -1,0 +1,96 @@
+name: Android e2e
+
+# The e2e tests in the real Android app (frontend/e2e/android, docs/development.md): the debug
+# build in an emulator, its WebView driven by Playwright over ADB, against a test server with a
+# small generated library. All of it is `npm run e2e:android` (frontend/e2e/android/run.mjs), the
+# command a developer runs; this file only provides the machine: Node, Java, Rust, the dev image
+# and the emulator, with the system image, API level and device profile that run.mjs expects.
+# Runs for changes to the app or the frontend, and before every app release: app.yml calls it for
+# an app-v* tag and creates the draft release only if it passes.
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "frontend/**", "scripts/android-icons.mjs", ".github/workflows/android-e2e.yml"]
+  pull_request:
+    paths: ["app/**", "frontend/**", "scripts/android-icons.mjs", ".github/workflows/android-e2e.yml"]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Called from app.yml, the caller's run has its own group.
+  group: android-e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Android app e2e (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      # The test server: the dev image, as the quality gate's browser checks use it.
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: dev
+          tags: audium:dev
+          load: true
+          cache-from: type=gha,scope=dev
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            app/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: x86_64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: app/src-tauri -> target
+          key: android-e2e
+
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm ci --no-audit --no-fund
+        working-directory: app
+
+      # The emulator needs KVM.
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Pinned to a commit like the other third-party actions. The image, API level and profile
+      # are run.mjs's (API_LEVEL, SYSTEM_IMAGE, PROFILE); run.mjs checks the API level and sets
+      # screen size, density and animations itself.
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: "37.0"
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect
+          disable-animations: true
+          script: npm --prefix frontend run e2e:android
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-e2e-results
+          path: frontend/e2e/.results/android
+          retention-days: 7
