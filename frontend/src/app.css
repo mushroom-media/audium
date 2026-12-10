@@ -336,7 +336,9 @@ select {
   color: var(--text-muted);
   opacity: 1;
 }
+/* max-width: a long option (Settings > Playback, streaming quality) would widen it past a phone's edge. */
 select {
+  max-width: 100%;
   padding-right: 28px;
   cursor: pointer;
 }
