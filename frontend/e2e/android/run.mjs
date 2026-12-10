@@ -175,6 +175,23 @@ try {
       return false;
     }
   }, 600_000);
+  // About a minute after a boot, SystemUI applies the wallpaper's colours as theme overlays. That
+  // relaunches every running activity, the app's too, and its WebView starts over mid-test. Wait
+  // until SystemUI has done it: its theme controller has a colour scheme and nothing pending, and
+  // the overlays are on.
+  await until("the system theme to settle", () => {
+    try {
+      const theme = shell("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "ThemeOverlayController");
+      return (
+        theme.includes("mColorScheme=ColorScheme") &&
+        theme.includes("mNeedsOverlayCreation=false") &&
+        theme.includes("mDeferredThemeEvaluation=false") &&
+        shell("cmd", "overlay", "list").includes("[x] com.android.systemui:accent")
+      );
+    } catch {
+      return false;
+    }
+  }, 600_000);
   prepareDevice();
 
   console.log(`installing ${APK} on ${serial}`);

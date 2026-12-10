@@ -93,7 +93,7 @@ npm run e2e:android -- -g "offline"    # anything else goes to Playwright
 `e2e/android/run.mjs` does it all, the same in CI (`.github/workflows/android-e2e.yml`):
 
 1. **Test server:** the `dev` image (`docker compose -f docker-compose.dev.yml build dev`) with 40 real audio files from `gen-testlib --mode files` in fresh Docker volumes, the account `e2e` (`e2e/android/server.mjs`, test data only), on `127.0.0.1:8096`.
-2. **Emulator:** if no device is connected, it creates the AVD `audium-e2e` (system image `system-images;android-37.0;google_apis_playstore;x86_64`, profile `pixel_6`) and starts it without a window. It refuses a device of another API level, and sets screen size (1080x2400) and density (420) and switches animations off, each run.
+2. **Emulator:** if no device is connected, it creates the AVD `audium-e2e` (system image `system-images;android-37.0;google_apis_playstore;x86_64`, profile `pixel_6`) and starts it without a window. After the boot it waits until SystemUI has applied the wallpaper's theme colours: that relaunches every app, about a minute after a boot, and would restart the app's WebView mid-test. It refuses a device of another API level, and sets screen size (1080x2400) and density (420) and switches animations off, each run.
 3. **App:** the debug build for x86_64 (`tauri android build --debug --apk --target x86_64`; generates `app/src-tauri/gen/android` first if missing). Only a debug build's WebView can be driven.
 4. **Network:** the app reaches the server as `http://localhost:8095` through `adb reverse`, to a relay in the test process that passes it on to the container. Cutting the relay (with airplane mode) is "offline" in the tests. The emulator's `10.0.2.2` is not used: the app did not reach a local server there.
 
@@ -104,7 +104,7 @@ Setup, once: Android Studio with its SDK, the NDK and the command-line tools (SD
 Troubleshooting:
 
 - **See what the test sees:** with `--keep` the emulator keeps running; open `chrome://inspect` in Chrome on the same machine, the app's WebView is listed there (DevTools, console, network). A window for the emulator: start it yourself before the tests, `emulator -avd audium-e2e`; `run.mjs` then uses it.
-- A failed test leaves `error-context.md` (the page as text) in `frontend/e2e/.results/android/`; CI uploads that folder.
+- A failed test leaves `error-context.md` (the page as text), `screen.png` (the whole screen, system dialogs included) and `logcat.txt` (Android's log) in `frontend/e2e/.results/android/`; CI uploads that folder. An app that was relaunched shows up in the log as `is relaunching`.
 - "no Android device", "the device has API ...": `adb devices` lists what is connected; with a phone or a second emulator attached, set `ANDROID_SERIAL` to the emulator.
 - The test server port is in use: `AUDIUM_E2E_ANDROID_PORT` (default 8095; the container gets the next one).
 

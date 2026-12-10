@@ -3,6 +3,7 @@
 // test depends on another. Taps and swipes go through Android's own input (`cmd input`), as a
 // finger would, not through the page: what the WebView makes of them is part of the test.
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { createConnection, createServer, type Server, type Socket } from "node:net";
 import { _android, expect, test as base, type AndroidDevice, type Locator, type Page } from "@playwright/test";
 import { PASSWORD, PORT, SERVER, SERVER_PORT, USER } from "./server.mjs";
@@ -12,7 +13,7 @@ const ADB = process.env.AUDIUM_E2E_ADB ?? "adb";
 
 /** adb for the device under test, for what Playwright's AndroidDevice has no call for. */
 export function adb(device: AndroidDevice, ...args: string[]): string {
-  return execFileSync(ADB, ["-s", device.serial(), ...args], { encoding: "utf8" }).trim();
+  return execFileSync(ADB, ["-s", device.serial(), ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 }
 
 /** The app's network to the test server: `adb reverse` brings the app's requests to this relay on
@@ -84,7 +85,7 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice; link: Lin
     { scope: "worker" },
   ],
 
-  app: async ({ device, link }, use) => {
+  app: async ({ device, link }, use, testInfo) => {
     online(device, link);
     await device.shell(`am force-stop ${PKG}`);
     await device.shell(`pm clear ${PKG}`);
@@ -96,6 +97,15 @@ export const test = base.extend<{ app: App }, { device: AndroidDevice; link: Lin
     const webView = await device.webView({ pkg: PKG, timeout: 120_000 });
     await pageTarget(device, webView.pid());
     await use({ page: await webView.page() });
+    if (testInfo.status !== testInfo.expectedStatus) {
+      // What the screen showed, system dialogs included (the page's own screenshot cannot).
+      await device.screenshot({ path: testInfo.outputPath("screen.png") }).catch(() => {});
+      try {
+        writeFileSync(testInfo.outputPath("logcat.txt"), adb(device, "logcat", "-d"));
+      } catch {
+        /* the device is gone */
+      }
+    }
     online(device, link);
     await device.shell(`am force-stop ${PKG}`);
   },
