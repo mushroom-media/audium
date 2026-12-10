@@ -137,6 +137,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-dark-settings-playback": {
+  "name": "a11y-desktop-dark-settings-playback",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-discover": {
   "name": "a11y-desktop-discover",
   "kind": "a11y",
@@ -241,6 +247,12 @@
  },
  "a11y-desktop-settings-library": {
   "name": "a11y-desktop-settings-library",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-settings-playback": {
+  "name": "a11y-desktop-settings-playback",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -355,6 +367,12 @@
  },
  "a11y-phone-settings-library": {
   "name": "a11y-phone-settings-library",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-settings-playback": {
+  "name": "a11y-phone-settings-playback",
   "kind": "a11y",
   "violations": {},
   "impact": {}
