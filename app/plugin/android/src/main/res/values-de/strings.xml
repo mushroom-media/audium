@@ -11,7 +11,8 @@
     <string name="widget_pause">Pause</string>
     <string name="widget_next">Nächster Titel</string>
     <string name="widget_previous">Vorheriger Titel</string>
-    <string name="widget_open_player">%1$s. Öffnet den Player in audium.</string>
+    <string name="widget_open_player">Player öffnen: %1$s</string>
+    <string name="widget_open_app">audium öffnen</string>
     <string name="widget_play_playlist">Spielt %1$s</string>
     <string name="widget_open_album">Album des Tages: %1$s von %2$s. Öffnet das Album in audium.</string>
     <string name="widget_logged_out">Nicht angemeldet. Öffne audium und melde dich an.</string>

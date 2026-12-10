@@ -10,6 +10,7 @@
 
     <ImageView
         android:id="@+id/cover"
+        android:importantForAccessibility="no"
         android:layout_width="96dp"
         android:layout_height="96dp"
         android:scaleType="centerCrop"

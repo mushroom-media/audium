@@ -16,6 +16,7 @@
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
   import { followWidgets, nativePlayback } from "./lib/native";
+  import { widgetStep } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
   import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
@@ -173,8 +174,13 @@
       });
     }
     preloadRoutes([...Object.values(pages), trackInfoDialog, newPlaylistDialog]);
-    // The Android app: a widget opened it at an album or at the player.
-    if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) followWidgets((path) => (path === "nowPlaying" ? (player.nowPlayingOpen = true) : navigate(path)));
+    // The Android app: a widget opened it at an album, the start page or the player.
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback)
+      followWidgets((path) => {
+        const step = widgetStep(path, (location.pathname.slice(basePath.length) || "/") + location.search);
+        if (step && "nowPlaying" in step) player.nowPlayingOpen = true;
+        else if (step) navigate(step.navigate);
+      });
     if (desktopApp) {
       startSwipeNav(); // browsers swipe back and forward themselves
       startExternalLinks();
