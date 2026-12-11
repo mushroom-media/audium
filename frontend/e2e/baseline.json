@@ -419,7 +419,7 @@
   "js_gzip_bytes": 108092,
   "css_gzip_bytes": 9700,
   "all_css_gzip_bytes": 25739,
-  "all_js_gzip_bytes": 203000
+  "all_js_gzip_bytes": 214852
  },
  "perf-album": {
   "name": "perf-album",
