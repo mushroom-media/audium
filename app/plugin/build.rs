@@ -13,6 +13,8 @@ const COMMANDS: &[&str] = &[
     "take_open",
     "set_prefs",
     "set_equalizer",
+    "preset_covers_version",
+    "set_preset_covers",
     "check_permissions",
     "request_permissions",
 ];

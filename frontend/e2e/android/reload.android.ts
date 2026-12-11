@@ -16,7 +16,7 @@ const barTitle = (page: Page) => bar(page).locator(".slide:not([inert]) .title")
 const barButton = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
 const MARK = "e2e: the reload is checked";
 
-type Internals = { callbacks: Map<number, unknown> };
+type Internals = { callbacks: Map<number, unknown>; invoke: (cmd: string) => Promise<unknown> };
 type Tracked = Window & { __TAURI_INTERNALS__: Internals; e2ePending?: Set<number> };
 
 /** From now on, the callbacks the page registers with Tauri and that are still waiting: each
@@ -34,10 +34,26 @@ async function trackCommands(page: Page) {
   });
 }
 
+/** A few seconds after its start the app draws the cover designs for the widgets and hands them
+ * to the plugin (presetCovers.ts): commands that may have begun before trackCommands could see
+ * them. Waits until the device has the designs, so none of them is still under way. */
+async function coverDesignsKept(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke("plugin:audium|preset_covers_version").then((r) => (r as { version?: string }).version ?? null),
+        ),
+      { message: "the cover designs for the widgets are on the device", timeout: 60_000 },
+    )
+    .not.toBeNull();
+}
+
 /** Reloads the page as soon as no command waits for its answer. The check and the reload are one
- * task of the page, so no command can start in between; the player is paused, so nothing starts
- * one by itself afterwards. A reload can take the evaluation's answer with it: the next try then
- * finds the new page, which tracks nothing. */
+ * task of the page, so no command can start in between. The old page still runs its timers until
+ * the new one is there (the player sent its upcoming tracks then, a few ms after the reload began),
+ * so from the reload on it sends no command any more. A reload can take the evaluation's answer
+ * with it: the next try then finds the new page, which tracks nothing. */
 async function reloadWhenQuiet(page: Page) {
   await expect
     .poll(
@@ -46,6 +62,7 @@ async function reloadWhenQuiet(page: Page) {
           const pending = (window as unknown as Tracked).e2ePending;
           if (!pending) return true; // the new page: the reload has happened
           if (pending.size > 0) return false;
+          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke = () => new Promise(() => {});
           location.reload();
           return true;
         }),
@@ -56,6 +73,7 @@ async function reloadWhenQuiet(page: Page) {
 
 test("after a reload the service's events reach the new page, without console warnings or errors", async ({ device, app: { page } }) => {
   await login(page);
+  await coverDesignsKept(page);
   await trackCommands(page);
   // An album of the test library: ten tracks of a second each, so the service moves on by itself.
   await go(page, "/library?tab=albums");

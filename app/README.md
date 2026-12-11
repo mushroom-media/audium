@@ -97,7 +97,7 @@ media token in their URLs.
 Widgets for the home screen (`plugin/android/.../Widgets.kt`, layouts in `res/`) are native
 too, since the WebView cannot draw them:
 - **Player:** its buttons send media buttons, as headphones would.
-- **Playlist:** a tap fetches the playlist's tracks with the stored token and hands them to the service. `PlaylistPicker` chooses the playlist when the widget is placed, a screen in audium's colours: saved playlists first, then audium's other auto-playlists and mixes (`Library.rows`).
+- **Playlist:** a tap fetches the playlist's tracks with the stored token and hands them to the service. `PlaylistPicker` chooses the playlist when the widget is placed, a screen in audium's colours: saved playlists first, then audium's other auto-playlists and mixes (`Library.rows`). A playlist with a built-in cover design (`cover_preset`) shows it in the picker and the widget: the app draws the 25 designs in its WebView with the pages' own SVG (`frontend/src/lib/presetCovers.ts`) and hands them to the plugin once after an install and whenever a design changed; `PresetCovers` keeps them in the app's files, so they need no server.
 - **Album of the day:** taken from `/albums` at a place given by the date; only albums with a cover count.
 
 Which layout a widget shows at which size is `WidgetSizes` (playlist and album: one cell only the cover).

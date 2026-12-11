@@ -15,7 +15,7 @@
   import { devices } from "./lib/devices.svelte";
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
-  import { followWidgets, nativePlayback } from "./lib/native";
+  import { followWidgets, native, nativePlayback } from "./lib/native";
   import { widgetStep } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
@@ -174,13 +174,20 @@
       });
     }
     preloadRoutes([...Object.values(pages), trackInfoDialog, newPlaylistDialog]);
-    // The Android app: a widget opened it at an album, the start page or the player.
-    if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback)
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
+      // The Android app: a widget opened it at an album, the start page or the player.
       followWidgets((path) => {
         const step = widgetStep(path, (location.pathname.slice(basePath.length) || "/") + location.search);
         if (step && "nowPlaying" in step) player.nowPlayingOpen = true;
         else if (step) navigate(step.navigate);
       });
+      // The playlist widget shows the built-in cover designs as the app draws them; well after
+      // the start and one by one (presetCovers.ts), so drawing them (once after an install or a
+      // changed design) does not slow down the start or what the user does then.
+      setTimeout(() => {
+        import("./lib/presetCovers").then((m) => m.syncPresetCovers(native.presetCovers)).catch(() => {});
+      }, 10_000);
+    }
     if (desktopApp) {
       startSwipeNav(); // browsers swipe back and forward themselves
       startExternalLinks();

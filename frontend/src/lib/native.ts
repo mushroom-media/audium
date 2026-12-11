@@ -89,6 +89,11 @@ export const native = {
   /** Shuffle as the app has it, for the playlist widget. */
   setPrefs: (shuffle: boolean) => quiet(call("set_prefs", { shuffle })),
   listen: (fn: (s: NativeState) => void) => onNative("state", fn),
+  /** The built-in cover designs for the widgets, kept on the device (presetCovers.ts). */
+  presetCovers: {
+    version: () => call<{ version?: string | null }>("preset_covers_version").then((r) => r.version ?? null),
+    save: (version: string, images: string[]) => call("set_preset_covers", { version, images }),
+  },
 };
 
 /** A home screen widget opened the app at a place ("/albums/5") or at the player ("nowPlaying"):

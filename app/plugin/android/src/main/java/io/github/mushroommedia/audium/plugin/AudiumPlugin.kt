@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -55,6 +56,13 @@ class PrefsArgs {
 class EqualizerArgs {
     var on: Boolean = false
     var gains: DoubleArray = DoubleArray(0)
+}
+
+@InvokeArg
+class PresetCoversArgs {
+    var version: String = ""
+    /** Base64 JPEGs, design 1 first. */
+    var images: List<String> = emptyList()
 }
 
 @InvokeArg
@@ -137,6 +145,30 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     fun setPrefs(invoke: Invoke) {
         Store.setShuffle(activity.applicationContext, invoke.parseArgs(PrefsArgs::class.java).shuffle)
         invoke.resolve()
+    }
+
+    /** The version of the built-in cover designs the widgets have (PresetCovers); null: none yet. */
+    @Command
+    fun presetCoversVersion(invoke: Invoke) {
+        val version = PresetCovers.version(PresetCovers.dir(activity.applicationContext))
+        invoke.resolve(JSObject().apply { put("version", version) })
+    }
+
+    /** The built-in cover designs as the app draws them, for the playlist widgets and their
+     * picker; the widgets show them at once. */
+    @Command
+    fun setPresetCovers(invoke: Invoke) {
+        val args = invoke.parseArgs(PresetCoversArgs::class.java)
+        val app = activity.applicationContext
+        Thread {
+            try {
+                PresetCovers.save(PresetCovers.dir(app), args.version, args.images.map { Base64.decode(it, Base64.DEFAULT) })
+            } catch (e: Exception) {
+                return@Thread invoke.reject("the cover designs could not be kept: ${e.message}")
+            }
+            main.post { Widgets.updatePlaylists(app, Widgets.ids(app, PlaylistWidget::class.java)) }
+            invoke.resolve()
+        }.start()
     }
 
     /** The equalizer (Equalizer.kt): heard at once in what plays, and kept for the next start. */
