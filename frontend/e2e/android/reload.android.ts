@@ -16,7 +16,7 @@ const barTitle = (page: Page) => bar(page).locator(".slide:not([inert]) .title")
 const barButton = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
 const MARK = "e2e: the reload is checked";
 
-type Internals = { callbacks: Map<number, unknown> };
+type Internals = { callbacks: Map<number, unknown>; invoke: (cmd: string) => Promise<{ version?: string }> };
 type Tracked = Window & { __TAURI_INTERNALS__: Internals; e2ePending?: Set<number> };
 
 /** From now on, the callbacks the page registers with Tauri and that are still waiting: each
@@ -32,6 +32,21 @@ async function trackCommands(page: Page) {
     callbacks.set = (id, fn) => (pending.add(id), set(id, fn));
     callbacks.delete = (id) => (pending.delete(id), drop(id));
   });
+}
+
+/** A few seconds after its start the app draws the cover designs for the widgets and hands them
+ * to the plugin (presetCovers.ts): commands that may have begun before trackCommands could see
+ * them. Waits until the device has the designs, so none of them is still under way. */
+async function coverDesignsKept(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke("plugin:audium|preset_covers_version").then((r) => r.version ?? null),
+        ),
+      { message: "the cover designs for the widgets are on the device", timeout: 60_000 },
+    )
+    .not.toBeNull();
 }
 
 /** Reloads the page as soon as no command waits for its answer. The check and the reload are one
@@ -56,6 +71,7 @@ async function reloadWhenQuiet(page: Page) {
 
 test("after a reload the service's events reach the new page, without console warnings or errors", async ({ device, app: { page } }) => {
   await login(page);
+  await coverDesignsKept(page);
   await trackCommands(page);
   // An album of the test library: ten tracks of a second each, so the service moves on by itself.
   await go(page, "/library?tab=albums");
