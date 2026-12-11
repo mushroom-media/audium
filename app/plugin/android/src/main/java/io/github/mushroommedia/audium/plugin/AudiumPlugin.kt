@@ -69,9 +69,9 @@ class VolumeArgs {
 
 /**
  * The frontend's way to the playback service (frontend/src/lib/native.ts): commands to load and
- * steer the queue, and the event "state" (PageEvents) with what the player does, in the words of an <audio>
- * element (play, pause, playing, waiting, timeupdate, ended, error) plus "advanced" when the
- * service moved on to another track by itself or through the notification.
+ * steer the queue, and the event "state" (sent by PageEvents) with what the player does, in the
+ * words of an <audio> element (play, pause, playing, waiting, timeupdate, ended, error) plus
+ * "advanced" when the service moved on to another track by itself or through the notification.
  */
 @TauriPlugin(
     permissions = [

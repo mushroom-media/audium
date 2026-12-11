@@ -1,8 +1,7 @@
 // The page reloaded while the playback service plays on (ticket "App: runCallback-Fehler nach
 // Neuladen des WebViews"). The service's events then have to reach the new page, and nothing may
 // go to the page that is gone: Tauri's plugin listeners outlived it, and each event for them
-// logged "Couldn't find callback id" (or, while the new page was not set up yet, a TypeError on
-// `runCallback`).
+// logged "Couldn't find callback id".
 import { type Page } from "@playwright/test";
 import { consoleLines, expect, go, login, test } from "./app";
 
