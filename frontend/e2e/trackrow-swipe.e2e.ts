@@ -54,6 +54,33 @@ for (const [name, touchScreen, hoverNone] of [
       expect(await vibrations(page)).toBeGreaterThan(0);
     });
 
+    // A slow phone may send a single move for a long swipe: where the finger is lifted counts.
+    for (const [what, liftedAt, queued] of [
+      ["a far lift after a single short move puts the track into the queue", -215, true],
+      ["a lift back near the start after a far move puts nothing into the queue", -15, false],
+    ] as const) {
+      test(what, async ({ page }) => {
+        await ready(page, "library?tab=tracks", "[role=listitem] .title");
+        const { x, y } = await rowMiddle(page);
+        const moves = queued ? [-15] : [-15, -215];
+        await firstRow(page).evaluate(
+          (row, { x, y, moves, liftedAt }) => {
+            const send = (type: string, dx: number) =>
+              row.dispatchEvent(
+                new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x + dx, clientY: y }),
+              );
+            send("pointerdown", 0);
+            for (const dx of moves) send("pointermove", dx);
+            send("pointerup", liftedAt);
+          },
+          { x, y, moves, liftedAt },
+        );
+        await nextFrame(page);
+        // Counted once, not with toHaveCount(0): that waits until a wrong toast has gone again.
+        expect(await added(page).count()).toBe(queued ? 1 : 0);
+      });
+    }
+
     test("a swipe the system takes over (its back gesture) puts nothing into the queue", async ({ page }) => {
       await ready(page, "library?tab=tracks", "[role=listitem] .title");
       const { x, y } = await rowMiddle(page);

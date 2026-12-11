@@ -98,8 +98,9 @@
       if (past !== pastThreshold) navigator.vibrate?.(8);
       pastThreshold = past;
     },
-    onend(_dx: number, _velocity: number, cancelled: boolean) {
-      if (pastThreshold && !cancelled && track) {
+    onend(dx: number, _velocity: number, cancelled: boolean) {
+      // Where the finger is lifted, not the last move: a slow phone may send few moves for a long swipe.
+      if (!cancelled && -dx > threshold() && track) {
         player.enqueue([track]);
         toast(t("Zur Warteschlange hinzugefügt"));
       }
