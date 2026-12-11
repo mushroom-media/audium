@@ -205,19 +205,11 @@ object Widgets {
     const val PLAY = "io.github.mushroommedia.audium.widget.PLAY"
 
     fun saveChoice(context: Context, widgetId: Int, choice: Choice) {
-        prefs(context).edit().putString("playlist.$widgetId", json.writeValueAsString(mapOf(
-            "kind" to choice.kind, "id" to choice.id, "name" to choice.name, "cover" to choice.cover,
-        ))).apply()
+        prefs(context).edit().putString("playlist.$widgetId", Library.encodeChoice(choice)).apply()
     }
 
-    fun choice(context: Context, widgetId: Int): Choice? = prefs(context).getString("playlist.$widgetId", null)?.let {
-        try {
-            val n = json.readTree(it)
-            Choice(n.path("kind").asText(), n.path("id").asLong(), n.path("name").asText(), n.path("cover").takeIf { c -> c.isTextual }?.asText())
-        } catch (e: Exception) {
-            null
-        }
-    }
+    fun choice(context: Context, widgetId: Int): Choice? =
+        prefs(context).getString("playlist.$widgetId", null)?.let { Library.decodeChoice(it) }
 
     fun forget(context: Context, widgetIds: IntArray) {
         val edit = prefs(context).edit()
@@ -241,13 +233,17 @@ object Widgets {
             }
             val description = app.getString(R.string.widget_play_playlist, choice.name)
             drawCover(app, manager, id, choice.name, message, null, play(app, id), description)
-            val url = server?.let { Library.coverUrl(it, choice.cover, 256) }
-            if (url == null) {
+            val cover = Library.coverOf(server, choice, 256)
+            if (cover == CoverSource.None) {
                 drawn()
                 continue
             }
             io.execute {
-                val bmp = Api.bitmap(app, url, 256)
+                val bmp = when (cover) {
+                    is CoverSource.Preset -> PresetCovers.bitmap(app, cover.number, 256)
+                    is CoverSource.Image -> Api.bitmap(app, cover.url, 256)
+                    CoverSource.None -> null
+                }
                 main.post {
                     if (bmp != null) drawCover(app, manager, id, choice.name, message, bmp, play(app, id), description)
                     drawn()

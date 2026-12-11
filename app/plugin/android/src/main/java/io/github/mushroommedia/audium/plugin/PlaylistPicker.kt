@@ -131,19 +131,29 @@ class PlaylistPicker : Activity() {
         finish()
     }
 
-    /** Shows the cover at `url` in `view` once loaded, if the row still shows that playlist. */
-    private fun cover(view: ImageView, url: String?) {
-        view.tag = url
-        val cached = url?.let { covers.get(it) }
+    /** Shows the cover in `view` once loaded, if the row still shows that playlist: a built-in
+     * design from the device, an image from the server. */
+    private fun cover(view: ImageView, source: CoverSource) {
+        val key = when (source) {
+            is CoverSource.Preset -> "preset:${source.number}"
+            is CoverSource.Image -> source.url
+            CoverSource.None -> null
+        }
+        view.tag = key
+        val cached = key?.let { covers.get(it) }
         if (cached != null) return view.setImageBitmap(cached)
         view.setImageResource(R.drawable.widget_no_cover)
-        if (url == null || loader.isShutdown) return
+        if (key == null || loader.isShutdown) return
         val px = (48 * resources.displayMetrics.density).toInt()
         loader.execute {
-            val bmp = Api.bitmap(this, url, px) ?: return@execute
+            val bmp = when (source) {
+                is CoverSource.Preset -> PresetCovers.bitmap(this, source.number, px)
+                is CoverSource.Image -> Api.bitmap(this, source.url, px)
+                CoverSource.None -> null
+            } ?: return@execute
             main.post {
-                covers.put(url, bmp)
-                if (view.tag == url) view.setImageBitmap(bmp)
+                covers.put(key, bmp)
+                if (view.tag == key) view.setImageBitmap(bmp)
             }
         }
     }
@@ -172,7 +182,7 @@ class PlaylistPicker : Activity() {
                 view.findViewById<TextView>(R.id.title).text = c.name
                 view.findViewById<TextView>(R.id.subtitle).text = owner
                 view.contentDescription = getString(R.string.picker_row, c.name, owner)
-                cover(view.findViewById(R.id.cover), server?.let { Library.coverUrl(it, c.cover, 256) })
+                cover(view.findViewById(R.id.cover), Library.coverOf(server, c, 256))
                 view
             }
         }
