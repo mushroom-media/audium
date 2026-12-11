@@ -1,6 +1,7 @@
 package io.github.mushroommedia.audium.plugin
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
@@ -13,7 +14,10 @@ import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.DefaultMediaNotificationProvider
@@ -45,7 +49,8 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
         running = true
         val sources = dataSources()
-        val player = ExoPlayer.Builder(this)
+        Equalizer.settings = Store.equalizer(this)
+        val player = ExoPlayer.Builder(this, Renderers(this))
             .setMediaSourceFactory(DefaultMediaSourceFactory(sources))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
@@ -64,6 +69,16 @@ class PlaybackService : MediaSessionService() {
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.audium_notification) },
         )
+    }
+
+    /** ExoPlayer's own, with the equalizer in the audio path (Equalizer.kt). */
+    private class Renderers(context: Context) : DefaultRenderersFactory(context) {
+        override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
+            DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                .setAudioProcessors(arrayOf(EqualizerProcessor()))
+                .build()
     }
 
     /** HTTP for streams and covers, with the bearer token for the logged-in server (Auth). */

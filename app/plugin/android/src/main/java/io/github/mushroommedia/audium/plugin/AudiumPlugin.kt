@@ -52,6 +52,12 @@ class PrefsArgs {
 }
 
 @InvokeArg
+class EqualizerArgs {
+    var on: Boolean = false
+    var gains: DoubleArray = DoubleArray(0)
+}
+
+@InvokeArg
 class SeekArgs {
     var positionMs: Long = 0
 }
@@ -126,6 +132,16 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun setPrefs(invoke: Invoke) {
         Store.setShuffle(activity.applicationContext, invoke.parseArgs(PrefsArgs::class.java).shuffle)
+        invoke.resolve()
+    }
+
+    /** The equalizer (Equalizer.kt): heard at once in what plays, and kept for the next start. */
+    @Command
+    fun setEqualizer(invoke: Invoke) {
+        val args = invoke.parseArgs(EqualizerArgs::class.java)
+        val eq = Equalizer.Settings(args.on, args.gains)
+        Equalizer.settings = eq
+        Store.setEqualizer(activity.applicationContext, eq)
         invoke.resolve()
     }
 

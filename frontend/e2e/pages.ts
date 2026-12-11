@@ -50,6 +50,7 @@ export const PAGES: AppPage[] = [
   { name: "favorites", path: () => "favorites", ready: "h1, .empty" },
   { name: "settings", path: () => "settings", ready: "h1" },
   { name: "settings-library", path: () => "settings/library", ready: ".tiles" },
+  { name: "settings-playback", path: () => "settings/playback", ready: "input[type=range]" },
 ];
 
 export async function apiJson<T>(page: Page, path: string): Promise<T> {

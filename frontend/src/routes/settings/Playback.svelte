@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ReplayGainMode, StreamQuality } from "../../lib/api";
-  import { player } from "../../lib/player.svelte";
+  import { localPlayer, player } from "../../lib/player.svelte";
+  import { EQ_BANDS, EQ_MAX_DB, EQ_PRESETS, presetOf, type EqPreset } from "../../lib/equalizer";
   import { saveSettings, session } from "../../lib/session.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
   import { can } from "../../lib/source.svelte";
@@ -14,6 +15,21 @@
   const LEVELLING: Record<ReplayGainMode, string> = { off: msg("Aus"), track: msg("Pro Titel"), album: msg("Pro Album") };
   // The length while its slider is dragged; saved when it is let go.
   let fade = $state<number | null>(null);
+
+  const PRESETS: Record<EqPreset, string> = {
+    flat: msg("Flach"),
+    bass: msg("Mehr Bass"),
+    treble: msg("Mehr Höhen"),
+    voice: msg("Sprache|Equalizer"),
+    loudness: msg("Loudness"),
+  };
+  // The equalizer is this device's, not the account's: always the local player, also while
+  // another device is steered.
+  const eq = $derived(localPlayer.eq);
+  const preset = $derived(presetOf(eq.gains));
+  const hz = (f: number) => (f < 1000 ? `${f} Hz` : `${f / 1000} kHz`);
+  const db = (g: number) => `${g > 0 ? "+" : g < 0 ? "−" : ""}${Math.abs(g)} dB`;
+  const setGain = (i: number, g: number) => localPlayer.setEqualizer({ ...eq, gains: eq.gains.map((x, j) => (j === i ? g : x)) });
 </script>
 
 <section class="set-group">
@@ -89,6 +105,49 @@
   <p class="set-note">
     {t("Nutzt die ReplayGain-Werte aus den Tags deiner Dateien (z. B. von foobar2000, beets oder MusicBrainz Picard); Titel ohne Werte bleiben unverändert. Laute Titel werden leiser, sehr leise nicht lauter als 100 %.")}
   </p>
+</section>
+
+<section class="set-group">
+  <h2>Equalizer</h2>
+  <div class="set-card">
+    <label class="set-row">
+      <span class="set-label">
+        <strong>Equalizer</strong>
+        <small>{t("Gilt nur auf diesem Gerät. Hebst du Bänder an, wird alles etwas leiser, damit nichts übersteuert.")}</small>
+      </span>
+      <input type="checkbox" class="toggle" checked={eq.on} disabled={!localPlayer.eqAvailable} onchange={(e) => localPlayer.setEqualizer({ ...eq, on: e.currentTarget.checked })} />
+    </label>
+    <div class="set-row">
+      <span class="set-label"><strong>{t("Voreinstellung")}</strong></span>
+      <select
+        aria-label={t("Voreinstellung")}
+        value={preset ?? ""}
+        disabled={!eq.on}
+        onchange={(e) => localPlayer.setEqualizer({ ...eq, gains: [...EQ_PRESETS[e.currentTarget.value as EqPreset]] })}
+      >
+        {#each Object.entries(PRESETS) as [k, v] (k)}<option value={k}>{t(v)}</option>{/each}
+        {#if !preset}<option value="">{t("Eigene")}</option>{/if}
+      </select>
+    </div>
+    {#each EQ_BANDS as f, i (f)}
+      <div class="set-row slider" class:off={!eq.on}>
+        <span class="set-label"><strong>{hz(f)}</strong></span>
+        <input
+          type="range"
+          min={-EQ_MAX_DB}
+          max={EQ_MAX_DB}
+          value={eq.gains[i]}
+          disabled={!eq.on}
+          aria-label="Equalizer {hz(f)}"
+          aria-valuetext={db(eq.gains[i])}
+          style:--p="{((eq.gains[i] + EQ_MAX_DB) / (2 * EQ_MAX_DB)) * 100}%"
+          oninput={(e) => setGain(i, +e.currentTarget.value)}
+        />
+        <span class="value">{db(eq.gains[i])}</span>
+      </div>
+    {/each}
+  </div>
+  {#if !localPlayer.eqAvailable}<p class="set-note">{t("Im Browser auf iPhone und iPad nicht verfügbar.")}</p>{/if}
 </section>
 
 <style>
