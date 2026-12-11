@@ -1,9 +1,17 @@
 // The Android app's plugin (native.ts): its events, and a home screen widget that opens the app at
-// an album or at the player (followWidgets).
+// an album or at the player (followWidgets), and the cover designs for the widgets.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const invoked: { cmd: string; args?: Record<string, unknown> }[] = [];
+/** What the plugin answers for its version of the cover designs (it drops a key put as null). */
+let designs: { version?: string } = {};
 vi.mock("@tauri-apps/api/core", () => ({
-  invoke: (cmd: string) => Promise.resolve(cmd.endsWith("|take_open") ? { path: "/albums/5" } : undefined),
+  invoke: (cmd: string, args?: Record<string, unknown>) => {
+    invoked.push({ cmd, args });
+    if (cmd.endsWith("|take_open")) return Promise.resolve({ path: "/albums/5" });
+    if (cmd.endsWith("|preset_covers_version")) return Promise.resolve(designs);
+    return Promise.resolve(undefined);
+  },
 }));
 
 type Page = { __AUDIUM_NATIVE__?: (event: string, payload: unknown) => void };
@@ -53,6 +61,18 @@ describe("opening the app from a widget", () => {
     await vi.waitFor(() => expect(went).toEqual(["/albums/5"]));
     send(page, "open", { path: "nowPlaying" });
     expect(went).toEqual(["/albums/5", "nowPlaying"]);
+  });
+});
+
+describe("the cover designs for the widgets", () => {
+  it("are asked for their version and handed over to the plugin", async () => {
+    const { native } = await newPage();
+    designs = {};
+    expect(await native.native.presetCovers.version()).toBeNull();
+    designs = { version: "abc-25" };
+    expect(await native.native.presetCovers.version()).toBe("abc-25");
+    await native.native.presetCovers.save("abc-25", ["AQ=="]);
+    expect(invoked.at(-1)).toEqual({ cmd: "plugin:audium|set_preset_covers", args: { version: "abc-25", images: ["AQ=="] } });
   });
 });
 

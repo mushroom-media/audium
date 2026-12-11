@@ -48,6 +48,14 @@ describe("presetImage", () => {
     expect(images[0].src.startsWith("data:image/svg+xml;charset=utf-8,%3Csvg")).toBe(true);
   });
 
+  it("draws it smaller when asked", async () => {
+    const { images, canvas, drawImage } = fakeBrowser(new Blob(["jpeg"], { type: "image/jpeg" }));
+    await presetImage(3, 256);
+    expect([canvas.width, canvas.height]).toEqual([256, 256]);
+    expect(drawImage).toHaveBeenCalledWith(images[0], 0, 0, 256, 256);
+    expect(decodeURIComponent(images[0].src)).toContain('width="256" height="256"');
+  });
+
   it("fails when the browser cannot draw it or the design is unknown", async () => {
     fakeBrowser(null);
     await expect(presetImage(3)).rejects.toThrow("could not be drawn");
