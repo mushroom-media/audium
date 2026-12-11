@@ -32,12 +32,22 @@ async function base64(blob: Blob): Promise<string> {
   return btoa(binary);
 }
 
-/** Hands the designs to the device if it has others (or none); true if it did. */
-export async function syncPresetCovers(store: PresetCoverStore): Promise<boolean> {
+/** Until the page has nothing else to do (or 2 s at most). Drawing a design (film grain, blur) takes
+ * a slow phone a good part of a second; one at a time between the page's own work, swipes and
+ * scrolling stay smooth meanwhile. */
+export const idle = () =>
+  new Promise<void>((done) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => done(), { timeout: 2000 }) : setTimeout(done, 50)));
+
+/** Hands the designs to the device if it has others (or none), one drawn after each `pause`;
+ * true if it did. */
+export async function syncPresetCovers(store: PresetCoverStore, pause = idle): Promise<boolean> {
   const version = presetCoversVersion();
   if ((await store.version()) === version) return false;
   const images: string[] = [];
-  for (let n = 1; n <= COVER_PRESETS.length; n++) images.push(await base64(await presetImage(n, WIDGET_COVER_PX)));
+  for (let n = 1; n <= COVER_PRESETS.length; n++) {
+    await pause();
+    images.push(await base64(await presetImage(n, WIDGET_COVER_PX)));
+  }
   await store.save(version, images);
   return true;
 }

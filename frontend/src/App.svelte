@@ -181,12 +181,12 @@
         if (step && "nowPlaying" in step) player.nowPlayingOpen = true;
         else if (step) navigate(step.navigate);
       });
-      // The playlist widget shows the built-in cover designs as the app draws them; a little
-      // after the start, so drawing them (once after an install or a changed design) does not
-      // slow it down.
+      // The playlist widget shows the built-in cover designs as the app draws them; well after
+      // the start and one by one (presetCovers.ts), so drawing them (once after an install or a
+      // changed design) does not slow down the start or what the user does then.
       setTimeout(() => {
         import("./lib/presetCovers").then((m) => m.syncPresetCovers(native.presetCovers)).catch(() => {});
-      }, 3000);
+      }, 10_000);
     }
     if (desktopApp) {
       startSwipeNav(); // browsers swipe back and forward themselves
