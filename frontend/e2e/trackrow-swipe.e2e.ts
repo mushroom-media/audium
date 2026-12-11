@@ -76,7 +76,8 @@ for (const [name, touchScreen, hoverNone] of [
           { x, y, moves, liftedAt },
         );
         await nextFrame(page);
-        await expect(added(page)).toHaveCount(queued ? 1 : 0);
+        // Counted once, not with toHaveCount(0): that waits until a wrong toast has gone again.
+        expect(await added(page).count()).toBe(queued ? 1 : 0);
       });
     }
 
