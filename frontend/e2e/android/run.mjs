@@ -144,7 +144,7 @@ async function waitForSystemBars() {
       const size = shell("wm", "size");
       const bars = [...shell("dumpsys", "window").matchAll(/type=statusBars frame=\[\d+,\d+\]\[(\d+),(\d+)\]/g)].map((m) => `${m[1]}x${m[2]}`);
       const now = `${size}|${[...new Set(bars)].sort()}`;
-      const settled = now === last && bars.length > 0 && size.includes(`Override size: ${SCREEN.size}`) && bars.every((b) => b.startsWith("1080x"));
+      const settled = now === last && bars.length > 0 && size.includes(`Override size: ${SCREEN.size}`) && bars.every((b) => b.startsWith(`${SCREEN.size.split("x")[0]}x`));
       last = now;
       return settled;
     } catch {
