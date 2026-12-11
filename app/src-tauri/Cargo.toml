@@ -67,8 +67,3 @@ strip = true
 
 [dev-dependencies]
 tempfile = "3.27.0"
-
-# tauri 2.12.7 with one change: a command's answer that reaches a page being reloaded no longer
-# throws (`?.runCallback`). Why, and when it can go: ../patches/README.md.
-[patch.crates-io]
-tauri = { path = "../patches/tauri" }

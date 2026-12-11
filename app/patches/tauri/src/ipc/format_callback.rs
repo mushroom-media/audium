@@ -100,9 +100,7 @@ pub fn format_raw(function_name: CallbackFn, json_string: String) -> crate::Resu
 /// Formats a function name and a JavaScript string argument to be evaluated as callback.
 pub fn format_raw_js(callback_id: u32, js: impl AsRef<str>) -> String {
   fn format_inner(callback_id: u32, js: &str) -> String {
-    // audium patch (app/patches/README.md): an answer that arrives after the page was reloaded
-    // finds no __TAURI_INTERNALS__ yet and threw a TypeError; it is dropped instead.
-    format!("window.__TAURI_INTERNALS__?.runCallback({callback_id}, {js})")
+    format!("window.__TAURI_INTERNALS__.runCallback({callback_id}, {js})")
   }
   format_inner(callback_id, js.as_ref())
 }
@@ -235,11 +233,11 @@ mod test {
     // call format callback
     let fc = format(f, &a).unwrap();
     fc.contains(&format!(
-      "window.__TAURI_INTERNALS__?.runCallback({}, JSON.parse('{}'))",
+      "window.__TAURI_INTERNALS__.runCallback({}, JSON.parse('{}'))",
       f.0,
       serde_json::Value::String(a.clone()),
     )) || fc.contains(&format!(
-      r#"window.__TAURI_INTERNALS__?.runCallback({}, {})"#,
+      r#"window.__TAURI_INTERNALS__.runCallback({}, {})"#,
       f.0,
       serde_json::Value::String(a),
     ))
@@ -255,7 +253,7 @@ mod test {
     };
 
     resp.contains(&format!(
-      r#"window.__TAURI_INTERNALS__?.runCallback({}, {})"#,
+      r#"window.__TAURI_INTERNALS__.runCallback({}, {})"#,
       function.0,
       serde_json::Value::String(value),
     ))
@@ -320,10 +318,10 @@ mod test {
     // call format callback
     let fc = format_raw(f, a.clone()).unwrap();
     fc.contains(&format!(
-      r#"window.__TAURI_INTERNALS__?.runCallback({}, JSON.parse('{}'))"#,
+      r#"window.__TAURI_INTERNALS__.runCallback({}, JSON.parse('{}'))"#,
       f.0, a
     )) || fc.contains(&format!(
-      r#"window.__TAURI_INTERNALS__?.runCallback({}, {})"#,
+      r#"window.__TAURI_INTERNALS__.runCallback({}, {})"#,
       f.0, a
     ))
   }
@@ -339,7 +337,7 @@ mod test {
     };
 
     resp.contains(&format!(
-      r#"window.__TAURI_INTERNALS__?.runCallback({}, {})"#,
+      r#"window.__TAURI_INTERNALS__.runCallback({}, {})"#,
       function.0, value
     ))
   }

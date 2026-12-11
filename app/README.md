@@ -34,8 +34,6 @@ License: MIT (like `frontend/`), see [LICENSE](LICENSE).
 - The server allows the app's origin (`http://tauri.localhost` on Windows, `tauri://localhost` on
   macOS/Linux) through `AUDIUM_APP_ORIGINS`, which contains both by default. Admins can switch apps
   off under Settings > Interfaces.
-- Tauri itself is built with a small patch (`patches/tauri/`, hooked in by `[patch.crates-io]` in
-  `src-tauri/Cargo.toml`): why, and when it can go, is in [patches/README.md](patches/README.md).
 
 ## Building on Windows
 
