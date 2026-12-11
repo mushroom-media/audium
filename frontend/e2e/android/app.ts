@@ -139,14 +139,16 @@ async function pageTarget(device: AndroidDevice, pid: number) {
   }
 }
 
-/** What the page wrote to the console as errors since the app started, uncaught ones included.
- * From Android's log (Tauri writes the WebView's console there), so also what came before
- * Playwright was connected. */
-export function consoleErrors(device: AndroidDevice): string[] {
-  return adb(device, "logcat", "-d", "-v", "raw", "-s", "Tauri/Console:E")
+/** What the page wrote to the console since the app started, at `level` and above (E: errors,
+ * uncaught ones included; W: warnings and errors). From Android's log (Tauri writes the WebView's
+ * console there), so also what came before Playwright was connected. */
+export function consoleLines(device: AndroidDevice, level: "E" | "W"): string[] {
+  return adb(device, "logcat", "-d", "-v", "raw", "-s", `Tauri/Console:${level}`)
     .split(/\r?\n/)
     .filter((line) => line.trim() && !line.startsWith("-----"));
 }
+
+export const consoleErrors = (device: AndroidDevice) => consoleLines(device, "E");
 
 /** Logs in to the test server as a user would, in German (the language the tests read). */
 export async function login(page: Page) {
