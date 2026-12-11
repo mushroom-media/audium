@@ -17,6 +17,4 @@ permissions = [
     "allow-set-equalizer",
     "allow-check-permissions",
     "allow-request-permissions",
-    "allow-register-listener",
-    "allow-remove-listener",
 ]

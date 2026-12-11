@@ -49,6 +49,20 @@ function call<T = void>(command: string, args?: Record<string, unknown>): Promis
   return api().then(({ invoke }) => invoke<T>(`plugin:audium|${command}`, args));
 }
 
+/** The plugin's events, by name: "state" (the service) and "open" (a widget). */
+const receivers = new Map<string, ((payload: never) => void)[]>();
+const receive = (event: string, payload: never) => receivers.get(event)?.forEach((fn) => fn(payload));
+
+/** Hears `event` of the plugin. The plugin calls `window.__AUDIUM_NATIVE__` of the page that is
+ * loaded now (PageEvents.kt), not Tauri's plugin listeners (`addPluginListener`): Tauri keeps
+ * those after the page reloaded, and each event went on to the callbacks of the page that was
+ * gone ("Couldn't find callback id" in the console). A page has its own receiver, so a new page
+ * starts with none and an old one hears nothing more. */
+export function onNative<T>(event: "state" | "open", fn: (payload: T) => void) {
+  (window as unknown as { __AUDIUM_NATIVE__: typeof receive }).__AUDIUM_NATIVE__ = receive;
+  receivers.set(event, [...(receivers.get(event) ?? []), fn as (payload: never) => void]);
+}
+
 /** Errors of a command end up in the player's events; nothing to catch for each call. */
 const quiet = (p: Promise<unknown>) => void p.catch(() => {});
 
@@ -74,7 +88,7 @@ export const native = {
   setEqualizer: (on: boolean, gains: number[]) => quiet(call("set_equalizer", { on, gains })),
   /** Shuffle as the app has it, for the playlist widget. */
   setPrefs: (shuffle: boolean) => quiet(call("set_prefs", { shuffle })),
-  listen: (fn: (s: NativeState) => void) => api().then(({ addPluginListener }) => addPluginListener("audium", "state", fn)),
+  listen: (fn: (s: NativeState) => void) => onNative("state", fn),
 };
 
 /** A home screen widget opened the app at a place ("/albums/5") or at the player ("nowPlaying"):
@@ -83,9 +97,7 @@ export function followWidgets(go: (path: string) => void) {
   call<{ path: string | null }>("take_open")
     .then((r) => r.path && go(r.path))
     .catch(() => {});
-  api()
-    .then(({ addPluginListener }) => addPluginListener("audium", "open", (e: { path: string }) => go(e.path)))
-    .catch(() => {});
+  onNative("open", (e: { path: string }) => go(e.path));
 }
 
 /** The service as the player's <audio> element: the same properties, methods and events, so the
@@ -102,7 +114,7 @@ export class NativeAudio extends EventTarget {
 
   constructor() {
     super();
-    void native.listen((s) => this.receive(s)).catch(() => {});
+    native.listen((s) => this.receive(s));
   }
 
   get src() {

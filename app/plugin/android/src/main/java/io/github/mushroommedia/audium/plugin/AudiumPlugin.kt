@@ -69,7 +69,7 @@ class VolumeArgs {
 
 /**
  * The frontend's way to the playback service (frontend/src/lib/native.ts): commands to load and
- * steer the queue, and the event "state" with what the player does, in the words of an <audio>
+ * steer the queue, and the event "state" (PageEvents) with what the player does, in the words of an <audio>
  * element (play, pause, playing, waiting, timeupdate, ended, error) plus "advanced" when the
  * service moved on to another track by itself or through the notification.
  */
@@ -93,7 +93,11 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     /** Where a widget asked to open the app ("/albums/5", "nowPlaying"), until the frontend asks. */
     private var opening: String? = null
 
+    /** The events to the page (PageEvents), once the WebView is there. */
+    private var events: PageEvents? = null
+
     override fun load(webView: WebView) {
+        events = PageEvents { js -> main.post { webView.evaluateJavascript(js, null) } }
         opening = activity.intent?.getStringExtra(Widgets.OPEN)
         activity.intent?.removeExtra(Widgets.OPEN)
         (activity as? ComponentActivity)?.let { backThroughHistory(it, webView) }
@@ -118,7 +122,7 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     override fun onNewIntent(intent: Intent) {
         val path = intent.getStringExtra(Widgets.OPEN) ?: return
         intent.removeExtra(Widgets.OPEN)
-        trigger("open", JSObject().apply { put("path", path) })
+        events?.send("open", JSObject().apply { put("path", path) }.toString())
     }
 
     /** Where a widget opened the app, once (the frontend asks at its start). */
@@ -273,7 +277,7 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private fun emit(c: MediaController, type: String, extra: JSObject.() -> Unit = {}) {
-        trigger("state", snapshot(c).apply { put("type", type) }.apply(extra))
+        events?.send("state", snapshot(c).apply { put("type", type) }.apply(extra).toString())
     }
 
     /** The controller's events, as the frontend's player knows them from <audio>. */
