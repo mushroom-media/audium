@@ -16,7 +16,7 @@ const barTitle = (page: Page) => bar(page).locator(".slide:not([inert]) .title")
 const barButton = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
 const MARK = "e2e: the reload is checked";
 
-type Internals = { callbacks: Map<number, unknown>; invoke: (cmd: string) => Promise<{ version?: string }> };
+type Internals = { callbacks: Map<number, unknown>; invoke: (cmd: string) => Promise<unknown> };
 type Tracked = Window & { __TAURI_INTERNALS__: Internals; e2ePending?: Set<number> };
 
 /** From now on, the callbacks the page registers with Tauri and that are still waiting: each
@@ -42,7 +42,7 @@ async function coverDesignsKept(page: Page) {
     .poll(
       () =>
         page.evaluate(() =>
-          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke("plugin:audium|preset_covers_version").then((r) => r.version ?? null),
+          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke("plugin:audium|preset_covers_version").then((r) => (r as { version?: string }).version ?? null),
         ),
       { message: "the cover designs for the widgets are on the device", timeout: 60_000 },
     )
@@ -50,9 +50,10 @@ async function coverDesignsKept(page: Page) {
 }
 
 /** Reloads the page as soon as no command waits for its answer. The check and the reload are one
- * task of the page, so no command can start in between; the player is paused, so nothing starts
- * one by itself afterwards. A reload can take the evaluation's answer with it: the next try then
- * finds the new page, which tracks nothing. */
+ * task of the page, so no command can start in between. The old page still runs its timers until
+ * the new one is there (the player sent its upcoming tracks then, a few ms after the reload began),
+ * so from the reload on it sends no command any more. A reload can take the evaluation's answer
+ * with it: the next try then finds the new page, which tracks nothing. */
 async function reloadWhenQuiet(page: Page) {
   await expect
     .poll(
@@ -61,6 +62,7 @@ async function reloadWhenQuiet(page: Page) {
           const pending = (window as unknown as Tracked).e2ePending;
           if (!pending) return true; // the new page: the reload has happened
           if (pending.size > 0) return false;
+          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke = () => new Promise(() => {});
           location.reload();
           return true;
         }),
