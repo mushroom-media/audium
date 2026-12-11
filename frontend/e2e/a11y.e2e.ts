@@ -16,6 +16,7 @@ for (const screen of SCREENS) {
     test("all pages", async ({ page }) => {
       const ids = await libraryIds(page);
       for (const p of PAGES) {
+        await p.fixed?.(page);
         await ready(page, p.path(ids), p.ready);
         await scan(page, `${screen.name}-${p.name}`);
       }

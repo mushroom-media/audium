@@ -3,6 +3,7 @@
 // times; the median time counts, and the smallest number of requests, covers and bytes (see
 // measure). The gate (e2e/gate.mjs) compares with e2e/baseline.json.
 import { expect, test, type Page } from "@playwright/test";
+import { scanState } from "./scan";
 import { domNodes, median, save, watchApi } from "./metrics";
 
 const RUNS = 3;
@@ -261,6 +262,7 @@ test("discover, a decade", async ({ page }) => {
 // Settings > Library folders: usable (scan button ready) without waiting for the library counts,
 // which the server keeps in memory until the library changes.
 test("settings: library folders", async ({ page }) => {
+  await scanState(page, "idle"); // a scan the server runs at its start would change the page
   await measure(page, "settings-library", {
     before: blank,
     act: goto("settings/library"),

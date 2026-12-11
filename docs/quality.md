@@ -47,6 +47,7 @@ have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every sc
 | No keyboard trap; dialogs keep the focus inside | same | Tab moves on each time and only comes round through the start; in a dialog it stays in (a modal `<dialog>` may let it out to the browser once) |
 | Focus goes into a dialog or menu and back to its opener | `ui-dialogs.e2e.ts`, `keyboard.e2e.ts`, `contextmenu.e2e.ts` | opened with Enter, closed with Escape |
 | Skip link, live region, page title in the tab | `keyboard.e2e.ts` | |
+| Settings > Library folders while a scan runs (queued, running, total unknown): the progress bar has a name, axe finds nothing | `settings-scan.e2e.ts` | the scan job is a fixed answer (`scan.ts`) |
 | No sideways scrolling at 320 px (1.4.10) | `ui.e2e.ts` (screen `narrow`) | the document and no scroll area is wider than it may be; a row made to scroll sideways (a shelf of covers) may |
 | Nothing cut off or covered; landmarks apart (player, queue, navigation, page) | `ui.e2e.ts` (each screen), `ui-dialogs.e2e.ts` | `layout()`: no control or heading cut off by a container that does not scroll (text shortened with "…" is fine), none outside the window sideways, the middle of each control in view belongs to it, the landmarks do not overlap |
 | The window itself never scrolls (app and web) | `frame.e2e.ts` | |
@@ -57,6 +58,8 @@ have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every sc
 `ui-selftest.e2e.ts` plants one fault of each kind in a page and makes sure the checks find it,
 so a check that went blind fails too. What the checks cannot see: content laid over a control
 with `pointer-events: none` (the hit test looks through it), and contrast over pictures.
+
+Settings > Library folders changes with the scan the server may be running (it starts one at its start), so the gate, the UI checks and the load time pin it to "no scan running" with a fixed answer of the jobs list (`fixed` in `pages.ts`, `scan.ts`); the running states are checked in `settings-scan.e2e.ts`.
 
 The UI checks fail on any finding; there is no baseline for them. They are deterministic: fixed
 test data, reduced motion (the app then has no animations), and they wait for conditions (the
