@@ -8,7 +8,6 @@ const track = (id: number): Track => ({ id, title: `T${id}`, artist: "A", artist
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (cmd: string) =>
     Promise.resolve(cmd.endsWith("|state") ? { id: 99, index: 98, positionMs: 30_000, durationMs: 200_000, playing: true, ids } : undefined),
-  addPluginListener: () => Promise.resolve({ unregister: () => {} }),
 }));
 
 // 250 tracks: more than the server gives by id at once.

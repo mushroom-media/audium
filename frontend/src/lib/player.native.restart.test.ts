@@ -11,7 +11,6 @@ vi.mock("@tauri-apps/api/core", () => ({
     calls.push(cmd.replace("plugin:audium|", ""));
     return Promise.resolve(cmd.endsWith("|state") ? { id: 12, index: 1, positionMs: 30_000, durationMs: 200_000, playing: false, ids: [11, 12, 13] } : undefined);
   },
-  addPluginListener: () => Promise.resolve({ unregister: () => {} }),
 }));
 
 const storage = new Map<string, string>();

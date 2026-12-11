@@ -15,8 +15,6 @@ const COMMANDS: &[&str] = &[
     "set_equalizer",
     "check_permissions",
     "request_permissions",
-    "register_listener",
-    "remove_listener",
 ];
 
 fn main() {

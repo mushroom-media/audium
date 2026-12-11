@@ -5,17 +5,14 @@ import type { Track } from "./api";
 
 type Call = { cmd: string; args?: Record<string, unknown> };
 const calls: Call[] = [];
-let emit: (s: Record<string, unknown>) => void = () => {};
+/** An event of the service, as the plugin sends it (PageEvents.kt): to the page's receiver. */
+const emit = (s: Record<string, unknown>) => (globalThis as unknown as { __AUDIUM_NATIVE__: (e: string, p: unknown) => void }).__AUDIUM_NATIVE__("state", s);
 let serviceState: Record<string, unknown> = { id: null, index: 0, positionMs: 0, durationMs: 0, playing: false, ids: [] };
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: Record<string, unknown>) => {
     calls.push({ cmd: cmd.replace("plugin:audium|", ""), args });
     return Promise.resolve(cmd.endsWith("|state") ? serviceState : undefined);
-  },
-  addPluginListener: (_plugin: string, _event: string, fn: (s: Record<string, unknown>) => void) => {
-    emit = fn;
-    return Promise.resolve({ unregister: () => {} });
   },
 }));
 
