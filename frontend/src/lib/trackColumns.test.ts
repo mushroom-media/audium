@@ -32,7 +32,7 @@ describe("track columns", () => {
 });
 
 describe("track row", () => {
-  const title = row.match(/<div class="title">(.*)<\/div>/)![1];
+  const title = row.match(/<div class="title">([\s\S]*?)<\/div>/)![1].trim();
 
   it("puts the 'picked automatically' star after the title", () => {
     expect(title.startsWith("{track.title}")).toBe(true);
