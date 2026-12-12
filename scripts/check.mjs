@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Every check of CI (.github/workflows/ci.yml) in one command; CI runs this script too, so what
 // passes here passes there. Needs Docker and Node; works in Git Bash, PowerShell and on Linux.
+// backend and frontend also fail if the tests run less than 80 % of the changed lines
+// (scripts/coverage.mjs).
 //
 //   node scripts/check.mjs                    everything: backend, frontend, quality gate
 //   node scripts/check.mjs backend frontend   only these stages
@@ -10,7 +12,8 @@
 //                                             retries: every failed run counts)
 //   node scripts/check.mjs quality --repeat 10 -- ui.e2e.ts -g phone
 //                                             the same for the named tests (Playwright arguments)
-//   --base <ref>    what "changed" is compared with (default origin/main)
+//   --base <ref>    what "changed" is compared with (default origin/main; in the CI of a pull
+//                   request its base branch)
 //   --image <tag>   an existing image of the Dockerfile's dev stage, used as it is (CI)
 //
 // Each run has containers, a volume and an image tag of its own, and audium listens on a free
@@ -18,9 +21,12 @@
 // at the end, also after a failure or Ctrl+C (the build cache stays). What a killed process left
 // behind: docker ps -a --filter label=audium.check, docker volume ls --filter label=audium.check
 import { spawn, spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { checkCoverage, mergeBase } from "./coverage.mjs";
 
 export const STAGES = ["backend", "frontend", "quality"];
 /** The size of the synthetic library the baselines were made with (docs/quality.md). */
@@ -33,8 +39,10 @@ const BACKEND = join(ROOT, "backend");
 
 export class UsageError extends Error {}
 
-export function parseArgs(argv) {
-  const options = { stages: [], repeat: 0, base: "origin/main", image: "", playwright: [], help: false };
+export function parseArgs(argv, env = process.env) {
+  // GITHUB_BASE_REF is set for pull requests only.
+  const base = env.GITHUB_BASE_REF ? `origin/${env.GITHUB_BASE_REF}` : "origin/main";
+  const options = { stages: [], repeat: 0, base, image: "", playwright: [], help: false };
   const value = (i) => {
     if (i + 1 >= argv.length || argv[i + 1].startsWith("-")) throw new UsageError(`${argv[i]} needs a value`);
     return argv[i + 1];
@@ -205,6 +213,12 @@ function checks(options, cleanup) {
     cleanup.add(["image", "rm", "-f", image]);
     await docker(["build", "--load", "--target", "dev", "--label", LABEL, "-t", image, "."]);
   });
+  // Asked for before the tests, which take minutes: without a base they could not be judged.
+  const since = once(() => mergeBase(ROOT, options.base));
+  const coverage = (side, file) => {
+    step(`${side === "backend" ? "Backend" : "Frontend"}: coverage of the lines changed since ${options.base}`);
+    checkCoverage({ side, file, root: ROOT, since: since() });
+  };
   const install = once(async () => {
     step("Frontend: npm ci");
     await npm(["ci", "--no-audit", "--no-fund"]);
@@ -225,14 +239,25 @@ function checks(options, cleanup) {
 
   const stages = {
     async backend() {
+      since();
       await buildImage();
       step("Backend: lint and format");
       await container([], ["sh", "-c", "ruff check . && ruff format --check ."]);
       step("Backend: tests");
-      await container([], ["pytest", "-q"]);
+      // The report leaves the container through a folder of its own.
+      const out = mkdtempSync(join(tmpdir(), "audium-coverage-"));
+      try {
+        // erase: the copy of the source may hold data of an earlier run by hand, which must not count.
+        const measure = "coverage erase && coverage run -m pytest -q && coverage combine -q && coverage lcov -q -o /coverage/lcov.info";
+        await container(["-v", `${out}:/coverage`], ["sh", "-c", measure]);
+        coverage("backend", join(out, "lcov.info"));
+      } finally {
+        rmSync(out, { recursive: true, force: true });
+      }
     },
 
     async frontend() {
+      since();
       await install();
       step("Frontend: type check");
       await npm(["run", "check"]);
@@ -241,17 +266,17 @@ function checks(options, cleanup) {
       await exec(process.execPath, ["--test", "scripts/*.test.mjs"]);
       await exec(process.execPath, ["scripts/version.mjs", "check", process.env.TAG ?? ""]);
       step("Frontend: tests");
-      await npm(["test"]);
+      const report = join(FRONTEND, "coverage", "lcov.info");
+      rmSync(report, { force: true }); // never judge the report of an earlier run
+      await npm(["test", "--", "--coverage"]);
       await build();
+      coverage("frontend", report);
     },
 
     async quality() {
       await buildImage();
       // Before the slow part: without a base, the repeated run at the end could not start.
-      let since = "";
-      if (options.repeat && !options.playwright.length) {
-        since = (await exec("git", ["merge-base", options.base, "HEAD"], { capture: true })).trim();
-      }
+      const changedSince = options.repeat && !options.playwright.length ? since() : "";
       try {
         step(`Quality gate: synthetic library (${TRACKS} tracks)`);
         cleanup.add(["volume", "rm", "-f", n.volume]);
@@ -295,7 +320,7 @@ function checks(options, cleanup) {
         await exec(process.execPath, ["e2e/gate.mjs"], { cwd: FRONTEND });
         if (options.repeat) {
           step(`Browser tests, ${options.repeat} times each: ${options.playwright.join(" ") || `new or changed since ${options.base}`}`);
-          await playwright(repeatArgs(options, since), { env });
+          await playwright(repeatArgs(options, changedSince), { env });
         }
       } finally {
         // The server first: the volume is in use as long as it exists.

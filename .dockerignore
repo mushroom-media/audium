@@ -4,6 +4,9 @@
 **/.ruff_cache
 **/node_modules
 frontend/dist
+frontend/coverage
+**/.coverage
+**/.coverage.*
 data
 music
 frontend/dist-app
