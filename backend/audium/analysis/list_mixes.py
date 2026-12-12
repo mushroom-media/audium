@@ -55,7 +55,9 @@ def week_of(day: date) -> str:
 
 
 def curated(lists: list[charts.ChartList]) -> list[charts.ChartList]:
-    return [c for c in lists if not c.show_missing]
+    # A list with a season gets none: the added tracks would not be of the season (pop songs among the
+    # Christmas songs), and a mix has no season, so Discover would suggest it all year.
+    return [c for c in lists if not c.show_missing and c.season is None]
 
 
 def specs(
