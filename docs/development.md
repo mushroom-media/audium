@@ -25,8 +25,8 @@ It needs Docker (running) and Node 24, the same in Git Bash, PowerShell and on L
 
 | Stage | What runs | Time: CI / Windows PC with Docker Desktop |
 |---|---|---|
-| `backend` | builds the `dev` image; `ruff check`, `ruff format --check`, `pytest` | 9 min / 14 min |
-| `frontend` | `npm ci`, `npm run check`, the script tests and the version check, `npm test`, `npm run build` | under 1 min / under 1 min |
+| `backend` | builds the `dev` image; `ruff check`, `ruff format --check`, `pytest` with coverage, [diff coverage](#diff-coverage) | 9 min / 14 min |
+| `frontend` | `npm ci`, `npm run check`, the script tests and the version check, `npm test` with coverage, `npm run build`, [diff coverage](#diff-coverage) | under 1 min / under 1 min |
 | `quality` | the [quality gate](quality.md): a fresh synthetic library, the API checks, the build of web UI and website, audium, all Playwright checks, `node e2e/gate.mjs` | 14 min / 21 min |
 
 A full run takes about 35 minutes on such a PC (8 cores), longer the first time (image, browser). On Linux, Playwright's browser may need system packages once: `cd frontend && sudo npx playwright install-deps chromium`.
@@ -43,6 +43,27 @@ node scripts/check.mjs quality --repeat 10 -- ui.e2e.ts -g phone  # these tests 
 The repeated run comes after the gate. "Changed" is Playwright's `--only-changed`: a test file or something it imports differs from where the branch left `origin/main` (`--base <ref>` for another); a change to the app alone selects nothing, name the tests then.
 
 Not part of it: the image build for amd64 and arm64 (CI only), and the tests of the desktop and Android apps ([below](#tests-in-the-android-app)).
+
+## Diff coverage
+
+Of the lines a branch changes, the tests must run at least 80 %. The stages `backend` and `frontend` check it, each for its own side, so CI's two required jobs go red below that, and `node scripts/check.mjs backend frontend` says the same beforehand. It lists every changed file with the lines no test ran. The logic is in `scripts/coverage.mjs`.
+
+- **Changed** is what differs between the working tree and the merge base with `origin/main` (`--base <ref>` for another; the CI of a pull request takes its base branch), uncommitted and untracked files included. Fetch first: an old `origin/main` counts lines that are merged already. CI needs the whole history for this (`fetch-depth: 0`); without a merge base the check fails.
+- **On `main` and on tags** nothing differs from `origin/main`, so the check passes: the lines were judged in their pull request.
+- **Counted** are only lines the coverage tool sees as code: not comments, blank lines, CSS or the further lines of a statement that starts on an unchanged line. No such line changed: nothing to cover.
+- **Measured:** `backend/audium/**/*.py` (coverage.py, settings in `backend/pyproject.toml`), `frontend/src/**/*.{ts,js,svelte}` and `frontend/public/sw.js` (Vitest with V8 coverage, `frontend/vite.config.ts`). Files no test imports count as not run.
+- **Left out of the measured folders:** tests (`*.test.ts`) and type declarations (`*.d.ts`), nothing else.
+- **Not measured at all:** the desktop app's Rust and the Android app's Kotlin (`app/`), the website (`website/`), the scripts (`scripts/`, `frontend/scripts/`), CSS and HTML, configuration files, and test code (`backend/tests`, `backend/perf`, `frontend/e2e`).
+- **Only unit tests count.** The Playwright tests of the quality gate and of the Android app do not. So a changed line in a `.svelte` file needs a Vitest test that runs it. Logic is easiest to test in a `.ts` file next to it; what stays in the component can be rendered without further packages, which runs its script and markup, though not its event handlers and effects:
+
+  ```ts
+  import { render } from "svelte/server";
+  import Heart from "./components/Heart.svelte";
+
+  expect(render(Heart, { props: { id: 1 } }).body).toContain("<button");
+  ```
+
+A test that reads a source file as text (`import app from "../App.svelte?raw"`) does not count as running it; `vite.config.ts` sees to that.
 
 ## Layout
 
@@ -73,7 +94,7 @@ command.revision(alembic_config('sqlite:////tmp/gen.db'), message='describe chan
 
 ## Dependencies
 
-`backend/requirements.lock` (runtime) and `backend/requirements-dev.lock` pin exact versions for reproducible images. To update: install `backend/` into a fresh `python:3.12-slim-bookworm` venv, `pip freeze`, and copy the result.
+`backend/requirements.lock` (runtime) and `backend/requirements-dev.lock` (tests, lint, coverage; only in the `dev` image) pin exact versions for reproducible images. To update: install `backend/` into a fresh `python:3.12-slim-bookworm` venv, `pip freeze`, and copy the result.
 
 ## Performance testing
 
@@ -101,6 +122,7 @@ npm ci
 npm run dev      # http://localhost:5173, proxies /api to http://127.0.0.1:8080 (AUDIUM_DEV_BACKEND)
 npm run check    # svelte-check (types)
 npm test         # vitest: queue, format selection, error translation
+npm test -- --coverage  # the same with coverage/lcov.info (see Diff coverage)
 npm run build    # -> frontend/dist
 ```
 
@@ -149,8 +171,8 @@ Troubleshooting:
 
 `.github/workflows/ci.yml` runs on every push and pull request. The first three jobs each run one stage of [`scripts/check.mjs`](#checking-everything); a new check goes into that script, not into the workflow:
 
-- **backend:** builds the `dev` image stage and runs `ruff check`, `ruff format --check` and `pytest` in it;
-- **frontend:** `npm run check`, the script tests and the version check, `npm test`, `npm run build`;
+- **backend:** builds the `dev` image stage and runs `ruff check`, `ruff format --check` and `pytest` in it, then checks the [diff coverage](#diff-coverage);
+- **frontend:** `npm run check`, the script tests and the version check, `npm test`, `npm run build`, then checks the diff coverage;
 - **quality:** the performance and accessibility gate on a synthetic library of 100,000+ tracks: API timings and SQL statements, load times, DOM size and bundle size in the browser, an axe scan of every page and of the website, and the UI checks (console, keyboard and focus, layout, motion) of every page and the important dialogs. No value may get worse than its baseline; see [quality.md](quality.md).
 - **image:** builds the runtime image for `linux/amd64` and `linux/arm64`. Only for version tags (`v0.1.0`) it is pushed to `ghcr.io/mushroom-media/audium` (tags `0.1.0`, `0.1` and `latest`).
 
