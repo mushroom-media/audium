@@ -15,13 +15,11 @@ For anything bigger than a small fix, open an issue first, so we can agree on th
 Development runs in Docker; see [docs/development.md](docs/development.md). Before you open the pull request:
 
 ```bash
-docker compose -f docker-compose.dev.yml run --rm dev ruff check .
-docker compose -f docker-compose.dev.yml run --rm dev ruff format --check .
-docker compose -f docker-compose.dev.yml run --rm dev pytest
-cd frontend && npm ci && npm run check && npm test
+node scripts/check.mjs                    # everything CI checks, needs Docker and Node
+node scripts/check.mjs backend frontend   # quicker: without the quality gate
 ```
 
-CI runs the same checks.
+CI runs the same script.
 
 Conventions:
 

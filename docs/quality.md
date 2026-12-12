@@ -77,6 +77,16 @@ the native clients (Tauri, Android), which these tests do not run.
 
 ## Running it locally
 
+```bash
+node scripts/check.mjs quality
+```
+
+does all of it, as CI does: a fresh library, the API checks, the builds, audium on a free port, the
+browser checks and the gate ([development.md](development.md#checking-everything)). To repeat new or
+changed browser tests: `--repeat 10`.
+
+To work on single checks, set up the parts yourself and keep them running:
+
 The baselines hold only on a library that `gen-testlib` made alone, as CI makes it on every run.
 `docker volume create` quietly reuses a volume of the same name, and a library added to an older
 one (a dev library with its own tracks and users) changes the counts: the test playlists are
