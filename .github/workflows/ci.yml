@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The whole history: diff coverage compares with the merge base (scripts/coverage.mjs).
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -35,7 +38,7 @@ jobs:
           cache-to: type=gha,scope=dev,mode=max
       # What the jobs check is in scripts/check.mjs, the same command as on a developer's machine
       # (docs/development.md): no check is defined only here.
-      - name: Lint and tests
+      - name: Lint, tests and diff coverage
         run: node scripts/check.mjs backend --image audium:dev
 
   frontend:
@@ -43,12 +46,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The whole history: diff coverage compares with the merge base (scripts/coverage.mjs).
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Type check, versions, tests and build
+      - name: Type check, versions, tests, build and diff coverage
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: node scripts/check.mjs frontend

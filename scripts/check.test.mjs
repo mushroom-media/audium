@@ -10,7 +10,13 @@ import { createCleanup, duration, names, onCopy, parseArgs, parsePort, repeatArg
 test("without arguments every stage runs", () => {
   assert.deepEqual(parseArgs([]).stages, STAGES);
   assert.equal(parseArgs([]).repeat, 0);
-  assert.equal(parseArgs([]).base, "origin/main");
+  assert.equal(parseArgs([], {}).base, "origin/main");
+});
+
+test("in the CI of a pull request its base branch is compared with, else what --base names", () => {
+  assert.equal(parseArgs([], { GITHUB_BASE_REF: "release-1" }).base, "origin/release-1");
+  assert.equal(parseArgs([], { GITHUB_BASE_REF: "" }).base, "origin/main"); // a push
+  assert.equal(parseArgs(["--base", "abc"], { GITHUB_BASE_REF: "main" }).base, "abc");
 });
 
 test("named stages run once each, in CI's order", () => {
@@ -117,4 +123,12 @@ test("CI calls this script and keeps the names of the required jobs", () => {
     assert.ok(ci.includes(`name: ${name}\n`), name);
   }
   for (const stage of STAGES) assert.match(ci, new RegExp(`node scripts/check\\.mjs ${stage}\\b`), stage);
+});
+
+test("CI gives the jobs that measure diff coverage the whole history", () => {
+  const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  for (const job of ["backend", "frontend"]) {
+    const block = new RegExp(`\n  ${job}:\n[\\s\\S]*?(?=\n  [a-z]+:\n)`).exec(ci)[0];
+    assert.match(block, /fetch-depth: 0/, job);
+  }
 });
