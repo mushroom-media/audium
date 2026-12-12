@@ -228,12 +228,16 @@
   out:sink
 >
   {#if backdrop}
-    {#key backdrop}
-      <div class="backdrop" class:paused={!player.playing || !motion} style:--speed={motion || 1} aria-hidden="true" transition:fade={{ duration: reducedMotion?.matches ? 0 : BACKDROP_FADE_MS }}>
-        <div class="layer a" style:background-image="url({backdrop})" use:keepDrift></div>
-        <div class="layer b" style:background-image="url({backdrop})" use:keepDrift></div>
-      </div>
-    {/key}
+    <!-- The wrapper holds the opacity: however many backdrops are fading, no more of a cover than
+         this ever shows, which the text colours rely on. -->
+    <div class="backdrops" aria-hidden="true">
+      {#key backdrop}
+        <div class="backdrop" class:paused={!player.playing || !motion} style:--speed={motion || 1} transition:fade={{ duration: reducedMotion?.matches ? 0 : BACKDROP_FADE_MS }}>
+          <div class="layer a" style:background-image="url({backdrop})" use:keepDrift></div>
+          <div class="layer b" style:background-image="url({backdrop})" use:keepDrift></div>
+        </div>
+      {/key}
+    </div>
   {/if}
 
   <!-- Not a <header>: inside the dialog it would be a second banner landmark of the page. -->
@@ -342,6 +346,14 @@
     padding: 0 0 env(safe-area-inset-bottom);
     animation: rise 0.22s ease-out;
     transition: transform 0.2s ease-out;
+    /* Colours for what lies over the cover: see app.css. */
+    --text-muted: var(--np-muted);
+    --text-faint: var(--np-muted);
+    --accent: var(--np-accent);
+    --danger: var(--np-danger);
+  }
+  .np input {
+    --surface-2: var(--np-rest);
   }
   .np.swiping {
     transition: none;
@@ -355,12 +367,15 @@
   /* Two blurred copies of the cover drift, turn and breathe against each other very slowly, so
      the colours flow like a calm visualisation. Only transforms animate, so the blur is not
      recomputed per frame. It rests while playback is paused. */
+  .backdrops {
+    /* WCAG 1.4.3 / 1.4.11 over any cover: more would need other colours (app.css, --np-*) */
+    opacity: 0.18;
+    pointer-events: none;
+  }
   .backdrop {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    opacity: 0.4;
-    pointer-events: none;
   }
   .layer {
     position: absolute;
@@ -456,7 +471,8 @@
   .art {
     width: min(100%, 46dvh);
     margin: auto;
-    box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+    /* not wider: in the light theme it darkens what lies behind the title */
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
     border-radius: var(--radius-sm);
   }
   .info {
