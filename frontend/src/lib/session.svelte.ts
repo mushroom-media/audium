@@ -17,6 +17,7 @@ import {
 } from "./api";
 import { browserLanguage, setLanguage, type Lang } from "./i18n.svelte";
 import { link, linkDown } from "./link.svelte";
+import { localNetwork, mayUseLocalNetwork } from "./localNetwork.svelte";
 import { clearCache } from "./offlineCache";
 import { localSource, onLibraryChanged, startLocal, usesDevice } from "./localSource";
 import { router } from "./router.svelte";
@@ -119,9 +120,13 @@ export async function loadSession() {
     session.ready = true;
     return;
   }
+  // Android 17: no way into the home network without the permission; asked once, not on retries.
+  if (import.meta.env.VITE_AUDIUM_APP === "1" && !localNetwork.denied) await mayUseLocalNetwork(currentConnection()!.server);
   try {
     await refreshMediaToken();
     session.user = await get<User>("/auth/me");
+    // The server answers: allowed in the settings meanwhile, or never needed.
+    if (import.meta.env.VITE_AUDIUM_APP === "1") localNetwork.denied = false;
     session.settings = await get<UserSettings>("/auth/me/settings");
     applyTheme(session.settings.theme);
     applyLanguage(session.settings);

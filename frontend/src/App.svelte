@@ -23,6 +23,7 @@
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
+  import { LOCAL_NETWORK_HINT, localNetwork } from "./lib/localNetwork.svelte";
   import { avatarInitial, avatarStyle } from "./lib/avatar";
   import { headerTitle } from "./lib/headerTitle.svelte";
   import { appUpdate, watchAppUpdate, watchIdleRestart } from "./lib/appUpdate.svelte";
@@ -403,7 +404,7 @@
   <!-- Not a logout: the server is starting (e.g. after an update) or not reachable; startSession tries again. -->
   <div class="boot" aria-busy="true">
     {#if session.waiting}
-      <p role="status">{session.waiting === "starting" ? t("audium startet …") : session.waiting === "connecting" ? t("Verbinde mit dem Server …") : t("Server nicht erreichbar – neuer Versuch …")}</p>
+      <p role="status">{session.waiting === "starting" ? t("audium startet …") : session.waiting === "connecting" ? t("Verbinde mit dem Server …") : import.meta.env.VITE_AUDIUM_APP === "1" && localNetwork.denied ? t(LOCAL_NETWORK_HINT) : t("Server nicht erreichbar – neuer Versuch …")}</p>
     {/if}
   </div>
 {:else if session.user && router.route.name === "setup"}
@@ -578,7 +579,7 @@
       <p class="offline" role="status">
         <Icon name="plug" size={15} />
         <!-- The app with downloads plays them meanwhile (lib/offlineMode.svelte.ts). -->
-        {activeSource().kind === "offline" ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.") : t("Keine Verbindung zum Server. audium versucht es weiter …")}
+        {import.meta.env.VITE_AUDIUM_APP === "1" && localNetwork.denied ? t(LOCAL_NETWORK_HINT) : activeSource().kind === "offline" ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.") : t("Keine Verbindung zum Server. audium versucht es weiter …")}
       </p>
     {/if}
 

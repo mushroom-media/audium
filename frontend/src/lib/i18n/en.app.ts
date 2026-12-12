@@ -2,6 +2,8 @@
 // en.ts. Apart from en.ts so the web build, which never shows them, does not load them: i18n.svelte.ts
 // adds them only in the app build.
 export const enApp: Record<string, string> = {
+  "audium darf dein Heimnetz nicht erreichen. Erlaube es in den Android-Einstellungen: Apps › audium › Berechtigungen › Geräte in der Nähe.":
+    "audium may not reach your home network. Allow it in the Android settings: Apps › audium › Permissions › Nearby devices.",
   "Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.": "Without access to music and audio, audium cannot read your music.",
   "Dieser Ordner liegt in einem anderen oder enthält einen, die du schon hast.": "This folder is inside another one you have, or contains one.",
   "Gerade läuft ein Scan. Versuch es danach noch einmal.": "A scan is running. Try again after it.",
