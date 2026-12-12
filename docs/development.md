@@ -26,7 +26,7 @@ It needs Docker (running) and Node 24, the same in Git Bash, PowerShell and on L
 | Stage | What runs | Time: CI / Windows PC with Docker Desktop |
 |---|---|---|
 | `backend` | builds the `dev` image; `ruff check`, `ruff format --check`, `pytest` with coverage, [diff coverage](#diff-coverage) | 9 min / 14 min |
-| `frontend` | `npm ci`, `npm run check`, the script tests and the version check, `npm test` with coverage, `npm run build`, [diff coverage](#diff-coverage) | under 1 min / under 1 min |
+| `frontend` | `npm ci`, `npm run lint`, `npm run format:check`, `npm run check`, the script tests and the version check, `npm test` with coverage, `npm run build`, [diff coverage](#diff-coverage) | under 1 min / under 1 min |
 | `quality` | the [quality gate](quality.md): a fresh synthetic library, the API checks, the build of web UI and website, audium, all Playwright checks, `node e2e/gate.mjs` | 14 min / 21 min |
 
 A full run takes about 35 minutes on such a PC (8 cores), longer the first time (image, browser). On Linux, Playwright's browser may need system packages once: `cd frontend && sudo npx playwright install-deps chromium`.
@@ -50,6 +50,7 @@ Of the lines a branch changes, the tests must run at least 80 %. The stages `bac
 
 - **Changed** is what differs between the working tree and the merge base with `origin/main` (`--base <ref>` for another; the CI of a pull request takes its base branch), uncommitted and untracked files included. Fetch first: an old `origin/main` counts lines that are merged already. CI needs the whole history for this (`fetch-depth: 0`); without a merge base the check fails.
 - **On `main` and on tags** nothing differs from `origin/main`, so the check passes: the lines were judged in their pull request.
+- **Reformatting is no change.** A changed file of the frontend is compared with its old version as Prettier writes it with the project's settings (`frontend/.prettierrc.json`), so lines that differ only in their formatting do not count; every other difference does. A new file counts whole, and so does an old version Prettier cannot read.
 - **Counted** are only lines the coverage tool sees as code: not comments, blank lines, CSS or the further lines of a statement that starts on an unchanged line. No such line changed: nothing to cover.
 - **Measured:** `backend/audium/**/*.py` (coverage.py, settings in `backend/pyproject.toml`), `frontend/src/**/*.{ts,js,svelte}` and `frontend/public/sw.js` (Vitest with V8 coverage, `frontend/vite.config.ts`). Files no test imports count as not run.
 - **Left out of the measured folders:** tests (`*.test.ts`) and type declarations (`*.d.ts`), nothing else.
@@ -120,11 +121,17 @@ Svelte 5 + Vite + TypeScript in `frontend/`. The production build is served by t
 cd frontend
 npm ci
 npm run dev      # http://localhost:5173, proxies /api to http://127.0.0.1:8080 (AUDIUM_DEV_BACKEND)
+npm run lint     # ESLint (typescript-eslint, eslint-plugin-svelte)
+npm run format   # Prettier: rewrites the files; npm run format:check only says
 npm run check    # svelte-check (types)
 npm test         # vitest: queue, format selection, error translation
 npm test -- --coverage  # the same with coverage/lcov.info (see Diff coverage)
 npm run build    # -> frontend/dist
 ```
+
+**Lint and format.** ESLint looks for mistakes, Prettier decides how the code looks (`frontend/.prettierrc.json`: 160 columns); both cover `frontend/` only, are pinned to exact versions and fail the frontend stage, warnings included. A rule that does not fit the project is switched off in `frontend/eslint.config.js` with its reason; for a single place, `// eslint-disable-next-line <rule>` under a comment that says why. Prettier breaks long lines in markup, which can put whitespace between two elements or into a text: where that would show (`white-space: pre`, inline elements that must touch), write the markup so that it does not, or mark it `<!-- prettier-ignore -->`.
+
+The commit that reformatted everything is listed in `.git-blame-ignore-revs`. GitHub's blame skips it by itself; for `git blame` on your machine, once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 Browser checks (`npm run e2e`, Playwright in `frontend/e2e/`) run against an audium with the synthetic library; how to start it: [quality.md](quality.md#running-it-locally). Besides load times and axe they check what used to be looked at by hand after every UI change: console and network errors, one h1 and a page title, keyboard reach, a visible and unhidden focus, no traps, focus back after dialogs, no sideways scrolling at 320 px, nothing cut off or covered, reduced motion (`ui.e2e.ts`, `ui-dialogs.e2e.ts`). A new page goes into `e2e/pages.ts`, a new dialog into `DIALOGS` in `ui-dialogs.e2e.ts`; then it gets all of them. Only a screen reader, the overall look, contrast over pictures and the native apps still need a person (the `ui-pruefer`); see [quality.md](quality.md#ui-checks-what-runs-by-itself-and-what-a-person-still-looks-at). Run a part with `npx playwright test ui.e2e.ts -g "phone"`.
 
@@ -172,7 +179,7 @@ Troubleshooting:
 `.github/workflows/ci.yml` runs on every push and pull request. The first three jobs each run one stage of [`scripts/check.mjs`](#checking-everything); a new check goes into that script, not into the workflow:
 
 - **backend:** builds the `dev` image stage and runs `ruff check`, `ruff format --check` and `pytest` in it, then checks the [diff coverage](#diff-coverage);
-- **frontend:** `npm run check`, the script tests and the version check, `npm test`, `npm run build`, then checks the diff coverage;
+- **frontend:** `npm run lint`, `npm run format:check`, `npm run check`, the script tests and the version check, `npm test`, `npm run build`, then checks the diff coverage;
 - **quality:** the performance and accessibility gate on a synthetic library of 100,000+ tracks: API timings and SQL statements, load times, DOM size and bundle size in the browser, an axe scan of every page and of the website, and the UI checks (console, keyboard and focus, layout, motion) of every page and the important dialogs. No value may get worse than its baseline; see [quality.md](quality.md).
 - **image:** builds the runtime image for `linux/amd64` and `linux/arm64`. Only for version tags (`v0.1.0`) it is pushed to `ghcr.io/mushroom-media/audium` (tags `0.1.0`, `0.1` and `latest`).
 
@@ -192,7 +199,7 @@ There are two tags per release, `v0.2.1` and `app-v0.2.1`, because the two are p
 4. App: publish its draft release `app-v0.2.1` (below, steps 3 and 4).
 5. Only for the very first release: the new package on GHCR is private. Make it public under the repository's *Packages → audium → Package settings → Change visibility*.
 
-`node scripts/version.mjs` shows the current version, `node scripts/version.mjs check [tag]` is the check CI runs, `node --test "scripts/*.test.mjs"` its tests.
+`node scripts/version.mjs` shows the current version, `node scripts/version.mjs check [tag]` is the check CI runs, `node --test "scripts/*.test.mjs"` its tests (after `npm ci` in `frontend/`: the diff coverage tests use Prettier).
 
 `docker-compose.yml` uses the `major.minor` tag (`0.1`), so users get bug-fix releases with `docker compose pull`. For a new minor version, change the tag there too.
 
