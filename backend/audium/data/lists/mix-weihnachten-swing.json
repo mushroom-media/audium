@@ -1,0 +1,513 @@
+{
+ "id": "mix-weihnachten-swing",
+ "name": "Swing unterm Baum",
+ "name_en": "Swinging Christmas",
+ "description": "Crooner und Jazz zur Weihnachtszeit.",
+ "description_en": "Crooners and jazz for the festive season.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "show_missing": false,
+ "season": {"from": "11-01", "to": "12-27"},
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Bing Crosby",
+   "title": "White Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "It's Beginning to Look a Lot Like Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Perry Como",
+   "title": "It's Beginning to Look Like Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "Let It Snow! Let It Snow! Let It Snow!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "Let It Snow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nat King Cole",
+   "title": "The Christmas Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Jingle Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bobby Helms",
+   "title": "Jingle Bell Rock",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "Winter Wonderland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Have Yourself a Merry Little Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Santa Claus Is Coming to Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Sleigh Ride",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "I'll Be Home for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "A Marshmallow World",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "Baby, It's Cold Outside",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "Rudolph the Red-Nosed Reindeer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "Blue Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eartha Kitt",
+   "title": "Santa Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Andy Williams",
+   "title": "It's the Most Wonderful Time of the Year",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Andy Williams",
+   "title": "Happy Holiday / The Holiday Season",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Perry Como",
+   "title": "(There's No Place Like) Home for the Holidays",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "Mele Kalikimaka",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "Silver Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Holly Jolly Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Burl Ives",
+   "title": "A Holly Jolly Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nat King Cole",
+   "title": "Frosty the Snowman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Louis Armstrong",
+   "title": "'Zat You, Santa Claus?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Louis Armstrong",
+   "title": "Christmas in New Orleans",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Louis Armstrong",
+   "title": "Cool Yule",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "What Are You Doing New Year's Eve?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "The Christmas Waltz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Mistletoe and Holly",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Leon Redbone",
+   "title": "Christmas Island",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nat King Cole",
+   "title": "Caroling, Caroling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Julie London",
+   "title": "I'd Like You for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vince Guaraldi Trio",
+   "title": "Christmas Time Is Here",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "Merry Christmas Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "Here Comes Santa Claus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "White Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Perry Como",
+   "title": "It's Beginning to Look a Lot Like Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Let It Snow! Let It Snow! Let It Snow!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Let It Snow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "The Christmas Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Jingle Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "Winter Wonderland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Judy Garland",
+   "title": "Have Yourself a Merry Little Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Santa Claus Is Coming to Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Johnny Mathis",
+   "title": "Sleigh Ride",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "I'll Be Home for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "A Marshmallow World",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Baby, It's Cold Outside",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gene Autry",
+   "title": "Rudolph the Red-Nosed Reindeer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "Blue Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Santa Baby",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "Silver Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "A Holly Jolly Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Frosty the Snowman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gene Autry",
+   "title": "Here Comes Santa Claus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "White Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "It's Beginning to Look a Lot Like Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Let It Snow! Let It Snow! Let It Snow!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Let It Snow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "The Christmas Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "Jingle Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tony Bennett",
+   "title": "Winter Wonderland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Have Yourself a Merry Little Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Perry Como",
+   "title": "Santa Claus Is Coming to Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "I'll Be Home for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald & Louis Jordan",
+   "title": "Baby, It's Cold Outside",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Rudolph the Red-Nosed Reindeer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Blue Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Doris Day",
+   "title": "Here Comes Santa Claus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "White Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vaughn Monroe",
+   "title": "Let It Snow! Let It Snow! Let It Snow!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mel Tormé",
+   "title": "The Christmas Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Jingle Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Winter Wonderland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Have Yourself a Merry Little Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "I'll Be Home for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "White Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tony Bennett",
+   "title": "The Christmas Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Johnny Mathis",
+   "title": "Winter Wonderland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Drifters",
+   "title": "White Christmas",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}
