@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-12
+
+### Updating from 0.2.8
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). Migration 0026 runs on start, after a backup in `data/backups/`.
+- Desktop apps update themselves once the app release is out.
+
 ### Added
 - Three Christmas playlists on Discover, under "Stimmungen": "Christmas for Kids" (mostly German songs), "Christmas Pop" and "Swinging Christmas". They list the songs your library has (from 10 on) and are suggested from 1 November to 27 December; search finds them all year. Playlists with a season get no weekly mix, so no other songs end up among the Christmas songs.
 - Equalizer under Settings > Playback: on/off, presets (Flat, More bass, More treble, Speech, Loudness) and five sliders (60 Hz, 250 Hz, 1 kHz, 4 kHz, 12 kHz, ±12 dB each), usable with the keyboard and announced with their value. It applies to the device it is set on (headphones, laptop and hi-fi sound different) and is kept there, not in the account. Changes are heard at once, without a gap. Raised bands lower the whole by as much as they lift the loudest frequency, so nothing distorts; ReplayGain and the crossfade work as before. In the browser and the desktop app the music goes through Web Audio only while the equalizer is on (not in Safari on iPhone and iPad, where it would stop playback with the screen locked); in the Android app it is part of the playback service, so it keeps playing in the background and with the screen locked. The streams are now fetched with CORS (`crossOrigin`), which the server already allows for the apps' origins.
@@ -299,7 +305,10 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.9...HEAD
+[0.2.9]: https://github.com/mushroom-media/audium/compare/v0.2.8...v0.2.9
+[0.2.8]: https://github.com/mushroom-media/audium/compare/v0.2.7...v0.2.8
+[0.2.7]: https://github.com/mushroom-media/audium/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/mushroom-media/audium/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/mushroom-media/audium/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4
