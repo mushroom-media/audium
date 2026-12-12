@@ -12,9 +12,9 @@
 // Determinism: one system image and API level (below; CI uses the same), one screen size and
 // density, animations off. docs/development.md, "Tests in the Android app".
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer, stopServer } from "./server.mjs";
 
@@ -30,6 +30,8 @@ const FRONTEND = fileURLToPath(new URL("../..", import.meta.url));
 const APP = fileURLToPath(new URL("../../../app", import.meta.url));
 const GEN = join(APP, "src-tauri", "gen", "android");
 const APK = join(GEN, "app", "build", "outputs", "apk", "universal", "debug", "app-universal-debug.apk");
+// Next to Playwright's results (e2e/.results/android, which each run empties); CI uploads both.
+const EMULATOR_LOG = join(FRONTEND, "e2e", ".results", "android-emulator.log");
 
 const argv = process.argv.slice(2);
 const skipBuild = argv.includes("--skip-build");
@@ -108,12 +110,15 @@ function startEmulator() {
     });
   }
   console.log(`starting the emulator ${AVD}`);
-  // The same options as CI (android-e2e.yml): no window, a cold boot, software rendering.
-  const emulator = spawn(EMULATOR, ["-avd", AVD, "-no-window", "-no-snapshot", "-no-boot-anim", "-no-audio", "-gpu", "swiftshader_indirect"], {
-    stdio: "ignore",
-    detached: true,
-    windowsHide: true,
-  });
+  // No window, a cold boot, software rendering; its output goes to a file.
+  mkdirSync(dirname(EMULATOR_LOG), { recursive: true });
+  const log = openSync(EMULATOR_LOG, "w");
+  const emulator = spawn(
+    EMULATOR,
+    ["-avd", AVD, "-no-window", "-no-snapshot", "-no-boot-anim", "-no-audio", "-gpu", "swiftshader_indirect", "-memory", "4096"],
+    { stdio: ["ignore", log, log], detached: true, windowsHide: true },
+  );
+  closeSync(log);
   emulator.unref();
 }
 
@@ -213,6 +218,9 @@ try {
   failed = res.status !== 0;
 } catch (e) {
   console.error(`e2e:android: ${e instanceof Error ? e.message : e}`);
+  if (startedEmulator && existsSync(EMULATOR_LOG)) {
+    console.error(`the emulator's last lines (${EMULATOR_LOG}):\n${readFileSync(EMULATOR_LOG, "utf8").split(/\r?\n/).slice(-30).join("\n")}`);
+  }
 } finally {
   if (!keep) {
     if (serial) {
