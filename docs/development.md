@@ -12,6 +12,38 @@ docker compose -f docker-compose.dev.yml up app                       # run audi
 
 The `dev` image contains the dependencies; the source in `backend/` is mounted, so code changes need no rebuild. The `app` service creates the admin `admin` / `admin-dev-password` (development only).
 
+## Checking everything
+
+One command runs what CI checks, so nothing has to be tried by hand before a pull request:
+
+```bash
+node scripts/check.mjs                    # everything: backend, frontend, quality gate
+node scripts/check.mjs backend frontend   # only these stages
+```
+
+It needs Docker (running) and Node 24, the same in Git Bash, PowerShell and on Linux. CI's jobs call the same script (`scripts/check.mjs`), one stage each:
+
+| Stage | What runs | Time: CI / Windows PC with Docker Desktop |
+|---|---|---|
+| `backend` | builds the `dev` image; `ruff check`, `ruff format --check`, `pytest` | 9 min / 14 min |
+| `frontend` | `npm ci`, `npm run check`, the script tests and the version check, `npm test`, `npm run build` | under 1 min / under 1 min |
+| `quality` | the [quality gate](quality.md): a fresh synthetic library, the API checks, the build of web UI and website, audium, all Playwright checks, `node e2e/gate.mjs` | 14 min / 21 min |
+
+A full run takes about 35 minutes on such a PC (8 cores), longer the first time (image, browser). On Linux, Playwright's browser may need system packages once: `cd frontend && sudo npx playwright install-deps chromium`.
+
+It does not collide with anything running: each run has its own containers, volume and image tag, and audium listens on a free port of `127.0.0.1`. They are removed at the end, also after a failure or Ctrl+C (Docker's build cache stays, so the next image build is quick). Left in the checkout is only what a build leaves anyway (`node_modules`, `dist`, `e2e/.results`). If the process was killed, look with `docker ps -a --filter label=audium.check` and `docker volume ls --filter label=audium.check`.
+
+**Flaky browser tests:** after writing or changing a browser test, run it several times. Retries stay off, so one failed run fails the command:
+
+```bash
+node scripts/check.mjs quality --repeat 10                        # tests new or changed since origin/main
+node scripts/check.mjs quality --repeat 10 -- ui.e2e.ts -g phone  # these tests (Playwright's arguments)
+```
+
+The repeated run comes after the gate. "Changed" is Playwright's `--only-changed`: a test file or something it imports differs from where the branch left `origin/main` (`--base <ref>` for another); a change to the app alone selects nothing, name the tests then.
+
+Not part of it: the image build for amd64 and arm64 (CI only), and the tests of the desktop and Android apps ([below](#tests-in-the-android-app)).
+
 ## Layout
 
 ```
@@ -110,10 +142,10 @@ Troubleshooting:
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and pull request:
+`.github/workflows/ci.yml` runs on every push and pull request. The first three jobs each run one stage of [`scripts/check.mjs`](#checking-everything); a new check goes into that script, not into the workflow:
 
 - **backend:** builds the `dev` image stage and runs `ruff check`, `ruff format --check` and `pytest` in it;
-- **frontend:** `npm run check`, `npm test`, `npm run build`;
+- **frontend:** `npm run check`, the script tests and the version check, `npm test`, `npm run build`;
 - **quality:** the performance and accessibility gate on a synthetic library of 100,000+ tracks: API timings and SQL statements, load times, DOM size and bundle size in the browser, an axe scan of every page and of the website, and the UI checks (console, keyboard and focus, layout, motion) of every page and the important dialogs. No value may get worse than its baseline; see [quality.md](quality.md).
 - **image:** builds the runtime image for `linux/amd64` and `linux/arm64`. Only for version tags (`v0.1.0`) it is pushed to `ghcr.io/mushroom-media/audium` (tags `0.1.0`, `0.1` and `latest`).
 

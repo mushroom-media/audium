@@ -77,6 +77,22 @@ the native clients (Tauri, Android), which these tests do not run.
 
 ## Running it locally
 
+```bash
+node scripts/check.mjs quality
+```
+
+does all of it, as CI does: a fresh library, the API checks, the builds, audium on a free port, the
+browser checks and the gate ([development.md](development.md#checking-everything)). To repeat new or
+changed browser tests: `--repeat 10`.
+
+Requests, covers and SQL statements are the same on Windows as on CI. DOM elements are not quite:
+some pages count 3 more, on Windows (each time so far) and now and then on CI too (which pages
+differs from run to run there). It is within the allowed 2 %, on the smallest of these pages (a
+decade's overview) just: there, one element more can fail on Windows and still pass in CI. CI
+decides; do not raise the baseline for it.
+
+To work on single checks, set up the parts yourself and keep them running:
+
 The baselines hold only on a library that `gen-testlib` made alone, as CI makes it on every run.
 `docker volume create` quietly reuses a volume of the same name, and a library added to an older
 one (a dev library with its own tracks and users) changes the counts: the test playlists are
