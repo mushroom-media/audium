@@ -1,6 +1,7 @@
 // The pages and screens every page-wide check runs on (a11y.e2e.ts, ui.e2e.ts). A new page goes
 // here once and gets all of them: the axe scan, console and network, structure, keyboard and layout.
 import type { Browser, Page } from "@playwright/test";
+import { scanState } from "./scan";
 
 export interface Screen {
   name: string;
@@ -29,6 +30,8 @@ export interface AppPage {
   path: (ids: Ids) => string;
   /** Shown once the page has its content. */
   ready: string;
+  /** Pins what the server answers differently from one moment to the next, before the page opens. */
+  fixed?: (page: Page) => Promise<unknown>;
 }
 
 /** Every page of the web UI, logged in as the synthetic library's user. */
@@ -49,7 +52,7 @@ export const PAGES: AppPage[] = [
   { name: "profile", path: () => "profile", ready: "h1" },
   { name: "favorites", path: () => "favorites", ready: "h1, .empty" },
   { name: "settings", path: () => "settings", ready: "h1" },
-  { name: "settings-library", path: () => "settings/library", ready: ".tiles" },
+  { name: "settings-library", path: () => "settings/library", ready: ".tiles", fixed: (page) => scanState(page, "idle") },
   { name: "settings-playback", path: () => "settings/playback", ready: "input[type=range]" },
 ];
 

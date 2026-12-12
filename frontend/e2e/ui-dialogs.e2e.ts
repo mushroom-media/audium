@@ -5,6 +5,7 @@
 // A new dialog goes into DIALOGS.
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { axeFindings, ready } from "./axe";
+import { scanState } from "./scan";
 import { apiJson, libraryIds, NARROW, otherDevice, PAGES, SCREENS, type Ids } from "./pages";
 import { layout, moving, tabWalk, unreachable, watchErrors } from "./ui";
 
@@ -13,6 +14,8 @@ interface Dialog {
   /** Where it opens: a path, given the library's ids. */
   path: (ids: Ids) => string;
   ready: string;
+  /** Pins what the server answers differently each time, before the page opens. */
+  fixed?: (page: Page) => Promise<unknown>;
   /** What has to happen first (a track playing, a fixed answer of the server). */
   prepare?: (page: Page) => Promise<unknown>;
   opener: (page: Page) => Locator;
@@ -103,6 +106,7 @@ const DIALOGS: Dialog[] = [
     name: "choose-folder",
     path: () => "settings/library",
     ready: ".tiles",
+    fixed: (page) => scanState(page, "idle"),
     // The CI container has no /music: the dialog gets a fixed listing.
     prepare: (page) =>
       page.route("**/api/v1/admin/browse*", (route) =>
@@ -156,6 +160,7 @@ for (const screen of [...SCREENS, NARROW]) {
     for (const d of DIALOGS.filter((d) => !d.screens || d.screens.includes(screen.name))) {
       test(d.name, async ({ page }) => {
         const ids = await libraryIds(page);
+        await d.fixed?.(page);
         await ready(page, d.path(ids), d.ready);
         await d.prepare?.(page);
         const errors = watchErrors(page);

@@ -11,7 +11,11 @@ test("the first Tab offers to skip to the content, which then has the focus", as
   await expect(skip).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.locator("main#main")).toBeFocused();
-  // On from there: the next Tab is inside the page, not back in the navigation.
+  // On from there: the next Tab is inside the page, not back in the navigation. The heading shows
+  // before the start page has loaded anything; with nothing to focus in `main` yet, Tab would
+  // rightly go on past it (this made the test fail now and then). So wait until the page has a
+  // control, as a person does before they press Tab.
+  await expect(page.locator("main a[href], main button").first()).toBeVisible();
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true);
 });
