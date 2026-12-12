@@ -135,7 +135,8 @@
   />
   <div class="now">
     {#if track}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the cover link, the title button on touch screens and the "Jetzt läuft" button are the keyboard targets) -->
+      <!-- The cover link, the title button on touch screens and the "Jetzt läuft" button are the
+           keyboard targets. -->
       <div class="slides" class:sliding use:swipe={slideSwipe} onclickcapture={tapNow}>
         <div class="strip" bind:this={strip}>
           {#each slides as s (s.key)}

@@ -134,7 +134,7 @@ async function pageTarget(device: AndroidDevice, pid: number) {
       )
       .toBe(true);
   } catch (e) {
-    throw new Error(`${e instanceof Error ? e.message : e}\nDevTools last listed: ${seen}`);
+    throw new Error(`${e instanceof Error ? e.message : e}\nDevTools last listed: ${seen}`, { cause: e });
   } finally {
     adb(device, "forward", "--remove", `tcp:${port}`);
   }

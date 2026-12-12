@@ -60,9 +60,7 @@ vi.stubGlobal(
 vi.stubGlobal("addEventListener", () => {});
 vi.stubGlobal("location", { href: "http://localhost/", origin: "http://localhost", pathname: "/", search: "" });
 vi.stubGlobal("window", globalThis);
-vi.stubGlobal("fetch", () =>
-  true ? Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })) : Promise.reject(new TypeError("offline")),
-);
+vi.stubGlobal("fetch", () => Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })));
 
 const track = (id: number): Track =>
   ({ id, title: `T${id}`, artist: "A", artist_id: 1, album: "B", album_id: 1, duration_ms: 300_000, codec: "flac", bitrate: 1000 }) as unknown as Track;

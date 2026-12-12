@@ -11,6 +11,7 @@
 {#if svg}
   <div class="preset" role={alt ? "img" : undefined} aria-label={alt || undefined}>
     <!-- Static markup from coverPresets.ts, never user input. -->
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
     <svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="xMidYMid slice">{@html svg}</svg>
   </div>
 {:else}

@@ -5,7 +5,7 @@
   import { ApiError, get, patch } from "../../lib/api";
   import { session } from "../../lib/session.svelte";
   import { toast } from "../../lib/ui.svelte";
-  import { locale, t } from "../../lib/i18n.svelte";
+  import { t } from "../../lib/i18n.svelte";
 
   type Key = "subsonic_api" | "app_access" | "model_download";
   type ServerSettings = Record<Key, "on" | "off">;

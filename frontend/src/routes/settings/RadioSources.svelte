@@ -3,7 +3,7 @@
   // and a weight per source, for the whole server. At least one source stays on.
   import { ApiError, get, patch } from "../../lib/api";
   import { toast } from "../../lib/ui.svelte";
-  import { locale, msg, t } from "../../lib/i18n.svelte";
+  import { msg, t } from "../../lib/i18n.svelte";
 
   type Name = "sound" | "features" | "genre" | "artists" | "taste";
   interface Source {

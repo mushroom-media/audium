@@ -4,9 +4,9 @@
 // has all pages for offline use.
 import type { Component } from "svelte";
 
-type Loader<P extends Record<string, any>> = () => Promise<{ default: Component<P> }>;
+type Loader<P extends Record<string, unknown>> = () => Promise<{ default: Component<P> }>;
 
-export type LazyRoute<P extends Record<string, any>> = {
+export type LazyRoute<P extends Record<string, unknown>> = {
   /** The page, or null while it loads. Reading it starts the loading. */
   readonly component: Component<P> | null;
   /** Loading failed when the page was needed; the page shows a message with retry(). */
@@ -39,7 +39,7 @@ export function reloadOnce(
   return true;
 }
 
-export function lazyRoute<P extends Record<string, any>>(
+export function lazyRoute<P extends Record<string, unknown>>(
   loader: Loader<P>,
   /** Returns true when it handled the failure (a reload is under way). */
   onFail: (error: unknown) => boolean = () => reloadOnce(),

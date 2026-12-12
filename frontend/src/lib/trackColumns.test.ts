@@ -6,7 +6,7 @@ import menu from "./components/ContextMenu.svelte?raw";
 import { TRACK_COLUMNS, TRACK_COLUMNS_NO_ALBUM, TRACK_GAP, TRACK_PAD_LEFT, TRACK_PAD_RIGHT } from "./trackColumns";
 
 const rule = (selector: string) => {
-  const m = row.match(new RegExp(`\n  ${selector.replace(/\./g, "\.")} \{([^}]*)\}`));
+  const m = row.match(new RegExp(`\n  ${selector.replace(/\./g, "\\.")} \\{([^}]*)\\}`));
   expect(m, selector).not.toBeNull();
   return Object.fromEntries(
     m![1]
@@ -54,6 +54,6 @@ describe("context menu", () => {
   it("styles the entries of child components (the download entry) like its own", () => {
     expect(menu).toContain('[role="menu"] :global(button) {');
     expect(menu).toContain(".sheet :global(button) {");
-    expect(menu).not.toMatch(/\n  button \{/);
+    expect(menu).not.toMatch(/\n {2}button \{/);
   });
 });

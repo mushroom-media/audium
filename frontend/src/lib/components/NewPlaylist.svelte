@@ -13,7 +13,7 @@
   import { createPlaylist } from "../mine.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import RuleFilters, { emptyFilters, filterConditions, parseRule, type FilterValues } from "./RuleFilters.svelte";
+  import RuleFilters, { filterConditions, parseRule, type FilterValues } from "./RuleFilters.svelte";
   import { locale, t } from "../i18n.svelte";
   import { can } from "../source.svelte";
 
