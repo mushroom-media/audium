@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { createConnection, createServer, type Server, type Socket } from "node:net";
 import { _android, expect, test as base, type AndroidDevice, type Locator, type Page } from "@playwright/test";
+import { topInsets, type TopInsets } from "./insets";
 import { PASSWORD, PORT, SERVER, SERVER_PORT, USER } from "./server.mjs";
 
 export const PKG = "io.github.mushroommedia.audium";
@@ -213,12 +214,9 @@ export async function swipe(device: AndroidDevice, locator: Locator, dx: number)
   await device.shell(events.map((e) => `cmd input motionevent ${e}`).join("; "));
 }
 
-/** The status bar's height in device pixels, as the system lays it out for the app. */
-export async function statusBarHeight(device: AndroidDevice): Promise<number> {
-  const out = (await device.shell("dumpsys window")).toString();
-  const heights = [...out.matchAll(/type=statusBars frame=\[\d+,\d+\]\[\d+,(\d+)\]/g)].map((m) => Number(m[1]));
-  if (!heights.length) throw new Error("no status bar in `dumpsys window`");
-  return Math.max(...heights);
+/** The status bar and the camera cutout, as the system lays them out now (device pixels). */
+export async function screenTop(device: AndroidDevice): Promise<TopInsets> {
+  return topInsets((await device.shell("dumpsys window")).toString());
 }
 
 /** No network: airplane mode (the system says "offline"), and the test server out of reach. */
