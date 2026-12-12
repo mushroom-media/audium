@@ -4,7 +4,7 @@ name: Android e2e
 # build in an emulator, its WebView driven by Playwright over ADB, against a test server with a
 # small generated library. All of it is `npm run e2e:android` (frontend/e2e/android/run.mjs), the
 # command a developer runs; this file only provides the machine: Node, Java, Rust, the dev image
-# and the emulator, with the system image, API level and device profile that run.mjs expects.
+# and the Android SDK with the emulator and the system image that run.mjs expects.
 # Runs for changes to the app or the frontend, and before every app release: app.yml calls it for
 # an app-v* tag and creates the draft release only if it passes.
 on:
@@ -20,8 +20,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Called from app.yml, the caller's run has its own group.
-  group: android-e2e-${{ github.workflow }}-${{ github.ref }}
+  # Called from app.yml, the caller's run has its own group. So has each run started by hand:
+  # several on the same commit show whether the tests are steady.
+  group: android-e2e-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -74,29 +75,26 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Without a running adb server the emulator cannot register with it at start ("Unable to
-      # connect to adb daemon") and stays "offline" to adb for a while after the boot; the
-      # action's first command after the boot then failed once.
-      - name: adb server
-        run: $ANDROID_HOME/platform-tools/adb start-server
+      # The emulator and run.mjs's system image (SYSTEM_IMAGE); run.mjs creates the emulator,
+      # starts it, waits for it and ends it, as on a developer's machine. Not through an action:
+      # reactivecircus/android-emulator-runner unlocks the screen with `input keyevent` right
+      # after the boot, which failed some runs (adb exit code 255) before any test.
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install platform-tools emulator "system-images;android-37.0;google_apis_playstore;x86_64" > /dev/null
+          # Where avdmanager writes the emulator and the emulator looks for it.
+          mkdir -p "$HOME/.android/avd"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
 
-      # Pinned to a commit like the other third-party actions. The image, API level and profile
-      # are run.mjs's (API_LEVEL, SYSTEM_IMAGE, PROFILE); run.mjs checks the API level and sets
-      # screen size, density and animations itself.
-      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: "37.0"
-          target: google_apis_playstore
-          arch: x86_64
-          profile: pixel_6
-          ram-size: 4096M
-          emulator-options: -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect
-          disable-animations: true
-          script: npm --prefix frontend run e2e:android
+      - run: npm --prefix frontend run e2e:android
 
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: android-e2e-results
-          path: frontend/e2e/.results/android
+          path: |
+            frontend/e2e/.results/android
+            frontend/e2e/.results/android-emulator.log
+          include-hidden-files: true
           retention-days: 7
