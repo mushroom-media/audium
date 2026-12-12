@@ -156,7 +156,7 @@ Troubleshooting:
 
 `.github/workflows/app.yml` builds the desktop app for Windows, macOS and Linux, only for changes under `app/` and for `app-v*` tags (see below). The frontend job also checks that server, web UI and app have the same version (`scripts/version.mjs`).
 
-`.github/workflows/android-e2e.yml` runs the tests in the Android app (above) for changes under `app/` or `frontend/`, on a Linux runner with KVM, with the same command and `run.mjs`'s own emulator (runs started by hand, `gh workflow run android-e2e.yml --ref <branch>`, do not cancel each other); `app.yml` runs it for an `app-v*` tag too and creates the draft release only if it passes.
+`.github/workflows/android-e2e.yml` runs the tests in the Android app (above) for changes under `app/` or `frontend/`, on a Linux runner with KVM, with the same command and `run.mjs`'s own emulator; `app.yml` runs it for an `app-v*` tag too and creates the draft release only if it passes. There Gradle takes Maven Central's files from Google's mirror (`.github/gradle/`), as Maven Central turns runners away now and then. Runs started by hand (`gh workflow run android-e2e.yml --ref <branch>`) do not cancel each other.
 
 ## Releasing
 

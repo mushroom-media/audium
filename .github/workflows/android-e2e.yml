@@ -10,9 +10,9 @@ name: Android e2e
 on:
   push:
     branches: [main]
-    paths: ["app/**", "frontend/**", "scripts/android-icons.mjs", ".github/workflows/android-e2e.yml"]
+    paths: ["app/**", "frontend/**", "scripts/android-icons.mjs", ".github/gradle/**", ".github/workflows/android-e2e.yml"]
   pull_request:
-    paths: ["app/**", "frontend/**", "scripts/android-icons.mjs", ".github/workflows/android-e2e.yml"]
+    paths: ["app/**", "frontend/**", "scripts/android-icons.mjs", ".github/gradle/**", ".github/workflows/android-e2e.yml"]
   workflow_call:
   workflow_dispatch:
 
@@ -68,8 +68,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: app
 
-      # What Gradle downloads for the app's build. Fetched anew by every run, Maven Central
-      # answered one with "429 Too Many Requests".
+      # What Gradle downloads for the app's build. Maven Central answers runners with "429 Too Many
+      # Requests" now and then, which ended runs in the build: its files come from a mirror
+      # (.github/gradle), and are kept between runs.
+      - name: Gradle mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
       - uses: actions/cache@v6
         with:
           path: |
