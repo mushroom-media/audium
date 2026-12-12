@@ -134,25 +134,6 @@ function prepareDevice() {
   shell("cmd", "connectivity", "airplane-mode", "disable");
 }
 
-/** Waits until the system has laid out the status bar for the screen set above: the new size and
- * density make it lay out everything again (and relaunch running activities), and an app started
- * before that is told another status bar height first. Two reads in a row have to agree. */
-async function waitForSystemBars() {
-  let last = "";
-  await until("the status bar to be laid out for the test screen", () => {
-    try {
-      const size = shell("wm", "size");
-      const bars = [...shell("dumpsys", "window").matchAll(/type=statusBars frame=\[\d+,\d+\]\[(\d+),(\d+)\]/g)].map((m) => `${m[1]}x${m[2]}`);
-      const now = `${size}|${[...new Set(bars)].sort()}`;
-      const settled = now === last && bars.length > 0 && size.includes(`Override size: ${SCREEN.size}`) && bars.every((b) => b.startsWith(`${SCREEN.size.split("x")[0]}x`));
-      last = now;
-      return settled;
-    } catch {
-      return false;
-    }
-  }, 120_000);
-}
-
 /** The debug build for the emulator (x86_64): its WebView can be debugged, which Playwright needs. */
 function build() {
   const env = { ...process.env, JAVA_HOME: javaHome(), ANDROID_HOME: SDK };
@@ -217,7 +198,6 @@ try {
     throw e;
   }
   prepareDevice();
-  await waitForSystemBars();
 
   console.log(`installing ${APK} on ${serial}`);
   adb("-s", serial, "install", "-r", "-t", APK);
