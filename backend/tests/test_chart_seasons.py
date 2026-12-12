@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from audium.analysis import charts
+from audium.analysis import charts, list_mixes
 
 CHRISTMAS = charts.Season((11, 25), (12, 26))
 NEW_YEAR = charts.Season((12, 20), (1, 6))  # runs over New Year
@@ -96,3 +96,9 @@ def test_load_keeps_the_season_and_lists_without_one_stay_as_they_were(tmp_path)
 def test_the_shipped_lists_have_valid_seasons_or_none():
     files = sorted(charts.LISTS_DIR.glob("*.json"))
     assert len(charts.load()) == len(files)  # a broken season would leave a list out
+
+
+def test_a_curated_list_with_a_season_gets_no_mix(tmp_path):
+    _write(tmp_path, "mix-christmas", show_missing=False, season={"from": "11-01", "to": "12-27"})
+    _write(tmp_path, "mix-calm", show_missing=False)
+    assert [c.id for c in list_mixes.curated(charts.load(tmp_path))] == ["mix-calm"]

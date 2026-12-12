@@ -1,0 +1,597 @@
+{
+ "id": "mix-weihnachten-kinder",
+ "name": "Weihnachten für Kinder",
+ "name_en": "Christmas for Kids",
+ "description": "Weihnachts- und Winterlieder zum Mitsingen.",
+ "description_en": "Christmas and winter songs to sing along to, mostly German.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "show_missing": false,
+ "season": {"from": "11-01", "to": "12-27"},
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "In der Weihnachtsbäckerei",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Winterkinder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Dezemberträume",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Es schneit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Mitten in der Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Guten Tag, ich bin der Nikolaus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Kling, Glöckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Kling, Glöckchen, klingelingeling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Lasst uns froh und munter sein",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Schneeflöckchen, Weißröckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Alle Jahre wieder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Morgen kommt der Weihnachtsmann",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "O Tannenbaum",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Ihr Kinderlein, kommet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Leise rieselt der Schnee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Fröhliche Weihnacht überall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Süßer die Glocken nie klingen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Kommet, ihr Hirten",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "O du fröhliche",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Stille Nacht, heilige Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Stille Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Am Weihnachtsbaume die Lichter brennen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Kinder, morgen wird's was geben",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Morgen, Kinder, wird's was geben",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Jingle Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "We Wish You a Merry Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Rudolph, das kleine Rentier",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Ich geh mit meiner Laterne",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "A, a, a, der Winter der ist da",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Feliz Navidad",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Ich wünsche mir zum heiligen Christ",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rolf Zuckowski",
+   "title": "Die Jahresuhr",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Volker Rosin",
+   "title": "Nikolauslied",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "In der Weihnachtsbäckerei",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Kling, Glöckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Kling, Glöckchen, klingelingeling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Lasst uns froh und munter sein",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Schneeflöckchen, Weißröckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Alle Jahre wieder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Morgen kommt der Weihnachtsmann",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "O Tannenbaum",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Ihr Kinderlein, kommet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Leise rieselt der Schnee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Fröhliche Weihnacht überall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Süßer die Glocken nie klingen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Kommet, ihr Hirten",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "O du fröhliche",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Stille Nacht, heilige Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Stille Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Am Weihnachtsbaume die Lichter brennen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Kinder, morgen wird's was geben",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Simone Sommerland",
+   "title": "Morgen, Kinder, wird's was geben",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Jingle Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "We Wish You a Merry Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Rudolph, das kleine Rentier",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "A, a, a, der Winter der ist da",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Feliz Navidad",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Detlev Jöcker",
+   "title": "Nikolauslied",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Volker Rosin",
+   "title": "In der Weihnachtsbäckerei",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Kling, Glöckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Kling, Glöckchen, klingelingeling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Lasst uns froh und munter sein",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Schneeflöckchen, Weißröckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Alle Jahre wieder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Morgen kommt der Weihnachtsmann",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "O Tannenbaum",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Ihr Kinderlein, kommet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Leise rieselt der Schnee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Fröhliche Weihnacht überall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "Süßer die Glocken nie klingen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "Kommet, ihr Hirten",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "O du fröhliche",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Stille Nacht, heilige Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "Morgen, Kinder, wird's was geben",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Volker Rosin",
+   "title": "Jingle Bells",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Volker Rosin",
+   "title": "Rudolph, das kleine Rentier",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Detlev Jöcker",
+   "title": "In der Weihnachtsbäckerei",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "Kling, Glöckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Volker Rosin",
+   "title": "Lasst uns froh und munter sein",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Schöbel",
+   "title": "Schneeflöckchen, Weißröckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "Alle Jahre wieder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Volker Rosin",
+   "title": "Morgen kommt der Weihnachtsmann",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "O Tannenbaum",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "Ihr Kinderlein, kommet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Schöbel",
+   "title": "Leise rieselt der Schnee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frank Schöbel",
+   "title": "Fröhliche Weihnacht überall",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dresdner Kreuzchor",
+   "title": "Kommet, ihr Hirten",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "O du fröhliche",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Wiener Sängerknaben",
+   "title": "Stille Nacht, heilige Nacht",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lichterkinder",
+   "title": "In der Weihnachtsbäckerei",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Detlev Jöcker",
+   "title": "Kling, Glöckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Detlev Jöcker",
+   "title": "Lasst uns froh und munter sein",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Detlev Jöcker",
+   "title": "Schneeflöckchen, Weißröckchen",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dresdner Kreuzchor",
+   "title": "Alle Jahre wieder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nena",
+   "title": "O Tannenbaum",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dresdner Kreuzchor",
+   "title": "Ihr Kinderlein, kommet",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nena",
+   "title": "Leise rieselt der Schnee",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}
