@@ -259,6 +259,9 @@ function checks(options, cleanup) {
     async frontend() {
       since();
       await install();
+      step("Frontend: lint and format");
+      await npm(["run", "lint"]);
+      await npm(["run", "format:check"]);
       step("Frontend: type check");
       await npm(["run", "check"]);
       // Server, web UI and app carry one version (scripts/version.mjs); a v* tag must match it.
