@@ -217,7 +217,7 @@ function checks(options, cleanup) {
   const since = once(() => mergeBase(ROOT, options.base));
   const coverage = (side, file) => {
     step(`${side === "backend" ? "Backend" : "Frontend"}: coverage of the lines changed since ${options.base}`);
-    checkCoverage({ side, file, root: ROOT, since: since() });
+    return checkCoverage({ side, file, root: ROOT, since: since() });
   };
   const install = once(async () => {
     step("Frontend: npm ci");
@@ -250,7 +250,7 @@ function checks(options, cleanup) {
         // erase: the copy of the source may hold data of an earlier run by hand, which must not count.
         const measure = "coverage erase && coverage run -m pytest -q && coverage combine -q && coverage lcov -q -o /coverage/lcov.info";
         await container(["-v", `${out}:/coverage`], ["sh", "-c", measure]);
-        coverage("backend", join(out, "lcov.info"));
+        await coverage("backend", join(out, "lcov.info"));
       } finally {
         rmSync(out, { recursive: true, force: true });
       }
@@ -270,7 +270,7 @@ function checks(options, cleanup) {
       rmSync(report, { force: true }); // never judge the report of an earlier run
       await npm(["test", "--", "--coverage"]);
       await build();
-      coverage("frontend", report);
+      await coverage("frontend", report);
     },
 
     async quality() {

@@ -1,8 +1,10 @@
 // Diff coverage: of the lines a branch changes, at least THRESHOLD % of those that can be run must
 // be run by the tests. Used by scripts/check.mjs (stages backend and frontend); tests in
 // coverage.test.mjs. What counts and what is not measured: docs/development.md, "Diff coverage".
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 export const THRESHOLD = 80;
@@ -78,16 +80,78 @@ export function mergeBase(root, base) {
   }
 }
 
+const DIFF = ["diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
+
 /** What differs from the commit `since` in the working tree, uncommitted and untracked files
- * included: { file => Set of line numbers, or null for every line of a new, untracked file }. */
-export function changedLines(root, since) {
+ * included: { file => Set of line numbers, or null for every line of a new, untracked file }. In
+ * the frontend, lines that differ only in their formatting do not count (see unformatted). */
+export async function changedLines(root, since) {
   const git = (...args) =>
     execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  const changed = parseDiff(git("diff", "-U0", "--find-renames", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", since, "--"));
+  const changed = parseDiff(git(...DIFF, "--find-renames", since, "--"));
+  await unformatted(root, since, changed, git);
   for (const file of git("ls-files", "--others", "--exclude-standard", "-z").split("\0")) {
     if (file) changed.set(file, null);
   }
   return changed;
+}
+
+/** For every measured file of the frontend that existed at `since`: compares it with its old
+ * version as Prettier writes it today, not as it was. So reformatted lines are no changes, and
+ * whatever differs from that is one; nothing but the formatter itself decides what is formatting. */
+async function unformatted(root, since, changed, git) {
+  // Status and path(s), NUL-separated: "M", file; or "R087", old file, new file.
+  const fields = git("diff", "--name-status", "--find-renames", "-z", since, "--").split("\0");
+  let format;
+  for (let i = 0; i + 1 < fields.length; ) {
+    const status = fields[i++][0];
+    const old = fields[i++];
+    const file = status === "R" || status === "C" ? fields[i++] : old;
+    if (!changed.has(file) || status === "A" || !SIDES.frontend.measures(file)) continue;
+    format ??= formatter(root);
+    let base;
+    try {
+      base = await format(file, git("show", `${since}:${old}`));
+    } catch (e) {
+      if (e.name !== "SyntaxError") throw e;
+      continue; // an old version Prettier cannot read: every line that differs from it counts
+    }
+    const lines = newLines(base, readFileSync(join(root, file), "utf8"));
+    if (lines.size) changed.set(file, lines);
+    else changed.delete(file);
+  }
+}
+
+/** Prettier as `npm run format` runs it: the frontend's version, plugins and settings. */
+function formatter(root) {
+  const require = createRequire(new URL("../frontend/package.json", import.meta.url));
+  const prettier = require("prettier");
+  return async (file, text) => {
+    const filepath = join(root, file);
+    const config = await prettier.resolveConfig(filepath, { useCache: false, editorconfig: true });
+    if (!config) throw new Error(`no Prettier settings for ${file} (frontend/.prettierrc.json)`);
+    const plugins = (config.plugins ?? []).map((plugin) => require.resolve(plugin));
+    return prettier.format(text, { ...config, plugins, filepath });
+  };
+}
+
+/** The numbers of the lines of `text` that are not in `before`, as git sees it. */
+function newLines(before, text) {
+  const dir = mkdtempSync(join(tmpdir(), "audium-format-"));
+  try {
+    writeFileSync(join(dir, "before"), before.replaceAll("\r\n", "\n"));
+    writeFileSync(join(dir, "after"), text.replaceAll("\r\n", "\n"));
+    const res = spawnSync("git", ["-c", "core.autocrlf=false", ...DIFF, "--no-index", "--text", "before", "after"], {
+      cwd: dir,
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+    });
+    // 0: the same, 1: different.
+    if (res.status !== 0 && res.status !== 1) throw new Error(`git diff --no-index failed: ${res.error?.message ?? res.stderr}`);
+    return parseDiff(res.stdout).get("after") ?? new Set();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 /** The changed lines of one side against its report. Lines that cannot be run (comments, blank
@@ -142,13 +206,13 @@ export function summary(side, result) {
 
 /** Checks the lcov report `file` of one side against what changed since the commit `since`; prints
  * the result and throws if it is not enough. */
-export function checkCoverage({ side, file, root, since, log = console.log }) {
+export async function checkCoverage({ side, file, root, since, log = console.log }) {
   const report = parseLcov(readFileSync(file, "utf8"), SIDES[side].prefix);
   const { canary } = SIDES[side];
   if (canary && !report.get(canary)?.size && readable(join(root, canary))) {
     throw new Error(`the coverage report has no lines for ${canary}: files no test imports are not measured`);
   }
-  const result = evaluate(side, changedLines(root, since), report);
+  const result = evaluate(side, await changedLines(root, since), report);
   log(summary(side, result));
   if (!passes(result)) throw new Error(`diff coverage of the ${side} is below ${THRESHOLD} % (the files and lines are above)`);
   return result;
