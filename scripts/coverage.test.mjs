@@ -287,6 +287,19 @@ test("the backend is not reformatted by this: every line that differs counts", a
   assert.deepEqual([...(await changedLines(root, "HEAD")).get("backend/audium/a.py")], [1]);
 });
 
+// CI's backend job installs no npm packages: it must not need Prettier for files it does not judge.
+test("the check of the backend does not format the frontend", async (t) => {
+  const { root, git, write } = repository(t);
+  write(FILE, OLD);
+  git("add", ".");
+  git("commit", "-m", "a frontend file, no Prettier settings: formatting it would fail");
+  write(FILE, FORMATTED);
+  const file = join(root, "lcov.info");
+  writeFileSync(file, record("audium/a.py", { 1: 1 }));
+  const result = await checkCoverage({ side: "backend", file, root, since: "HEAD", log: () => {} });
+  assert.equal(result.total, 0);
+});
+
 // The scripts and the tools' own settings have to agree on what is measured.
 test("the settings of the coverage tools", () => {
   const vite = readFileSync(new URL("../frontend/vite.config.ts", import.meta.url), "utf8");

@@ -84,12 +84,14 @@ const DIFF = ["diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "
 
 /** What differs from the commit `since` in the working tree, uncommitted and untracked files
  * included: { file => Set of line numbers, or null for every line of a new, untracked file }. In
- * the frontend, lines that differ only in their formatting do not count (see unformatted). */
-export async function changedLines(root, since) {
+ * the frontend, lines that differ only in their formatting do not count (see unformatted); that
+ * needs its npm packages, so the check of the backend (`side`) leaves those files as git sees them,
+ * which it does not judge. */
+export async function changedLines(root, since, side = "frontend") {
   const git = (...args) =>
     execFileSync("git", ["-c", "core.quotepath=false", ...args], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   const changed = parseDiff(git(...DIFF, "--find-renames", since, "--"));
-  await unformatted(root, since, changed, git);
+  if (side === "frontend") await unformatted(root, since, changed, git);
   for (const file of git("ls-files", "--others", "--exclude-standard", "-z").split("\0")) {
     if (file) changed.set(file, null);
   }
@@ -212,7 +214,7 @@ export async function checkCoverage({ side, file, root, since, log = console.log
   if (canary && !report.get(canary)?.size && readable(join(root, canary))) {
     throw new Error(`the coverage report has no lines for ${canary}: files no test imports are not measured`);
   }
-  const result = evaluate(side, await changedLines(root, since), report);
+  const result = evaluate(side, await changedLines(root, since, side), report);
   log(summary(side, result));
   if (!passes(result)) throw new Error(`diff coverage of the ${side} is below ${THRESHOLD} % (the files and lines are above)`);
   return result;
