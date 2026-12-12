@@ -85,6 +85,11 @@ does all of it, as CI does: a fresh library, the API checks, the builds, audium 
 browser checks and the gate ([development.md](development.md#checking-everything)). To repeat new or
 changed browser tests: `--repeat 10`.
 
+On Windows the counts are those of CI (requests, covers, SQL statements), but some pages count 3 DOM
+elements more than on CI's Linux. That is within the allowed 2 %, on the smallest of these pages
+(a decade's overview) just: there, one element more can fail on Windows and still pass in CI. CI
+decides; do not raise the baseline for it.
+
 To work on single checks, set up the parts yourself and keep them running:
 
 The baselines hold only on a library that `gen-testlib` made alone, as CI makes it on every run.
