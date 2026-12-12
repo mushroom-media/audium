@@ -29,7 +29,16 @@
       <CardPlay ref="album:{album.id}" name={album.title} start={play} />
     </div>
     <!-- Downloaded for offline (the app): a mark before the title, inline so no stylesheet grows. -->
-    <div class="title">{#if import.meta.env.VITE_AUDIUM_APP === "1" && downloads.sets[`album:${album.id}`]}<span title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img" style="margin-right: 4px; vertical-align: -2px"><Icon name="download" size={14} /></span>{/if}{album.title}</div>
+    <div class="title">
+      {#if import.meta.env.VITE_AUDIUM_APP === "1" && downloads.sets[`album:${album.id}`]}<span
+          title={t("Heruntergeladen")}
+          aria-label={t("Heruntergeladen")}
+          role="img"
+          style="margin-right: 4px; vertical-align: -2px"
+        >
+          <Icon name="download" size={14} />
+        </span>{/if}{album.title}
+    </div>
     <div class="sub">
       <span class="artist">{album.artist}</span>
       {#if showYear && album.year}<span class="year">{album.year}</span>{/if}

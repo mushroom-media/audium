@@ -20,8 +20,7 @@ export function runsOut(q: Q.Queue, more: { pool: boolean; station: boolean }): 
  * list, a station that had nothing more to add) from the last track. */
 export function endlessStation(source: QueueSource | null, last: Track | null): { url: string; source: QueueSource } | null {
   const album = source?.ref?.match(/^album:(\d+)$/);
-  const seed: [RadioKind, number, string] | null =
-    album && source ? ["album", +album[1], source.name] : last ? ["track", last.id, last.title] : null;
+  const seed: [RadioKind, number, string] | null = album && source ? ["album", +album[1], source.name] : last ? ["track", last.id, last.title] : null;
   if (!seed) return null;
   const [kind, id, name] = seed;
   return {

@@ -50,9 +50,7 @@
   const found = $derived(offered ? facetLists(kind, value, offered, families) : []);
   // By section (a decade: its charts, the decade, its genres); a section's page is one.
   const sections = $derived(
-    kind === "group"
-      ? [{ id: value, title: "", items: found }]
-      : SECTIONS.map((g) => ({ id: g.id, title: g.title, items: found.filter(g.test) })),
+    kind === "group" ? [{ id: value, title: "", items: found }] : SECTIONS.map((g) => ({ id: g.id, title: g.title, items: found.filter(g.test) })),
   );
 </script>
 

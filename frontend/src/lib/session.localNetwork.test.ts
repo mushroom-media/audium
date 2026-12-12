@@ -6,7 +6,11 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 const store = new Map<string, string>([["audium.connection", JSON.stringify({ server: "http://192.168.1.20:8091", token: "t" })]]);
 vi.stubEnv("VITE_AUDIUM_APP", "1");
 vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 17)" });
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 const order: string[] = [];
 const fetch = vi.fn((url: string): Promise<Response> => {
   order.push(`fetch ${new URL(url).pathname}`);

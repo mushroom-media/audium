@@ -42,11 +42,11 @@
     return keptList<PlaylistItem>(
       `playlist:${pid}:items`,
       (offset, limit, signal) =>
-        get<{ items: PlaylistItem[]; total: number; version: number }>(
-          `/playlists/${pid}/items`,
-          { offset, limit },
-          signal,
-        ).then((r): Page<PlaylistItem> => ({ items: r.items, total: r.total, next_cursor: null })),
+        get<{ items: PlaylistItem[]; total: number; version: number }>(`/playlists/${pid}/items`, { offset, limit }, signal).then((r): Page<PlaylistItem> => ({
+          items: r.items,
+          total: r.total,
+          next_cursor: null,
+        })),
       200,
     );
   });
@@ -117,7 +117,13 @@
     const items = await list.slice(0, Math.min(list.total ?? PLAY_LIMIT, PLAY_LIMIT));
     const playable = items.filter((i) => i.available);
     if (!playable.length) return;
-    const start = index === null ? null : Math.max(0, playable.findIndex((i) => i.item_id === items[index]?.item_id));
+    const start =
+      index === null
+        ? null
+        : Math.max(
+            0,
+            playable.findIndex((i) => i.item_id === items[index]?.item_id),
+          );
     queueIndex = new Map(playable.map((item, i) => [item.item_id, i]));
     player.playTracks(
       playable.map((i) => i.track),
@@ -166,8 +172,7 @@
     navigate("/", { replace: true });
   }
 
-  const removeItem = (item: PlaylistItem) =>
-    act(() => post(`/playlists/${pid}/items/remove`, { item_ids: [item.item_id] }), "Entfernt");
+  const removeItem = (item: PlaylistItem) => act(() => post(`/playlists/${pid}/items/remove`, { item_ids: [item.item_id] }), "Entfernt");
 
   // --- drag & drop reordering (editors) -------------------------------------------------------
 
@@ -221,30 +226,49 @@
         {/if}
         <div class="info">
           <p class="kind">
-            {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"} {t("· für alle sichtbar")}{/if} · {byLine(meta!)}
+            {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"}
+              {t("· für alle sichtbar")}{/if} · {byLine(meta!)}
           </p>
           <h1 use:pageTitle={meta!.name}>{meta!.name}</h1>
           {#if meta!.description}<p class="desc">{meta!.description}</p>{/if}
           <p class="by">
             {plural(meta!.item_count, "Titel", "Titel")}{#if meta!.duration_ms}, {longDuration(meta!.duration_ms)}{/if}
-            {#if meta!.role === "editor"} {t("· du kannst bearbeiten")}{:else if meta!.role === "viewer"} {t("· nur ansehen")}{/if}
+            {#if meta!.role === "editor"}
+              {t("· du kannst bearbeiten")}{:else if meta!.role === "viewer"}
+              {t("· nur ansehen")}{/if}
           </p>
           <div class="actions">
             <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play()} />
             <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
-            <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: meta!.name })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => openMenu(e, { kind: "playlist", playlist: meta! }, meta!.name)}><Icon name="more" size={20} /></button>
+            <button
+              class="icon-btn"
+              title={t("Mehr")}
+              aria-label={t("Mehr zu {title}", { title: meta!.name })}
+              aria-haspopup="menu"
+              aria-expanded="false"
+              onclick={(e) => openMenu(e, { kind: "playlist", playlist: meta! }, meta!.name)}
+            >
+              <Icon name="more" size={20} />
+            </button>
             {#if DownloadStatus}<DownloadStatus subject={{ kind: "playlist", playlist: meta! }} key="playlist:{pid}" />{/if}
             {#if isOwner}
-              {#if can("users")}<button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}><Icon name="share" size={18} /> {t("Teilen")}</button>{/if}
+              {#if can("users")}<button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}>
+                  <Icon name="share" size={18} />
+                  {t("Teilen")}
+                </button>{/if}
               {#if isSmart}<button class="btn ghost" onclick={() => (editingRule = true)}><Icon name="spark" size={18} /> {t("Regel")}</button>{/if}
               <!-- Filling with filters needs the server's rules: on the device, renaming only. -->
               {#if isSmart || !can("analysis")}
                 <button class="icon-btn" title={t("Umbenennen")} aria-label={t("Umbenennen")} onclick={rename}><Icon name="edit" size={18} /></button>
               {:else}
                 <!-- Name and, for a playlist filled automatically, its filters (fill it anew). -->
-                <button class="icon-btn" title={t("Bearbeiten")} aria-label={t("Playlist bearbeiten")} onclick={() => (editing = true)}><Icon name="edit" size={18} /></button>
+                <button class="icon-btn" title={t("Bearbeiten")} aria-label={t("Playlist bearbeiten")} onclick={() => (editing = true)}>
+                  <Icon name="edit" size={18} />
+                </button>
               {/if}
-              <button class="icon-btn" title={t("Beschreibung")} aria-label={t("Beschreibung bearbeiten")} onclick={describe}><Icon name="list" size={18} /></button>
+              <button class="icon-btn" title={t("Beschreibung")} aria-label={t("Beschreibung bearbeiten")} onclick={describe}>
+                <Icon name="list" size={18} />
+              </button>
               <button class="icon-btn" title={t("Löschen")} aria-label={t("Playlist löschen")} onclick={remove}><Icon name="trash" size={18} /></button>
             {:else if !isDemo() && (meta!.role !== "viewer" || meta!.visibility !== "users")}
               <button class="btn ghost" onclick={leave}>{t("Aus meiner Liste entfernen")}</button>
@@ -254,7 +278,8 @@
       </header>
       {#if meta!.item_count === 0}
         <p class="empty">
-          {t("Noch leer. Füge Titel über das")} <Icon name="more" size={14} />{t("-Menü bei einem Titel oder Album hinzu.")}
+          {t("Noch leer. Füge Titel über das")}
+          <Icon name="more" size={14} />{t("-Menü bei einem Titel oder Album hinzu.")}
         </p>
       {/if}
     {/snippet}
@@ -325,7 +350,13 @@
 {/if}
 
 {#if editingRule && meta?.rule}
-  <RuleEditor title={t("Regel von „{name}“", { name: meta.name })} initial={meta.rule as Rule} askName={false} onsave={saveRule} onclose={() => (editingRule = false)} />
+  <RuleEditor
+    title={t("Regel von „{name}“", { name: meta.name })}
+    initial={meta.rule as Rule}
+    askName={false}
+    onsave={saveRule}
+    onclose={() => (editingRule = false)}
+  />
 {/if}
 
 <style>

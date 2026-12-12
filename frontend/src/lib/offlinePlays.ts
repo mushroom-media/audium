@@ -44,7 +44,14 @@ function serverContext(context: string | null | undefined): string | null {
 export function keepPlay(body: { track_id: number; played_ms?: number; listened_ms?: number | null; context?: string | null }, now = Date.now()): number {
   const plays = read();
   const id = -(Math.max(0, ...plays.map((p) => -p.id)) + 1);
-  plays.push({ id, track_id: body.track_id, played_ms: body.played_ms ?? 0, listened_ms: body.listened_ms ?? null, context: serverContext(body.context), played_at: now });
+  plays.push({
+    id,
+    track_id: body.track_id,
+    played_ms: body.played_ms ?? 0,
+    listened_ms: body.listened_ms ?? null,
+    context: serverContext(body.context),
+    played_at: now,
+  });
   write(plays);
   return id;
 }

@@ -23,7 +23,10 @@ test("the UI checks find planted faults", async ({ page }) => {
     add(`<h2 style="width: 900px">too wide</h2>`);
     add(`<div style="overflow: hidden; width: 30px"><button style="width: 80px">cut</button></div>`, document.querySelector("footer")!);
     const target = document.querySelector(".page button")!.getBoundingClientRect();
-    add(`<div style="position: fixed; left: ${target.left}px; top: ${target.top}px; width: ${target.width}px; height: ${target.height}px; z-index: 9"></div>`, document.body);
+    add(
+      `<div style="position: fixed; left: ${target.left}px; top: ${target.top}px; width: ${target.width}px; height: ${target.height}px; z-index: 9"></div>`,
+      document.body,
+    );
     document.title = "";
     console.error("planted error");
     void fetch("/api/v1/no-such-thing");

@@ -851,9 +851,7 @@ class Player {
       this.#finishPlay(); // replaying the same track (repeat one) counts again
     }
     this.#lastPos = null;
-    const choice = forceTranscode
-      ? chooseSource({ codec: null, bitrate: null }, "auto", this.#canPlay)
-      : this.#choose(track);
+    const choice = forceTranscode ? chooseSource({ codec: null, bitrate: null }, "auto", this.#canPlay) : this.#choose(track);
     this.#format = choice.format;
     this.#loadedId = track.id;
     this.error = null;
@@ -1393,9 +1391,33 @@ export const localPlayer = new Player();
 
 /** What the remote control can steer on another device (see devices.svelte.ts). */
 const REMOTE_KEYS = [
-  "queue", "playing", "buffering", "position", "duration", "volume", "muted", "error", "radio", "source", "current",
-  "playTracks", "playPool", "playRadio", "playNext", "append", "enqueue", "jump", "remove",
-  "toggle", "next", "prev", "seek", "setVolume", "setMuted", "toggleShuffle", "cycleRepeat",
+  "queue",
+  "playing",
+  "buffering",
+  "position",
+  "duration",
+  "volume",
+  "muted",
+  "error",
+  "radio",
+  "source",
+  "current",
+  "playTracks",
+  "playPool",
+  "playRadio",
+  "playNext",
+  "append",
+  "enqueue",
+  "jump",
+  "remove",
+  "toggle",
+  "next",
+  "prev",
+  "seek",
+  "setVolume",
+  "setMuted",
+  "toggleShuffle",
+  "cycleRepeat",
 ] as const;
 export type Controls = Pick<Player, (typeof REMOTE_KEYS)[number]>;
 const remoteKeys = new Set<PropertyKey>(REMOTE_KEYS);

@@ -125,6 +125,14 @@ test("CI calls this script and keeps the names of the required jobs", () => {
   for (const stage of STAGES) assert.match(ci, new RegExp(`node scripts/check\\.mjs ${stage}\\b`), stage);
 });
 
+test("the frontend stage checks lint and formatting with the commands of package.json", () => {
+  const script = readFileSync(new URL("check.mjs", import.meta.url), "utf8");
+  const { scripts } = JSON.parse(readFileSync(new URL("../frontend/package.json", import.meta.url), "utf8"));
+  assert.match(scripts.lint, /^eslint \. --max-warnings 0$/);
+  assert.equal(scripts["format:check"], "prettier --check .");
+  for (const name of ["lint", "format:check"]) assert.ok(script.includes(`await npm(["run", "${name}"]);`), name);
+});
+
 test("CI gives the jobs that measure diff coverage the whole history", () => {
   const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   for (const job of ["backend", "frontend"]) {

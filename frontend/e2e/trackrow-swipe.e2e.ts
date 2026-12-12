@@ -66,9 +66,7 @@ for (const [name, touchScreen, hoverNone] of [
         await firstRow(page).evaluate(
           (row, { x, y, moves, liftedAt }) => {
             const send = (type: string, dx: number) =>
-              row.dispatchEvent(
-                new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x + dx, clientY: y }),
-              );
+              row.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: x + dx, clientY: y }));
             send("pointerdown", 0);
             for (const dx of moves) send("pointermove", dx);
             send("pointerup", liftedAt);
@@ -98,7 +96,10 @@ for (const [name, touchScreen, hoverNone] of [
 
     test("scrolling up and down does not swipe", async ({ page }) => {
       await ready(page, "library?tab=tracks", "[role=listitem] .title");
-      const scroller = page.locator(".scroller").filter({ has: page.locator("[role=listitem]") }).first();
+      const scroller = page
+        .locator(".scroller")
+        .filter({ has: page.locator("[role=listitem]") })
+        .first();
       const before = await scroller.evaluate((el) => el.scrollTop);
       const { x, y } = await rowMiddle(page);
       // A little sideways, mostly up: scrolling.

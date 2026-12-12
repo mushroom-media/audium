@@ -26,9 +26,7 @@ describe("tracksOf", () => {
   });
 
   it("loads a playlist page by page and leaves out tracks that are missing", async () => {
-    get
-      .mockResolvedValueOnce({ items: [item(1), item(2, false)], total: 3 })
-      .mockResolvedValueOnce({ items: [item(3)], total: 3 });
+    get.mockResolvedValueOnce({ items: [item(1), item(2, false)], total: 3 }).mockResolvedValueOnce({ items: [item(3)], total: 3 });
     const playlist = { id: 5, name: "P", cover: null, cover_preset: null };
     expect((await tracksOf({ kind: "playlist", playlist })).map((t) => t.id)).toEqual([1, 3]);
     expect(get).toHaveBeenNthCalledWith(1, "/playlists/5/items", { offset: 0, limit: 1000 });

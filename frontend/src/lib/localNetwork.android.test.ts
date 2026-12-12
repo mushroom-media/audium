@@ -49,10 +49,17 @@ describe("addresses in the local network", () => {
     "http://[fe80::1]:8091",
   ])("%s is local", (server) => expect(N.looksLocal(server)).toBe(true));
 
-  it.each(["https://music.example.com", "http://8.8.8.8", "http://172.32.0.1", "http://100.128.0.1", "http://localhost:8095", "http://audium.localhost", "http://127.0.0.1", "http://[::1]:8091", "not a url"])(
-    "%s is not",
-    (server) => expect(N.looksLocal(server)).toBe(false),
-  );
+  it.each([
+    "https://music.example.com",
+    "http://8.8.8.8",
+    "http://172.32.0.1",
+    "http://100.128.0.1",
+    "http://localhost:8095",
+    "http://audium.localhost",
+    "http://127.0.0.1",
+    "http://[::1]:8091",
+    "not a url",
+  ])("%s is not", (server) => expect(N.looksLocal(server)).toBe(false));
 });
 
 describe("the permission for the local network", () => {

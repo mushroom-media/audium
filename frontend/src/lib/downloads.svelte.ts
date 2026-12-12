@@ -72,7 +72,10 @@ export function dl<T>(command: string, args?: Record<string, unknown>): Promise<
 export async function refreshDownloads() {
   const server = currentConnection()?.server;
   if (!server) return;
-  const s = await dl<{ tracks: Record<string, string>; bytes: number; sets: { kind: string; ref: string; tracks: number; done: number; failed: number }[] }>("state", { server });
+  const s = await dl<{ tracks: Record<string, string>; bytes: number; sets: { kind: string; ref: string; tracks: number; done: number; failed: number }[] }>(
+    "state",
+    { server },
+  );
   downloads.tracks = s.tracks;
   downloads.bytes = s.bytes;
   downloads.sets = Object.fromEntries(s.sets.map((x) => [`${x.kind}:${x.ref}`, { tracks: x.tracks, done: x.done, failed: x.failed }]));

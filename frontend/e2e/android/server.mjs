@@ -71,13 +71,54 @@ export async function startServer() {
   docker("volume", "create", DATA);
   docker("volume", "create", MUSIC);
   console.log(`test server: generating ${TRACKS} tracks`);
-  docker("run", "--rm", "-v", `${MUSIC}:/music`, "-v", `${BACKEND}:/src/backend`, IMAGE,
-    "python", "-m", "audium", "gen-testlib", "--mode", "files", "--tracks", String(TRACKS), "--out", "/music/e2e");
-  docker("run", "-d", "--name", NAME, "-p", `127.0.0.1:${SERVER_PORT}:8080`,
-    "-v", `${DATA}:/data`, "-v", `${MUSIC}:/music:ro`, "-v", `${BACKEND}:/src/backend`,
-    "-e", "AUDIUM_DATA_DIR=/data", "-e", `AUDIUM_ADMIN_USER=${USER}`, "-e", `AUDIUM_ADMIN_PASSWORD=${PASSWORD}`,
-    "-e", "AUDIUM_ANALYSIS_ENABLED=false", "-e", "AUDIUM_SCAN_INTERVAL_MINUTES=0",
-    IMAGE, "python", "-m", "audium", "serve");
+  docker(
+    "run",
+    "--rm",
+    "-v",
+    `${MUSIC}:/music`,
+    "-v",
+    `${BACKEND}:/src/backend`,
+    IMAGE,
+    "python",
+    "-m",
+    "audium",
+    "gen-testlib",
+    "--mode",
+    "files",
+    "--tracks",
+    String(TRACKS),
+    "--out",
+    "/music/e2e",
+  );
+  docker(
+    "run",
+    "-d",
+    "--name",
+    NAME,
+    "-p",
+    `127.0.0.1:${SERVER_PORT}:8080`,
+    "-v",
+    `${DATA}:/data`,
+    "-v",
+    `${MUSIC}:/music:ro`,
+    "-v",
+    `${BACKEND}:/src/backend`,
+    "-e",
+    "AUDIUM_DATA_DIR=/data",
+    "-e",
+    `AUDIUM_ADMIN_USER=${USER}`,
+    "-e",
+    `AUDIUM_ADMIN_PASSWORD=${PASSWORD}`,
+    "-e",
+    "AUDIUM_ANALYSIS_ENABLED=false",
+    "-e",
+    "AUDIUM_SCAN_INTERVAL_MINUTES=0",
+    IMAGE,
+    "python",
+    "-m",
+    "audium",
+    "serve",
+  );
   await until("the server to start", async () => (await fetch(`${SERVER_URL}/api/health`)).ok, 120_000);
   const login = await api("/v1/auth/login", { method: "POST", body: JSON.stringify({ username: USER, password: PASSWORD }) });
   const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0];
@@ -88,8 +129,7 @@ export async function startServer() {
       const jobs = (await (await api("/v1/admin/jobs?limit=200", {}, cookie)).json()).items;
       const roots = await (await api("/v1/admin/roots", {}, cookie)).json();
       const tracks = roots.reduce((n, r) => n + r.track_count, 0);
-      return jobs.some((j) => j.type === "scan" && j.status === "done") &&
-        jobs.every((j) => !["queued", "running"].includes(j.status)) && tracks === TRACKS;
+      return jobs.some((j) => j.type === "scan" && j.status === "done") && jobs.every((j) => !["queued", "running"].includes(j.status)) && tracks === TRACKS;
     },
     180_000,
   );

@@ -4,8 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./axe";
 
-const section = (page: Page, title: string) =>
-  page.locator("main section").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+const section = (page: Page, title: string) => page.locator("main section").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
 test.describe("Entdecken: sections and tiles", () => {
   test("no filter field; at most 8 per section; genres of a decade only on the overview pages", async ({ page }) => {
@@ -65,9 +64,7 @@ test.describe("Entdecken: sections and tiles", () => {
     test("an overview page is one row per section that scrolls sideways", async ({ page }) => {
       await ready(page, "discover/decade/1980", "main a.card");
       for (const grid of await page.locator("main section .grid").all()) {
-        const tops = await grid
-          .locator(":scope > a")
-          .evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)));
+        const tops = await grid.locator(":scope > a").evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)));
         expect(new Set(tops).size).toBe(1);
       }
     });

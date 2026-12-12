@@ -32,7 +32,6 @@
      * which has a sticky place of its own: `columns`). */
     sticky?: boolean;
   } = $props();
-
 </script>
 
 <!-- Not in the phone layout, where the rows have no columns. -->
@@ -44,8 +43,9 @@
     class:sticky
     style="display: grid; align-items: center; height: 32px; border-bottom: 1px solid var(--surface-2); color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; gap: {TRACK_GAP}; grid-template-columns: {showAlbum
       ? TRACK_COLUMNS
-      : TRACK_COLUMNS_NO_ALBUM}; padding: 0 {TRACK_PAD_RIGHT + actions * 36}px 0 {TRACK_PAD_LEFT}px; margin: {inset ??
-      0}{sticky ? '; position: sticky; top: 0; z-index: 2; background: var(--bg)' : ''}"
+      : TRACK_COLUMNS_NO_ALBUM}; padding: 0 {TRACK_PAD_RIGHT + actions * 36}px 0 {TRACK_PAD_LEFT}px; margin: {inset ?? 0}{sticky
+      ? '; position: sticky; top: 0; z-index: 2; background: var(--bg)'
+      : ''}"
     aria-hidden="true"
   >
     <span style:text-align="center">#</span>

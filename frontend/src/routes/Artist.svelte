@@ -147,7 +147,10 @@
           <div class="actions">
             <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
             <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
-            {#if can("radio")}<button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>{/if}
+            {#if can("radio")}<button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}>
+                <Icon name="radio" size={18} />
+                {t("Radio")}
+              </button>{/if}
           </div>
         {/if}
       </div>
@@ -157,7 +160,14 @@
         <h2 class="section">{t("Alben")}</h2>
         <div class="segmented" role="radiogroup" aria-label={t("Ansicht der Alben")}>
           {#each VIEWS as v (v.key)}
-            <button role="radio" aria-checked={view === v.key} class:on={view === v.key} title={t(v.label)} aria-label={t(v.label)} onclick={() => setView(v.key)}>
+            <button
+              role="radio"
+              aria-checked={view === v.key}
+              class:on={view === v.key}
+              title={t(v.label)}
+              aria-label={t(v.label)}
+              onclick={() => setView(v.key)}
+            >
               <Icon name={v.icon} size={16} />
             </button>
           {/each}
@@ -201,14 +211,23 @@
                 <div class="disc-head">
                   <a class="disc-title" href={href(`/albums/${album.id}`)}>{album.title}</a>
                   <p class="disc-meta">
-                    {#if album.year}{album.year} · {/if}{plural(album.track_count, "Titel", "Titel")}
+                    {#if album.year}{album.year} ·
+                    {/if}{plural(album.track_count, "Titel", "Titel")}
                   </p>
                 </div>
                 <div class="disc-tracks">
                   {#if d}
                     {#each d.tracks as t, i (t.id)}
                       <div class="row-h">
-                        <TrackRow track={t} source="album:{d.id}" index={i} number={t.track_no ?? i + 1} showCover={false} showAlbum={false} onplay={() => playAlbum(d, i)} />
+                        <TrackRow
+                          track={t}
+                          source="album:{d.id}"
+                          index={i}
+                          number={t.track_no ?? i + 1}
+                          showCover={false}
+                          showAlbum={false}
+                          onplay={() => playAlbum(d, i)}
+                        />
                       </div>
                     {/each}
                   {:else}

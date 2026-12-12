@@ -166,7 +166,8 @@ export function recallEntry<T>(id: string): T | undefined {
 export function goBack(fallback: string) {
   const steps = backSteps(entryTrail, router.depth);
   if (steps) history.go(-steps);
-  else if (router.depth > 0) history.back(); // an entry from before trails existed
+  else if (router.depth > 0)
+    history.back(); // an entry from before trails existed
   else navigate(fallback, { replace: true });
 }
 

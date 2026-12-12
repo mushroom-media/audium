@@ -1,12 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
-  let {
-    title,
-    onclose,
-    children,
-    width = 440,
-  }: { title: string; onclose: () => void; children: Snippet; width?: number } = $props();
+  let { title, onclose, children, width = 440 }: { title: string; onclose: () => void; children: Snippet; width?: number } = $props();
   let dialog: HTMLDialogElement;
 
   $effect(() => {

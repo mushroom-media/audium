@@ -13,7 +13,7 @@
   import { createPlaylist } from "../mine.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import RuleFilters, { emptyFilters, filterConditions, parseRule, type FilterValues } from "./RuleFilters.svelte";
+  import RuleFilters, { filterConditions, parseRule, type FilterValues } from "./RuleFilters.svelte";
   import { locale, t } from "../i18n.svelte";
   import { can } from "../source.svelte";
 
@@ -47,9 +47,7 @@
   // Editing: the playlist keeps its tracks until the filters or the number change, or
   // "Andere Auswahl" asks for others; only then is there a new selection to save.
   const startKey = untrack(() => JSON.stringify([filterConditions(start.form), start.count]));
-  const refill = $derived(
-    auto && conditions.length > 0 && (!editing || seed !== 1 || JSON.stringify([conditions, wanted]) !== startKey),
-  );
+  const refill = $derived(auto && conditions.length > 0 && (!editing || seed !== 1 || JSON.stringify([conditions, wanted]) !== startKey));
   const list = $derived(refill && preview ? preview.tracks.filter((tr) => !removed.includes(tr.id)) : []);
   const total = $derived(list.reduce((sum, tr) => sum + tr.duration_ms, 0));
 
@@ -128,7 +126,8 @@
     {#if !auto && can("analysis")}
       <!-- Filled by rules (mood, tempo, ...) of the server's audio analysis: not on the device alone. -->
       <button type="button" class="btn ghost auto-btn" onclick={() => (auto = true)}>
-        <Icon name="spark" size={16} /> {t("Automatisch füllen")}
+        <Icon name="spark" size={16} />
+        {t("Automatisch füllen")}
       </button>
     {:else if auto}
       <div class="auto">
@@ -154,9 +153,14 @@
           {:else if !refill}
             <!-- Editing, nothing changed yet: the playlist keeps its tracks. -->
             <div class="preview-head">
-              <span class="muted">{t("Die Playlist behält ihre {n}. Ändere die Filter oder wähle andere, um sie neu zu füllen.", { n: plural(playlist?.item_count ?? 0, "Titel", "Titel") })}</span>
+              <span class="muted">
+                {t("Die Playlist behält ihre {n}. Ändere die Filter oder wähle andere, um sie neu zu füllen.", {
+                  n: plural(playlist?.item_count ?? 0, "Titel", "Titel"),
+                })}
+              </span>
               <button type="button" class="btn ghost small" onclick={reshuffle}>
-                <Icon name="shuffle" size={15} /> {t("Andere Auswahl")}
+                <Icon name="shuffle" size={15} />
+                {t("Andere Auswahl")}
               </button>
             </div>
           {:else if preview}
@@ -176,7 +180,8 @@
                   </button>
                 {/if}
                 <button type="button" class="btn ghost small" onclick={reshuffle} disabled={loading}>
-                  <Icon name="shuffle" size={15} /> {t("Andere Auswahl")}
+                  <Icon name="shuffle" size={15} />
+                  {t("Andere Auswahl")}
                 </button>
               </span>
             </div>
@@ -219,4 +224,3 @@
     </div>
   </form>
 </Modal>
-

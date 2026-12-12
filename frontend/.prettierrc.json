@@ -1,0 +1,6 @@
+{
+  "printWidth": 160,
+  "quoteProps": "preserve",
+  "plugins": ["prettier-plugin-svelte"],
+  "svelteSortOrder": "none"
+}

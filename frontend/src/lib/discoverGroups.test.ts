@@ -1,19 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AutoPlaylist, GenreFamily } from "./api";
 import { i18n } from "./i18n.svelte";
-import {
-  GROUPS,
-  SECTIONS,
-  countryOf,
-  decadeLabel,
-  decadeOf,
-  facetLists,
-  facetTitle,
-  facets,
-  genreOf,
-  inSeason,
-  suggested,
-} from "./discoverGroups";
+import { GROUPS, SECTIONS, countryOf, decadeLabel, decadeOf, facetLists, facetTitle, facets, genreOf, inSeason, suggested } from "./discoverGroups";
 
 const auto = (key: string, generator: AutoPlaylist["generator"] = "tag", name = key, cover: string | null = null): AutoPlaylist => ({
   id: key.length * 1000 + key.charCodeAt(key.length - 1),
@@ -95,11 +83,7 @@ describe("Entdecken: ways in by country, decade and genre", () => {
   });
 
   it("shows a country's charts in order of time, the decade before its years", () => {
-    expect(ids(facetLists("country", "de", LISTS))).toEqual([
-      "chart:nr1-de-1960s",
-      "chart:nr1-de-1980s",
-      "chart:nr1-de-1984",
-    ]);
+    expect(ids(facetLists("country", "de", LISTS))).toEqual(["chart:nr1-de-1960s", "chart:nr1-de-1980s", "chart:nr1-de-1984"]);
     expect(ids(facetLists("decade", "1980", LISTS))).toEqual([
       "chart:nr1-de-1980s",
       "chart:nr1-de-1984",

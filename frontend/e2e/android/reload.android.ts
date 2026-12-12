@@ -40,7 +40,9 @@ async function coverDesignsKept(page: Page) {
     .poll(
       () =>
         page.evaluate(() =>
-          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke("plugin:audium|preset_covers_version").then((r) => (r as { version?: string }).version ?? null),
+          (window as unknown as Tracked).__TAURI_INTERNALS__
+            .invoke("plugin:audium|preset_covers_version")
+            .then((r) => (r as { version?: string }).version ?? null),
         ),
       { message: "the cover designs for the widgets are on the device", timeout: 60_000 },
     )
@@ -51,9 +53,7 @@ async function coverDesignsKept(page: Page) {
  * take the evaluation's answer with it: the next try then finds the new page, which tracks
  * nothing. */
 async function reloadWhenQuiet(page: Page) {
-  await expect
-    .poll(() => page.evaluate(reloadIfQuiet), { message: "no Tauri command of the old page waits for its answer", timeout: 30_000 })
-    .toBe(true);
+  await expect.poll(() => page.evaluate(reloadIfQuiet), { message: "no Tauri command of the old page waits for its answer", timeout: 30_000 }).toBe(true);
 }
 
 test("after a reload the service's events reach the new page, without console warnings or errors", async ({ device, app: { page } }) => {
@@ -79,7 +79,9 @@ test("after a reload the service's events reach the new page, without console wa
   await expect
     .poll(
       async () => {
-        const title = await barTitle(page).textContent({ timeout: 1000 }).catch(() => null);
+        const title = await barTitle(page)
+          .textContent({ timeout: 1000 })
+          .catch(() => null);
         if (title && title !== seen.at(-1)) seen.push(title);
         return seen.length;
       },

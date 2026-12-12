@@ -44,30 +44,38 @@ class FakeAudio extends EventTarget {
   }
 }
 
-
 const storage = new Map<string, string>();
 vi.stubGlobal("Audio", FakeAudio);
 vi.stubGlobal("MediaError", { MEDIA_ERR_NETWORK: 2 });
-vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v), removeItem: (k: string) => void storage.delete(k) });
-vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => new FakeAudio(), documentElement: { lang: "" } }));
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k),
+});
+vi.stubGlobal(
+  "document",
+  Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => new FakeAudio(), documentElement: { lang: "" } }),
+);
 vi.stubGlobal("addEventListener", () => {});
 vi.stubGlobal("location", { href: "http://localhost/", origin: "http://localhost", pathname: "/", search: "" });
 vi.stubGlobal("window", globalThis);
-vi.stubGlobal("fetch", () =>
-  true ? Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })) : Promise.reject(new TypeError("offline")),
-);
+vi.stubGlobal("fetch", () => Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })));
 
-
-const track = (id: number): Track => ({ id, title: `T${id}`, artist: "A", artist_id: 1, album: "B", album_id: 1, duration_ms: 300_000, codec: "mp3", bitrate: 320 }) as unknown as Track;
+const track = (id: number): Track =>
+  ({ id, title: `T${id}`, artist: "A", artist_id: 1, album: "B", album_id: 1, duration_ms: 300_000, codec: "mp3", bitrate: 320 }) as unknown as Track;
 let downloaded = new Set([1, 3]);
 
 let player: typeof import("./player.svelte").localPlayer;
 beforeAll(async () => {
   const { useSource, ALL } = await import("./source.svelte");
-  useSource({ kind: "offline", can: { ...ALL, transcode: false, edit: false }, mediaUrl: (path) => {
-    const id = Number(path.match(/\/tracks\/(\d+)\/stream/)?.[1]);
-    return downloaded.has(id) ? `file:/${id}` : path.startsWith("/tracks/") ? "" : undefined;
-  } });
+  useSource({
+    kind: "offline",
+    can: { ...ALL, transcode: false, edit: false },
+    mediaUrl: (path) => {
+      const id = Number(path.match(/\/tracks\/(\d+)\/stream/)?.[1]);
+      return downloaded.has(id) ? `file:/${id}` : path.startsWith("/tracks/") ? "" : undefined;
+    },
+  });
   ({ localPlayer: player } = await import("./player.svelte"));
   player.init();
 });

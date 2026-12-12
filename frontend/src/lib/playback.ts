@@ -45,11 +45,7 @@ export function transcodeTarget(canPlay: CanPlay): Exclude<Format, "raw"> {
   return "mp3";
 }
 
-export function chooseSource(
-  track: Pick<Track, "codec" | "bitrate">,
-  quality: StreamQuality,
-  canPlay: CanPlay,
-): { format: Format; kbps?: number } {
+export function chooseSource(track: Pick<Track, "codec" | "bitrate">, quality: StreamQuality, canPlay: CanPlay): { format: Format; kbps?: number } {
   const mime = nativeMime(track);
   const native = mime !== null && canPlay(mime);
   const target = transcodeTarget(canPlay);

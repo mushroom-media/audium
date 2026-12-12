@@ -5,13 +5,7 @@
 </script>
 
 {#if swipe.dir}
-  <div
-    class="hint"
-    class:forward={swipe.dir === "forward"}
-    class:full={swipe.progress >= 1}
-    style:--p={swipe.progress}
-    aria-hidden="true"
-  >
+  <div class="hint" class:forward={swipe.dir === "forward"} class:full={swipe.progress >= 1} style:--p={swipe.progress} aria-hidden="true">
     <Icon name={swipe.dir === "back" ? "back" : "chevron"} size={22} />
   </div>
 {/if}

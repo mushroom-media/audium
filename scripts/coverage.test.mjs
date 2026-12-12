@@ -141,7 +141,7 @@ function repository(t) {
   return { root, git, write };
 }
 
-test("changed since the merge base: committed, uncommitted and untracked, not what main did meanwhile", (t) => {
+test("changed since the merge base: committed, uncommitted and untracked, not what main did meanwhile", async (t) => {
   const { root, git, write } = repository(t);
   git("switch", "-c", "feature");
   write("backend/audium/a.py", "a = 1\nb = 20\n");
@@ -156,15 +156,15 @@ test("changed since the merge base: committed, uncommitted and untracked, not wh
   write("backend/audium/a.py", "a = 1\nb = 20\nc = 30\n"); // not committed
   write("backend/audium/new dir/ü.py", "y = 1\n"); // not even added
 
-  const lines = changedLines(root, mergeBase(root, "main"));
+  const lines = await changedLines(root, mergeBase(root, "main"));
   assert.deepEqual([...lines.keys()].sort(), ["backend/audium/a.py", "backend/audium/new dir/ü.py"]);
   assert.deepEqual([...lines.get("backend/audium/a.py")], [2, 3]);
   assert.equal(lines.get("backend/audium/new dir/ü.py"), null);
 });
 
-test("on the base itself (a push to main, a tag) nothing has changed", (t) => {
+test("on the base itself (a push to main, a tag) nothing has changed", async (t) => {
   const { root } = repository(t);
-  assert.equal(changedLines(root, mergeBase(root, "main")).size, 0);
+  assert.equal((await changedLines(root, mergeBase(root, "main"))).size, 0);
 });
 
 test("without the base the check fails and says what to do", (t) => {
@@ -172,26 +172,132 @@ test("without the base the check fails and says what to do", (t) => {
   assert.throws(() => mergeBase(root, "origin/nowhere"), /fetch-depth: 0/);
 });
 
-test("the check throws below the threshold and passes above it", (t) => {
+test("the check throws below the threshold and passes above it", async (t) => {
   const { root, write } = repository(t);
   write("backend/audium/a.py", "a = 10\nb = 20\n");
   const file = join(root, "lcov.info");
-  const run = (lines) => {
+  const run = async (lines) => {
     writeFileSync(file, record("audium/a.py", lines));
     const printed = [];
-    checkCoverage({ side: "backend", file, root, since: "HEAD", log: (s) => printed.push(s) });
+    await checkCoverage({ side: "backend", file, root, since: "HEAD", log: (s) => printed.push(s) });
     return printed.join("\n");
   };
-  assert.throws(() => run({ 1: 1, 2: 0 }), /below 80 %/);
-  assert.match(run({ 1: 1, 2: 1 }), /2 of 2 changed lines covered \(100\.0 %/);
+  await assert.rejects(run({ 1: 1, 2: 0 }), /below 80 %/);
+  assert.match(await run({ 1: 1, 2: 1 }), /2 of 2 changed lines covered \(100\.0 %/);
 });
 
-test("a report that lost the files no test imports is refused", (t) => {
+test("a report that lost the files no test imports is refused", async (t) => {
   const { root, write } = repository(t);
   write("frontend/src/App.svelte", "<p></p>\n");
   const file = join(root, "lcov.info");
   writeFileSync(file, record("src/App.svelte", {}));
-  assert.throws(() => checkCoverage({ side: "frontend", file, root, since: "HEAD", log: () => {} }), /no lines for frontend\/src\/App\.svelte/);
+  await assert.rejects(checkCoverage({ side: "frontend", file, root, since: "HEAD", log: () => {} }), /no lines for frontend\/src\/App\.svelte/);
+});
+
+// ---- formatting ----
+
+const OLD = `export function sum(a: number, b: number) { return a+b }
+export const names = ['a','b']
+export function never() {
+    return 'no test runs this'
+}
+`;
+const FORMATTED = `export function sum(a: number, b: number) {
+  return a + b;
+}
+export const names = ["a", "b"];
+export function never() {
+  return "no test runs this";
+}
+`;
+const FILE = "frontend/src/lib/a.ts";
+
+/** The repository with an unformatted file on main and the frontend's Prettier settings. */
+function unformattedRepository(t) {
+  const repo = repository(t);
+  repo.write("frontend/.prettierrc.json", readFileSync(new URL("../frontend/.prettierrc.json", import.meta.url), "utf8"));
+  repo.write(FILE, OLD);
+  repo.git("add", ".");
+  repo.git("commit", "-m", "unformatted");
+  return repo;
+}
+
+/** The check of the frontend with `run` as the lines the tests run and `missed` as those they do not. */
+async function checkFrontend(root, run, missed) {
+  const file = join(root, "lcov.info");
+  const hits = Object.fromEntries([...run.map((line) => [line, 1]), ...missed.map((line) => [line, 0])]);
+  writeFileSync(file, record("src/lib/a.ts", hits));
+  return checkCoverage({ side: "frontend", file, root, since: "HEAD", log: () => {} });
+}
+
+test("lines that were only reformatted do not count, tested or not", async (t) => {
+  const { root, write } = unformattedRepository(t);
+  write(FILE, FORMATTED);
+  assert.deepEqual([...(await changedLines(root, "HEAD")).keys()].filter((f) => f === FILE), []);
+  const result = await checkFrontend(root, [], [2, 4, 6]);
+  assert.equal(result.total, 0);
+});
+
+test("a real change inside a reformatted file counts, and fails untested", async (t) => {
+  const { root, git, write } = unformattedRepository(t);
+  write(FILE, FORMATTED.replace('"no test runs this"', '"changed"'));
+  assert.deepEqual([...(await changedLines(root, "HEAD")).get(FILE)], [6]);
+  await assert.rejects(checkFrontend(root, [2, 4], [6]), /below 80 %/);
+  assert.equal((await checkFrontend(root, [2, 4, 6], [])).total, 1);
+  // Committed, the same; so is a new function among the reformatted lines.
+  write(FILE, `${FORMATTED}export function added() {\n  return 1;\n}\n`);
+  git("commit", "-am", "reformat and add");
+  assert.deepEqual([...(await changedLines(root, "HEAD~1")).get(FILE)], [8, 9, 10]);
+});
+
+test("a change that looks like formatting but changes the code counts", async (t) => {
+  const { root, write } = unformattedRepository(t);
+  // Inside a text, spaces and quotes are not formatting.
+  write(FILE, FORMATTED.replace('"a", "b"', '"a ", "b"'));
+  assert.deepEqual([...(await changedLines(root, "HEAD")).get(FILE)], [4]);
+});
+
+test("a renamed and reformatted file is compared with its old self", async (t) => {
+  const { root, git, write } = unformattedRepository(t);
+  const long = Array.from({ length: 40 }, (_, i) => `export const v${i} = ${i};\n`).join("");
+  write("frontend/src/lib/old.ts", long);
+  git("add", ".");
+  git("commit", "-m", "long");
+  git("mv", "frontend/src/lib/old.ts", "frontend/src/lib/new.ts");
+  write("frontend/src/lib/new.ts", long.replace("v7 = 7;", "v7 = 70;"));
+  assert.deepEqual([...(await changedLines(root, "HEAD")).get("frontend/src/lib/new.ts")], [8]);
+});
+
+test("components are compared the same way", async (t) => {
+  const { root, git, write } = unformattedRepository(t);
+  const file = "frontend/src/lib/B.svelte";
+  write(file, "<script lang='ts'>\n    let open = false\n    const toggle = () => { open = !open }\n</script>\n<button onclick={toggle}   >x</button>\n");
+  git("add", ".");
+  git("commit", "-m", "component");
+  const formatted = '<script lang="ts">\n  let open = false;\n  const toggle = () => {\n    open = !open;\n  };\n</script>\n<button onclick={toggle}>x</button>\n';
+  write(file, formatted);
+  assert.ok(!(await changedLines(root, "HEAD")).has(file));
+  write(file, formatted.replace("open = !open;", "open = true;"));
+  assert.deepEqual([...(await changedLines(root, "HEAD")).get(file)], [4]);
+});
+
+test("the backend is not reformatted by this: every line that differs counts", async (t) => {
+  const { root, write } = repository(t);
+  write("backend/audium/a.py", "a  = 1\nb = 2\n");
+  assert.deepEqual([...(await changedLines(root, "HEAD")).get("backend/audium/a.py")], [1]);
+});
+
+// CI's backend job installs no npm packages: it must not need Prettier for files it does not judge.
+test("the check of the backend does not format the frontend", async (t) => {
+  const { root, git, write } = repository(t);
+  write(FILE, OLD);
+  git("add", ".");
+  git("commit", "-m", "a frontend file, no Prettier settings: formatting it would fail");
+  write(FILE, FORMATTED);
+  const file = join(root, "lcov.info");
+  writeFileSync(file, record("audium/a.py", { 1: 1 }));
+  const result = await checkCoverage({ side: "backend", file, root, since: "HEAD", log: () => {} });
+  assert.equal(result.total, 0);
 });
 
 // The scripts and the tools' own settings have to agree on what is measured.

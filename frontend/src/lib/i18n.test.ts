@@ -17,7 +17,8 @@ const SOURCES: Record<string, string> = Object.fromEntries(
   ).map(([p, code]) => [p.replace(/^\.\.\//, ""), code]),
 );
 
-const STRING = String.raw`"(?:[^"\\\n]|\\.)*"`;
+// Double-quoted, or single-quoted where the code sits in a quoted attribute (title="{t('…')}").
+const STRING = String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`;
 const KEY_CALL = new RegExp(String.raw`\b(?:t|msg)\(\s*(${STRING})`, "g");
 // plural(n, "Titel", "Titel") translates "{n} Titel" (format.ts)
 const PLURAL_CALL = new RegExp(String.raw`\bplural\([^,()]*(?:\([^()]*\))?[^,()]*,\s*(${STRING}),\s*(${STRING})`, "g");
@@ -30,12 +31,18 @@ const GERMAN = new RegExp(
   "i",
 );
 
+/** The text a string literal stands for. */
+function textOf(literal: string): string {
+  if (literal.startsWith('"')) return JSON.parse(literal);
+  return JSON.parse(`"${literal.slice(1, -1).replace(/\\'|"/g, (c) => (c === '"' ? '\\"' : "'"))}"`);
+}
+
 function keysOf(code: string): string[] {
   const keys: string[] = [];
-  for (const m of code.matchAll(KEY_CALL)) keys.push(JSON.parse(m[1]));
-  for (const m of code.matchAll(COUNT_CALL)) keys.push(JSON.parse(m[1]), JSON.parse(m[2]));
+  for (const m of code.matchAll(KEY_CALL)) keys.push(textOf(m[1]));
+  for (const m of code.matchAll(COUNT_CALL)) keys.push(textOf(m[1]), textOf(m[2]));
   for (const m of code.matchAll(PLURAL_CALL)) {
-    const [one, many] = [JSON.parse(m[1]), JSON.parse(m[2])];
+    const [one, many] = [textOf(m[1]), textOf(m[2])];
     keys.push(one === many ? `{n} ${one}|eins` : `{n} ${one}`, `{n} ${many}`);
   }
   return keys;
@@ -43,13 +50,15 @@ function keysOf(code: string): string[] {
 
 /** Code without comments and without the texts that are already translated. */
 function untranslated(code: string): string {
-  return code
-    // comments keep their line breaks, so the line numbers stay right
-    .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ""))
-    .replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1")
-    .replace(KEY_CALL, (all, lit: string) => all.replace(lit, '""'))
-    .replace(COUNT_CALL, (all, a: string, b: string) => all.replace(a, '""').replace(b, '""'))
-    .replace(PLURAL_CALL, (all, a: string, b: string) => all.replace(a, '""').replace(b, '""'));
+  return (
+    code
+      // comments keep their line breaks, so the line numbers stay right
+      .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ""))
+      .replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1")
+      .replace(KEY_CALL, (all, lit: string) => all.replace(lit, '""'))
+      .replace(COUNT_CALL, (all, a: string, b: string) => all.replace(a, '""').replace(b, '""'))
+      .replace(PLURAL_CALL, (all, a: string, b: string) => all.replace(a, '""').replace(b, '""'))
+  );
 }
 
 function leaks(file: string): string[] {
@@ -63,7 +72,12 @@ function leaks(file: string): string[] {
     if (!inStyle) {
       const literals = line.match(LITERAL) ?? [];
       // In the markup, the text between tags counts too.
-      const text = inScript ? "" : line.replace(LITERAL, "").replace(/\{[^{}]*\}/g, "").replace(/<[^>]*>?/g, " ");
+      const text = inScript
+        ? ""
+        : line
+            .replace(LITERAL, "")
+            .replace(/\{[^{}]*\}/g, "")
+            .replace(/<[^>]*>?/g, " ");
       const hit = [...literals, text].find((s) => GERMAN.test(s));
       if (hit) found.push(`${file}:${i + 1}: ${hit.trim().slice(0, 100)}`);
     }
@@ -90,7 +104,16 @@ describe("i18n", () => {
   });
 
   it("has no translations that are not used any more", () => {
-    expect(Object.keys(en).filter((k) => !keys.has(k)).sort()).toEqual([]);
+    expect(
+      Object.keys(en)
+        .filter((k) => !keys.has(k))
+        .sort(),
+    ).toEqual([]);
+  });
+
+  it("finds texts in either quotes", () => {
+    const code = `t("Zurück") t('{title} pausieren', { title }) t('Sag "ja"') plural(n, 'Album', "Alben")`;
+    expect(keysOf(code)).toEqual(["Zurück", "{title} pausieren", 'Sag "ja"', "{n} Album", "{n} Alben"]);
   });
 
   it("keeps each text in one place: the web's or the app's", () => {

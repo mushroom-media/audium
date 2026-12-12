@@ -21,7 +21,15 @@ function job(state: ScanState) {
   };
   switch (state) {
     case "idle":
-      return { ...base, status: "done", progress: 120, total: 120, result: { added: 0, updated: 0, missing: 0, errors: 0 }, started_at: FIXED_TIME, finished_at: FIXED_TIME + 1000 };
+      return {
+        ...base,
+        status: "done",
+        progress: 120,
+        total: 120,
+        result: { added: 0, updated: 0, missing: 0, errors: 0 },
+        started_at: FIXED_TIME,
+        finished_at: FIXED_TIME + 1000,
+      };
     case "queued":
       return { ...base, status: "queued", progress: 0, total: 0, result: null, started_at: null, finished_at: null };
     case "running":

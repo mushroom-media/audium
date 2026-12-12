@@ -1,8 +1,7 @@
 <script lang="ts">
   import { byAudium } from "../lib/owner";
   import { untrack } from "svelte";
-  import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Rule, type Track,
-    type UserRef } from "../lib/api";
+  import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Rule, type Track, type UserRef } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
   import CoverPicker from "../lib/components/CoverPicker.svelte";
   import { presetImage } from "../lib/presetImage";
@@ -128,9 +127,11 @@
     if (!track) return;
     try {
       const { removed } = await post<{ removed: number }>(`/admin/autoplaylists/${id}/exclusions/${track.id}`);
-      toast(removed > 1
-        ? t("„{title}“ entfernt, dazu {n} ähnlich klingende Titel", { title: track.title, n: removed - 1 })
-        : t("„{title}“ entfernt", { title: track.title }));
+      toast(
+        removed > 1
+          ? t("„{title}“ entfernt, dazu {n} ähnlich klingende Titel", { title: track.title, n: removed - 1 })
+          : t("„{title}“ entfernt", { title: track.title }),
+      );
       reload++;
       if (excludedOpen) loadExcluded();
     } catch (e) {
@@ -182,24 +183,50 @@
         <div class="art"><Cover hash={auto!.cover} size={256} /></div>
         <div class="info">
           <p class="kind">
-            <Icon name={ORIGINS[auto!.origin].icon} size={13} /> {t("Automatische Playlist")} · {t(ORIGINS[auto!.origin].label)}
+            <Icon name={ORIGINS[auto!.origin].icon} size={13} />
+            {t("Automatische Playlist")} · {t(ORIGINS[auto!.origin].label)}
             {#if isAdmin && auto!.status}· {t(STATUS[auto!.status])} · {t(ACCESS[auto!.access ?? "all"])}{/if}
           </p>
           <h1 use:pageTitle={auto!.name}>{auto!.name}</h1>
           {#if auto!.description}<p class="desc">{auto!.description}</p>{/if}
-          <p class="by">{byAudium()} · {#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", { n: auto!.track_count, total: auto!.list_size })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}{#if originNote(auto!)} · {originNote(auto!)}{/if}</p>
+          <p class="by">
+            {byAudium()} · {#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", {
+                n: auto!.track_count,
+                total: auto!.list_size,
+              })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}{#if originNote(auto!)}
+              · {originNote(auto!)}{/if}
+          </p>
           <div class="actions">
             <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play()} />
             <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
             {#if !isDemo()}
-              <button class="btn ghost" class:on={saved} aria-pressed={saved} disabled={saving || (!saved && !playable.length)} onclick={toggleSaved}
-                title={saved ? t("Nicht mehr speichern") : undefined}>
-                <Icon name={saved ? "check" : "plus"} size={18} /> {saved ? t("Gespeichert") : t("Als Playlist speichern")}
+              <button
+                class="btn ghost"
+                class:on={saved}
+                aria-pressed={saved}
+                disabled={saving || (!saved && !playable.length)}
+                onclick={toggleSaved}
+                title={saved ? t("Nicht mehr speichern") : undefined}
+              >
+                <Icon name={saved ? "check" : "plus"} size={18} />
+                {saved ? t("Gespeichert") : t("Als Playlist speichern")}
               </button>
             {/if}
-            <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: auto!.name })} aria-haspopup="menu" aria-expanded="false"
-              disabled={!playable.length} onclick={(e) => openMenu(e, { kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }, auto!.name)}><Icon name="more" size={20} /></button>
-            {#if DownloadStatus}<DownloadStatus subject={{ kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }} key="auto:{id}" />{/if}
+            <button
+              class="icon-btn"
+              title={t("Mehr")}
+              aria-label={t("Mehr zu {title}", { title: auto!.name })}
+              aria-haspopup="menu"
+              aria-expanded="false"
+              disabled={!playable.length}
+              onclick={(e) => openMenu(e, { kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }, auto!.name)}
+            >
+              <Icon name="more" size={20} />
+            </button>
+            {#if DownloadStatus}<DownloadStatus
+                subject={{ kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }}
+                key="auto:{id}"
+              />{/if}
           </div>
           {#if isAdmin}
             <div class="actions admin">
@@ -229,8 +256,15 @@
     {#snippet row(i)}
       <div class="pad">
         {#if items[i].track}
-          <TrackRow track={items[i].track!} source="auto:{id}" number={i + 1} note={items[i].reason} onplay={() => play(i)}
-            onremove={isAdmin ? () => exclude(i) : undefined} removeLabel={t("Passt nicht – aus dieser Playlist entfernen")} />
+          <TrackRow
+            track={items[i].track!}
+            source="auto:{id}"
+            number={i + 1}
+            note={items[i].reason}
+            onplay={() => play(i)}
+            onremove={isAdmin ? () => exclude(i) : undefined}
+            removeLabel={t("Passt nicht – aus dieser Playlist entfernen")}
+          />
         {:else if items[i].missing}
           <!-- An entry of the list the library does not have: greyed out at its place. -->
           <div class="missing" title={t("Nicht in deiner Bibliothek")}>
@@ -256,8 +290,10 @@
       {#if auto.access === "restricted"}
         <div class="people">
           {#each people as u (u.id)}
-            <label><input type="checkbox" checked={auto.user_ids?.includes(u.id)} onchange={(e) => toggleUser(u.id, e.currentTarget.checked)} />
-              {u.display_name} <small>@{u.username}</small></label>
+            <label>
+              <input type="checkbox" checked={auto.user_ids?.includes(u.id)} onchange={(e) => toggleUser(u.id, e.currentTarget.checked)} />
+              {u.display_name} <small>@{u.username}</small>
+            </label>
           {:else}
             <p class="empty">{t("Keine anderen Nutzer.")}</p>
           {/each}

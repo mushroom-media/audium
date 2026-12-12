@@ -113,80 +113,110 @@
 
 {#if track}
   <div class="swipe" class:open={pull > 0 || settling} use:swipe={queueSwipe}>
-  {#if pull > 0 || settling}
-    <div class="to-queue" class:past={pastThreshold} class:settling style:width="{pull}px" aria-hidden="true">
-      <Icon name="queue" size={20} />
-    </div>
-  {/if}
-  <div
-    bind:this={rowEl}
-    class="row"
-    class:settling
-    style:transform={pull ? `translateX(${-pull}px)` : undefined}
-    ontransitionend={() => (settling = false)}
-    ontransitioncancel={() => (settling = false)}
-    class:active
-    class:elsewhere={playing === "elsewhere"}
-    class:unavailable
-    title={unavailable ? t("Datei fehlt gerade in der Bibliothek") : undefined}
-    oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike)}
-    class:no-album={!showAlbum}
-    class:has-count={count != null}
-    role="presentation"
-    ondblclick={onplay}
-    onclick={onRowClick}
-  >
-    <!-- Not a button itself: it holds links and buttons, and nested controls confuse screen
-         readers. Keyboard and screen readers play through the number button. -->
-    <button
-      class="num"
-      aria-label="{number != null && !(active && player.playing) ? `${number}. ` : ""}{active && player.playing ? t("{title} pausieren", { title: track.title }) : t("{title} abspielen", { title: track.title })}"
-      onclick={() => (active ? player.toggle() : onplay())}
-    >
-      <span class="n" aria-hidden="true">{#if active && player.playing}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{:else}{number ?? ""}{/if}</span>
-      <span class="p"><Icon name={active && player.playing ? "pause" : "play"} size={16} /></span>
-    </button>
-    {#if showCover}<div class="thumb"><Cover hash={track.cover} size={64} /></div>{/if}
-    <div class="main">
-      <div class="title">{track.title}{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img"><Icon name="spark" size={13} /></span>{/if}</div>
-      <div class="artist"><ArtistLinks {track} link={!touch} /></div>
-    </div>
-    {#if showAlbum}
-      {#if note}<span class="album note" title={note}>{note}</span>
-      {:else if touch}<span class="album">{track.album}</span>
-      {:else}<a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>{/if}
-    {/if}
-    {#if count != null}<div class="count">{count.toLocaleString(locale())}</div>{/if}
-    {#if downloadColumn}
-      <!-- A column of its own (trackColumns.ts), from the track's own state: the same whichever
-           album or playlist downloaded it. Styled inline: only the apps have it. -->
-      <div style="display: grid; place-items: center; color: var(--text-muted)">
-        {#if downloads.tracks[track.id] === "done"}<span title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img" style="display: grid"><Icon name="download" size={14} /></span>{/if}
+    {#if pull > 0 || settling}
+      <div class="to-queue" class:past={pastThreshold} class:settling style:width="{pull}px" aria-hidden="true">
+        <Icon name="queue" size={20} />
       </div>
     {/if}
-    <div class="dur">{duration(track.duration_ms)}</div>
-    <div class="actions">
-      {#if ondislike}
-        <button class="icon-btn dislike" title={t("Mag ich nicht")} aria-label={t("{title}: Mag ich nicht", { title: track.title })} onclick={(e) => (e.stopPropagation(), ondislike())}>
-          <Icon name="dislike" size={17} />
-        </button>
-      {:else if dislikeSpace}
-        <span class="dislike space" aria-hidden="true"></span>
-      {/if}
-      <Heart {track} size={17} />
-      {#if onremove}
-        <button class="icon-btn" title={removeLabel ?? t("Aus Playlist entfernen")} aria-label={removeLabel ?? t("Aus Playlist entfernen")} onclick={(e) => (e.stopPropagation(), onremove())}>
-          <Icon name="close" size={16} />
-        </button>
-      {/if}
-      <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: track.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => openTrackMenu(e, [track], "", ondislike)}>
-        <Icon name="more" size={18} />
+    <div
+      bind:this={rowEl}
+      class="row"
+      class:settling
+      style:transform={pull ? `translateX(${-pull}px)` : undefined}
+      ontransitionend={() => (settling = false)}
+      ontransitioncancel={() => (settling = false)}
+      class:active
+      class:elsewhere={playing === "elsewhere"}
+      class:unavailable
+      title={unavailable ? t("Datei fehlt gerade in der Bibliothek") : undefined}
+      oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike)}
+      class:no-album={!showAlbum}
+      class:has-count={count != null}
+      role="presentation"
+      ondblclick={onplay}
+      onclick={onRowClick}
+    >
+      <!-- Not a button itself: it holds links and buttons, and nested controls confuse screen
+         readers. Keyboard and screen readers play through the number button. -->
+      <button
+        class="num"
+        aria-label="{number != null && !(active && player.playing) ? `${number}. ` : ''}{active && player.playing
+          ? t('{title} pausieren', { title: track.title })
+          : t('{title} abspielen', { title: track.title })}"
+        onclick={() => (active ? player.toggle() : onplay())}
+      >
+        <span class="n" aria-hidden="true">
+          {#if active && player.playing}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>{:else}{number ?? ""}{/if}
+        </span>
+        <span class="p"><Icon name={active && player.playing ? "pause" : "play"} size={16} /></span>
       </button>
+      {#if showCover}<div class="thumb"><Cover hash={track.cover} size={64} /></div>{/if}
+      <div class="main">
+        <div class="title">
+          {track.title}{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img">
+              <Icon name="spark" size={13} />
+            </span>{/if}
+        </div>
+        <div class="artist"><ArtistLinks {track} link={!touch} /></div>
+      </div>
+      {#if showAlbum}
+        {#if note}<span class="album note" title={note}>{note}</span>
+        {:else if touch}<span class="album">{track.album}</span>
+        {:else}<a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>{/if}
+      {/if}
+      {#if count != null}<div class="count">{count.toLocaleString(locale())}</div>{/if}
+      {#if downloadColumn}
+        <!-- A column of its own (trackColumns.ts), from the track's own state: the same whichever
+           album or playlist downloaded it. Styled inline: only the apps have it. -->
+        <div style="display: grid; place-items: center; color: var(--text-muted)">
+          {#if downloads.tracks[track.id] === "done"}<span title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img" style="display: grid">
+              <Icon name="download" size={14} />
+            </span>{/if}
+        </div>
+      {/if}
+      <div class="dur">{duration(track.duration_ms)}</div>
+      <div class="actions">
+        {#if ondislike}
+          <button
+            class="icon-btn dislike"
+            title={t("Mag ich nicht")}
+            aria-label={t("{title}: Mag ich nicht", { title: track.title })}
+            onclick={(e) => (e.stopPropagation(), ondislike())}
+          >
+            <Icon name="dislike" size={17} />
+          </button>
+        {:else if dislikeSpace}
+          <span class="dislike space" aria-hidden="true"></span>
+        {/if}
+        <Heart {track} size={17} />
+        {#if onremove}
+          <button
+            class="icon-btn"
+            title={removeLabel ?? t("Aus Playlist entfernen")}
+            aria-label={removeLabel ?? t("Aus Playlist entfernen")}
+            onclick={(e) => (e.stopPropagation(), onremove())}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        {/if}
+        <button
+          class="icon-btn"
+          title={t("Mehr")}
+          aria-label={t("Mehr zu {title}", { title: track.title })}
+          aria-haspopup="menu"
+          aria-expanded="false"
+          onclick={(e) => openTrackMenu(e, [track], "", ondislike)}
+        >
+          <Icon name="more" size={18} />
+        </button>
+      </div>
     </div>
   </div>
-  </div>
 {:else}
-  <div class="row skeleton" aria-hidden="true"><div class="num"></div><div class="main"><div class="bar"></div></div></div>
+  <div class="row skeleton" aria-hidden="true">
+    <div class="num"></div>
+    <div class="main"><div class="bar"></div></div>
+  </div>
 {/if}
 
 <style>
@@ -212,7 +242,9 @@
     overflow: hidden;
     background: var(--surface-2);
     color: var(--text-muted);
-    transition: background-color 0.12s, color 0.12s;
+    transition:
+      background-color 0.12s,
+      color 0.12s;
   }
   .to-queue.past {
     background: var(--accent);

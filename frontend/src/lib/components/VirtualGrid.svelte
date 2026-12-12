@@ -56,6 +56,8 @@
     >
       {#snippet row(r)}
         <div class="grid-row" style:display="grid" style:grid-template-columns="repeat({cols}, 1fr)" style:gap="{gap}px" style:padding="0 {padding}px">
+          <!-- A count, not a list: the place in the row is all a cell is, a key would add nothing. -->
+          <!-- eslint-disable-next-line svelte/require-each-key -->
           {#each { length: cols } as _, c}
             {#if r * cols + c < count}
               <div class="cell" style:min-width="0">{@render cell(r * cols + c)}</div>

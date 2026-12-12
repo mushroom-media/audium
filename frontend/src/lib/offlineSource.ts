@@ -171,21 +171,33 @@ function trackList(p: Params | undefined) {
   const q = text(p, "q");
   const artist = int(p, "artist_id");
   const album = int(p, "album_id");
-  const theirs = artist === undefined ? null : new Set(albums().filter((a) => a.artist_id === artist).map((a) => a.id));
+  const theirs =
+    artist === undefined
+      ? null
+      : new Set(
+          albums()
+            .filter((a) => a.artist_id === artist)
+            .map((a) => a.id),
+        );
   const list = catalog.tracks.filter(
-    (t) => matches(q, t.title, t.artist, t.album) && (!theirs || t.artist_id === artist || theirs.has(t.album_id)) && (album === undefined || t.album_id === album),
+    (t) =>
+      matches(q, t.title, t.artist, t.album) && (!theirs || t.artist_id === artist || theirs.has(t.album_id)) && (album === undefined || t.album_id === album),
   );
   const desc = text(p, "order") === "desc";
   if (text(p, "sort") === "year") {
     // By year, then album, disc and track: an album stays in its order.
-    const byYear = [...list].sort((a, b) => (a.year ?? 0) - (b.year ?? 0) || byText(a.album, b.album) || (a.disc_no ?? 0) - (b.disc_no ?? 0) || (a.track_no ?? 0) - (b.track_no ?? 0));
+    const byYear = [...list].sort(
+      (a, b) => (a.year ?? 0) - (b.year ?? 0) || byText(a.album, b.album) || (a.disc_no ?? 0) - (b.disc_no ?? 0) || (a.track_no ?? 0) - (b.track_no ?? 0),
+    );
     return desc ? byYear.reverse() : byYear;
   }
   return order(list, text(p, "sort"), { title: (t) => t.title, added: (t) => t.added_at ?? t.id }, desc);
 }
 
 const albumTracks = (id: number) =>
-  catalog.tracks.filter((t) => t.album_id === id).sort((a, b) => (a.disc_no ?? 0) - (b.disc_no ?? 0) || (a.track_no ?? 0) - (b.track_no ?? 0) || byText(a.title, b.title));
+  catalog.tracks
+    .filter((t) => t.album_id === id)
+    .sort((a, b) => (a.disc_no ?? 0) - (b.disc_no ?? 0) || (a.track_no ?? 0) - (b.track_no ?? 0) || byText(a.title, b.title));
 
 const setTracks = (kind: string, ref: string) => {
   const set = catalog.sets.find((s) => s.kind === kind && s.ref === ref);
@@ -248,7 +260,15 @@ export function answer(method: string, path: string, p: Params | undefined, body
     }
     case "artists": {
       const q = text(p, "q");
-      return page(order(artists().filter((a) => matches(q, a.name)), undefined, { name: (a) => a.name }, false), p);
+      return page(
+        order(
+          artists().filter((a) => matches(q, a.name)),
+          undefined,
+          { name: (a) => a.name },
+          false,
+        ),
+        p,
+      );
     }
     case "artists/letters":
       return letters(order(artists(), undefined, { name: (a) => a.name }, false), (a) => a.name);
@@ -282,7 +302,9 @@ export function answer(method: string, path: string, p: Params | undefined, body
       return {
         tracks: trackList({ q }).slice(0, limit),
         albums: albumList({ q }).slice(0, limit),
-        artists: artists().filter((a) => matches(q, a.name)).slice(0, limit),
+        artists: artists()
+          .filter((a) => matches(q, a.name))
+          .slice(0, limit),
       };
     }
     case "playlists":
@@ -298,7 +320,10 @@ export function answer(method: string, path: string, p: Params | undefined, body
     case "favorites/artist/ids":
       return { type: parts[1], ids: [] };
     case "favorites/track":
-      return page(setTracks("favorites", "tracks").map((track) => ({ ...track, track })), p);
+      return page(
+        setTracks("favorites", "tracks").map((track) => ({ ...track, track })),
+        p,
+      );
     // What a server would list that the downloads have none of: empty, not an error.
     case "history":
     case "history/recent":
@@ -311,7 +336,13 @@ export function answer(method: string, path: string, p: Params | undefined, body
   }
   if (parts[0] === "playlists" && parts[2] === "items") {
     const tracks = Number(parts[1]) < 0 ? setTracks("auto", String(-Number(parts[1]))) : setTracks("playlist", parts[1]);
-    return { ...page(tracks.map((track, i) => ({ item_id: i + 1, position: i, added_at: 0, available: true, auto: false, track })), p), version: 1 };
+    return {
+      ...page(
+        tracks.map((track, i) => ({ item_id: i + 1, position: i, added_at: 0, available: true, auto: false, track })),
+        p,
+      ),
+      version: 1,
+    };
   }
   if (parts[0] === "favorites") return page([], p);
   throw notFound();
@@ -350,5 +381,4 @@ export const offlineSource: Source = {
     if (cover && covers.has(cover[1]) && catalog.covers_dir) return asUrl(`${catalog.covers_dir}/${cover[1]}.jpg`, false);
     return undefined;
   },
-
 };

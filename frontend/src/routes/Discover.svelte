@@ -13,16 +13,7 @@
   import GenreTile from "../lib/components/GenreTile.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
-  import {
-    GROUPS,
-    SECTION_LIMIT,
-    SECTION_LIMIT_PHONE,
-    facets,
-    familySlug,
-    inSeason,
-    isGenre,
-    suggested,
-  } from "../lib/discoverGroups";
+  import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, familySlug, inSeason, isGenre, suggested } from "../lib/discoverGroups";
   import { ORIGINS } from "../lib/origin";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -188,8 +179,12 @@
   {:else if !tiles.length && !lists.length && !rediscover.length}
     <p class="empty">
       {isAdmin
-        ? t("Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse – und wenn du sie unter Einstellungen > Auto-Playlists veröffentlichst.")
-        : t("Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse, sobald der Admin sie veröffentlicht.")}
+        ? t(
+            "Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse – und wenn du sie unter Einstellungen > Auto-Playlists veröffentlichst.",
+          )
+        : t(
+            "Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse, sobald der Admin sie veröffentlicht.",
+          )}
     </p>
   {:else if shown?.length}
     {#each GROUPS as g (g.id)}

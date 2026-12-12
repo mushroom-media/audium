@@ -87,14 +87,22 @@ const shuffleOf = (v: unknown) => (typeof v === "boolean" ? v : null);
 export function runCommand({ action, args }: { action: string; args: Args }) {
   const p = localPlayer;
   switch (action) {
-    case "toggle": return p.toggle();
-    case "play": return p.play();
-    case "pause": return p.pause();
-    case "next": return p.next();
-    case "prev": return p.prev({ restart: args.restart !== false });
-    case "seek": return p.seek(num(args.s));
-    case "volume": return p.setVolume(num(args.v, p.volume));
-    case "mute": return p.setMuted(!!args.m);
+    case "toggle":
+      return p.toggle();
+    case "play":
+      return p.play();
+    case "pause":
+      return p.pause();
+    case "next":
+      return p.next();
+    case "prev":
+      return p.prev({ restart: args.restart !== false });
+    case "seek":
+      return p.seek(num(args.s));
+    case "volume":
+      return p.setVolume(num(args.v, p.volume));
+    case "mute":
+      return p.setMuted(!!args.m);
     case "shuffle":
       if (typeof args.on !== "boolean" || args.on !== p.queue.shuffle) p.toggleShuffle();
       return;
@@ -103,8 +111,10 @@ export function runCommand({ action, args }: { action: string; args: Args }) {
       if (typeof args.mode !== "string") return p.cycleRepeat();
       for (let i = 0; i < 3 && p.queue.repeat !== args.mode; i++) p.cycleRepeat();
       return;
-    case "jump": return p.jump(num(args.pos));
-    case "remove": return p.remove(num(args.pos));
+    case "jump":
+      return p.jump(num(args.pos));
+    case "remove":
+      return p.remove(num(args.pos));
     case "play_tracks": {
       const start = args.start === null ? null : num(args.start);
       return p.playTracks(tracksOf(args.tracks), start, shuffleOf(args.shuffle), sourceOf(args.source));
@@ -115,9 +125,13 @@ export function runCommand({ action, args }: { action: string; args: Args }) {
         p.playPool(args.query as TrackPool, startId, shuffleOf(args.shuffle), sourceOf(args.source)).catch(() => {});
       }
       return;
-    case "play_radio": return p.playRadio(tracksOf(args.tracks), sourceOf(args.source), num(args.start));
-    case "play_next": return p.playNext(tracksOf(args.tracks));
-    case "append": return p.append(tracksOf(args.tracks));
-    case "enqueue": return p.enqueue(tracksOf(args.tracks));
+    case "play_radio":
+      return p.playRadio(tracksOf(args.tracks), sourceOf(args.source), num(args.start));
+    case "play_next":
+      return p.playNext(tracksOf(args.tracks));
+    case "append":
+      return p.append(tracksOf(args.tracks));
+    case "enqueue":
+      return p.enqueue(tracksOf(args.tracks));
   }
 }

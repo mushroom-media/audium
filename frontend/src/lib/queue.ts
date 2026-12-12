@@ -42,7 +42,10 @@ export function create(tracks: Track[], start: number | null, prev: Queue = empt
   if (!prev.shuffle) return { tracks, order: identity(tracks.length), pos: s, shuffle: false, repeat: prev.repeat };
   if (start === null) return { tracks, order: shuffled(identity(tracks.length), rng), pos: 0, shuffle: true, repeat: prev.repeat };
   // The chosen track plays first, the rest in random order.
-  const rest = shuffled(identity(tracks.length).filter((i) => i !== s), rng);
+  const rest = shuffled(
+    identity(tracks.length).filter((i) => i !== s),
+    rng,
+  );
   return { tracks, order: [s, ...rest], pos: 0, shuffle: true, repeat: prev.repeat };
 }
 
@@ -74,11 +77,16 @@ export function setShuffle(q: Queue, on: boolean, rng: Rng = Math.random): Queue
   const queued = q.order.slice(q.pos + 1, queuedEnd(q));
   const fixed = new Set([cur, ...queued]);
   if (on) {
-    const rest = shuffled(identity(q.tracks.length).filter((i) => !fixed.has(i)), rng);
+    const rest = shuffled(
+      identity(q.tracks.length).filter((i) => !fixed.has(i)),
+      rng,
+    );
     return { ...q, order: [cur, ...queued, ...rest], pos: 0, shuffle: true, queuedUntil: 1 + queued.length };
   }
   const before = identity(cur).filter((i) => !fixed.has(i));
-  const after = identity(q.tracks.length).slice(cur + 1).filter((i) => !fixed.has(i));
+  const after = identity(q.tracks.length)
+    .slice(cur + 1)
+    .filter((i) => !fixed.has(i));
   const pos = before.length;
   return { ...q, order: [...before, cur, ...queued, ...after], pos, shuffle: false, queuedUntil: pos + 1 + queued.length };
 }

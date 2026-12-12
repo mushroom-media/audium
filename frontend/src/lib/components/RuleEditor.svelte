@@ -111,13 +111,8 @@
   /** A kept condition in words, e.g. "Energie mindestens 60 %". */
   function describe(c: RuleCondition) {
     const f = fields.find((x) => x.name === c.field);
-    const one = (v: unknown) =>
-      f?.kind === "scale" ? `${Math.round(Number(v) * 100)} %` : OPTION_LABELS[String(v)] ? t(OPTION_LABELS[String(v)]) : String(v);
-    const value = Array.isArray(c.value)
-      ? c.op === "between"
-        ? `${one(c.value[0])} – ${one(c.value[1])}`
-        : c.value.map(one).join(", ")
-      : one(c.value);
+    const one = (v: unknown) => (f?.kind === "scale" ? `${Math.round(Number(v) * 100)} %` : OPTION_LABELS[String(v)] ? t(OPTION_LABELS[String(v)]) : String(v));
+    const value = Array.isArray(c.value) ? (c.op === "between" ? `${one(c.value[0])} – ${one(c.value[1])}` : c.value.map(one).join(", ")) : one(c.value);
     const op = OP_LABELS[c.op] ? t(OP_LABELS[c.op]) : c.op;
     return `${f?.label ?? c.field} ${op} ${value}${f?.unit && f.kind !== "scale" ? ` ${f.unit}` : ""}`;
   }
@@ -145,8 +140,11 @@
 
     <div class="row">
       <label>{t("Höchstens")} <input type="number" min="1" max="1000" bind:value={limit} class="short" /> {t("Titel|Anzahl")}</label>
-      <label>{t("sortiert nach")}
-        <select bind:value={order}>{#each orders as o (o)}<option value={o}>{ORDER_LABELS[o] ? t(ORDER_LABELS[o]) : o}</option>{/each}</select>
+      <label>
+        {t("sortiert nach")}
+        <select bind:value={order}>
+          {#each orders as o (o)}<option value={o}>{ORDER_LABELS[o] ? t(ORDER_LABELS[o]) : o}</option>{/each}
+        </select>
       </label>
     </div>
 
@@ -156,10 +154,13 @@
       {:else if previewError}
         <span class="err">{previewError}</span>
       {:else if preview}
-        <strong>{preview.count.toLocaleString(locale())}</strong> {t("passende Titel")}{#if preview.count === 0 && preview.needs_analysis}
+        <strong>{preview.count.toLocaleString(locale())}</strong>
+        {t("passende Titel")}{#if preview.count === 0 && preview.needs_analysis}
           {t("– das Tempo braucht die Audioanalyse; ist sie fertig?")}{/if}
         {#if preview.tracks.length}
-          <ul>{#each preview.tracks.slice(0, 5) as track (track.id)}<li>{track.title} <small>· {track.artist}</small></li>{/each}</ul>
+          <ul>
+            {#each preview.tracks.slice(0, 5) as track (track.id)}<li>{track.title} <small>· {track.artist}</small></li>{/each}
+          </ul>
         {/if}
       {:else}
         …
@@ -169,7 +170,9 @@
 
     <div class="buttons">
       <button class="btn ghost" onclick={onclose}>{t("Abbrechen")}</button>
-      <button class="btn primary" disabled={saving || !conditions.length || !!previewError || (askName && !name.trim())} onclick={save}>{t("Speichern")}</button>
+      <button class="btn primary" disabled={saving || !conditions.length || !!previewError || (askName && !name.trim())} onclick={save}>
+        {t("Speichern")}
+      </button>
     </div>
   </div>
 </Modal>

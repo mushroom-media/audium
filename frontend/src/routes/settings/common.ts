@@ -16,7 +16,6 @@ export interface Job {
   finished_at: number | null;
 }
 
-export const fmtDate = (ms: number | null) =>
-  ms ? new Date(ms).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }) : "–";
+export const fmtDate = (ms: number | null) => (ms ? new Date(ms).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }) : "–");
 
 export const isBusy = (j: Job | null) => !!j && (j.status === "queued" || j.status === "running");

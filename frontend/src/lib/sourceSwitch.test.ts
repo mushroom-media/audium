@@ -4,9 +4,15 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = new Map<string, string>();
 vi.stubEnv("VITE_AUDIUM_APP", "1");
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 let roots: unknown[] = [];
-vi.stubGlobal("window", { __TAURI_INTERNALS__: { invoke: (cmd: string) => (cmd === "local_roots" ? Promise.resolve(roots) : Promise.reject(new Error(cmd))) } });
+vi.stubGlobal("window", {
+  __TAURI_INTERNALS__: { invoke: (cmd: string) => (cmd === "local_roots" ? Promise.resolve(roots) : Promise.reject(new Error(cmd))) },
+});
 const forgetQueue = vi.fn();
 vi.mock("./player.svelte", () => ({ player: { forgetQueue } }));
 

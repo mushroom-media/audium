@@ -30,12 +30,7 @@ describe("back without detours", () => {
   });
 
   it("cuts nothing on a way through other pages", () => {
-    expect(backs(["/playlists/1", "/artists/5", "/albums/10", "/artists/6", "/albums/11"])).toEqual([
-      "/artists/6",
-      "/albums/10",
-      "/artists/5",
-      "/playlists/1",
-    ]);
+    expect(backs(["/playlists/1", "/artists/5", "/albums/10", "/artists/6", "/albums/11"])).toEqual(["/artists/6", "/albums/10", "/artists/5", "/playlists/1"]);
   });
 
   it("from the page opened again, back leads to what was before its first visit", () => {
