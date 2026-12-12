@@ -8,7 +8,12 @@ import { TRACK_COLUMNS, TRACK_COLUMNS_NO_ALBUM, TRACK_GAP, TRACK_PAD_LEFT, TRACK
 const rule = (selector: string) => {
   const m = row.match(new RegExp(`\n  ${selector.replace(/\./g, "\.")} \{([^}]*)\}`));
   expect(m, selector).not.toBeNull();
-  return Object.fromEntries(m![1].split(";").map((d) => d.split(":").map((s) => s.trim())).filter((d) => d[0]));
+  return Object.fromEntries(
+    m![1]
+      .split(";")
+      .map((d) => d.split(":").map((s) => s.trim()))
+      .filter((d) => d[0]),
+  );
 };
 
 describe("track columns", () => {

@@ -125,7 +125,7 @@ async function pageTarget(device: AndroidDevice, pid: number) {
       .poll(
         async () => {
           const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) }).catch((e) => String(e));
-          if (typeof res === "string" || !res.ok) return (seen = typeof res === "string" ? res : `HTTP ${res.status}`), false;
+          if (typeof res === "string" || !res.ok) return ((seen = typeof res === "string" ? res : `HTTP ${res.status}`), false);
           const targets: { type: string; url: string }[] = await res.json();
           seen = JSON.stringify(targets.map((t) => `${t.type} ${t.url}`));
           return targets.some((t) => t.type === "page" && t.url.startsWith("http://tauri.localhost/"));

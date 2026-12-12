@@ -276,10 +276,7 @@ export const COVER_PRESETS: CoverPreset[] = [
     svg: `<defs>${lin(["#24302c", "#3e5048"], 0, 1)}</defs>${bg}
       <path d="M50 50q-3 20 0 38" fill="none" stroke="${OLIVE}" stroke-width="3" stroke-linecap="round"/>
       <ellipse cx="60" cy="72" rx="10" ry="4.5" fill="${OLIVE}" transform="rotate(-30 60 72)"/>
-      <g fill="#d48a8a">${Array.from(
-        { length: 6 },
-        (_, i) => `<ellipse cx="50" cy="26" rx="7" ry="11" transform="rotate(${i * 60} 50 38)"/>`,
-      ).join("")}</g>
+      <g fill="#d48a8a">${Array.from({ length: 6 }, (_, i) => `<ellipse cx="50" cy="26" rx="7" ry="11" transform="rotate(${i * 60} 50 38)"/>`).join("")}</g>
       <circle cx="50" cy="38" r="7" fill="${MUSTARD}"/>`,
   },
   {
@@ -318,7 +315,7 @@ export const COVER_PRESETS: CoverPreset[] = [
       <circle cx="80" cy="12" r="40" fill="url(#ID-h)"/>
       ${Array.from({ length: 14 }, (_, i) => {
         const c = ["#5c5a3a", SEPIA, "#8a7a58", "#2a2420", "#6b5a40", "#a8946a", "#4a3a2c"][(i * 3) % 7];
-        return `<rect x="${(i * 5) % 7 - 6}" y="${58 + i * 3}" width="112" height="3" fill="${c}"/>`;
+        return `<rect x="${((i * 5) % 7) - 6}" y="${58 + i * 3}" width="112" height="3" fill="${c}"/>`;
       }).join("")}
       <path d="M24 60a26 26 0 0 1 52 0" fill="none" stroke="#141110" stroke-width="6"/>
       <path d="M27 54a24 24 0 0 1 46 0" fill="none" stroke="#6a625a" stroke-width="1" opacity=".6"/>
@@ -337,9 +334,7 @@ export const COVER_PRESETS: CoverPreset[] = [
       <ellipse cx="50" cy="0" rx="40" ry="34" fill="url(#ID-h)"/>
       <g transform="rotate(32 50 52) translate(50 52) scale(1.18) translate(-50 -44)">
         <rect x="47.5" y="8" width="5" height="44" fill="#3a2418"/>
-        <g stroke="#b8b0a2" stroke-width=".5" opacity=".6">${[14, 20, 25, 30, 34, 38, 42]
-          .map((y) => `<path d="M47.5 ${y}h5"/>`)
-          .join("")}</g>
+        <g stroke="#b8b0a2" stroke-width=".5" opacity=".6">${[14, 20, 25, 30, 34, 38, 42].map((y) => `<path d="M47.5 ${y}h5"/>`).join("")}</g>
         <path d="M46 0h8l-1 9h-6z" fill="#1a1210"/>
         <path d="M50 38c-8 0-16 4-15 12 1 4-4 6-4 14 0 10 9 16 19 16s19-6 19-16c0-8-5-10-4-14 1-8-7-12-15-12z" fill="url(#ID-b)"/>
         <g fill="#2a0c10"><path d="M38 58q-2 6 1 12q-1-6-1-12zM62 58q2 6-1 12q1-6 1-12z"/></g>

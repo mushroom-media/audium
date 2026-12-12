@@ -51,7 +51,10 @@
   function gains(track: TrackInfo["track"]): string {
     const db = (v: number) => `${v > 0 ? "+" : ""}${comma(v, 1)} dB`;
     const rg = track.replaygain;
-    return [rg.track_gain != null ? t("Titel {gain}", { gain: db(rg.track_gain) }) : "", rg.album_gain != null ? t("Album {gain}", { gain: db(rg.album_gain) }) : ""]
+    return [
+      rg.track_gain != null ? t("Titel {gain}", { gain: db(rg.track_gain) }) : "",
+      rg.album_gain != null ? t("Album {gain}", { gain: db(rg.album_gain) }) : "",
+    ]
       .filter(Boolean)
       .join(" · ");
   }
@@ -59,97 +62,108 @@
 
 <Modal title={info?.track.title ?? "Info"} {onclose} width={520}>
   <div class="track-info">
-  {#if failed}
-    <p class="muted">{t("Die Infos konnten nicht geladen werden.")}</p>
-  {:else if !info}
-    <p class="muted">{t("Lädt …")}</p>
-  {:else}
-    {@const tr = info.track}
-    {@const a = info.analysis}
-    <dl>
-      <dt>{t("Künstler|einzeln")}</dt>
-      <dd><ArtistLinks track={tr} onfollow={onclose} /></dd>
-      <dt>{t("Album")}</dt>
-      <dd>{tr.album}{#if tr.track_no}&ensp;·&ensp;{t("Titel {n}", { n: tr.track_no })}{#if tr.disc_no && tr.disc_no > 1}, {t("CD {n}", { n: tr.disc_no })}{/if}{/if}</dd>
-      {#if tr.date || tr.year}<dt>{t("Erschienen")}</dt><dd>{tr.date ?? tr.year}</dd>{/if}
-      <dt>{t("Länge")}</dt>
-      <dd>{duration(tr.duration_ms)}</dd>
-    </dl>
-
-    <h3>{t("Genres")}</h3>
-    {#if info.genres.length}
-      <div class="chips">
-        {#each info.genres as g (g.name)}
-          <span class="chip" class:detected={g.detected} title={g.detected ? t("Erkannt ({share})", { share: pct(g.weight) }) : t("Aus den Tags")}>{g.name}</span>
-        {/each}
-      </div>
-      {#if info.genres.some((g) => g.detected)}<p class="hint">{t("Umrandet: von der Audioanalyse erkannt, die anderen stehen in den Tags.")}</p>{/if}
+    {#if failed}
+      <p class="muted">{t("Die Infos konnten nicht geladen werden.")}</p>
+    {:else if !info}
+      <p class="muted">{t("Lädt …")}</p>
     {:else}
-      <p class="muted">{t("Keine.")}</p>
-    {/if}
-    {#if info.styles.length}
-      <p class="sub">{t("Erkannte Stilrichtungen")}</p>
-      <ul class="bars">
-        {#each info.styles as s (s.name)}
-          <li>
-            <span class="name">{s.name} <small>{s.parent}</small></span>
-            <span class="bar"><i style:width={pct(s.prob)}></i></span>
-            <span class="num">{pct(s.prob)}</span>
-          </li>
-        {/each}
-      </ul>
-    {:else if info.styles_unclear}
-      <p class="sub">{t("Erkannte Stilrichtungen")}</p>
-      <p class="muted">{t("Keine eindeutige Stilrichtung.")}</p>
-    {/if}
-
-    <h3>{t("Audioanalyse")}</h3>
-    {#if !a}
-      <p class="muted">{t("Noch nicht analysiert.")}</p>
-    {:else if a.status === "failed"}
-      <p class="muted">{t("Die Analyse ist für diesen Titel fehlgeschlagen.")}</p>
-    {:else}
+      {@const tr = info.track}
+      {@const a = info.analysis}
       <dl>
-        {#if a.bpm}<dt>{t("Tempo")}</dt><dd><strong>{Math.round(a.bpm)} BPM</strong></dd>{/if}
-        {#if a.key}<dt>{t("Tonart")}</dt><dd>{a.key}</dd>{/if}
+        <dt>{t("Künstler|einzeln")}</dt>
+        <dd><ArtistLinks track={tr} onfollow={onclose} /></dd>
+        <dt>{t("Album")}</dt>
+        <dd>
+          {tr.album}{#if tr.track_no}&ensp;·&ensp;{t("Titel {n}", { n: tr.track_no })}{#if tr.disc_no && tr.disc_no > 1}, {t("CD {n}", {
+                n: tr.disc_no,
+              })}{/if}{/if}
+        </dd>
+        {#if tr.date || tr.year}<dt>{t("Erschienen")}</dt>
+          <dd>{tr.date ?? tr.year}</dd>{/if}
+        <dt>{t("Länge")}</dt>
+        <dd>{duration(tr.duration_ms)}</dd>
       </dl>
-      <ul class="bars">
-        {#each BARS as b (b.key)}
-          {@const v = a[b.key]}
-          {#if v != null}
+
+      <h3>{t("Genres")}</h3>
+      {#if info.genres.length}
+        <div class="chips">
+          {#each info.genres as g (g.name)}
+            <span class="chip" class:detected={g.detected} title={g.detected ? t("Erkannt ({share})", { share: pct(g.weight) }) : t("Aus den Tags")}>
+              {g.name}
+            </span>
+          {/each}
+        </div>
+        {#if info.genres.some((g) => g.detected)}<p class="hint">{t("Umrandet: von der Audioanalyse erkannt, die anderen stehen in den Tags.")}</p>{/if}
+      {:else}
+        <p class="muted">{t("Keine.")}</p>
+      {/if}
+      {#if info.styles.length}
+        <p class="sub">{t("Erkannte Stilrichtungen")}</p>
+        <ul class="bars">
+          {#each info.styles as s (s.name)}
             <li>
-              <span class="name">{t(b.label)}</span>
-              <span class="bar"><i style:width={pct(v)}></i></span>
-              <span class="num">{pct(v)}</span>
+              <span class="name">{s.name} <small>{s.parent}</small></span>
+              <span class="bar"><i style:width={pct(s.prob)}></i></span>
+              <span class="num">{pct(s.prob)}</span>
             </li>
-          {/if}
-        {/each}
-      </ul>
-      <p class="hint">{a.sound ? t("Analysiert {when}, mit Klang-Fingerabdruck.", { when: ago(a.analyzed_at) }) : t("Analysiert {when}.", { when: ago(a.analyzed_at) })}</p>
+          {/each}
+        </ul>
+      {:else if info.styles_unclear}
+        <p class="sub">{t("Erkannte Stilrichtungen")}</p>
+        <p class="muted">{t("Keine eindeutige Stilrichtung.")}</p>
+      {/if}
+
+      <h3>{t("Audioanalyse")}</h3>
+      {#if !a}
+        <p class="muted">{t("Noch nicht analysiert.")}</p>
+      {:else if a.status === "failed"}
+        <p class="muted">{t("Die Analyse ist für diesen Titel fehlgeschlagen.")}</p>
+      {:else}
+        <dl>
+          {#if a.bpm}<dt>{t("Tempo")}</dt>
+            <dd><strong>{Math.round(a.bpm)} BPM</strong></dd>{/if}
+          {#if a.key}<dt>{t("Tonart")}</dt>
+            <dd>{a.key}</dd>{/if}
+        </dl>
+        <ul class="bars">
+          {#each BARS as b (b.key)}
+            {@const v = a[b.key]}
+            {#if v != null}
+              <li>
+                <span class="name">{t(b.label)}</span>
+                <span class="bar"><i style:width={pct(v)}></i></span>
+                <span class="num">{pct(v)}</span>
+              </li>
+            {/if}
+          {/each}
+        </ul>
+        <p class="hint">
+          {a.sound ? t("Analysiert {when}, mit Klang-Fingerabdruck.", { when: ago(a.analyzed_at) }) : t("Analysiert {when}.", { when: ago(a.analyzed_at) })}
+        </p>
+      {/if}
+
+      <h3>{t("Du")}</h3>
+      <dl>
+        <dt>{t("Gehört")}</dt>
+        <dd>{info.plays === 0 || !info.last_played ? t("noch nie") : t("{n}×, zuletzt {when}", { n: info.plays, when: ago(info.last_played) })}</dd>
+        <dt>{t("Lieblingssong")}</dt>
+        <dd>{info.favorite ? "Ja" : "Nein"}</dd>
+      </dl>
+
+      <h3>{t("Datei")}</h3>
+      <dl>
+        <dt>{t("Format")}</dt>
+        <dd>{format(tr)}</dd>
+        <dt>{t("Größe")}</dt>
+        <dd>{size(tr.size)}</dd>
+        {#if gains(tr)}<dt>ReplayGain</dt>
+          <dd>{gains(tr)}</dd>{/if}
+        <dt>{t("Hinzugefügt")}</dt>
+        <dd>{date(tr.added_at)}</dd>
+        <dt>{t("Pfad")}</dt>
+        <dd class="path">{tr.path}</dd>
+      </dl>
     {/if}
-
-    <h3>{t("Du")}</h3>
-    <dl>
-      <dt>{t("Gehört")}</dt>
-      <dd>{info.plays === 0 || !info.last_played ? t("noch nie") : t("{n}×, zuletzt {when}", { n: info.plays, when: ago(info.last_played) })}</dd>
-      <dt>{t("Lieblingssong")}</dt>
-      <dd>{info.favorite ? "Ja" : "Nein"}</dd>
-    </dl>
-
-    <h3>{t("Datei")}</h3>
-    <dl>
-      <dt>{t("Format")}</dt>
-      <dd>{format(tr)}</dd>
-      <dt>{t("Größe")}</dt>
-      <dd>{size(tr.size)}</dd>
-      {#if gains(tr)}<dt>ReplayGain</dt><dd>{gains(tr)}</dd>{/if}
-      <dt>{t("Hinzugefügt")}</dt>
-      <dd>{date(tr.added_at)}</dd>
-      <dt>{t("Pfad")}</dt>
-      <dd class="path">{tr.path}</dd>
-    </dl>
-  {/if}
-  <div class="actions"><button class="btn" onclick={onclose}>{t("Schließen")}</button></div>
+    <div class="actions"><button class="btn" onclick={onclose}>{t("Schließen")}</button></div>
   </div>
 </Modal>
-

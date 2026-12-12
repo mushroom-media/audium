@@ -7,7 +7,11 @@ const store = new Map<string, string>([
   ["audium.deviceSettings", JSON.stringify({ theme: "dark", language: "en" })],
 ]);
 vi.stubEnv("VITE_AUDIUM_APP", "1");
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 let scanEvent: ((e: { payload: unknown }) => void) | null = null;
 const fetch = vi.fn();
 vi.stubGlobal("fetch", fetch);

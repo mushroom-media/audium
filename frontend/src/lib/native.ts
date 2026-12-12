@@ -12,7 +12,10 @@
  * in the app build only (Player.#setupNative). */
 export const nativePlayback =
   import.meta.env.VITE_AUDIUM_APP === "1" &&
-  typeof navigator !== "undefined" && /Android/.test(navigator.userAgent) && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  typeof navigator !== "undefined" &&
+  /Android/.test(navigator.userAgent) &&
+  typeof window !== "undefined" &&
+  "__TAURI_INTERNALS__" in window;
 
 /** A track as the service gets it: the stream URL the player chose, and what the notification shows. */
 export interface NativeTrack {

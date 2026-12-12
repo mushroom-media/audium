@@ -36,23 +36,29 @@
   <h2>{t("Wiedergabe")}</h2>
   <div class="set-card">
     {#if can("transcode")}
-    <div class="set-row">
-      <div class="set-label"><strong>{t("Streaming-Qualität")}</strong><small>{t("Niedriger spart Datenvolumen unterwegs.")}</small></div>
-      <select
-        aria-label={t("Streaming-Qualität")}
-        value={session.settings.stream_quality}
-        onchange={(e) => saveSettings({ stream_quality: e.currentTarget.value as StreamQuality }).then(() => (player.quality = session.settings.stream_quality))}
-      >
-        {#each Object.entries(QUALITIES) as [k, v] (k)}<option value={k}>{t(v)}</option>{/each}
-      </select>
-    </div>
+      <div class="set-row">
+        <div class="set-label"><strong>{t("Streaming-Qualität")}</strong><small>{t("Niedriger spart Datenvolumen unterwegs.")}</small></div>
+        <select
+          aria-label={t("Streaming-Qualität")}
+          value={session.settings.stream_quality}
+          onchange={(e) =>
+            saveSettings({ stream_quality: e.currentTarget.value as StreamQuality }).then(() => (player.quality = session.settings.stream_quality))}
+        >
+          {#each Object.entries(QUALITIES) as [k, v] (k)}<option value={k}>{t(v)}</option>{/each}
+        </select>
+      </div>
     {/if}
     <label class="set-row">
       <span class="set-label">
         <strong>{t("Endlose Wiedergabe")}</strong>
         <small>{t("Ist die Warteschlange zu Ende, läuft ein Radio weiter: vom Album, das lief, sonst vom letzten Titel.")}</small>
       </span>
-      <input type="checkbox" class="toggle" checked={session.settings.endless === "on"} onchange={(e) => saveSettings({ endless: e.currentTarget.checked ? "on" : "off" })} />
+      <input
+        type="checkbox"
+        class="toggle"
+        checked={session.settings.endless === "on"}
+        onchange={(e) => saveSettings({ endless: e.currentTarget.checked ? "on" : "off" })}
+      />
     </label>
   </div>
   {#if can("transcode")}<p class="set-note">{t("Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.")}</p>{/if}
@@ -66,7 +72,12 @@
         <strong>{t("Überblenden")}</strong>
         <small>{t("Der nächste Titel setzt ein, während der aktuelle leiser wird. Nur wenn ein Titel zu Ende läuft, nicht beim Überspringen.")}</small>
       </span>
-      <input type="checkbox" class="toggle" checked={session.settings.crossfade === "on"} onchange={(e) => saveSettings({ crossfade: e.currentTarget.checked ? "on" : "off" })} />
+      <input
+        type="checkbox"
+        class="toggle"
+        checked={session.settings.crossfade === "on"}
+        onchange={(e) => saveSettings({ crossfade: e.currentTarget.checked ? "on" : "off" })}
+      />
     </label>
     <div class="set-row slider" class:off={session.settings.crossfade !== "on"}>
       <span class="set-label"><strong>{t("Dauer")}</strong></span>
@@ -97,13 +108,22 @@
       </div>
       <div class="segmented" role="radiogroup" aria-label={t("Lautstärkeausgleich")}>
         {#each Object.entries(LEVELLING) as [k, v] (k)}
-          <button role="radio" aria-checked={session.settings.replay_gain === k} class:on={session.settings.replay_gain === k} onclick={() => saveSettings({ replay_gain: k as ReplayGainMode })}>{t(v)}</button>
+          <button
+            role="radio"
+            aria-checked={session.settings.replay_gain === k}
+            class:on={session.settings.replay_gain === k}
+            onclick={() => saveSettings({ replay_gain: k as ReplayGainMode })}
+          >
+            {t(v)}
+          </button>
         {/each}
       </div>
     </div>
   </div>
   <p class="set-note">
-    {t("Nutzt die ReplayGain-Werte aus den Tags deiner Dateien (z. B. von foobar2000, beets oder MusicBrainz Picard); Titel ohne Werte bleiben unverändert. Laute Titel werden leiser, sehr leise nicht lauter als 100 %.")}
+    {t(
+      "Nutzt die ReplayGain-Werte aus den Tags deiner Dateien (z. B. von foobar2000, beets oder MusicBrainz Picard); Titel ohne Werte bleiben unverändert. Laute Titel werden leiser, sehr leise nicht lauter als 100 %.",
+    )}
   </p>
 </section>
 
@@ -115,7 +135,13 @@
         <strong>Equalizer</strong>
         <small>{t("Gilt nur auf diesem Gerät. Hebst du Bänder an, wird alles etwas leiser, damit nichts übersteuert.")}</small>
       </span>
-      <input type="checkbox" class="toggle" checked={eq.on} disabled={!localPlayer.eqAvailable} onchange={(e) => localPlayer.setEqualizer({ ...eq, on: e.currentTarget.checked })} />
+      <input
+        type="checkbox"
+        class="toggle"
+        checked={eq.on}
+        disabled={!localPlayer.eqAvailable}
+        onchange={(e) => localPlayer.setEqualizer({ ...eq, on: e.currentTarget.checked })}
+      />
     </label>
     <div class="set-row">
       <span class="set-label"><strong>{t("Voreinstellung")}</strong></span>

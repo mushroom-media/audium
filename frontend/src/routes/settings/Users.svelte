@@ -95,13 +95,21 @@
         </div>
         {#if u.id !== session.user?.id}
           <div class="btns">
-            <select value={u.role} aria-label={t("Rolle von {name}", { name: u.username })} onchange={(e) => guard(() => patch(`/admin/users/${u.id}`, { role: e.currentTarget.value }))}>
+            <select
+              value={u.role}
+              aria-label={t("Rolle von {name}", { name: u.username })}
+              onchange={(e) => guard(() => patch(`/admin/users/${u.id}`, { role: e.currentTarget.value }))}
+            >
               <option value="user">{t("Nutzer")}</option><option value="admin">{t("Admin")}</option>
             </select>
             <button class="btn small ghost" onclick={() => resetPassword(u)}>{t("Passwort")}</button>
             <button
               class="btn small ghost"
-              onclick={() => guard(() => patch(`/admin/users/${u.id}`, { status: u.status === "active" ? "disabled" : "active" }), u.status === "active" ? "Gesperrt – sofort abgemeldet" : "Entsperrt")}
+              onclick={() =>
+                guard(
+                  () => patch(`/admin/users/${u.id}`, { status: u.status === "active" ? "disabled" : "active" }),
+                  u.status === "active" ? "Gesperrt – sofort abgemeldet" : "Entsperrt",
+                )}
             >
               {u.status === "active" ? "Sperren" : "Entsperren"}
             </button>
@@ -124,10 +132,16 @@
             <strong>{inv.role === "admin" ? t("Admin") : t("Nutzer")}</strong>
             <small>
               {t("erstellt {date}", { date: fmtDate(inv.created_at) })} ·
-              {inv.used_at ? t("eingelöst {date}", { date: fmtDate(inv.used_at) }) : inv.expires_at < Date.now() ? t("abgelaufen") : t("gültig bis {date}", { date: fmtDate(inv.expires_at) })}
+              {inv.used_at
+                ? t("eingelöst {date}", { date: fmtDate(inv.used_at) })
+                : inv.expires_at < Date.now()
+                  ? t("abgelaufen")
+                  : t("gültig bis {date}", { date: fmtDate(inv.expires_at) })}
             </small>
           </div>
-          {#if !inv.used_at}<button class="btn small ghost" onclick={() => guard(() => del(`/admin/invites/${inv.id}`), "Widerrufen")}>{t("Widerrufen")}</button>{/if}
+          {#if !inv.used_at}<button class="btn small ghost" onclick={() => guard(() => del(`/admin/invites/${inv.id}`), "Widerrufen")}>
+              {t("Widerrufen")}
+            </button>{/if}
         </div>
       {/each}
     </div>
@@ -140,7 +154,9 @@
       <label>{t("Benutzername")}<input bind:value={newUser.username} required autocapitalize="none" /></label>
       <label>{t("Anzeigename")}<input bind:value={newUser.display_name} placeholder={t("optional")} /></label>
       <label>{t("Passwort")}<input type="password" bind:value={newUser.password} required minlength="3" autocomplete="new-password" /></label>
-      <label>{t("Rolle")}<select bind:value={newUser.role}><option value="user">{t("Nutzer")}</option><option value="admin">{t("Admin")}</option></select></label>
+      <label>
+        {t("Rolle")}<select bind:value={newUser.role}><option value="user">{t("Nutzer")}</option><option value="admin">{t("Admin")}</option></select>
+      </label>
       <div class="modal-buttons">
         <button type="button" class="btn ghost" onclick={() => (creating = false)}>{t("Abbrechen")}</button>
         <button class="btn primary">{t("Anlegen")}</button>

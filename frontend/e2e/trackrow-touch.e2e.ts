@@ -41,7 +41,9 @@ test.describe("on a phone", () => {
 
   test("the artist and the album are reached through the row's menu", async ({ page }) => {
     await ready(page, "library?tab=tracks", "[role=listitem] .title");
-    await firstRow(page).getByRole("button", { name: /^Mehr zu / }).tap();
+    await firstRow(page)
+      .getByRole("button", { name: /^Mehr zu / })
+      .tap();
     const menu = page.getByRole("menu");
     await expect(menu.getByRole("menuitem", { name: /^(Zum Künstler|Zu )/ }).first()).toBeVisible();
     await expect(menu.getByRole("menuitem", { name: "Zum Album" })).toBeVisible();

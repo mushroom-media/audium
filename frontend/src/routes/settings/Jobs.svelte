@@ -72,7 +72,8 @@
         <strong>{LABELS[j.type] ? t(LABELS[j.type]) : j.type} <span class="status">· {STATUS[j.status] ? t(STATUS[j.status]) : j.status}</span></strong>
         <small>
           {fmtDate(j.created_at)}
-          {#if j.status === "running" && j.total} · {j.progress.toLocaleString(locale())} / {j.total.toLocaleString(locale())}{/if}
+          {#if j.status === "running" && j.total}
+            · {j.progress.toLocaleString(locale())} / {j.total.toLocaleString(locale())}{/if}
           {#if j.message && j.status === "running"}<br /><span class="set-mono">{j.message}</span>{/if}
           {#if j.error}<br /><span class="set-warn set-mono">{j.error}</span>{/if}
           {#if j.result && j.status === "done"}<br />{summary(j.result)}{/if}

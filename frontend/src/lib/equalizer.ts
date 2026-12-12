@@ -54,8 +54,7 @@ export function responseDb(gains: number[], f: number, fs = 48000): number {
   let db = 0;
   gains.forEach((g, i) => {
     const [b0, b1, b2, a1, a2] = coefficients(i, g, fs);
-    const mag = (c0: number, c1: number, c2: number) =>
-      (c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w)) ** 2 + (c1 * Math.sin(w) + c2 * Math.sin(2 * w)) ** 2;
+    const mag = (c0: number, c1: number, c2: number) => (c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w)) ** 2 + (c1 * Math.sin(w) + c2 * Math.sin(2 * w)) ** 2;
     db += 10 * Math.log10(mag(b0, b1, b2) / mag(1, a1, a2));
   });
   return db;

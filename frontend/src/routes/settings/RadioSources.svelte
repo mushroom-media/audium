@@ -23,13 +23,17 @@
     {
       name: "genre",
       title: msg("Genre & Jahr"),
-      text: msg("Gleiche Genres (aus den Tags und von der Audioanalyse erkannt) oder derselbe Künstler; das Jahr entscheidet nur unter diesen, allein nie. Braucht keine Audioanalyse."),
+      text: msg(
+        "Gleiche Genres (aus den Tags und von der Audioanalyse erkannt) oder derselbe Künstler; das Jahr entscheidet nur unter diesen, allein nie. Braucht keine Audioanalyse.",
+      ),
     },
     { name: "artists", title: msg("Ähnliche Künstler (ListenBrainz)"), text: msg("Künstler, die Fans gemeinsam hören: Wer X mag, mag auch Y.") },
     {
       name: "taste",
       title: msg("Eigener Geschmack"),
-      text: msg("Für jeden Nutzer eigen: Von den Titeln, die die anderen Quellen finden, rücken Favoriten (Titel, Album, Künstler) und oft Gehörtes nach vorn. Bringt selbst keine Titel ins Radio."),
+      text: msg(
+        "Für jeden Nutzer eigen: Von den Titeln, die die anderen Quellen finden, rücken Favoriten (Titel, Album, Künstler) und oft Gehörtes nach vorn. Bringt selbst keine Titel ins Radio.",
+      ),
     },
   ];
 
@@ -106,30 +110,45 @@
           </div>
           {#if i.name === "artists"}
             <p class="hint">
-              {t("Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Was die Nutzer hören, bleibt auf dem Server.")}
-              {#if s.on}<br />{t("{n} Künstler mit Ergebnis", { n: data.artists_known })}{#if data.artists_pending}, {t("{n} noch nicht abgefragt (etwa ein Künstler pro Sekunde)", { n: data.artists_pending })}{/if}.{/if}
+              {t(
+                "Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Was die Nutzer hören, bleibt auf dem Server.",
+              )}
+              {#if s.on}<br />{t("{n} Künstler mit Ergebnis", { n: data.artists_known })}{#if data.artists_pending}, {t(
+                    "{n} noch nicht abgefragt (etwa ein Künstler pro Sekunde)",
+                    { n: data.artists_pending },
+                  )}{/if}.{/if}
             </p>
           {/if}
         </div>
       {/each}
     </div>
     <p class="set-note">
-      {t("Radio, „Ähnliche Titel“ und die Subsonic-Apps mischen ihre Titel aus den eingeschalteten Quellen. Der Regler legt fest, wie stark eine Quelle zählt; die Prozentzahl zeigt ihren Anteil an allen eingeschalteten. Titel, die mehrere Quellen vorschlagen, kommen zuerst. Findet keine eingeschaltete Quelle etwas (z. B. vor der Audioanalyse), springen Genre & Jahr ein.")}
+      {t(
+        "Radio, „Ähnliche Titel“ und die Subsonic-Apps mischen ihre Titel aus den eingeschalteten Quellen. Der Regler legt fest, wie stark eine Quelle zählt; die Prozentzahl zeigt ihren Anteil an allen eingeschalteten. Titel, die mehrere Quellen vorschlagen, kommen zuerst. Findet keine eingeschaltete Quelle etwas (z. B. vor der Audioanalyse), springen Genre & Jahr ein.",
+      )}
     </p>
     <h2 class="sub">{t("Reihenfolge")}</h2>
     <div class="set-card">
       <label class="set-row">
         <span class="set-label">
           <strong>{t("Keine großen Tempo-Sprünge")}</strong>
-          <small>{t("Von den nächsten Titeln eines Radios kommt der zuerst, dessen BPM am besten zum vorigen passt. Halbes und doppeltes Tempo (70 und 140 BPM) gelten als passend. Braucht die Audioanalyse.")}</small>
+          <small>
+            {t(
+              "Von den nächsten Titeln eines Radios kommt der zuerst, dessen BPM am besten zum vorigen passt. Halbes und doppeltes Tempo (70 und 140 BPM) gelten als passend. Braucht die Audioanalyse.",
+            )}
+          </small>
         </span>
         <input type="checkbox" class="toggle" checked={data.options.smooth_tempo} onchange={(e) => saveOption({ smooth_tempo: e.currentTarget.checked })} />
       </label>
     </div>
     <p class="set-note">
-      {t("Überspringt jemand einen Titel in den ersten 30 Sekunden eines Radios, kommt er bei dieser Person in ähnlichen Radios seltener: im selben Radio deutlich, in Radios zu denselben Künstlern etwas weniger, bei laut ListenBrainz ähnlichen Künstlern nur leicht. Nach zwei Monaten zählt ein Überspringen nur noch halb, nach einem halben Jahr gar nicht mehr. Zufallswiedergabe, Playlists und „Ähnliche Titel“ bleiben davon unberührt.")}
+      {t(
+        "Überspringt jemand einen Titel in den ersten 30 Sekunden eines Radios, kommt er bei dieser Person in ähnlichen Radios seltener: im selben Radio deutlich, in Radios zu denselben Künstlern etwas weniger, bei laut ListenBrainz ähnlichen Künstlern nur leicht. Nach zwei Monaten zählt ein Überspringen nur noch halb, nach einem halben Jahr gar nicht mehr. Zufallswiedergabe, Playlists und „Ähnliche Titel“ bleiben davon unberührt.",
+      )}
     </p>
-    <p class="set-note">{t("Warum ein Titel in einem Radio, bei „Ähnliche Titel“ oder in einer Auto-Playlist ist, sehen nur Admins, in der Spalte rechts neben dem Titel.")}</p>
+    <p class="set-note">
+      {t("Warum ein Titel in einem Radio, bei „Ähnliche Titel“ oder in einer Auto-Playlist ist, sehen nur Admins, in der Spalte rechts neben dem Titel.")}
+    </p>
   {:else}
     <p class="set-note">{t("Lädt …")}</p>
   {/if}

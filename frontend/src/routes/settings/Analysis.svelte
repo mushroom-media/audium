@@ -99,10 +99,14 @@
 {#if analysis === null}
   <p class="set-note">{t("Lädt …")}</p>
 {:else if analysis.backend === "none"}
-  <div class="set-card"><div class="set-row"><span class="set-label">
-    <strong>{t("Keine Audioanalyse auf dieser Plattform")}</strong>
-    <small>{t("Essentia gibt es nur für x86_64. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre/Jahr funktionieren trotzdem.")}</small>
-  </span></div></div>
+  <div class="set-card">
+    <div class="set-row">
+      <span class="set-label">
+        <strong>{t("Keine Audioanalyse auf dieser Plattform")}</strong>
+        <small>{t("Essentia gibt es nur für x86_64. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre/Jahr funktionieren trotzdem.")}</small>
+      </span>
+    </div>
+  </div>
 {:else}
   <section class="set-group">
     <h2>{t("Fortschritt")}</h2>
@@ -146,27 +150,53 @@
         <div class="set-row">
           <div class="set-label">
             <strong>{t("Gleichzeitige Analysen")}</strong>
-            <small>{tn(analysis.cpus, "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kern.", "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kerne.")}</small>
+            <small>
+              {tn(
+                analysis.cpus,
+                "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kern.",
+                "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kerne.",
+              )}
+            </small>
           </div>
-          <select aria-label={t("Gleichzeitige Analysen")} value={power.analysis_workers} onchange={(e) => savePower({ analysis_workers: e.currentTarget.value })}>
+          <select
+            aria-label={t("Gleichzeitige Analysen")}
+            value={power.analysis_workers}
+            onchange={(e) => savePower({ analysis_workers: e.currentTarget.value })}
+          >
             <option value="default">{t("Standard ({n})", { n: analysis.workers_default })}</option>
             {#each workerChoices as n (n)}<option value={n}>{n}</option>{/each}
           </select>
         </div>
         <label class="set-row">
-          <span class="set-label"><strong>{t("Analyse pausieren")}</strong><small>{t("Ein laufender Durchgang hält nach den gerade bearbeiteten Titeln an.")}</small></span>
-          <input type="checkbox" class="toggle" checked={power.analysis_paused === "on"} onchange={(e) => savePower({ analysis_paused: e.currentTarget.checked ? "on" : "off" })} />
+          <span class="set-label">
+            <strong>{t("Analyse pausieren")}</strong><small>{t("Ein laufender Durchgang hält nach den gerade bearbeiteten Titeln an.")}</small>
+          </span>
+          <input
+            type="checkbox"
+            class="toggle"
+            checked={power.analysis_paused === "on"}
+            onchange={(e) => savePower({ analysis_paused: e.currentTarget.checked ? "on" : "off" })}
+          />
         </label>
         <label class="set-row">
           <span class="set-label">
             <strong>{t("Nur in einem Zeitfenster")}</strong>
-            <small>{t("Zum Beispiel nachts, wenn der Server sonst nichts zu tun hat. Uhrzeit des Servers, gerade {time} Uhr.", { time: analysis.server_time })}</small>
+            <small>
+              {t("Zum Beispiel nachts, wenn der Server sonst nichts zu tun hat. Uhrzeit des Servers, gerade {time} Uhr.", { time: analysis.server_time })}
+            </small>
           </span>
-          <input type="checkbox" class="toggle" checked={power.analysis_schedule === "window"} onchange={(e) => savePower({ analysis_schedule: e.currentTarget.checked ? "window" : "always" })} />
+          <input
+            type="checkbox"
+            class="toggle"
+            checked={power.analysis_schedule === "window"}
+            onchange={(e) => savePower({ analysis_schedule: e.currentTarget.checked ? "window" : "always" })}
+          />
         </label>
         {#if power.analysis_schedule === "window"}
           <div class="set-row">
-            <div class="set-label"><strong>{t("Von – bis")}</strong><small>{t("Bis zur vollen Stunde; über Mitternacht geht auch (z. B. 22–6 Uhr).")}</small></div>
+            <div class="set-label">
+              <strong>{t("Von – bis")}</strong><small>{t("Bis zur vollen Stunde; über Mitternacht geht auch (z. B. 22–6 Uhr).")}</small>
+            </div>
             <div class="hours">
               <select aria-label={t("Von")} value={power.analysis_from} onchange={(e) => savePower({ analysis_from: e.currentTarget.value })}>
                 {#each HOURS as h (h)}<option value={h}>{h}:00</option>{/each}
@@ -189,10 +219,15 @@
         <div class="set-label">
           {#if stuck}
             <strong>{t("Wartet auf den Analyse-Worker")}</strong>
-            <small>{t("Der Job steht seit {date} in der Warteschlange. Läuft der Worker? Siehe Server-Log.", { date: fmtDate(job?.created_at ?? null) })}</small>
+            <small>
+              {t("Der Job steht seit {date} in der Warteschlange. Läuft der Worker? Siehe Server-Log.", { date: fmtDate(job?.created_at ?? null) })}
+            </small>
           {:else if analysis.waiting && !isBusy(job)}
             <strong>{analysis.waiting === "paused" ? t("Pausiert") : t("Wartet auf das Zeitfenster ({window})", { window: windowText })}</strong>
-            <small>{t("{n} Titel ausstehend.", { n: num(analysis.pending) })} {analysis.waiting === "paused" ? t("Geht weiter, sobald du die Pause aufhebst.") : t("Geht von selbst weiter, sobald das Zeitfenster beginnt.")}</small>
+            <small>
+              {t("{n} Titel ausstehend.", { n: num(analysis.pending) })}
+              {analysis.waiting === "paused" ? t("Geht weiter, sobald du die Pause aufhebst.") : t("Geht von selbst weiter, sobald das Zeitfenster beginnt.")}
+            </small>
           {:else if isBusy(job)}
             <strong>{job?.status === "queued" ? t("Analyse startet …") : t("Analyse läuft")}</strong>
             {#if job?.message}<small>{job.message}</small>{/if}
@@ -221,7 +256,9 @@
               {#if job.status === "failed"}{t("fehlgeschlagen")}
               {:else if job.status === "cancelled"}{t("abgebrochen")}
               {:else if result?.skipped}{t("übersprungen")}
-              {:else}{t("{n} analysiert", { n: num(result?.analyzed ?? 0) })}{#if result?.failed}, {t("{n} nicht analysierbar", { n: num(result.failed) })}{/if}{/if}
+              {:else}{t("{n} analysiert", { n: num(result?.analyzed ?? 0) })}{#if result?.failed}, {t("{n} nicht analysierbar", {
+                    n: num(result.failed),
+                  })}{/if}{/if}
             </strong>
             {#if job.error}<small class="set-mono">{job.error}</small>
             {:else if result?.skipped}<small>{result.skipped}</small>
@@ -237,7 +274,9 @@
       {#if analysis.failed}
         <details class="set-row failures">
           <summary><strong>{t("{n} nicht analysierbar", { n: num(analysis.failed) })}</strong> <small>{t("Details")}</small></summary>
-          <ul>{#each failures as f (f.track_id)}<li><code>{f.path}</code> – {f.error}</li>{/each}</ul>
+          <ul>
+            {#each failures as f (f.track_id)}<li><code>{f.path}</code> – {f.error}</li>{/each}
+          </ul>
         </details>
       {/if}
     </div>

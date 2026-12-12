@@ -23,7 +23,6 @@ const args = new Set(process.argv.slice(2));
  * that requests and DOM size miss.) */
 const SLACK = { requests: 0, covers: 0, dom_nodes: 0.02, gzip_bytes_start: 0.05, gzip_bytes_all: 0.15 };
 
-
 const current = {};
 if (existsSync(METRICS)) {
   for (const f of readdirSync(METRICS)) {
@@ -32,7 +31,10 @@ if (existsSync(METRICS)) {
   }
 }
 const b = bundle(join(ROOT, "dist"));
-if (b) console.log(`bundle (gzip): at start ${b.js_gzip_bytes} B JS, ${b.css_gzip_bytes} B CSS; all files ${b.all_js_gzip_bytes} B JS, ${b.all_css_gzip_bytes} B CSS`);
+if (b)
+  console.log(
+    `bundle (gzip): at start ${b.js_gzip_bytes} B JS, ${b.css_gzip_bytes} B CSS; all files ${b.all_js_gzip_bytes} B JS, ${b.all_css_gzip_bytes} B CSS`,
+  );
 if (b) current.bundle = { name: "bundle", ...b };
 
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};

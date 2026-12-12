@@ -59,9 +59,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const stateReports = () =>
-  put.mock.calls.filter((c) => String((c as unknown[])[0]).endsWith("/state"))
-    .length;
+const stateReports = () => put.mock.calls.filter((c) => String((c as unknown[])[0]).endsWith("/state")).length;
 
 // The player's changes call reportState() from an $effect, which does not run in these node tests.
 describe("reporting this device's state", () => {

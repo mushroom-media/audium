@@ -11,7 +11,9 @@ import { msg } from "./i18n.svelte";
 import { nativePlayback } from "./native";
 
 /** Where to allow it afterwards (the system's dialog comes only once or twice). */
-export const LOCAL_NETWORK_HINT = msg("audium darf dein Heimnetz nicht erreichen. Erlaube es in den Android-Einstellungen: Apps › audium › Berechtigungen › Geräte in der Nähe.");
+export const LOCAL_NETWORK_HINT = msg(
+  "audium darf dein Heimnetz nicht erreichen. Erlaube es in den Android-Einstellungen: Apps › audium › Berechtigungen › Geräte in der Nähe.",
+);
 
 export const localNetwork = $state({
   /** The user refused: the app says where to allow it (login page, offline notice). */

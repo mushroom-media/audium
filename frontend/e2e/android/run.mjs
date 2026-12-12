@@ -96,12 +96,14 @@ function javaHome() {
 function startEmulator() {
   if (!existsSync(EMULATOR)) fail(`no emulator in ${SDK}: install it in Android Studio (SDK Manager > SDK Tools) or set ANDROID_HOME`);
   if (!existsSync(join(SDK, ...SYSTEM_IMAGE.split(";")))) {
-    fail(`system image missing: \`sdkmanager "${SYSTEM_IMAGE}"\` (or Android Studio > SDK Manager > SDK Platforms, Android ${API_LEVEL}, "Google Play Intel x86_64 Atom System Image")`);
+    fail(
+      `system image missing: \`sdkmanager "${SYSTEM_IMAGE}"\` (or Android Studio > SDK Manager > SDK Platforms, Android ${API_LEVEL}, "Google Play Intel x86_64 Atom System Image")`,
+    );
   }
   const avds = execFileSync(EMULATOR, ["-list-avds"], { encoding: "utf8" }).split(/\r?\n/);
   if (!avds.includes(AVD)) {
     const cmdline = join(SDK, "cmdline-tools", "latest", "bin", "avdmanager" + (windows ? ".bat" : ""));
-    if (!existsSync(cmdline)) fail("avdmanager missing: install \"Android SDK Command-line Tools\" in Android Studio's SDK Manager");
+    if (!existsSync(cmdline)) fail('avdmanager missing: install "Android SDK Command-line Tools" in Android Studio\'s SDK Manager');
     console.log(`creating the emulator ${AVD} (${SYSTEM_IMAGE}, ${PROFILE})`);
     run(cmdline, ["create", "avd", "--force", "-n", AVD, "-k", SYSTEM_IMAGE, "-d", PROFILE], {
       input: "no\n",
@@ -173,13 +175,17 @@ try {
     execFileSync(ADB, ["wait-for-device"], { timeout: 600_000 });
     serial = runningDevices()[0];
   }
-  await until("the emulator to boot", () => {
-    try {
-      return shell("getprop", "sys.boot_completed") === "1";
-    } catch {
-      return false;
-    }
-  }, 600_000);
+  await until(
+    "the emulator to boot",
+    () => {
+      try {
+        return shell("getprop", "sys.boot_completed") === "1";
+      } catch {
+        return false;
+      }
+    },
+    600_000,
+  );
   // About a minute after a boot, SystemUI applies the wallpaper's colours as theme overlays. That
   // relaunches every running activity, the app's too, and its WebView starts over mid-test. Wait
   // until SystemUI's theme controller has nothing pending and, with dynamic colours on, has its
@@ -187,17 +193,21 @@ try {
   // shows the overlays as on differs between emulators (not in CI), so that is not asked.
   let theme = "";
   try {
-    await until("the system theme to settle", () => {
-      try {
-        theme = shell("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "ThemeOverlayController");
-        const pending = !theme.includes("mNeedsOverlayCreation=false") || !theme.includes("mDeferredThemeEvaluation=false");
-        if (pending) return false;
-        if (!theme.includes("mIsMonetEnabled=true")) return true;
-        return theme.includes("mColorScheme=ColorScheme");
-      } catch {
-        return false;
-      }
-    }, 300_000);
+    await until(
+      "the system theme to settle",
+      () => {
+        try {
+          theme = shell("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "ThemeOverlayController");
+          const pending = !theme.includes("mNeedsOverlayCreation=false") || !theme.includes("mDeferredThemeEvaluation=false");
+          if (pending) return false;
+          if (!theme.includes("mIsMonetEnabled=true")) return true;
+          return theme.includes("mColorScheme=ColorScheme");
+        } catch {
+          return false;
+        }
+      },
+      300_000,
+    );
   } catch (e) {
     console.error(theme.replace(/^\s+H .*\n/gm, ""));
     throw e;
@@ -236,7 +246,10 @@ try {
         // otherwise start a second emulator on the same AVD, which quits at once.
         await until(
           "the emulator to quit",
-          () => !adb("devices").split("\n").some((l) => l.startsWith(serial)),
+          () =>
+            !adb("devices")
+              .split("\n")
+              .some((l) => l.startsWith(serial)),
           120_000,
         ).catch((e) => console.error(`e2e:android: ${e.message}`));
       }

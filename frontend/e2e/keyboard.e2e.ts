@@ -79,7 +79,10 @@ test.describe("dialogs and menus with the keyboard", () => {
   test("a notice is said in the live region", async ({ page }) => {
     await ready(page, "library?tab=tracks", "[role=listitem] .title");
     await page.locator("[role=listitem] .row").first().click({ button: "right" });
-    await page.getByRole("menuitem", { name: /Zur Warteschlange|Add to queue|Als Nächstes|Play next/ }).first().click();
+    await page
+      .getByRole("menuitem", { name: /Zur Warteschlange|Add to queue|Als Nächstes|Play next/ })
+      .first()
+      .click();
     await expect(page.locator("[role=status].sr-only")).not.toHaveText("");
   });
 });

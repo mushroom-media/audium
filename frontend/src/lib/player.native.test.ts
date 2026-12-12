@@ -22,8 +22,15 @@ vi.stubEnv("VITE_AUDIUM_APP", "1");
 vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 15) Mobile" });
 vi.stubGlobal("Audio", class {});
 vi.stubGlobal("MediaError", { MEDIA_ERR_NETWORK: 2 });
-vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v), removeItem: (k: string) => void storage.delete(k) });
-vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => ({ canPlayType: () => "probably" }), documentElement: { lang: "" } }));
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k),
+});
+vi.stubGlobal(
+  "document",
+  Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => ({ canPlayType: () => "probably" }), documentElement: { lang: "" } }),
+);
 vi.stubGlobal("addEventListener", () => {});
 vi.stubGlobal("location", { href: "http://localhost/", origin: "http://localhost", pathname: "/", search: "" });
 vi.stubGlobal("window", globalThis);
@@ -33,8 +40,21 @@ vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
   return Promise.resolve(new Response(JSON.stringify({ id: posts.length }), { status: 200, headers: { "Content-Type": "application/json" } }));
 });
 
-const track = (id: number): Track => ({ id, title: `T${id}`, artist: "A", artist_id: 1, album: "B", album_id: 1, duration_ms: 200_000, codec: "mp3", bitrate: 320, cover: null }) as unknown as Track;
-const state = (type: string, extra: Record<string, unknown> = {}) => emit({ type, id: null, index: 0, positionMs: 0, durationMs: 200_000, playing: true, ...extra });
+const track = (id: number): Track =>
+  ({
+    id,
+    title: `T${id}`,
+    artist: "A",
+    artist_id: 1,
+    album: "B",
+    album_id: 1,
+    duration_ms: 200_000,
+    codec: "mp3",
+    bitrate: 320,
+    cover: null,
+  }) as unknown as Track;
+const state = (type: string, extra: Record<string, unknown> = {}) =>
+  emit({ type, id: null, index: 0, positionMs: 0, durationMs: 200_000, playing: true, ...extra });
 const last = (cmd: string) => calls.filter((c) => c.cmd === cmd).at(-1);
 
 let player: typeof import("./player.svelte").localPlayer;

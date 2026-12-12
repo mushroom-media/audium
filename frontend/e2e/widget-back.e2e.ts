@@ -41,7 +41,8 @@ async function openFromWidget(page: Page) {
 
 const nowPlaying = (page: Page) => page.getByRole("dialog", { name: "Jetzt läuft" });
 const back = (page: Page) => page.evaluate(() => history.back());
-const firstEntry = (page: Page) => page.evaluate(() => (window as unknown as { navigation: { currentEntry: { index: number } } }).navigation.currentEntry.index === 0);
+const firstEntry = (page: Page) =>
+  page.evaluate(() => (window as unknown as { navigation: { currentEntry: { index: number } } }).navigation.currentEntry.index === 0);
 
 test("app open: back closes Now Playing, then goes to the page before", async ({ page }) => {
   const i = await ids(page);

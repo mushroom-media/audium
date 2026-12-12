@@ -3,11 +3,7 @@
   import { presetSvg } from "../coverPresets";
   import Cover from "./Cover.svelte";
 
-  let {
-    playlist,
-    size = 256,
-    alt = "",
-  }: { playlist: { cover: string | null; cover_preset?: number | null }; size?: 64 | 256 | 600; alt?: string } = $props();
+  let { playlist, size = 256, alt = "" }: { playlist: { cover: string | null; cover_preset?: number | null }; size?: 64 | 256 | 600; alt?: string } = $props();
 
   const svg = $derived(playlist.cover_preset ? presetSvg(playlist.cover_preset) : null);
 </script>

@@ -191,7 +191,9 @@
       player.playPool({ artist_id: id, sort: "year", order: "asc" }, null, shuffle, { kind: t("Künstler|einzeln"), name, path: `/artists/${id}` });
     } else if (s.kind === "album") {
       const { id, title } = s.album;
-      withTracks((list) => player.playTracks(list, shuffle ? null : 0, shuffle ?? false, { kind: "Album", name: title, path: `/albums/${id}`, ref: `album:${id}` }));
+      withTracks((list) =>
+        player.playTracks(list, shuffle ? null : 0, shuffle ?? false, { kind: "Album", name: title, path: `/albums/${id}`, ref: `album:${id}` }),
+      );
     } else if (s.kind === "playlist") {
       const { id, name } = s.playlist;
       withTracks((list) => player.playTracks(list, null, shuffle, { kind: "Playlist", name, path: `/playlists/${id}`, ref: `playlist:${id}` }));
@@ -204,7 +206,10 @@
     try {
       const list = await tracksOf(s);
       if (!list.length) return;
-      await addToPlaylist(id, list.map((t) => t.id));
+      await addToPlaylist(
+        id,
+        list.map((t) => t.id),
+      );
       toast(t("Zu „{name}“ hinzugefügt", { name }));
     } catch {
       toast(t("Hinzufügen fehlgeschlagen"));
@@ -217,7 +222,10 @@
     const name = await promptText(t("Neue Playlist"), "", t("Erstellen"));
     if (!name) return;
     try {
-      await createPlaylist(name, (await tracksOf(s)).map((t) => t.id));
+      await createPlaylist(
+        name,
+        (await tracksOf(s)).map((t) => t.id),
+      );
       toast(t("Playlist „{name}“ erstellt", { name }));
     } catch {
       toast(t("Fehlgeschlagen"));
@@ -296,14 +304,17 @@
 
 {#snippet queueEntries(size: number)}
   <button role="menuitem" onclick={() => withTracks((list) => player.playNext(list), t("Wird als Nächstes gespielt"))}>
-    <Icon name="next" {size} /> {t("Als Nächstes spielen")}
+    <Icon name="next" {size} />
+    {t("Als Nächstes spielen")}
   </button>
   <button role="menuitem" onclick={() => withTracks((list) => player.enqueue(list), t("Zur Warteschlange hinzugefügt"))}>
-    <Icon name="queue" {size} /> {t("Zur Warteschlange")}
+    <Icon name="queue" {size} />
+    {t("Zur Warteschlange")}
   </button>
   {#if !isDemo()}
     <button role="menuitem" aria-haspopup="menu" onclick={() => showSub(true)}>
-      <Icon name="plus" {size} /> {t("Zu Playlist hinzufügen")} <span class="chev" aria-hidden="true">›</span>
+      <Icon name="plus" {size} />
+      {t("Zu Playlist hinzufügen")} <span class="chev" aria-hidden="true">›</span>
     </button>
   {/if}
 {/snippet}
@@ -326,48 +337,82 @@
     {@render queueEntries(size)}
     {#if s.dislike}
       {@const dislike = s.dislike}
-      <button role="menuitem" onclick={() => { dislike(); done(); }}>
-        <Icon name="dislike" {size} /> {t("Mag ich nicht")}
+      <button
+        role="menuitem"
+        onclick={() => {
+          dislike();
+          done();
+        }}
+      >
+        <Icon name="dislike" {size} />
+        {t("Mag ich nicht")}
       </button>
     {/if}
     {#if s.remove}
       {@const remove = s.remove}
-      <button role="menuitem" onclick={() => { remove(); done(); }}>
-        <Icon name="close" {size} /> {t("Aus der Warteschlange entfernen")}
+      <button
+        role="menuitem"
+        onclick={() => {
+          remove();
+          done();
+        }}
+      >
+        <Icon name="close" {size} />
+        {t("Aus der Warteschlange entfernen")}
       </button>
     {/if}
     {#if single}
       {#if can("radio")}
         <button role="menuitem" onclick={() => go(radioPath("track", single.id))}>
-          <Icon name="radio" {size} /> {t("Zum Radio")}
+          <Icon name="radio" {size} />
+          {t("Zum Radio")}
         </button>
       {/if}
       {#if can("analysis")}
         <button role="menuitem" onclick={() => go(`/tracks/${single.id}/similar`)}>
-          <Icon name="spark" {size} /> {t("Ähnliche Titel")}
+          <Icon name="spark" {size} />
+          {t("Ähnliche Titel")}
         </button>
       {/if}
       {#if single.artists && single.artists.length > 1}
         {#each single.artists as a (a.id)}
           <button role="menuitem" onclick={() => go(`/artists/${a.id}`)}>
-            <Icon name="artist" {size} /> {t("Zu {name}", { name: a.name })}
+            <Icon name="artist" {size} />
+            {t("Zu {name}", { name: a.name })}
           </button>
         {/each}
       {:else}
         <button role="menuitem" onclick={() => go(`/artists/${single.artist_id}`)}>
-          <Icon name="artist" {size} /> {t("Zum Künstler / zur Künstlerin")}
+          <Icon name="artist" {size} />
+          {t("Zum Künstler / zur Künstlerin")}
         </button>
       {/if}
       <button role="menuitem" onclick={() => go(`/albums/${single.album_id}`)}>
-        <Icon name="album" {size} /> {t("Zum Album")}
+        <Icon name="album" {size} />
+        {t("Zum Album")}
       </button>
       {@render downloadEntry(size, `track:${single.id}`)}
-      <button role="menuitem" onclick={async () => { const id = single.id; await done(); ui.info = { trackId: id }; }}>
-        <Icon name="info" {size} /> {t("Info")}
+      <button
+        role="menuitem"
+        onclick={async () => {
+          const id = single.id;
+          await done();
+          ui.info = { trackId: id };
+        }}
+      >
+        <Icon name="info" {size} />
+        {t("Info")}
       </button>
       {#if !isDemo()}
-        <button role="menuitem" onclick={() => { toggleFavorite(single); done(); }}>
-          <Icon name="heart" {size} /> {mine.favoriteTracks.has(single.id) ? t("Aus Lieblingssongs entfernen") : t("Zu Lieblingssongs")}
+        <button
+          role="menuitem"
+          onclick={() => {
+            toggleFavorite(single);
+            done();
+          }}
+        >
+          <Icon name="heart" {size} />
+          {mine.favoriteTracks.has(single.id) ? t("Aus Lieblingssongs entfernen") : t("Zu Lieblingssongs")}
         </button>
       {/if}
     {/if}
@@ -378,21 +423,37 @@
     {@render queueEntries(size)}
     {#if can("radio")}
       <button role="menuitem" onclick={() => go(radioPath("album", album.id))}>
-        <Icon name="radio" {size} /> {t("Zum Radio")}
+        <Icon name="radio" {size} />
+        {t("Zum Radio")}
       </button>
     {/if}
     <button role="menuitem" onclick={() => go(`/artists/${album.artist_id}`)}>
-      <Icon name="artist" {size} /> {t("Zum Künstler / zur Künstlerin")}
+      <Icon name="artist" {size} />
+      {t("Zum Künstler / zur Künstlerin")}
     </button>
     {@render downloadEntry(size, `album:${album.id}`)}
     {#if !isDemo()}
-      <button role="menuitem" onclick={() => { toggleFavoriteOf("album", album.id); done(); }}>
-        <Icon name="heart" {size} /> {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
+      <button
+        role="menuitem"
+        onclick={() => {
+          toggleFavoriteOf("album", album.id);
+          done();
+        }}
+      >
+        <Icon name="heart" {size} />
+        {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
       </button>
     {/if}
     {#if can("admin") && session.user?.role === "admin" && !isDemo()}
-      <button role="menuitem" onclick={async () => { await done(); ui.albumCover = album; }}>
-        <Icon name="image" {size} /> {t("Albumcover")}
+      <button
+        role="menuitem"
+        onclick={async () => {
+          await done();
+          ui.albumCover = album;
+        }}
+      >
+        <Icon name="image" {size} />
+        {t("Albumcover")}
       </button>
     {/if}
   {:else if s.kind === "artist"}
@@ -401,7 +462,8 @@
     <button role="menuitem" onclick={() => play(s, true)}><Icon name="shuffle" {size} /> {t("Zufällig abspielen")}</button>
     {#if can("radio")}
       <button role="menuitem" onclick={() => go(radioPath("artist", artist.id))}>
-        <Icon name="radio" {size} /> {t("Zum Radio")}
+        <Icon name="radio" {size} />
+        {t("Zum Radio")}
       </button>
     {/if}
   {:else if s.kind === "playlist"}
@@ -414,46 +476,59 @@
 {#if menu}
   <!-- A landmark of its own while open: everything on the page is in one (axe "region"). -->
   <aside aria-label={t("Kontextmenü")}>
-  {#if sheet}
-    <div class="backdrop" transition:fade={{ duration: reducedMotion?.matches ? 0 : 200 }} style:opacity={drag ? Math.max(0.2, 1 - drag / 400) : undefined}></div>
-    <div
-      class="sheet"
-      class:dragging={drag > 0}
-      bind:this={el}
-      role="menu"
-      tabindex="-1"
-      aria-label={menu.label}
-      style:transform={drag ? `translateY(${drag}px)` : undefined}
-      transition:rise
-      use:pullable
-      onkeydown={onKeydown}
-    >
-      <div class="handle" aria-hidden="true"></div>
-      <div class="head" role="none">
-        {#if single}
-          <span class="cover"><Cover hash={single.cover} size={64} /></span>
-          <span class="who"><strong>{single.title}</strong><small>{single.artist}</small></span>
-        {:else if menu.subject.kind === "album"}
-          <span class="cover"><Cover hash={menu.subject.album.cover} size={64} /></span>
-          <span class="who"><strong>{menu.subject.album.title}</strong><small>{menu.subject.album.artist}</small></span>
-        {:else if menu.subject.kind === "artist"}
-          <span class="cover"><Cover hash={menu.subject.artist.cover} size={64} round /></span>
-          <span class="who"><strong>{menu.subject.artist.name}</strong></span>
-        {:else if menu.subject.kind === "playlist"}
-          <span class="cover"><PlaylistCover playlist={menu.subject.playlist} size={64} /></span>
-          <span class="who"><strong>{menu.subject.playlist.name}</strong></span>
-        {:else}
-          <span class="who"><strong>{menu.label}</strong></span>
-        {/if}
+    {#if sheet}
+      <div
+        class="backdrop"
+        transition:fade={{ duration: reducedMotion?.matches ? 0 : 200 }}
+        style:opacity={drag ? Math.max(0.2, 1 - drag / 400) : undefined}
+      ></div>
+      <div
+        class="sheet"
+        class:dragging={drag > 0}
+        bind:this={el}
+        role="menu"
+        tabindex="-1"
+        aria-label={menu.label}
+        style:transform={drag ? `translateY(${drag}px)` : undefined}
+        transition:rise
+        use:pullable
+        onkeydown={onKeydown}
+      >
+        <div class="handle" aria-hidden="true"></div>
+        <div class="head" role="none">
+          {#if single}
+            <span class="cover"><Cover hash={single.cover} size={64} /></span>
+            <span class="who"><strong>{single.title}</strong><small>{single.artist}</small></span>
+          {:else if menu.subject.kind === "album"}
+            <span class="cover"><Cover hash={menu.subject.album.cover} size={64} /></span>
+            <span class="who"><strong>{menu.subject.album.title}</strong><small>{menu.subject.album.artist}</small></span>
+          {:else if menu.subject.kind === "artist"}
+            <span class="cover"><Cover hash={menu.subject.artist.cover} size={64} round /></span>
+            <span class="who"><strong>{menu.subject.artist.name}</strong></span>
+          {:else if menu.subject.kind === "playlist"}
+            <span class="cover"><PlaylistCover playlist={menu.subject.playlist} size={64} /></span>
+            <span class="who"><strong>{menu.subject.playlist.name}</strong></span>
+          {:else}
+            <span class="who"><strong>{menu.label}</strong></span>
+          {/if}
+        </div>
+        <div class="body" role="none">{@render items(menu, 20)}</div>
       </div>
-      <div class="body" role="none">{@render items(menu, 20)}</div>
-    </div>
-  {:else}
-    <div class="menu" bind:this={el} role="menu" tabindex="-1" style:left="{pos.left}px" style:top="{pos.top}px" aria-label={menu.label} onkeydown={onKeydown}>
-      <div class="label" aria-hidden="true">{menu.label}</div>
-      {@render items(menu, 16)}
-    </div>
-  {/if}
+    {:else}
+      <div
+        class="menu"
+        bind:this={el}
+        role="menu"
+        tabindex="-1"
+        style:left="{pos.left}px"
+        style:top="{pos.top}px"
+        aria-label={menu.label}
+        onkeydown={onKeydown}
+      >
+        <div class="label" aria-hidden="true">{menu.label}</div>
+        {@render items(menu, 16)}
+      </div>
+    {/if}
   </aside>
 {/if}
 

@@ -8,7 +8,17 @@ const { libraryAlbumParams, partLabel } = await import("./offlineAlbums");
 const { i18n } = await import("./i18n.svelte");
 
 const album = (partial?: { have: number; of: number | null }) => ({
-  id: 9, title: "Album 9", artist: "Rine", artist_id: 1, year: 1998, track_count: 3, duration_ms: 0, compilation: false, added_at: 0, cover: null, ...(partial ? { partial } : {}),
+  id: 9,
+  title: "Album 9",
+  artist: "Rine",
+  artist_id: 1,
+  year: 1998,
+  track_count: 3,
+  duration_ms: 0,
+  compilation: false,
+  added_at: 0,
+  cover: null,
+  ...(partial ? { partial } : {}),
 });
 
 afterEach(() => {

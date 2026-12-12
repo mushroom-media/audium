@@ -39,9 +39,7 @@ const NO_AUDIO = /\/(stream|audio)\b|playback|Wiedergabe|media/i;
  * api/devices.py) and then leave it. Leaving while the picker is walked with Tab took the focused
  * row with it, depending on timing: wait until all listed devices are connected. */
 const devicesSettled = (page: Page) =>
-  expect
-    .poll(async () => (await apiJson<{ online: boolean }[]>(page, "/devices")).filter((d) => !d.online).length, { timeout: 40_000 })
-    .toBe(0);
+  expect.poll(async () => (await apiJson<{ online: boolean }[]>(page, "/devices")).filter((d) => !d.online).length, { timeout: 40_000 }).toBe(0);
 
 const DIALOGS: Dialog[] = [
   {
@@ -54,7 +52,11 @@ const DIALOGS: Dialog[] = [
   {
     ...pagePath("album"),
     name: "album-menu",
-    opener: (page) => page.locator("main header, main .head, main").getByRole("button", { name: /^Mehr zu / }).first(),
+    opener: (page) =>
+      page
+        .locator("main header, main .head, main")
+        .getByRole("button", { name: /^Mehr zu / })
+        .first(),
     dialog: "[role=menu]",
     menu: true,
   },
@@ -71,10 +73,7 @@ const DIALOGS: Dialog[] = [
     prepare: playAlbum,
     // on phones the title in the player bar is the button
     opener: (page) =>
-      page
-        .getByRole("button", { name: "Jetzt läuft öffnen" })
-        .or(page.locator("footer.bar .slide:not([inert]) button.title"))
-        .filter({ visible: true }),
+      page.getByRole("button", { name: "Jetzt läuft öffnen" }).or(page.locator("footer.bar .slide:not([inert]) button.title")).filter({ visible: true }),
     dialog: "[role=dialog]",
     ignore: NO_AUDIO,
   },
@@ -181,7 +180,8 @@ for (const screen of [...SCREENS, NARROW]) {
         await page.keyboard.press("Escape");
         await expect(page.locator(d.dialog)).toHaveCount(0);
         const back = await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120) ?? "nothing");
-        if (!(await opener.evaluate((el) => el === document.activeElement))) problems.focusReturn = [`after Escape the focus is on ${back}, not on what opened it`];
+        if (!(await opener.evaluate((el) => el === document.activeElement)))
+          problems.focusReturn = [`after Escape the focus is on ${back}, not on what opened it`];
         problems.console = errors.stop().filter((e) => !d.ignore?.test(e));
         expect(Object.fromEntries(Object.entries(problems).filter(([, v]) => v.length))).toEqual({});
       });

@@ -50,7 +50,9 @@
       <div class="set-label">
         <strong>{t("Server auf Werkseinstellungen zurücksetzen")}</strong>
         <small>
-          {t("Löscht Bibliothek, Audioanalyse, Playlists, Favoriten, Verlauf, Auto-Playlists und alle Server-Einstellungen. Danach sind alle abgemeldet und die Einrichtung beginnt von vorn. Die Musikdateien selbst bleiben unangetastet.")}
+          {t(
+            "Löscht Bibliothek, Audioanalyse, Playlists, Favoriten, Verlauf, Auto-Playlists und alle Server-Einstellungen. Danach sind alle abgemeldet und die Einrichtung beginnt von vorn. Die Musikdateien selbst bleiben unangetastet.",
+          )}
         </small>
       </div>
       <button class="btn danger" onclick={open}><Icon name="trash" size={16} /> {t("Zurücksetzen …")}</button>

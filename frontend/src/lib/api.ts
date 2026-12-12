@@ -403,7 +403,8 @@ function query(params?: Params): string {
   if (!params) return "";
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (Array.isArray(v)) for (const item of v) q.append(k, String(item)); // ?k=1&k=2
+    if (Array.isArray(v))
+      for (const item of v) q.append(k, String(item)); // ?k=1&k=2
     else if (v !== null && v !== undefined && v !== "") q.set(k, String(v));
   }
   const s = q.toString();
@@ -428,7 +429,11 @@ const RETRIES_WHILE_UP = 3;
 
 /** One attempt: the answer, "network" when nothing came back at all, "proxy" when a reverse
  * proxy answered for a server that did not (502/504). */
-async function send(method: string, url: string, options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean }): Promise<Response | "network" | "proxy"> {
+async function send(
+  method: string,
+  url: string,
+  options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean },
+): Promise<Response | "network" | "proxy"> {
   // A Blob (an image upload) is sent as it is, everything else as JSON.
   const file = options.body instanceof Blob ? options.body : null;
   let res: Response;
@@ -516,8 +521,7 @@ export async function request<T>(
   return data;
 }
 
-export const get = <T>(path: string, params?: Params, signal?: AbortSignal) =>
-  request<T>("GET", path, { params, signal });
+export const get = <T>(path: string, params?: Params, signal?: AbortSignal) => request<T>("GET", path, { params, signal });
 export const post = <T>(path: string, body?: unknown) => request<T>("POST", path, { body: body ?? {} });
 export const patch = <T>(path: string, body: unknown) => request<T>("PATCH", path, { body });
 

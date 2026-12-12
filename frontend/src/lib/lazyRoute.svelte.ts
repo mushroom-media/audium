@@ -83,7 +83,6 @@ export function lazyRoute<P extends Record<string, any>>(
 /** Fetch all pages once the app is idle, a few seconds after the start. Failures stay quiet: the
  * page loads again when it is opened. */
 export function preloadRoutes(routes: { load(options?: { quiet?: boolean }): Promise<void> }[], delay = 4000) {
-  const idle = (cb: () => void) =>
-    "requestIdleCallback" in globalThis ? requestIdleCallback(cb, { timeout: 5000 }) : setTimeout(cb, 0);
+  const idle = (cb: () => void) => ("requestIdleCallback" in globalThis ? requestIdleCallback(cb, { timeout: 5000 }) : setTimeout(cb, 0));
   setTimeout(() => idle(() => routes.forEach((r) => void r.load({ quiet: true }))), delay);
 }

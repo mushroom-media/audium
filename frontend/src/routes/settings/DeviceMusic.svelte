@@ -120,7 +120,9 @@
         <button class="btn" onclick={leave}>{t("Gerätemodus verlassen")}</button>
       {:else}
         <span class="set-label">
-          <small>{t("Spielt die Musik dieser Ordner statt der des Servers. Playlists und Favoriten bleiben getrennt, und nichts davon geht an den Server.")}</small>
+          <small>
+            {t("Spielt die Musik dieser Ordner statt der des Servers. Playlists und Favoriten bleiben getrennt, und nichts davon geht an den Server.")}
+          </small>
         </span>
         <button class="btn" disabled={!roots.length} onclick={() => switchTo("local")}>{t("Zur Musik auf diesem Gerät wechseln")}</button>
       {/if}

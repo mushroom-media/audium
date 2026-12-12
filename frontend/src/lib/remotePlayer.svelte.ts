@@ -112,7 +112,13 @@ export class RemotePlayer implements Controls {
   playTracks(tracks: Track[], start: number | null = 0, shuffle: boolean | null = null, source: QueueSource | null = null) {
     this.send("play_tracks", { tracks, start, shuffle, source });
   }
-  async playPool(query: TrackPool, startId: number | null = null, shuffle: boolean | null = null, source: QueueSource | null = null, _first: Track | null = null) {
+  async playPool(
+    query: TrackPool,
+    startId: number | null = null,
+    shuffle: boolean | null = null,
+    source: QueueSource | null = null,
+    _first: Track | null = null,
+  ) {
     this.send("play_pool", { query, start_id: startId, shuffle, source });
   }
   playRadio(tracks: Track[], source: QueueSource | null = null, start = 0) {

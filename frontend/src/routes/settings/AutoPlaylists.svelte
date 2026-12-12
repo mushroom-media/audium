@@ -126,9 +126,17 @@
       <div class="set-row">
         <div class="set-label">
           <strong>{t("Eigenes Genre ab")}</strong>
-          <small>{t("Ein Genre bekommt nur dann eine eigene Playlist, wenn so viele Künstler darin vorkommen. Kleinere zählen zum übergeordneten Genre, z. B. Krautrock zu Rock.")}</small>
+          <small>
+            {t(
+              "Ein Genre bekommt nur dann eine eigene Playlist, wenn so viele Künstler darin vorkommen. Kleinere zählen zum übergeordneten Genre, z. B. Krautrock zu Rock.",
+            )}
+          </small>
         </div>
-        <select aria-label={t("Eigenes Genre ab")} value={genreRules.min_artists} onchange={(e) => setGenreRules({ min_artists: Number(e.currentTarget.value) })}>
+        <select
+          aria-label={t("Eigenes Genre ab")}
+          value={genreRules.min_artists}
+          onchange={(e) => setGenreRules({ min_artists: Number(e.currentTarget.value) })}
+        >
           {#each [1, 3, 5, 8, 12] as n (n)}
             <option value={n}>{n === 1 ? t("1 Künstler") : t("{n} Künstlern", { n })}</option>
           {/each}
@@ -139,7 +147,11 @@
           <strong>{t("Größter Künstler im Genre")}</strong>
           <small>{t("Höchstens so viel Anteil an den Titeln eines Genres darf ein einzelner Künstler haben, sonst ist es eher „sein“ Genre.")}</small>
         </div>
-        <select aria-label={t("Größter Künstler im Genre")} value={genreRules.max_artist_share} onchange={(e) => setGenreRules({ max_artist_share: Number(e.currentTarget.value) })}>
+        <select
+          aria-label={t("Größter Künstler im Genre")}
+          value={genreRules.max_artist_share}
+          onchange={(e) => setGenreRules({ max_artist_share: Number(e.currentTarget.value) })}
+        >
           {#each [0.3, 0.4, 0.5, 1] as s (s)}
             <option value={s}>{s === 1 ? t("ohne Grenze") : t("höchstens {p} %", { p: Math.round(s * 100) })}</option>
           {/each}
@@ -151,7 +163,11 @@
     <button class="btn ghost" onclick={regenerate}><Icon name="spark" size={18} /> {t("Neu erzeugen")}</button>
     <button class="btn" onclick={() => (creating = true)}><Icon name="plus" size={18} /> {t("Regel-Playlist")}</button>
   </div>
-  <p class="set-note">{t("Genres und Grundgenres sind sofort für alle sichtbar; alles andere erst nach dem Veröffentlichen. Ausgeblendetes kommt beim Neu-Erzeugen nicht wieder.")}</p>
+  <p class="set-note">
+    {t(
+      "Genres und Grundgenres sind sofort für alle sichtbar; alles andere erst nach dem Veröffentlichen. Ausgeblendetes kommt beim Neu-Erzeugen nicht wieder.",
+    )}
+  </p>
 </section>
 
 <div class="segmented tabs" role="tablist" aria-label={t("Status")}>
@@ -174,7 +190,9 @@
 {#if lists === null || shown === null}
   <p class="set-note">{t("Lädt …")}</p>
 {:else if !lists.length}
-  <p class="set-note">{tab === "suggested" ? t("Keine offenen Vorschläge.") : tab === "dismissed" ? t("Nichts ausgeblendet.") : t("Noch nichts veröffentlicht.")}</p>
+  <p class="set-note">
+    {tab === "suggested" ? t("Keine offenen Vorschläge.") : tab === "dismissed" ? t("Nichts ausgeblendet.") : t("Noch nichts veröffentlicht.")}
+  </p>
 {:else if !shown.length}
   <p class="set-note">{t("Nichts passt zu „{filter}“.", { filter: filter.trim() })}</p>
 {:else}
@@ -189,7 +207,9 @@
               <div class="card-actions">
                 {#if tab === "suggested"}
                   <button class="btn primary small" onclick={(e) => setStatus(a, "published", e)}>{t("Veröffentlichen")}</button>
-                  <button class="icon-btn" title={t("Ausblenden")} aria-label={t("Ausblenden")} onclick={(e) => setStatus(a, "dismissed", e)}><Icon name="close" size={16} /></button>
+                  <button class="icon-btn" title={t("Ausblenden")} aria-label={t("Ausblenden")} onclick={(e) => setStatus(a, "dismissed", e)}>
+                    <Icon name="close" size={16} />
+                  </button>
                 {:else if tab === "published"}
                   <button class="btn small" onclick={(e) => setStatus(a, "dismissed", e)}>{t("Ausblenden")}</button>
                 {:else}

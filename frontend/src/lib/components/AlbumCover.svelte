@@ -25,7 +25,10 @@
   let busy = $state(false);
   let fileInput: HTMLInputElement;
 
-  get<AlbumDetail>(`/albums/${id}`).then((a) => (custom = !!a.custom_cover), () => {});
+  get<AlbumDetail>(`/albums/${id}`).then(
+    (a) => (custom = !!a.custom_cover),
+    () => {},
+  );
 
   async function run(fn: () => Promise<unknown>, done?: string) {
     busy = true;

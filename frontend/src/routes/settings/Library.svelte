@@ -123,8 +123,14 @@
 
   $effect(() => {
     void reload;
-    get<AnalysisStatus>("/admin/analysis").then((a) => (analysis = a), () => {});
-    get<{ sources: Record<string, { on: boolean }> }>("/admin/radio/sources").then((r) => (similarOn = r.sources.artists?.on ?? false), () => {});
+    get<AnalysisStatus>("/admin/analysis").then(
+      (a) => (analysis = a),
+      () => {},
+    );
+    get<{ sources: Record<string, { on: boolean }> }>("/admin/radio/sources").then(
+      (r) => (similarOn = r.sources.artists?.on ?? false),
+      () => {},
+    );
   });
 
   async function scan(body: object, done: string) {
@@ -155,7 +161,13 @@
     </div>
   {/each}
 </div>
-{#if stats?.missing_tracks}<p class="set-note">{tn(stats.missing_tracks, "{n} Titel fehlt gerade (Ordner nicht erreichbar?). Er wird nach einigen Tagen entfernt.", "{n} Titel fehlen gerade (Ordner nicht erreichbar?). Sie werden nach einigen Tagen entfernt.")}</p>{/if}
+{#if stats?.missing_tracks}<p class="set-note">
+    {tn(
+      stats.missing_tracks,
+      "{n} Titel fehlt gerade (Ordner nicht erreichbar?). Er wird nach einigen Tagen entfernt.",
+      "{n} Titel fehlen gerade (Ordner nicht erreichbar?). Sie werden nach einigen Tagen entfernt.",
+    )}
+  </p>{/if}
 
 <section class="set-group">
   <h2>{t("Scan")}</h2>
@@ -164,8 +176,17 @@
       {#if running && job}
         <div class="set-label">
           <strong>{job.status === "queued" ? t("Scan wartet …") : t("Scan läuft")}</strong>
-          <small>{t("{n} Dateien geprüft", { n: job.progress })}{#if job.message}<br /><span class="set-mono">{job.message}</span>{/if}</small>
-          <div class="set-progress" role="progressbar" aria-label={job.status === "queued" ? t("Scan wartet …") : t("Scan läuft")} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent ?? undefined}>
+          <small>
+            {t("{n} Dateien geprüft", { n: job.progress })}{#if job.message}<br /><span class="set-mono">{job.message}</span>{/if}
+          </small>
+          <div
+            class="set-progress"
+            role="progressbar"
+            aria-label={job.status === "queued" ? t("Scan wartet …") : t("Scan läuft")}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={percent ?? undefined}
+          >
             <div style:width="{percent ?? 100}%" class:indeterminate={percent === null}></div>
           </div>
         </div>
@@ -186,7 +207,11 @@
               })}
             {:else}{t("Noch kein Scan gelaufen.")}{/if}
           </small>
-          <small>{t("Liest neue und geänderte Dateien aller aktiven Ordner ein und erkennt gelöschte. Danach werden neue Titel analysiert und die Auto-Playlists aktualisiert.")}</small>
+          <small>
+            {t(
+              "Liest neue und geänderte Dateien aller aktiven Ordner ein und erkennt gelöschte. Danach werden neue Titel analysiert und die Auto-Playlists aktualisiert.",
+            )}
+          </small>
         </div>
         <div class="btns">
           <button class="btn primary" disabled={!jobLoaded} onclick={() => scan({}, t("Scan gestartet"))}>{t("Jetzt scannen")}</button>
@@ -198,9 +223,13 @@
       <div class="set-row">
         <div class="set-label">
           <strong>{t("Alles neu einlesen")}</strong>
-          <small>{t("Liest Tags und Cover aller Dateien neu, auch unveränderter. Hilft, wenn audium etwas falsch übernommen hat. Dauert deutlich länger.")}</small>
+          <small>
+            {t("Liest Tags und Cover aller Dateien neu, auch unveränderter. Hilft, wenn audium etwas falsch übernommen hat. Dauert deutlich länger.")}
+          </small>
         </div>
-        <button class="btn small" disabled={!jobLoaded || running} onclick={() => scan({ force: true }, t("Vollständiger Scan gestartet"))}>{t("Alles neu einlesen")}</button>
+        <button class="btn small" disabled={!jobLoaded || running} onclick={() => scan({ force: true }, t("Vollständiger Scan gestartet"))}>
+          {t("Alles neu einlesen")}
+        </button>
       </div>
       {#if analysis && analysis.backend !== "none"}
         <div class="set-row">
@@ -212,16 +241,24 @@
               <a href={href("/settings/analysis")}>{t("Einstellungen")}</a>
             </small>
           </div>
-          <button class="btn small" disabled={!analysis.pending} onclick={() => guard(() => post("/admin/analysis/start"), t("Analyse gestartet"))}>{t("Jetzt analysieren")}</button>
+          <button class="btn small" disabled={!analysis.pending} onclick={() => guard(() => post("/admin/analysis/start"), t("Analyse gestartet"))}>
+            {t("Jetzt analysieren")}
+          </button>
         </div>
       {/if}
       {#if similarOn}
         <div class="set-row">
           <div class="set-label">
             <strong>{t("Ähnliche Künstler")}</strong>
-            <small>{t("Fragt ListenBrainz für alle Künstler neu ab, etwa einen pro Sekunde. Sonst geschieht das alle 90 Tage von selbst. Bisherige Ergebnisse bleiben bis dahin erhalten.")}</small>
+            <small>
+              {t(
+                "Fragt ListenBrainz für alle Künstler neu ab, etwa einen pro Sekunde. Sonst geschieht das alle 90 Tage von selbst. Bisherige Ergebnisse bleiben bis dahin erhalten.",
+              )}
+            </small>
           </div>
-          <button class="btn small" onclick={() => guard(() => post("/admin/similar-artists/refresh"), t("Ähnliche Künstler werden neu abgefragt"))}>{t("Neu abfragen")}</button>
+          <button class="btn small" onclick={() => guard(() => post("/admin/similar-artists/refresh"), t("Ähnliche Künstler werden neu abgefragt"))}>
+            {t("Neu abfragen")}
+          </button>
         </div>
       {/if}
       <div class="set-row">
@@ -246,14 +283,23 @@
         <div class="set-label">
           <strong class="set-mono">{r.path}</strong>
           <small>
-            {r.enabled ? plural(r.track_count, "Titel", "Titel") : t("deaktiviert – Titel ausgeblendet")} · {t("letzter Scan {date}", { date: fmtDate(r.last_scan_at) })}
+            {r.enabled ? plural(r.track_count, "Titel", "Titel") : t("deaktiviert – Titel ausgeblendet")} · {t("letzter Scan {date}", {
+              date: fmtDate(r.last_scan_at),
+            })}
             {#if r.status_message}<br /><span class="set-warn">{r.status_message}</span>{/if}
           </small>
           {#if excludes[r.id]?.length}
             <div class="excl">
               {#each excludes[r.id] as ex (ex.id)}
-                <span class="set-chip">{t("ohne")} <code>{ex.rel_path}</code>
-                  <button class="icon-btn tiny" aria-label={t("Ausschluss entfernen")} onclick={() => guard(() => del(`/admin/roots/${r.id}/excludes/${ex.id}`))}><Icon name="close" size={12} /></button>
+                <span class="set-chip">
+                  {t("ohne")} <code>{ex.rel_path}</code>
+                  <button
+                    class="icon-btn tiny"
+                    aria-label={t("Ausschluss entfernen")}
+                    onclick={() => guard(() => del(`/admin/roots/${r.id}/excludes/${ex.id}`))}
+                  >
+                    <Icon name="close" size={12} />
+                  </button>
                 </span>
               {/each}
             </div>
@@ -261,8 +307,18 @@
         </div>
         <div class="btns">
           <button class="btn small ghost" onclick={() => addExclude(r)}>{t("Unterordner ausschließen")}</button>
-          <button class="btn small ghost" title={t("Nur diesen Ordner scannen")} onclick={() => scan({ root_ids: [r.id] }, t("Scan gestartet"))}>{t("Scannen")}</button>
-          <label class="switch"><input type="checkbox" class="toggle" checked={r.enabled} onchange={(e) => guard(() => patch(`/admin/roots/${r.id}`, { enabled: e.currentTarget.checked }))} /> {t("aktiv")}</label>
+          <button class="btn small ghost" title={t("Nur diesen Ordner scannen")} onclick={() => scan({ root_ids: [r.id] }, t("Scan gestartet"))}>
+            {t("Scannen")}
+          </button>
+          <label class="switch">
+            <input
+              type="checkbox"
+              class="toggle"
+              checked={r.enabled}
+              onchange={(e) => guard(() => patch(`/admin/roots/${r.id}`, { enabled: e.currentTarget.checked }))}
+            />
+            {t("aktiv")}
+          </label>
         </div>
       </div>
     {:else}
@@ -273,8 +329,11 @@
     </div>
   </div>
   <p class="set-note">
-    {t("audium sieht nur Ordner, die in den Container unter")} <code>{t("/music")}</code> {t("eingebunden sind (in")} <code>{t("docker-compose.yml")}</code> {t("unter")}
-    <code>{t("volumes")}</code>{t("). Innerhalb davon wählst du hier, was zur Bibliothek gehört. Musikdateien werden nie verändert. Hilfe dabei gibt die")} <a href={href("/setup")}>{t("Einrichtung")}</a>{t(", die du jederzeit erneut öffnen kannst.")}
+    {t("audium sieht nur Ordner, die in den Container unter")} <code>{t("/music")}</code>
+    {t("eingebunden sind (in")} <code>{t("docker-compose.yml")}</code>
+    {t("unter")}
+    <code>{t("volumes")}</code>{t("). Innerhalb davon wählst du hier, was zur Bibliothek gehört. Musikdateien werden nie verändert. Hilfe dabei gibt die")}
+    <a href={href("/setup")}>{t("Einrichtung")}</a>{t(", die du jederzeit erneut öffnen kannst.")}
   </p>
 </section>
 

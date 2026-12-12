@@ -30,7 +30,11 @@
   type ArtistRole = keyof typeof ARTIST_ROLES;
   const TAB_LABELS: Record<Tab, string> = { tracks: msg("Titel"), albums: msg("Alben"), artists: msg("Künstler") };
   const FILTER_LABELS: Record<Tab, string> = { tracks: msg("Titel filtern"), albums: msg("Alben filtern"), artists: msg("Künstler filtern") };
-  const NONE_FOR: Record<Tab, string> = { tracks: msg("Keine Titel für „{filter}“."), albums: msg("Keine Alben für „{filter}“."), artists: msg("Keine Künstler für „{filter}“.") };
+  const NONE_FOR: Record<Tab, string> = {
+    tracks: msg("Keine Titel für „{filter}“."),
+    albums: msg("Keine Alben für „{filter}“."),
+    artists: msg("Keine Künstler für „{filter}“."),
+  };
   const NONE_YET: Record<Tab, string> = {
     tracks: msg("Noch keine Titel. Läuft der erste Scan noch?"),
     albums: msg("Noch keine Alben. Läuft der erste Scan noch?"),
@@ -84,9 +88,7 @@
   // A link may ask for a sort just for this view (?sort=added from "Alle Alben" on the start page);
   // picking one in the menu saves it and drops the link's.
   const linkSort = $derived(router.route.query.get("sort"));
-  const albumSort = $derived<AlbumSort>(
-    linkSort && linkSort in ALBUM_SORTS ? (linkSort as AlbumSort) : session.settings.album_sort,
-  );
+  const albumSort = $derived<AlbumSort>(linkSort && linkSort in ALBUM_SORTS ? (linkSort as AlbumSort) : session.settings.album_sort);
   function pickAlbumSort(sort: AlbumSort) {
     if (linkSort) setParams({ sort: "" });
     keep({ album_sort: sort });
@@ -125,9 +127,15 @@
   $effect(() => {
     letters = null;
     const path =
-      tab === "artists" ? "/artists/letters"
-      : tab === "tracks" ? (trackSort === "title" ? "/tracks/letters" : null)
-      : albumSort === "title" || albumSort === "artist" ? "/albums/letters" : null;
+      tab === "artists"
+        ? "/artists/letters"
+        : tab === "tracks"
+          ? trackSort === "title"
+            ? "/tracks/letters"
+            : null
+          : albumSort === "title" || albumSort === "artist"
+            ? "/albums/letters"
+            : null;
     if (!path) return;
     const params = tab === "artists" ? { role: artistRole, q: filter } : tab === "albums" ? albumParams : { sort: undefined, q: filter };
     const ctrl = new AbortController();
@@ -193,7 +201,13 @@
   function playAll(first: Track | null, shuffle?: boolean) {
     const path = playPath;
     const sort = tab === "tracks" ? trackSort : "title";
-    player.playPool({ sort, q: filter || undefined }, first?.id ?? null, shuffle, { kind: t("Bibliothek"), name: filter ? t("„{filter}“", { filter }) : t("Alle Titel"), path }, first);
+    player.playPool(
+      { sort, q: filter || undefined },
+      first?.id ?? null,
+      shuffle,
+      { kind: t("Bibliothek"), name: filter ? t("„{filter}“", { filter }) : t("Alle Titel"), path },
+      first,
+    );
   }
 </script>
 
@@ -204,7 +218,17 @@
     {#if phone}
       <div class="brand">
         <a class="logo" href={href("/")} aria-label={t("audium Start")}>
-          <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><g fill="currentColor"><rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect x="34" y="12" width="6" height="40" rx="3" /><rect x="44" y="22" width="6" height="20" rx="3" /></g></svg>
+          <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+            <g fill="currentColor">
+              <rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect
+                x="34"
+                y="12"
+                width="6"
+                height="40"
+                rx="3"
+              /><rect x="44" y="22" width="6" height="20" rx="3" />
+            </g>
+          </svg>
           <span>audium</span>
         </a>
       </div>
@@ -215,8 +239,14 @@
         {#if total !== null}
           <span class="count">{countLabel(tab, total)}</span>
         {/if}
-        <button class="btn shuffle" disabled={total === 0} onclick={() => playAll(null, true)} title={filter ? t("Titel zu „{filter}“ zufällig abspielen", { filter }) : t("Ganze Bibliothek zufällig abspielen")}>
-          <Icon name="shuffle" size={18} /> {t("Zufällig")}
+        <button
+          class="btn shuffle"
+          disabled={total === 0}
+          onclick={() => playAll(null, true)}
+          title={filter ? t("Titel zu „{filter}“ zufällig abspielen", { filter }) : t("Ganze Bibliothek zufällig abspielen")}
+        >
+          <Icon name="shuffle" size={18} />
+          {t("Zufällig")}
         </button>
       </div>
       <FilterField query={q} placeholder={t(FILTER_LABELS[tab])} onchange={(v) => setParams({ q: v })} />
@@ -259,23 +289,49 @@
       {#if phone}{@render spacer()}{/if}
       <p class="empty">
         {#if filter}{t(NONE_FOR[tab], { filter })}
-        {:else if tab === "albums" && albumParams.complete}{t("Noch kein Album ist ganz heruntergeladen. Filtere, um auch teilweise heruntergeladene Alben zu sehen.")}
+        {:else if tab === "albums" && albumParams.complete}{t(
+            "Noch kein Album ist ganz heruntergeladen. Filtere, um auch teilweise heruntergeladene Alben zu sehen.",
+          )}
         {:else}{t(NONE_YET[tab])}{/if}
       </p>
     {:else if tracks}
       {#key tracks}
-        <VirtualList count={tracks.total ?? 0} rowHeight={56} onrange={(s, e) => tracks.ensure(s, e)} label={t("Titel")} {letters} header={phone ? spacer : undefined} keep="library:tracks:{trackSort}:{filter}">
+        <VirtualList
+          count={tracks.total ?? 0}
+          rowHeight={56}
+          onrange={(s, e) => tracks.ensure(s, e)}
+          label={t("Titel")}
+          {letters}
+          header={phone ? spacer : undefined}
+          keep="library:tracks:{trackSort}:{filter}"
+        >
           {#snippet columns()}
             <TrackListHead inset="0 16px" />
           {/snippet}
           {#snippet row(i)}
-            <div class="pad"><TrackRow track={tracks.get(i)} source={playPath} number={i + 1} onplay={() => { const t = tracks.get(i); if (t) playAll(t); }} /></div>
+            <div class="pad">
+              <TrackRow
+                track={tracks.get(i)}
+                source={playPath}
+                number={i + 1}
+                onplay={() => {
+                  const t = tracks.get(i);
+                  if (t) playAll(t);
+                }}
+              />
+            </div>
           {/snippet}
         </VirtualList>
       {/key}
     {:else if albums}
       {#key albums}
-        <VirtualGrid count={albums.total ?? 0} onrange={(s, e) => albums.ensure(s, e)} {letters} header={phone ? spacer : undefined} keep="library:albums:{albumSort}:{filter}">
+        <VirtualGrid
+          count={albums.total ?? 0}
+          onrange={(s, e) => albums.ensure(s, e)}
+          {letters}
+          header={phone ? spacer : undefined}
+          keep="library:albums:{albumSort}:{filter}"
+        >
           {#snippet cell(i)}
             <AlbumCard album={albums.get(i)} showYear={albumSort === "year"} />
           {/snippet}
@@ -283,7 +339,13 @@
       {/key}
     {:else if artists}
       {#key artists}
-        <VirtualGrid count={artists.total ?? 0} onrange={(s, e) => artists.ensure(s, e)} {letters} header={phone ? spacer : undefined} keep="library:artists:{artistRole}:{filter}">
+        <VirtualGrid
+          count={artists.total ?? 0}
+          onrange={(s, e) => artists.ensure(s, e)}
+          {letters}
+          header={phone ? spacer : undefined}
+          keep="library:artists:{artistRole}:{filter}"
+        >
           {#snippet cell(i)}
             <ArtistCard artist={artists.get(i)} />
           {/snippet}

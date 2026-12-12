@@ -43,13 +43,15 @@ export const en: Record<string, string> = {
   "Cover des ersten Titels": "Cover of the first track",
   "Cover hochgeladen": "Cover uploaded",
   "Cover von audium": "audium's cover",
-  "Das Cover gilt für alle Nutzer dieses Servers, in jeder Sprache und in den Apps.": "The cover is for all users of this server, in every language and in the apps.",
+  "Das Cover gilt für alle Nutzer dieses Servers, in jeder Sprache und in den Apps.":
+    "The cover is for all users of this server, in every language and in the apps.",
   "Mixe werden laufend neu erstellt und behalten ihr eigenes Cover.": "Mixes are made anew all the time and keep their own cover.",
   "Gerät steuern": "Control a device",
   "Dieses Gerät": "This device",
   "spielt": "playing",
   "Noch keine Geräte verbunden.": "No devices connected yet.",
-  "Öffne audium auf einem anderen Gerät mit deinem Konto, dann erscheint es hier. Das ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt.": "Open audium on another device with your account and it shows up here. This is a remote control: this device keeps playing what it is playing.",
+  "Öffne audium auf einem anderen Gerät mit deinem Konto, dann erscheint es hier. Das ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt.":
+    "Open audium on another device with your account and it shows up here. This is a remote control: this device keeps playing what it is playing.",
   "Fernsteuerung beenden": "Stop remote control",
   "Filter löschen": "Clear filter",
   "Aus Lieblingsalben entfernen": "Remove from favorite albums",
@@ -81,7 +83,8 @@ export const en: Record<string, string> = {
   "Abbrechen": "Cancel",
   "„{name}“ teilen": "Share “{name}”",
   "Für alle Nutzer sichtbar": "Visible to all users",
-  "Alle auf diesem Server können sie sehen und abspielen. Bearbeiten nur wer unten Editor ist.": "Everyone on this server can see and play it. Only those listed below as editors can change it.",
+  "Alle auf diesem Server können sie sehen und abspielen. Bearbeiten nur wer unten Editor ist.":
+    "Everyone on this server can see and play it. Only those listed below as editors can change it.",
   "Mit einzelnen Personen": "With individual people",
   "Rolle": "Role",
   "Kann ansehen": "Can view",
@@ -162,7 +165,8 @@ export const en: Record<string, string> = {
   "Hinzugefügt in den letzten … Tagen": "Added in the last … days",
   "Weitere Bedingungen:": "More conditions:",
   "Weitere Bedingungen (mindestens eine muss passen):": "More conditions (at least one must match):",
-  "Wähle ein Genre oder einen Künstler, oder grenze Tempo, Jahr oder Hinzugefügt ein.": "Choose a genre or an artist, or narrow down tempo, year or date added.",
+  "Wähle ein Genre oder einen Künstler, oder grenze Tempo, Jahr oder Hinzugefügt ein.":
+    "Choose a genre or an artist, or narrow down tempo, year or date added.",
   "In Richtung von": "In the direction of",
   "Künstler eingeben …": "Type an artist …",
   "weiterer Künstler …": "another artist …",
@@ -301,7 +305,8 @@ export const en: Record<string, string> = {
   "Das eigene Konto kannst du nicht sperren.": "You cannot disable your own account.",
   "Das aktuelle Passwort stimmt nicht.": "The current password is wrong.",
   "Das Passwort stimmt nicht.": "The password is wrong.",
-  "Die Zeit für die Einrichtung ist abgelaufen. Starte den Container neu, dann hast du wieder 30 Minuten.": "The time for the setup has run out. Restart the container to get another 30 minutes.",
+  "Die Zeit für die Einrichtung ist abgelaufen. Starte den Container neu, dann hast du wieder 30 Minuten.":
+    "The time for the setup has run out. Restart the container to get another 30 minutes.",
   "Das Admin-Passwort braucht mindestens {n} Zeichen.": "The admin password needs at least {n} characters.",
   "Die Einrichtung ist schon abgeschlossen.": "The setup is complete already.",
   "Dieser Server ist noch nicht eingerichtet. Öffne ihn zuerst im Browser.": "This server is not set up yet. Open it in the browser first.",
@@ -344,15 +349,18 @@ export const en: Record<string, string> = {
   "Zu viele Versuche. Bitte in {s} Sekunden erneut versuchen.": "Too many attempts. Please try again in {s} seconds.",
   "Benutzername oder Passwort falsch.": "Wrong username or password.",
   "Dieser Benutzername ist schon vergeben.": "This username is taken already.",
-  "Keine Verbindung zum Server. Stimmt die Adresse, und ist der Server erreichbar?": "No connection to the server. Is the address right, and can the server be reached?",
+  "Keine Verbindung zum Server. Stimmt die Adresse, und ist der Server erreichbar?":
+    "No connection to the server. Is the address right, and can the server be reached?",
   "Keine Verbindung zum Server.": "No connection to the server.",
   "Die Passwörter stimmen nicht überein.": "The passwords do not match.",
   "Einrichtung gesperrt": "Setup locked",
-  "Das Admin-Konto lässt sich nur in den ersten 30 Minuten nach dem Start anlegen, damit niemand anderes dir zuvorkommt. Starte den Container neu, dann hast du wieder 30 Minuten. Das geht auch in Portainer, Unraid oder Synology.": "The admin account can only be created within 30 minutes after the start, so nobody else gets there first. Restart the container to get another 30 minutes. This also works in Portainer, Unraid or Synology.",
+  "Das Admin-Konto lässt sich nur in den ersten 30 Minuten nach dem Start anlegen, damit niemand anderes dir zuvorkommt. Starte den Container neu, dann hast du wieder 30 Minuten. Das geht auch in Portainer, Unraid oder Synology.":
+    "The admin account can only be created within 30 minutes after the start, so nobody else gets there first. Restart the container to get another 30 minutes. This also works in Portainer, Unraid or Synology.",
   "Erneut prüfen": "Check again",
   "Anmelden": "Log in",
   "Willkommen bei audium": "Welcome to audium",
-  "Lege zuerst dein Admin-Konto an. Danach hilft dir audium, deine Musik einzubinden.": "First create your admin account. Then audium helps you add your music.",
+  "Lege zuerst dein Admin-Konto an. Danach hilft dir audium, deine Musik einzubinden.":
+    "First create your admin account. Then audium helps you add your music.",
   "Konto erstellen": "Create account",
   "Server": "Server",
   "z. B. {example}": "e.g. {example}",
@@ -394,7 +402,8 @@ export const en: Record<string, string> = {
   "Entfernte Titel": "Removed tracks",
   "Passt nicht – aus dieser Playlist entfernen": "Doesn't fit – remove from this playlist",
   "Aus „{name}“ entfernt": "Removed from “{name}”",
-  "Diese Titel bleiben draußen, auch wenn die Playlist neu erstellt wird. Die paar Titel, die am ähnlichsten klingen, ebenfalls.": "These tracks stay out, even when the playlist is made again. So do the few tracks that sound most like them.",
+  "Diese Titel bleiben draußen, auch wenn die Playlist neu erstellt wird. Die paar Titel, die am ähnlichsten klingen, ebenfalls.":
+    "These tracks stay out, even when the playlist is made again. So do the few tracks that sound most like them.",
   "Wieder zulassen": "Allow again",
   "Charts & Klassiker": "Charts & classics",
   "Charts": "Charts",
@@ -419,8 +428,10 @@ export const en: Record<string, string> = {
     "Right now no theme has enough tracks you have never played. Look again next week.",
   "zuletzt {when}": "last {when}",
   "Alle Genres": "All genres",
-  "Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse – und wenn du sie unter Einstellungen > Auto-Playlists veröffentlichst.": "Nothing to discover yet. Genres appear after the first scan, mixes and moods after the audio analysis – and once you publish them under Settings > Auto playlists.",
-  "Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse, sobald der Admin sie veröffentlicht.": "Nothing to discover yet. Genres appear after the first scan, mixes and moods after the audio analysis, once the admin publishes them.",
+  "Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse – und wenn du sie unter Einstellungen > Auto-Playlists veröffentlichst.":
+    "Nothing to discover yet. Genres appear after the first scan, mixes and moods after the audio analysis – and once you publish them under Settings > Auto playlists.",
+  "Noch nichts zu entdecken. Genres erscheinen nach dem ersten Scan, Mixe und Stimmungen nach der Audioanalyse, sobald der Admin sie veröffentlicht.":
+    "Nothing to discover yet. Genres appear after the first scan, mixes and moods after the audio analysis, once the admin publishes them.",
   "Weitere": "More",
   "Klang-Mixe": "Sound mixes",
   "Eigene Regeln": "Own rules",
@@ -441,7 +452,8 @@ export const en: Record<string, string> = {
   "Markiere Alben mit dem Herz auf der Albumseite, dann erscheinen sie hier.": "Mark albums with the heart on the album page and they show up here.",
   "Playlist": "Playlist",
   "Markiere Titel mit dem Herz, dann erscheinen sie hier.": "Mark tracks with the heart and they show up here.",
-  "Noch keine Genres. Sie erscheinen nach dem ersten Scan, sobald ein Genre mindestens 30 Titel hat.": "No genres yet. They appear after the first scan, once a genre has at least 30 tracks.",
+  "Noch keine Genres. Sie erscheinen nach dem ersten Scan, sobald ein Genre mindestens 30 Titel hat.":
+    "No genres yet. They appear after the first scan, once a genre has at least 30 tracks.",
   "Alles aus {name}": "Everything from {name}",
   "Weitere Genres": "More genres",
   "Zuletzt gehört": "Recently played",
@@ -450,7 +462,8 @@ export const en: Record<string, string> = {
   "von {name}": "by {name}",
   "von dir": "by you",
   "Alle Alben": "All albums",
-  "Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund – den Fortschritt siehst du in den Einstellungen.": "Your library is still empty. The first scan runs in the background – you can see its progress in the settings.",
+  "Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund – den Fortschritt siehst du in den Einstellungen.":
+    "Your library is still empty. The first scan runs in the background – you can see its progress in the settings.",
   "Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund.": "Your library is still empty. The first scan runs in the background.",
   "Künstler|Sortierung": "Artist",
   "Album-Künstler": "Album artists",
@@ -528,26 +541,30 @@ export const en: Record<string, string> = {
   "Start fehlgeschlagen": "Start failed",
   "{from}–{until} Uhr": "{from}:00–{until}:00",
   "Keine Audioanalyse auf dieser Plattform": "No audio analysis on this platform",
-  "Essentia gibt es nur für x86_64. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre/Jahr funktionieren trotzdem.": "Essentia exists only for x86_64. Auto playlists by genre and decade and the radio by genre/year work anyway.",
+  "Essentia gibt es nur für x86_64. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre/Jahr funktionieren trotzdem.":
+    "Essentia exists only for x86_64. Auto playlists by genre and decade and the radio by genre/year work anyway.",
   "Fortschritt": "Progress",
   "Tempo, Energie, Tanzbarkeit, Tonart – für die Stimmungen und die Mixe.": "Tempo, energy, danceability, key – for the moods and the mixes.",
   "Klangerkennung (Fingerabdrücke)": "Sound recognition (fingerprints)",
   "Für Radio und „Ähnliche Titel“.": "For radio and “Similar tracks”.",
   "Modelle nicht geladen – Radio und „Ähnliche Titel“ nutzen die Audio-Merkmale.": "Models not loaded – radio and “Similar tracks” use the audio features.",
   "Erkannte Stile": "Detected styles",
-  "Titel mit mindestens einem erkannten Stil; ab 25 Titeln wird daraus ein Playlist-Vorschlag.": "Tracks with at least one detected style; from 25 tracks on, a style becomes a playlist suggestion.",
+  "Titel mit mindestens einem erkannten Stil; ab 25 Titeln wird daraus ein Playlist-Vorschlag.":
+    "Tracks with at least one detected style; from 25 tracks on, a style becomes a playlist suggestion.",
   "Rechenleistung": "Computing power",
   "Gleichzeitige Analysen": "Analyses at the same time",
   "Standard ({n})": "Default ({n})",
   "Analyse pausieren": "Pause the analysis",
   "Ein laufender Durchgang hält nach den gerade bearbeiteten Titeln an.": "A running pass stops after the tracks it is working on.",
   "Nur in einem Zeitfenster": "Only in a time window",
-  "Zum Beispiel nachts, wenn der Server sonst nichts zu tun hat. Uhrzeit des Servers, gerade {time} Uhr.": "For example at night, when the server has nothing else to do. Server time, now {time}.",
+  "Zum Beispiel nachts, wenn der Server sonst nichts zu tun hat. Uhrzeit des Servers, gerade {time} Uhr.":
+    "For example at night, when the server has nothing else to do. Server time, now {time}.",
   "Von – bis": "From – to",
   "Bis zur vollen Stunde; über Mitternacht geht auch (z. B. 22–6 Uhr).": "Up to the full hour; across midnight works too (e.g. 22:00–6:00).",
   "Status": "Status",
   "Wartet auf den Analyse-Worker": "Waiting for the analysis worker",
-  "Der Job steht seit {date} in der Warteschlange. Läuft der Worker? Siehe Server-Log.": "The job has been queued since {date}. Is the worker running? See the server log.",
+  "Der Job steht seit {date} in der Warteschlange. Läuft der Worker? Siehe Server-Log.":
+    "The job has been queued since {date}. Is the worker running? See the server log.",
   "Pausiert": "Paused",
   "Wartet auf das Zeitfenster ({window})": "Waiting for the time window ({window})",
   "{n} Titel ausstehend.": "{n} tracks pending.",
@@ -567,12 +584,15 @@ export const en: Record<string, string> = {
   "übersprungen": "skipped",
   "{n} analysiert": "{n} analyzed",
   "{n} nicht analysierbar": "{n} could not be analyzed",
-  "Der Lauf fand nichts zu tun, obwohl Titel ausstehen. Details im Server-Log.": "The run found nothing to do although tracks are pending. Details in the server log.",
+  "Der Lauf fand nichts zu tun, obwohl Titel ausstehen. Details im Server-Log.":
+    "The run found nothing to do although tracks are pending. Details in the server log.",
   "Analyse-Backend": "Analysis backend",
   "Details": "Details",
   "Auto-Playlist-Vorschläge ansehen →": "See auto playlist suggestions →",
-  "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kern.": "Each uses one CPU core at the lowest priority: playback and the UI always come first. The server has {n} core.",
-  "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kerne.": "Each uses one CPU core at the lowest priority: playback and the UI always come first. The server has {n} cores.",
+  "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kern.":
+    "Each uses one CPU core at the lowest priority: playback and the UI always come first. The server has {n} core.",
+  "Jede nutzt einen CPU-Kern, mit niedrigster Priorität: Wiedergabe und Bedienung gehen immer vor. Der Server hat {n} Kerne.":
+    "Each uses one CPU core at the lowest priority: playback and the UI always come first. The server has {n} cores.",
   "System": "System",
   "Dunkel": "Dark",
   "Hell": "Light",
@@ -582,15 +602,18 @@ export const en: Record<string, string> = {
   "Lebhaft": "Lively",
   "Sprache": "Language",
   "Deine Sprache": "Your language",
-  "„Wie der Server“ folgt der Sprache, die der Admin für alle eingestellt hat (gerade: {lang}).": "“Like the server” follows the language the admin set for everyone (now: {lang}).",
+  "„Wie der Server“ folgt der Sprache, die der Admin für alle eingestellt hat (gerade: {lang}).":
+    "“Like the server” follows the language the admin set for everyone (now: {lang}).",
   "Wie der Server": "Like the server",
   "Sprache des Servers": "Server language",
-  "Für alle, die „Wie der Server“ eingestellt haben, und für Texte, die audium für Apps schreibt.": "For everyone who chose “Like the server”, and for texts audium writes for apps.",
+  "Für alle, die „Wie der Server“ eingestellt haben, und für Texte, die audium für Apps schreibt.":
+    "For everyone who chose “Like the server”, and for texts audium writes for apps.",
   "Darstellung": "Appearance",
   "Farbschema": "Color scheme",
   "„System“ folgt der Einstellung deines Geräts.": "“System” follows the setting of your device.",
   "Hintergrund in „Läuft gerade“": "Backdrop in “Now playing”",
-  "Wie lebhaft sich das verschwommene Cover hinter dem Player bewegt. Ganz links steht es still.": "How lively the blurred cover behind the player moves. All the way left it stands still.",
+  "Wie lebhaft sich das verschwommene Cover hinter dem Player bewegt. Ganz links steht es still.":
+    "How lively the blurred cover behind the player moves. All the way left it stands still.",
   "Bewegung des Hintergrunds": "Backdrop movement",
   "„{name}“ widerrufen? Die App kann sich danach nicht mehr anmelden.": "Revoke “{name}”? The app cannot log in any more afterwards.",
   "Widerrufen": "Revoke",
@@ -601,7 +624,7 @@ export const en: Record<string, string> = {
   "Herunterladen": "Download",
   "Server-Adresse": "Server address",
   "Windows warnt beim ersten Start, weil das Programm noch nicht signiert ist: „Weitere Informationen“ und dann „Trotzdem ausführen“.":
-    "Windows warns on the first start because the program is not signed yet: \"More info\", then \"Run anyway\".",
+    'Windows warns on the first start because the program is not signed yet: "More info", then "Run anyway".',
   "Version {version} ist bereit": "Version {version} is ready",
   "Wird installiert, wenn du audium schließt. Oder jetzt: audium startet dann kurz neu.":
     "It is installed when you close audium. Or now: audium then restarts briefly.",
@@ -622,7 +645,8 @@ export const en: Record<string, string> = {
   "(iPhone) oder": "(iPhone) or",
   "Feishin": "Feishin",
   "(Desktop) hörst du deine Bibliothek auch offline.": "(desktop) you can listen to your library offline too.",
-  "Die Subsonic-API ist auf diesem Server gerade abgeschaltet. Verbundene Apps werden abgewiesen, bis ein Admin sie unter „Schnittstellen“ wieder einschaltet.": "The Subsonic API is switched off on this server right now. Connected apps are turned away until an admin switches it on again under “Interfaces”.",
+  "Die Subsonic-API ist auf diesem Server gerade abgeschaltet. Verbundene Apps werden abgewiesen, bis ein Admin sie unter „Schnittstellen“ wieder einschaltet.":
+    "The Subsonic API is switched off on this server right now. Connected apps are turned away until an admin switches it on again under “Interfaces”.",
   "App verbinden": "Connect an app",
   "Verbundene Apps": "Connected apps",
   "angelegt {date}": "created {date}",
@@ -639,8 +663,10 @@ export const en: Record<string, string> = {
   "nur jetzt": "only now",
   "angezeigt.": ".",
   "Kopieren": "Copy",
-  "Die Verbindung ist unverschlüsselt (http). Für Apps außerhalb des Heimnetzes einen Reverse Proxy mit HTTPS verwenden.": "The connection is not encrypted (http). For apps outside your home network, use a reverse proxy with HTTPS.",
-  "In der App „Legacy-Anmeldung“ bzw. „Klartext-Passwort“ ausgeschaltet lassen.": "Leave “legacy authentication” or “plain text password” switched off in the app.",
+  "Die Verbindung ist unverschlüsselt (http). Für Apps außerhalb des Heimnetzes einen Reverse Proxy mit HTTPS verwenden.":
+    "The connection is not encrypted (http). For apps outside your home network, use a reverse proxy with HTTPS.",
+  "In der App „Legacy-Anmeldung“ bzw. „Klartext-Passwort“ ausgeschaltet lassen.":
+    "Leave “legacy authentication” or “plain text password” switched off in the app.",
   "Vorschläge": "Suggestions",
   "Mixe aus der Bibliothek": "Mixes from the library",
   "Nur Klangerkennung – wird neu erzeugt": "Sound recognition only – generating again",
@@ -650,22 +676,26 @@ export const en: Record<string, string> = {
   "Alle {n} Vorschläge veröffentlichen?": "Publish all {n} suggestions?",
   "Alle veröffentlicht": "All published",
   "Woraus Vorschläge entstehen": "What suggestions are made from",
-  "„Nur Klangerkennung“ ignoriert Genre- und Jahres-Tags und nutzt nur, was die Audioanalyse am Klang erkannt hat.": "“Sound recognition only” ignores genre and year tags and uses only what the audio analysis recognized in the sound.",
+  "„Nur Klangerkennung“ ignoriert Genre- und Jahres-Tags und nutzt nur, was die Audioanalyse am Klang erkannt hat.":
+    "“Sound recognition only” ignores genre and year tags and uses only what the audio analysis recognized in the sound.",
   "Quelle": "Source",
   "Alle Quellen": "All sources",
   "Nur Klangerkennung": "Sound recognition only",
   "Genre-Regeln geändert – wird neu erzeugt": "Genre rules changed – generating again",
   "Eigenes Genre ab": "Own genre from",
-  "Ein Genre bekommt nur dann eine eigene Playlist, wenn so viele Künstler darin vorkommen. Kleinere zählen zum übergeordneten Genre, z. B. Krautrock zu Rock.": "A genre only gets a playlist of its own when this many artists play in it. Smaller ones count for the genre above, e.g. Krautrock for Rock.",
+  "Ein Genre bekommt nur dann eine eigene Playlist, wenn so viele Künstler darin vorkommen. Kleinere zählen zum übergeordneten Genre, z. B. Krautrock zu Rock.":
+    "A genre only gets a playlist of its own when this many artists play in it. Smaller ones count for the genre above, e.g. Krautrock for Rock.",
   "1 Künstler": "1 artist",
   "{n} Künstlern": "{n} artists",
   "Größter Künstler im Genre": "Biggest artist in a genre",
-  "Höchstens so viel Anteil an den Titeln eines Genres darf ein einzelner Künstler haben, sonst ist es eher „sein“ Genre.": "A single artist may have at most this share of a genre's tracks, otherwise it is rather “their” genre.",
+  "Höchstens so viel Anteil an den Titeln eines Genres darf ein einzelner Künstler haben, sonst ist es eher „sein“ Genre.":
+    "A single artist may have at most this share of a genre's tracks, otherwise it is rather “their” genre.",
   "ohne Grenze": "no limit",
   "höchstens {p} %": "at most {p} %",
   "Neu erzeugen": "Generate again",
   "Regel-Playlist": "Rule playlist",
-  "Genres und Grundgenres sind sofort für alle sichtbar; alles andere erst nach dem Veröffentlichen. Ausgeblendetes kommt beim Neu-Erzeugen nicht wieder.": "Genres and broad genres are visible to everyone right away; everything else only after publishing. Hidden ones do not come back when generating again.",
+  "Genres und Grundgenres sind sofort für alle sichtbar; alles andere erst nach dem Veröffentlichen. Ausgeblendetes kommt beim Neu-Erzeugen nicht wieder.":
+    "Genres and broad genres are visible to everyone right away; everything else only after publishing. Hidden ones do not come back when generating again.",
   "Filtern": "Filter",
   "Filtern, z. B. Rock oder 90er": "Filter, e.g. rock or 90s",
   "Alle veröffentlichen": "Publish all",
@@ -677,7 +707,8 @@ export const en: Record<string, string> = {
   "Neue Regel-Playlist (für alle)": "New rule playlist (for everyone)",
   "Dieses Gerät heißt jetzt „{name}“": "This device is now called “{name}”",
   "Name zurückgesetzt": "Name reset",
-  "So erscheint dieser Browser bei „Gerät steuern“ auf deinen anderen Geräten. Leer: „{name}“.": "How this browser appears under “Control a device” on your other devices. Empty: “{name}”.",
+  "So erscheint dieser Browser bei „Gerät steuern“ auf deinen anderen Geräten. Leer: „{name}“.":
+    "How this browser appears under “Control a device” on your other devices. Empty: “{name}”.",
   "Deine Geräte": "Your devices",
   "gerade eben": "just now",
   "vor {n} Min.": "{n} min ago",
@@ -692,24 +723,30 @@ export const en: Record<string, string> = {
   "Offline": "Offline",
   "wird gesteuert": "being controlled",
   "Steuern": "Control",
-  "Jeder Browser und jede audium-App, in der du angemeldet bist, ist ein Gerät. Steuern ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt. Geräte, die 90 Tage nicht online waren, verschwinden von selbst.": "Every browser and audium app you are logged in to is a device. Control is a remote: this device keeps playing what it plays. Devices not online for 90 days disappear by themselves.",
+  "Jeder Browser und jede audium-App, in der du angemeldet bist, ist ein Gerät. Steuern ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt. Geräte, die 90 Tage nicht online waren, verschwinden von selbst.":
+    "Every browser and audium app you are logged in to is a device. Control is a remote: this device keeps playing what it plays. Devices not online for 90 days disappear by themselves.",
   "Von außen": "Incoming",
   "Subsonic-API": "Subsonic API",
   "Für Apps wie Symfonium, Amperfy oder Feishin, unter": "For apps like Symfonium, Amperfy or Feishin, at",
   "/rest": "/rest",
-  ". Sie melden sich mit App-Passwörtern an, die jeder Nutzer unter „Apps verbinden“ anlegt.": ". They log in with app passwords that each user creates under “Connect an app”.",
+  ". Sie melden sich mit App-Passwörtern an, die jeder Nutzer unter „Apps verbinden“ anlegt.":
+    ". They log in with app passwords that each user creates under “Connect an app”.",
   "Abgeschaltet mit AUDIUM_SUBSONIC_ENABLED=false.": "Switched off with AUDIUM_SUBSONIC_ENABLED=false.",
   "audium-Apps und API-Tokens": "audium apps and API tokens",
-  "Die audium-Apps für Desktop und Handy, außerdem eigene Skripte mit einem API-Token. Aus: Sie werden abgewiesen, auch bereits angemeldete. Der Browser ist nicht betroffen.": "The audium apps for desktop and phone, and your own scripts with an API token. Off: they are turned away, even ones already logged in. The browser is not affected.",
+  "Die audium-Apps für Desktop und Handy, außerdem eigene Skripte mit einem API-Token. Aus: Sie werden abgewiesen, auch bereits angemeldete. Der Browser ist nicht betroffen.":
+    "The audium apps for desktop and phone, and your own scripts with an API token. Off: they are turned away, even ones already logged in. The browser is not affected.",
   "Die Apps können sich nicht verbinden: AUDIUM_APP_ORIGINS ist leer.": "The apps cannot connect: AUDIUM_APP_ORIGINS is empty.",
   "Nach außen": "Outgoing",
   "ListenBrainz und MusicBrainz": "ListenBrainz and MusicBrainz",
-  "Holt ähnliche Künstler für Radios und Mixe. Gesendet wird nur die MusicBrainz-ID oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.": "Fetches similar artists for radios and mixes. Only the MusicBrainz ID or the name of an artist is sent, nothing about the users. The same as the source “Similar artists” under “Radio & mixes”.",
+  "Holt ähnliche Künstler für Radios und Mixe. Gesendet wird nur die MusicBrainz-ID oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.":
+    "Fetches similar artists for radios and mixes. Only the MusicBrainz ID or the name of an artist is sent, nothing about the users. The same as the source “Similar artists” under “Radio & mixes”.",
   "Bisher für {n} Künstler geholt.": "Fetched for {n} artists so far.",
   "Modelle für die Audioanalyse laden": "Download the audio analysis models",
-  "Lädt einmalig rund 20 MB von essentia.upf.edu für Stilrichtungen und Klang-Fingerabdruck. Aus: Ohne die Modelle erkennt die Analyse Tempo, Tonart und Energie, aber keine Stile und keinen Klang.": "Downloads about 20 MB once from essentia.upf.edu for styles and the sound fingerprint. Off: without the models the analysis detects tempo, key and energy, but no styles and no sound.",
+  "Lädt einmalig rund 20 MB von essentia.upf.edu für Stilrichtungen und Klang-Fingerabdruck. Aus: Ohne die Modelle erkennt die Analyse Tempo, Tonart und Energie, aber keine Stile und keinen Klang.":
+    "Downloads about 20 MB once from essentia.upf.edu for styles and the sound fingerprint. Off: without the models the analysis detects tempo, key and energy, but no styles and no sound.",
   "Abgeschaltet mit AUDIUM_ANALYSIS_DOWNLOAD_MODELS=false.": "Switched off with AUDIUM_ANALYSIS_DOWNLOAD_MODELS=false.",
-  "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover und Künstlerbilder kommen nur aus den Musikordnern.": "Otherwise audium makes no outgoing connections: no telemetry, no update check. Covers and artist pictures come only from the music folders.",
+  "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover und Künstlerbilder kommen nur aus den Musikordnern.":
+    "Otherwise audium makes no outgoing connections: no telemetry, no update check. Covers and artist pictures come only from the music folders.",
   "Bibliotheks-Scan": "Library scan",
   "Auto-Playlists": "Auto playlists",
   "Genres vereinheitlichen": "Unify genres",
@@ -743,24 +780,29 @@ export const en: Record<string, string> = {
   "{n} Dateien geprüft": "{n} files checked",
   "Bibliothek scannen": "Scan the library",
   "Letzter Scan fehlgeschlagen: {error}": "Last scan failed: {error}",
-  "Zuletzt {date}: {added} neu, {updated} geändert, {missing} fehlend, {errors} nicht lesbar": "Last {date}: {added} new, {updated} changed, {missing} missing, {errors} unreadable",
+  "Zuletzt {date}: {added} neu, {updated} geändert, {missing} fehlend, {errors} nicht lesbar":
+    "Last {date}: {added} new, {updated} changed, {missing} missing, {errors} unreadable",
   "Jetzt scannen": "Scan now",
   "Vollständiger Scan gestartet": "Full scan started",
   "Alles neu einlesen": "Read everything again",
   "Scan gestartet": "Scan started",
   "Nur diesen Ordner scannen": "Scan only this folder",
   "Noch kein Scan gelaufen.": "No scan has run yet.",
-  "Liest neue und geänderte Dateien aller aktiven Ordner ein und erkennt gelöschte. Danach werden neue Titel analysiert und die Auto-Playlists aktualisiert.": "Reads new and changed files of all active folders and detects deleted ones. New tracks are then analyzed and the auto playlists updated.",
+  "Liest neue und geänderte Dateien aller aktiven Ordner ein und erkennt gelöschte. Danach werden neue Titel analysiert und die Auto-Playlists aktualisiert.":
+    "Reads new and changed files of all active folders and detects deleted ones. New tracks are then analyzed and the auto playlists updated.",
   "Weitere Optionen": "More options",
-  "Liest Tags und Cover aller Dateien neu, auch unveränderter. Hilft, wenn audium etwas falsch übernommen hat. Dauert deutlich länger.": "Reads tags and covers of all files again, unchanged ones too. Helps if audium picked something up wrongly. Takes much longer.",
+  "Liest Tags und Cover aller Dateien neu, auch unveränderter. Hilft, wenn audium etwas falsch übernommen hat. Dauert deutlich länger.":
+    "Reads tags and covers of all files again, unchanged ones too. Helps if audium picked something up wrongly. Takes much longer.",
   "Alle Titel sind analysiert.": "All tracks are analyzed.",
   "Läuft sonst von selbst im Hintergrund.": "Otherwise runs by itself in the background.",
   "Analyse gestartet": "Analysis started",
   "Ähnliche Künstler": "Similar artists",
-  "Fragt ListenBrainz für alle Künstler neu ab, etwa einen pro Sekunde. Sonst geschieht das alle 90 Tage von selbst. Bisherige Ergebnisse bleiben bis dahin erhalten.": "Asks ListenBrainz again for all artists, about one per second. Otherwise this happens by itself every 90 days. Previous results stay until then.",
+  "Fragt ListenBrainz für alle Künstler neu ab, etwa einen pro Sekunde. Sonst geschieht das alle 90 Tage von selbst. Bisherige Ergebnisse bleiben bis dahin erhalten.":
+    "Asks ListenBrainz again for all artists, about one per second. Otherwise this happens by itself every 90 days. Previous results stay until then.",
   "Ähnliche Künstler werden neu abgefragt": "Similar artists are being fetched again",
   "Neu abfragen": "Fetch again",
-  "Einen einzelnen Ordner scannst du unten in der Ordnerliste. Musikdateien werden nie verändert.": "To scan a single folder, use the folder list below. Music files are never modified.",
+  "Einen einzelnen Ordner scannst du unten in der Ordnerliste. Musikdateien werden nie verändert.":
+    "To scan a single folder, use the folder list below. Music files are never modified.",
   "Ordner": "Folders",
   "deaktiviert – Titel ausgeblendet": "disabled – tracks hidden",
   "letzter Scan {date}": "last scan {date}",
@@ -777,7 +819,8 @@ export const en: Record<string, string> = {
   "docker-compose.yml": "docker-compose.yml",
   "unter": "under",
   "volumes": "volumes",
-  "). Innerhalb davon wählst du hier, was zur Bibliothek gehört. Musikdateien werden nie verändert. Hilfe dabei gibt die": "). Within them you choose here what belongs to the library. Music files are never changed. For help, open the",
+  "). Innerhalb davon wählst du hier, was zur Bibliothek gehört. Musikdateien werden nie verändert. Hilfe dabei gibt die":
+    "). Within them you choose here what belongs to the library. Music files are never changed. For help, open the",
   "Einrichtung": "setup",
   ", die du jederzeit erneut öffnen kannst.": ", which you can open again at any time.",
   "Ordner wählen": "Choose a folder",
@@ -785,8 +828,10 @@ export const en: Record<string, string> = {
   "Keine Unterordner.": "No sub-folders.",
   "Schon in der Bibliothek": "Already in the library",
   "Diesen Ordner hinzufügen": "Add this folder",
-  "{n} Titel fehlt gerade (Ordner nicht erreichbar?). Er wird nach einigen Tagen entfernt.": "{n} track is missing right now (folder not reachable?). It is removed after a few days.",
-  "{n} Titel fehlen gerade (Ordner nicht erreichbar?). Sie werden nach einigen Tagen entfernt.": "{n} tracks are missing right now (folder not reachable?). They are removed after a few days.",
+  "{n} Titel fehlt gerade (Ordner nicht erreichbar?). Er wird nach einigen Tagen entfernt.":
+    "{n} track is missing right now (folder not reachable?). It is removed after a few days.",
+  "{n} Titel fehlen gerade (Ordner nicht erreichbar?). Sie werden nach einigen Tagen entfernt.":
+    "{n} tracks are missing right now (folder not reachable?). They are removed after a few days.",
   "Zuletzt geöffnet": "Last opened",
   "Nur Album-Künstler": "Album artists only",
   "Alle Künstler": "All artists",
@@ -801,7 +846,8 @@ export const en: Record<string, string> = {
   "Für alle Nutzer (Admin)": "For all users (admin)",
   "Album-Cover als Künstlerbild": "Album cover as artist picture",
   "folder.jpg als Künstlerbild": "folder.jpg as artist picture",
-  "Ohne artist.jpg zählt eine folder.jpg im Künstlerordner (Künstler/folder.jpg neben Künstler/Album/) als eigenes Bild. In Albumordnern bleibt sie das Cover. Ändern startet einen Scan.": "Without an artist.jpg, a folder.jpg in the artist folder (Artist/folder.jpg next to Artist/Album/) counts as the artist's picture. In album folders it stays the cover. Changing this starts a scan.",
+  "Ohne artist.jpg zählt eine folder.jpg im Künstlerordner (Künstler/folder.jpg neben Künstler/Album/) als eigenes Bild. In Albumordnern bleibt sie das Cover. Ändern startet einen Scan.":
+    "Without an artist.jpg, a folder.jpg in the artist folder (Artist/folder.jpg next to Artist/Album/) counts as the artist's picture. In album folders it stays the cover. Changing this starts a scan.",
   "Musikordner, Scan und Audioanalyse stehen unter „Server“.": "Music folders, scan and audio analysis are under “Server”.",
   "Original (wenn möglich)": "Original (when possible)",
   "Hoch (≈ 192–256 kbit/s)": "High (≈ 192–256 kbit/s)",
@@ -813,20 +859,27 @@ export const en: Record<string, string> = {
   "Wiedergabe": "Playback",
   "Streaming-Qualität": "Streaming quality",
   "Niedriger spart Datenvolumen unterwegs.": "Lower saves mobile data on the go.",
-  "Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.": "Formats your browser cannot play (e.g. WMA, APE) are always converted.",
+  "Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.":
+    "Formats your browser cannot play (e.g. WMA, APE) are always converted.",
   "Endlose Wiedergabe": "Endless playback",
-  "Ist die Warteschlange zu Ende, läuft ein Radio weiter: vom Album, das lief, sonst vom letzten Titel.": "When the queue ends, a radio plays on: from the album that played, otherwise from the last track.",
+  "Ist die Warteschlange zu Ende, läuft ein Radio weiter: vom Album, das lief, sonst vom letzten Titel.":
+    "When the queue ends, a radio plays on: from the album that played, otherwise from the last track.",
   "Übergang": "Transition",
   "Überblenden": "Crossfade",
-  "Der nächste Titel setzt ein, während der aktuelle leiser wird. Nur wenn ein Titel zu Ende läuft, nicht beim Überspringen.": "The next track comes in while the current one fades out. Only when a track plays to its end, not when skipping.",
+  "Der nächste Titel setzt ein, während der aktuelle leiser wird. Nur wenn ein Titel zu Ende läuft, nicht beim Überspringen.":
+    "The next track comes in while the current one fades out. Only when a track plays to its end, not when skipping.",
   "Dauer": "Length",
   "Titel|Spalte": "Title",
   "Dauer der Überblendung": "Crossfade length",
-  "Auf iPhone und iPad lässt der Browser die Lautstärke nicht regeln; dort überlappen sich die Titel nur.": "On iPhone and iPad the browser does not allow volume control; there the tracks only overlap.",
+  "Auf iPhone und iPad lässt der Browser die Lautstärke nicht regeln; dort überlappen sich die Titel nur.":
+    "On iPhone and iPad the browser does not allow volume control; there the tracks only overlap.",
   "Lautstärkeausgleich": "Volume levelling",
-  "Gleicht laute und leise Aufnahmen an. „Pro Album“ behält die Abstufungen innerhalb eines Albums.": "Evens out loud and quiet recordings. “Per album” keeps the differences within an album.",
-  "Nutzt die ReplayGain-Werte aus den Tags deiner Dateien (z. B. von foobar2000, beets oder MusicBrainz Picard); Titel ohne Werte bleiben unverändert. Laute Titel werden leiser, sehr leise nicht lauter als 100 %.": "Uses the ReplayGain values from the tags of your files (e.g. from foobar2000, beets or MusicBrainz Picard); tracks without values stay as they are. Loud tracks get quieter, very quiet ones no louder than 100 %.",
-  "Gilt nur auf diesem Gerät. Hebst du Bänder an, wird alles etwas leiser, damit nichts übersteuert.": "Applies to this device only. When you raise bands, everything gets a little quieter so nothing distorts.",
+  "Gleicht laute und leise Aufnahmen an. „Pro Album“ behält die Abstufungen innerhalb eines Albums.":
+    "Evens out loud and quiet recordings. “Per album” keeps the differences within an album.",
+  "Nutzt die ReplayGain-Werte aus den Tags deiner Dateien (z. B. von foobar2000, beets oder MusicBrainz Picard); Titel ohne Werte bleiben unverändert. Laute Titel werden leiser, sehr leise nicht lauter als 100 %.":
+    "Uses the ReplayGain values from the tags of your files (e.g. from foobar2000, beets or MusicBrainz Picard); tracks without values stay as they are. Loud tracks get quieter, very quiet ones no louder than 100 %.",
+  "Gilt nur auf diesem Gerät. Hebst du Bänder an, wird alles etwas leiser, damit nichts übersteuert.":
+    "Applies to this device only. When you raise bands, everything gets a little quieter so nothing distorts.",
   "Voreinstellung": "Preset",
   "Flach": "Flat",
   "Mehr Bass": "More bass",
@@ -836,40 +889,53 @@ export const en: Record<string, string> = {
   "Eigene": "Custom",
   "Im Browser auf iPhone und iPad nicht verfügbar.": "Not available in the browser on iPhone and iPad.",
   "Klang": "Sound",
-  "Ähnlich klingende Titel nach dem Klang-Fingerabdruck der Audioanalyse. Aus: auch keine Klang-Mixe.": "Tracks that sound alike, by the sound fingerprint of the audio analysis. Off: no sound mixes either.",
-  "Tempo, Energie, Tanzbarkeit, Stimmung. Aus: auch keine Mixe aus der Bibliothek.": "Tempo, energy, danceability, mood. Off: no mixes from the library either.",
+  "Ähnlich klingende Titel nach dem Klang-Fingerabdruck der Audioanalyse. Aus: auch keine Klang-Mixe.":
+    "Tracks that sound alike, by the sound fingerprint of the audio analysis. Off: no sound mixes either.",
+  "Tempo, Energie, Tanzbarkeit, Stimmung. Aus: auch keine Mixe aus der Bibliothek.":
+    "Tempo, energy, danceability, mood. Off: no mixes from the library either.",
   "Genre & Jahr": "Genre & year",
-  "Gleiche Genres (aus den Tags und von der Audioanalyse erkannt) oder derselbe Künstler; das Jahr entscheidet nur unter diesen, allein nie. Braucht keine Audioanalyse.": "The same genres (from the tags and detected by the audio analysis) or the same artist; the year decides only among these, never on its own. Needs no audio analysis.",
+  "Gleiche Genres (aus den Tags und von der Audioanalyse erkannt) oder derselbe Künstler; das Jahr entscheidet nur unter diesen, allein nie. Braucht keine Audioanalyse.":
+    "The same genres (from the tags and detected by the audio analysis) or the same artist; the year decides only among these, never on its own. Needs no audio analysis.",
   "Künstler, die Fans gemeinsam hören: Wer X mag, mag auch Y.": "Artists that fans listen to together: who likes X also likes Y.",
   "Eigener Geschmack": "Personal taste",
-  "Für jeden Nutzer eigen: Von den Titeln, die die anderen Quellen finden, rücken Favoriten (Titel, Album, Künstler) und oft Gehörtes nach vorn. Bringt selbst keine Titel ins Radio.": "Different for each user: of the tracks the other sources find, favorites (track, album, artist) and frequently played ones move to the front. Adds no tracks to the radio by itself.",
+  "Für jeden Nutzer eigen: Von den Titeln, die die anderen Quellen finden, rücken Favoriten (Titel, Album, Künstler) und oft Gehörtes nach vorn. Bringt selbst keine Titel ins Radio.":
+    "Different for each user: of the tracks the other sources find, favorites (track, album, artist) and frequently played ones move to the front. Adds no tracks to the radio by itself.",
   "Quellen": "Sources",
   "Mindestens eine Quelle bleibt an": "At least one source stays on",
   "Gewicht {source}": "Weight {source}",
   "aus": "off",
-  "Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Was die Nutzer hören, bleibt auf dem Server.": "When switched on, audium sends the names or MusicBrainz IDs of the artists in your library to ListenBrainz, and for artists without an ID in the tags also to MusicBrainz. What the users listen to stays on the server.",
+  "Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Was die Nutzer hören, bleibt auf dem Server.":
+    "When switched on, audium sends the names or MusicBrainz IDs of the artists in your library to ListenBrainz, and for artists without an ID in the tags also to MusicBrainz. What the users listen to stays on the server.",
   "{n} Künstler mit Ergebnis": "{n} artists with a result",
   "{n} noch nicht abgefragt (etwa ein Künstler pro Sekunde)": "{n} not asked yet (about one artist per second)",
-  "Radio, „Ähnliche Titel“ und die Subsonic-Apps mischen ihre Titel aus den eingeschalteten Quellen. Der Regler legt fest, wie stark eine Quelle zählt; die Prozentzahl zeigt ihren Anteil an allen eingeschalteten. Titel, die mehrere Quellen vorschlagen, kommen zuerst. Findet keine eingeschaltete Quelle etwas (z. B. vor der Audioanalyse), springen Genre & Jahr ein.": "Radio, “Similar tracks” and the Subsonic apps mix their tracks from the sources that are on. The slider sets how much a source counts; the percentage shows its share of all sources that are on. Tracks that several sources suggest come first. If no source that is on finds anything (e.g. before the audio analysis), genre & year step in.",
+  "Radio, „Ähnliche Titel“ und die Subsonic-Apps mischen ihre Titel aus den eingeschalteten Quellen. Der Regler legt fest, wie stark eine Quelle zählt; die Prozentzahl zeigt ihren Anteil an allen eingeschalteten. Titel, die mehrere Quellen vorschlagen, kommen zuerst. Findet keine eingeschaltete Quelle etwas (z. B. vor der Audioanalyse), springen Genre & Jahr ein.":
+    "Radio, “Similar tracks” and the Subsonic apps mix their tracks from the sources that are on. The slider sets how much a source counts; the percentage shows its share of all sources that are on. Tracks that several sources suggest come first. If no source that is on finds anything (e.g. before the audio analysis), genre & year step in.",
   "Reihenfolge": "Order",
   "Keine großen Tempo-Sprünge": "No big jumps in tempo",
-  "Von den nächsten Titeln eines Radios kommt der zuerst, dessen BPM am besten zum vorigen passt. Halbes und doppeltes Tempo (70 und 140 BPM) gelten als passend. Braucht die Audioanalyse.": "Of the next tracks of a radio, the one whose BPM fits the previous one best comes first. Half and double tempo (70 and 140 BPM) count as a fit. Needs the audio analysis.",
-  "Überspringt jemand einen Titel in den ersten 30 Sekunden eines Radios, kommt er bei dieser Person in ähnlichen Radios seltener: im selben Radio deutlich, in Radios zu denselben Künstlern etwas weniger, bei laut ListenBrainz ähnlichen Künstlern nur leicht. Nach zwei Monaten zählt ein Überspringen nur noch halb, nach einem halben Jahr gar nicht mehr. Zufallswiedergabe, Playlists und „Ähnliche Titel“ bleiben davon unberührt.": "If someone skips a track within the first 30 seconds of a radio, it comes up less often for that person in similar radios: clearly in the same radio, a bit less in radios for the same artists, and only slightly for artists that ListenBrainz calls similar. After two months a skip counts only half, after half a year not at all. Shuffle, playlists and “Similar tracks” are not affected.",
-  "Warum ein Titel in einem Radio, bei „Ähnliche Titel“ oder in einer Auto-Playlist ist, sehen nur Admins, in der Spalte rechts neben dem Titel.": "Why a track is in a radio, in “Similar tracks” or in an auto playlist is shown to admins only, in the column to the right of the track.",
+  "Von den nächsten Titeln eines Radios kommt der zuerst, dessen BPM am besten zum vorigen passt. Halbes und doppeltes Tempo (70 und 140 BPM) gelten als passend. Braucht die Audioanalyse.":
+    "Of the next tracks of a radio, the one whose BPM fits the previous one best comes first. Half and double tempo (70 and 140 BPM) count as a fit. Needs the audio analysis.",
+  "Überspringt jemand einen Titel in den ersten 30 Sekunden eines Radios, kommt er bei dieser Person in ähnlichen Radios seltener: im selben Radio deutlich, in Radios zu denselben Künstlern etwas weniger, bei laut ListenBrainz ähnlichen Künstlern nur leicht. Nach zwei Monaten zählt ein Überspringen nur noch halb, nach einem halben Jahr gar nicht mehr. Zufallswiedergabe, Playlists und „Ähnliche Titel“ bleiben davon unberührt.":
+    "If someone skips a track within the first 30 seconds of a radio, it comes up less often for that person in similar radios: clearly in the same radio, a bit less in radios for the same artists, and only slightly for artists that ListenBrainz calls similar. After two months a skip counts only half, after half a year not at all. Shuffle, playlists and “Similar tracks” are not affected.",
+  "Warum ein Titel in einem Radio, bei „Ähnliche Titel“ oder in einer Auto-Playlist ist, sehen nur Admins, in der Spalte rechts neben dem Titel.":
+    "Why a track is in a radio, in “Similar tracks” or in an auto playlist is shown to admins only, in the column to the right of the track.",
   "Zurücksetzen fehlgeschlagen": "Reset failed",
   "Server auf Werkseinstellungen zurücksetzen": "Reset the server to factory settings",
-  "Löscht Bibliothek, Audioanalyse, Playlists, Favoriten, Verlauf, Auto-Playlists und alle Server-Einstellungen. Danach sind alle abgemeldet und die Einrichtung beginnt von vorn. Die Musikdateien selbst bleiben unangetastet.": "Deletes the library, audio analysis, playlists, favorites, history, auto playlists and all server settings. Afterwards everyone is logged out and the setup starts over. The music files themselves stay untouched.",
+  "Löscht Bibliothek, Audioanalyse, Playlists, Favoriten, Verlauf, Auto-Playlists und alle Server-Einstellungen. Danach sind alle abgemeldet und die Einrichtung beginnt von vorn. Die Musikdateien selbst bleiben unangetastet.":
+    "Deletes the library, audio analysis, playlists, favorites, history, auto playlists and all server settings. Afterwards everyone is logged out and the setup starts over. The music files themselves stay untouched.",
   "Zurücksetzen …": "Reset …",
-  "Der nächste Scan liest die Musikordner neu ein, die Analyse läuft danach noch einmal komplett.": "The next scan reads the music folders again, and the analysis then runs completely once more.",
+  "Der nächste Scan liest die Musikordner neu ein, die Analyse läuft danach noch einmal komplett.":
+    "The next scan reads the music folders again, and the analysis then runs completely once more.",
   "Server zurücksetzen?": "Reset the server?",
   "Nutzerkonten": "User accounts",
   "Behalten": "Keep",
-  "Konten mit ihren Passwörtern, persönlichen Einstellungen und App-Passwörtern bleiben. Alle müssen sich neu anmelden.": "Accounts with their passwords, personal settings and app passwords stay. Everyone has to log in again.",
+  "Konten mit ihren Passwörtern, persönlichen Einstellungen und App-Passwörtern bleiben. Alle müssen sich neu anmelden.":
+    "Accounts with their passwords, personal settings and app passwords stay. Everyone has to log in again.",
   "Auch löschen": "Delete too",
   "Es bleibt nur der Admin aus": "Only the admin from",
   "AUDIUM_ADMIN_USER": "AUDIUM_ADMIN_USER",
   ". Mit ihm meldest du dich danach an.": "remains. You log in with it afterwards.",
-  "Alle Konten werden gelöscht, deines auch. Danach legst du ein neues Admin-Konto an, innerhalb von 30 Minuten.": "All accounts are deleted, yours too. Afterwards you create a new admin account, within 30 minutes.",
+  "Alle Konten werden gelöscht, deines auch. Danach legst du ein neues Admin-Konto an, innerhalb von 30 Minuten.":
+    "All accounts are deleted, yours too. Afterwards you create a new admin account, within 30 minutes.",
   "Dein Passwort zur Bestätigung": "Your password to confirm",
   "Das lässt sich nicht rückgängig machen.": "This cannot be undone.",
   "Wird zurückgesetzt …": "Resetting …",
@@ -938,8 +1004,7 @@ export const en: Record<string, string> = {
   "Jetzt neu starten und installieren": "Restart and install now",
   "Installiert. Sie ist da, sobald du audium das nächste Mal startest. Oder jetzt: audium startet dann kurz neu.":
     "Installed. It is there the next time you start audium. Or now: audium then restarts briefly.",
-  "audium ließ sich nicht neu starten. Die neue Version ist beim nächsten Start da.":
-    "audium could not restart. The new version is there at the next start.",
+  "audium ließ sich nicht neu starten. Die neue Version ist beim nächsten Start da.": "audium could not restart. The new version is there at the next start.",
   "Neue Versionen von Hand": "New versions by hand",
   "Diese App aktualisiert sich nicht selbst: Sie ist als Paket installiert oder liegt in einem Ordner, in den sie nicht schreiben darf (auf dem Mac: zuerst in „Programme“ ziehen). Neue Versionen gibt es auf der Download-Seite.":
     "This app does not update itself: it is installed as a package or lies in a folder it may not write to (on a Mac: move it to “Applications” first). New versions are on the download page.",
@@ -962,7 +1027,8 @@ export const en: Record<string, string> = {
   "Lizenz": "License",
   "Weboberfläche und Apps": "Web interface and apps",
   "MIT-Lizenz": "MIT License",
-  "audium ist freie Software: kostenlos, ohne Konto bei irgendwem, ohne Telemetrie.": "audium is free software: free of charge, no account with anyone, no telemetry.",
+  "audium ist freie Software: kostenlos, ohne Konto bei irgendwem, ohne Telemetrie.":
+    "audium is free software: free of charge, no account with anyone, no telemetry.",
   "Persönlich": "Personal",
   "/pfad/zu/deiner/musik": "/path/to/your/music",
   "Bitte von Hand kopieren": "Please copy it by hand",
@@ -970,30 +1036,39 @@ export const en: Record<string, string> = {
   "mindestens {files} · mindestens {size}": "at least {files} · at least {size}",
   "Hier liegt keine Musik. Ist das der richtige Ordner?": "There is no music here. Is this the right folder?",
   "Hier liegen vor allem andere Dateien als Musik. Ist das der richtige Ordner?": "This folder holds mostly files other than music. Is it the right folder?",
-  "Viele Dateien haben keine Angaben zu Künstler und Titel. audium nimmt dann die Ordner- und Dateinamen.": "Many files have no artist and title tags. audium then uses the folder and file names.",
+  "Viele Dateien haben keine Angaben zu Künstler und Titel. audium nimmt dann die Ordner- und Dateinamen.":
+    "Many files have no artist and title tags. audium then uses the folder and file names.",
   "audium darf diesen Ordner nicht lesen.": "audium may not read this folder.",
-  "audium darf einige Unterordner nicht lesen. Sie fehlen dann in der Bibliothek.": "audium may not read some sub-folders. They will be missing from the library.",
+  "audium darf einige Unterordner nicht lesen. Sie fehlen dann in der Bibliothek.":
+    "audium may not read some sub-folders. They will be missing from the library.",
   "Einstellungen konnten nicht geladen werden": "The settings could not be loaded",
   "Deine Daten könnten verloren gehen": "Your data could get lost",
-  "Konto, Playlists und Favoriten liegen nicht in einem festen Ordner auf dem Server. Wird der Container neu erstellt, sind sie weg. Binde dafür einen Ordner als /data ein, zum Beispiel:": "Accounts, playlists and favorites are not in a permanent folder on the server. If the container is recreated, they are gone. Mount a folder as /data, for example:",
+  "Konto, Playlists und Favoriten liegen nicht in einem festen Ordner auf dem Server. Wird der Container neu erstellt, sind sie weg. Binde dafür einen Ordner als /data ein, zum Beispiel:":
+    "Accounts, playlists and favorites are not in a permanent folder on the server. If the container is recreated, they are gone. Mount a folder as /data, for example:",
   "Passwort aus der .env entfernen": "Remove the password from the .env",
-  "Dein Konto ist angelegt. Die Zeilen AUDIUM_ADMIN_USER und AUDIUM_ADMIN_PASSWORD werden nicht mehr gebraucht und können aus der .env raus.": "Your account is created. The lines AUDIUM_ADMIN_USER and AUDIUM_ADMIN_PASSWORD are not needed any more and can be removed from the .env.",
+  "Dein Konto ist angelegt. Die Zeilen AUDIUM_ADMIN_USER und AUDIUM_ADMIN_PASSWORD werden nicht mehr gebraucht und können aus der .env raus.":
+    "Your account is created. The lines AUDIUM_ADMIN_USER and AUDIUM_ADMIN_PASSWORD are not needed any more and can be removed from the .env.",
   "Reverse-Proxy noch nicht eingetragen": "Reverse proxy not configured yet",
-  "Deine Anfragen laufen über einen Proxy, dem audium noch nicht vertraut. Login-Sperren treffen dann alle Nutzer gemeinsam. Trage ihn so ein (Adresse anpassen):": "Your requests go through a proxy that audium does not trust yet. Login lockouts then hit all users together. Add it like this (adjust the address):",
+  "Deine Anfragen laufen über einen Proxy, dem audium noch nicht vertraut. Login-Sperren treffen dann alle Nutzer gemeinsam. Trage ihn so ein (Adresse anpassen):":
+    "Your requests go through a proxy that audium does not trust yet. Login lockouts then hit all users together. Add it like this (adjust the address):",
   "Verbindung ohne HTTPS": "Connection without HTTPS",
-  "Im Heimnetz funktioniert alles. Nur audium als App auf dem Handy installieren geht erst mit HTTPS, und von unterwegs solltest du nie ohne zugreifen. Wie das geht, steht in docs/reverse-proxy.md.": "Everything works in your home network. Only installing audium as an app on your phone needs HTTPS, and you should never connect from outside without it. How to set it up is in docs/reverse-proxy.md.",
+  "Im Heimnetz funktioniert alles. Nur audium als App auf dem Handy installieren geht erst mit HTTPS, und von unterwegs solltest du nie ohne zugreifen. Wie das geht, steht in docs/reverse-proxy.md.":
+    "Everything works in your home network. Only installing audium as an app on your phone needs HTTPS, and you should never connect from outside without it. How to set it up is in docs/reverse-proxy.md.",
   "Der Server hat eine andere Zeitzone": "The server is in a different time zone",
-  "Das Zeitfenster der Analyse richtet sich nach der Serverzeit. Stelle bei Bedarf die Zeitzone ein:": "The time window of the analysis follows the server time. Set the time zone if needed:",
+  "Das Zeitfenster der Analyse richtet sich nach der Serverzeit. Stelle bei Bedarf die Zeitzone ein:":
+    "The time window of the analysis follows the server time. Set the time zone if needed:",
   "Musik": "Music",
   "Funktionen": "Features",
   "Hinweise": "Notes",
   "Schritte der Einrichtung": "Setup steps",
   "audium startet gerade neu … Diese Seite macht gleich von selbst weiter.": "audium is restarting … This page continues by itself in a moment.",
   "Wo liegt deine Musik?": "Where is your music?",
-  "audium hat Musik gefunden. Wähle aus, was in deine Bibliothek soll. Deine Dateien werden nie verändert.": "audium found music. Choose what goes into your library. Your files are never changed.",
+  "audium hat Musik gefunden. Wähle aus, was in deine Bibliothek soll. Deine Dateien werden nie verändert.":
+    "audium found music. Choose what goes into your library. Your files are never changed.",
   "audium sucht nach Musik …": "audium is looking for music …",
   "audium sieht noch keine Musik.": "audium does not see any music yet.",
-  "Es läuft in einem Docker-Container und sieht nur Ordner, die du ihm freigibst. Du hast zwei Möglichkeiten. Diese Seite merkt von selbst, wenn es geklappt hat.": "It runs in a Docker container and only sees folders you share with it. You have two options. This page notices by itself when it has worked.",
+  "Es läuft in einem Docker-Container und sieht nur Ordner, die du ihm freigibst. Du hast zwei Möglichkeiten. Diese Seite merkt von selbst, wenn es geklappt hat.":
+    "It runs in a Docker container and only sees folders you share with it. You have two options. This page notices by itself when it has worked.",
   "Am einfachsten: Musik in den Ordner „music“ legen": "The easiest: put your music into the folder “music”",
   "Wenn du nichts weiter eingestellt hast, gibt es neben der Datei": "Unless you set something else, next to the file",
   "einen Ordner": "there is a folder",
@@ -1018,33 +1093,40 @@ export const en: Record<string, string> = {
   "Schon in der Bibliothek.": "Already in the library.",
   "{folders} mit Musik, davon {covers} mit Coverbild": "{folders} with music, {covers} of them with a cover picture",
   "Das ist eine Netzwerkfreigabe. Der erste Scan kann etwas länger dauern.": "This is a network share. The first scan can take a little longer.",
-  "audium könnte in diesen Ordner schreiben. Es tut das nie, aber sicherer ist es, ihn nur zum Lesen freizugeben (": "audium could write to this folder. It never does, but it is safer to share it read-only (",
+  "audium könnte in diesen Ordner schreiben. Es tut das nie, aber sicherer ist es, ihn nur zum Lesen freizugeben (":
+    "audium could write to this folder. It never does, but it is safer to share it read-only (",
   ":ro": ":ro",
   "am Ende der Volume-Zeile).": "at the end of the volume line).",
   "Details und Lösung": "Details and fix",
   "audium läuft als Nutzer": "audium runs as user",
   ", der Ordner gehört": ", the folder belongs to",
   "(Rechte": "(permissions",
-  "). Das hier gibt allen Lesezugriff. Führe es auf dem Server aus, mit deinem Ordner statt des Beispielpfads:": "). This gives everyone read access. Run it on the server, with your folder instead of the example path:",
+  "). Das hier gibt allen Lesezugriff. Führe es auf dem Server aus, mit deinem Ordner statt des Beispielpfads:":
+    "). This gives everyone read access. Run it on the server, with your folder instead of the example path:",
   "{folders} nicht lesbar": "{folders} not readable",
   "Beispiele ansehen": "See examples",
   "(keine Angaben)": "(no tags)",
   "Anderen Ordner wählen": "Choose another folder",
   "Überspringen": "Skip",
   "Was soll audium tun?": "What should audium do?",
-  "Die Voreinstellungen passen für die meisten. Du kannst alles später unter Einstellungen ändern.": "The defaults suit most people. You can change everything later in the settings.",
+  "Die Voreinstellungen passen für die meisten. Du kannst alles später unter Einstellungen ändern.":
+    "The defaults suit most people. You can change everything later in the settings.",
   "Musik analysieren": "Analyze the music",
-  "Erkennt Tempo, Stimmung und Klang für Radio, Mixe und „Ähnliche Titel“. Läuft im Hintergrund mit niedriger Priorität, Musikhören geht immer vor. Große Sammlungen brauchen dafür Tage.": "Detects tempo, mood and sound for radio, mixes and “Similar tracks”. Runs in the background at low priority, listening to music always comes first. Large collections take days.",
+  "Erkennt Tempo, Stimmung und Klang für Radio, Mixe und „Ähnliche Titel“. Läuft im Hintergrund mit niedriger Priorität, Musikhören geht immer vor. Große Sammlungen brauchen dafür Tage.":
+    "Detects tempo, mood and sound for radio, mixes and “Similar tracks”. Runs in the background at low priority, listening to music always comes first. Large collections take days.",
   "Standard": "Default",
   "Nur nachts": "Only at night",
   "Von {from} bis {until} Uhr, wenn der Server sonst nichts zu tun hat.": "From {from}:00 to {until}:00, when the server has nothing else to do.",
   "Auf diesem Server nicht verfügbar": "Not available on this server",
-  "Die Audioanalyse gibt es nur für x86_64-Prozessoren. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre und Jahr funktionieren trotzdem.": "The audio analysis exists only for x86_64 processors. Auto playlists by genre and decade and the radio by genre and year work anyway.",
+  "Die Audioanalyse gibt es nur für x86_64-Prozessoren. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre und Jahr funktionieren trotzdem.":
+    "The audio analysis exists only for x86_64 processors. Auto playlists by genre and decade and the radio by genre and year work anyway.",
   "Verbindungen nach außen": "Outgoing connections",
   "Modelle für die Klangerkennung laden": "Download the sound recognition models",
-  "Lädt einmalig rund 20 MB von essentia.upf.edu, für Stilrichtungen und „klingt ähnlich“. Dabei wird nichts über dich gesendet. Die Modelle sind nur für nicht-kommerzielle Nutzung freigegeben (CC BY-NC-SA).": "Downloads about 20 MB once from essentia.upf.edu, for styles and “sounds similar”. Nothing about you is sent. The models are licensed for non-commercial use only (CC BY-NC-SA).",
+  "Lädt einmalig rund 20 MB von essentia.upf.edu, für Stilrichtungen und „klingt ähnlich“. Dabei wird nichts über dich gesendet. Die Modelle sind nur für nicht-kommerzielle Nutzung freigegeben (CC BY-NC-SA).":
+    "Downloads about 20 MB once from essentia.upf.edu, for styles and “sounds similar”. Nothing about you is sent. The models are licensed for non-commercial use only (CC BY-NC-SA).",
   "Ähnliche Künstler von ListenBrainz": "Similar artists from ListenBrainz",
-  "Verbessert das Radio. Gesendet werden nur Künstlernamen oder MusicBrainz-IDs, nichts über die Nutzer.": "Improves the radio. Only artist names or MusicBrainz IDs are sent, nothing about the users.",
+  "Verbessert das Radio. Gesendet werden nur Künstlernamen oder MusicBrainz-IDs, nichts über die Nutzer.":
+    "Improves the radio. Only artist names or MusicBrainz IDs are sent, nothing about the users.",
   "Apps": "Apps",
   "audium-Apps": "audium apps",
   "Die audium-Apps für Desktop und Handy.": "The audium apps for desktop and phone.",
@@ -1054,10 +1136,12 @@ export const en: Record<string, string> = {
   "Gut zu wissen": "Good to know",
   "Das musst du nicht jetzt erledigen. audium funktioniert auch so.": "You do not have to do this now. audium works anyway.",
   "Fertig!": "Done!",
-  "audium liest jetzt deine Musik ein. Du kannst schon loslegen, neue Titel erscheinen nach und nach.": "audium is reading your music now. You can start right away, new tracks appear bit by bit.",
+  "audium liest jetzt deine Musik ein. Du kannst schon loslegen, neue Titel erscheinen nach und nach.":
+    "audium is reading your music now. You can start right away, new tracks appear bit by bit.",
   "audium hat deine Musik eingelesen.": "audium has read your music.",
   "Der Scan ist fehlgeschlagen: {error}": "The scan failed: {error}",
-  "Es ist noch keine Musik eingebunden. Das kannst du jederzeit unter Einstellungen → Musikordner nachholen.": "No music is added yet. You can do this any time under Settings → Music folders.",
+  "Es ist noch keine Musik eingebunden. Das kannst du jederzeit unter Einstellungen → Musikordner nachholen.":
+    "No music is added yet. You can do this any time under Settings → Music folders.",
   "Andere einladen": "Invite others",
   "Familie und Freunde bekommen eigene Konten und Playlists.": "Family and friends get their own accounts and playlists.",
   "Musik auf dem Handy oder am Desktop hören.": "Listen to music on your phone or desktop.",
@@ -1069,8 +1153,10 @@ export const en: Record<string, string> = {
   "Zur Musik": "Go to the music",
   "audium sieht nur Ordner, die dem Container freigegeben sind.": "audium only sees folders that are shared with the container.",
   "Diesen Ordner prüfen": "Check this folder",
-  "Jede nutzt einen CPU-Kern. Der Server hat {n} Kern. Mehr geht schneller, macht den Server aber lauter.": "Each uses one CPU core. The server has {n} core. More is faster but makes the server louder.",
-  "Jede nutzt einen CPU-Kern. Der Server hat {n} Kerne. Mehr geht schneller, macht den Server aber lauter.": "Each uses one CPU core. The server has {n} cores. More is faster but makes the server louder.",
+  "Jede nutzt einen CPU-Kern. Der Server hat {n} Kern. Mehr geht schneller, macht den Server aber lauter.":
+    "Each uses one CPU core. The server has {n} core. More is faster but makes the server louder.",
+  "Jede nutzt einen CPU-Kern. Der Server hat {n} Kerne. Mehr geht schneller, macht den Server aber lauter.":
+    "Each uses one CPU core. The server has {n} cores. More is faster but makes the server louder.",
   "{n} Musikdatei": "{n} music file",
   "{n} Musikdateien": "{n} music files",
   "{n} Ordner|eins": "{n} folder",
@@ -1083,7 +1169,8 @@ export const en: Record<string, string> = {
   "Der Hintergrund hinter deinem Anfangsbuchstaben.": "The background behind your initial.",
   "Akzentfarbe": "Accent color",
   "So sehen dich andere, z. B. bei geteilten Playlists.": "How others see you, e.g. on shared playlists.",
-  "Damit meldest du dich an. Wenn du ihn änderst, trag ihn auch in deinen Apps neu ein.": "You log in with it. If you change it, enter it again in your apps too.",
+  "Damit meldest du dich an. Wenn du ihn änderst, trag ihn auch in deinen Apps neu ein.":
+    "You log in with it. If you change it, enter it again in your apps too.",
   "Ändern": "Change",
   "Anzeigename gespeichert": "Display name saved",
   "Benutzername geändert": "Username changed",
@@ -1107,10 +1194,12 @@ export const en: Record<string, string> = {
   "Playlist bearbeiten": "Edit playlist",
   "Bearbeiten": "Edit",
   "Neu füllen mit {n}": "Fill anew with {n}",
-  "Die Playlist behält ihre {n}. Ändere die Filter oder wähle andere, um sie neu zu füllen.": "The playlist keeps its {n}. Change the filters or pick others to fill it anew.",
+  "Die Playlist behält ihre {n}. Ändere die Filter oder wähle andere, um sie neu zu füllen.":
+    "The playlist keeps its {n}. Change the filters or pick others to fill it anew.",
   "Erstellen": "Create",
   "In der Demo ist das nicht möglich.": "Not possible in the demo.",
-  "Das ist eine Demo von audium mit frei lizenzierter Musik. Hören und stöbern geht, ändern lässt sich nichts.": "This is a demo of audium with freely licensed music. You can listen and browse, but not change anything.",
+  "Das ist eine Demo von audium mit frei lizenzierter Musik. Hören und stöbern geht, ändern lässt sich nichts.":
+    "This is a demo of audium with freely licensed music. You can listen and browse, but not change anything.",
   "Demo ausprobieren": "Try the demo",
   "Oder melde dich an mit Benutzername {user} und Passwort {password}.": "Or log in with the username {user} and the password {password}.",
   "Demo: Hören und stöbern geht, ändern lässt sich nichts.": "Demo: you can listen and browse, but not change anything.",
@@ -1122,5 +1211,6 @@ export const en: Record<string, string> = {
   "Übernehmen": "Use it",
   "Die Suche schickt Titel und Künstler an MusicBrainz.": "The search sends the title and the artist to MusicBrainz.",
   "Das Bild lässt sich nicht lesen. Bitte ein JPG, PNG oder WebP wählen.": "The image cannot be read. Please choose a JPG, PNG or WebP.",
-  "Die Cover-Suche ist nicht erreichbar. Ist der Server mit dem Internet verbunden?": "The cover search cannot be reached. Is the server connected to the internet?",
+  "Die Cover-Suche ist nicht erreichbar. Ist der Server mit dem Internet verbunden?":
+    "The cover search cannot be reached. Is the server connected to the internet?",
 };

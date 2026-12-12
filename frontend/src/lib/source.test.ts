@@ -62,7 +62,13 @@ describe("the source layer", () => {
   });
 
   it("passes on a source's ApiError as the pages know it", async () => {
-    useSource({ kind: "local", can: ALL, handle: async () => { throw new ApiError(404, "not_found", "gone"); } });
+    useSource({
+      kind: "local",
+      can: ALL,
+      handle: async () => {
+        throw new ApiError(404, "not_found", "gone");
+      },
+    });
     await expect(get("/albums/9")).rejects.toMatchObject({ status: 404, code: "not_found" });
   });
 });

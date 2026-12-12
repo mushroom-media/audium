@@ -34,7 +34,15 @@ test.describe("logged out", () => {
 
 // The website (website/dist, built by `node website/build.mjs`) from a small local server.
 const SITE = join(import.meta.dirname, "..", "..", "website", "dist");
-const TYPES: Record<string, string> = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" };
+const TYPES: Record<string, string> = {
+  ".html": "text/html",
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
+};
 
 test.describe("website", () => {
   let server: Server;
@@ -60,7 +68,10 @@ test.describe("website", () => {
     test(`pages, ${screen.name}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: screen.viewport, colorScheme: screen.colorScheme, storageState: { cookies: [], origins: [] } });
       const page = await context.newPage();
-      for (const [name, path] of [["en", "/"], ["de", "/de/"]]) {
+      for (const [name, path] of [
+        ["en", "/"],
+        ["de", "/de/"],
+      ]) {
         await page.goto(origin + path);
         await expect(page.locator("h1").first()).toBeVisible();
         await scan(page, `website-${screen.name}-${name}`);

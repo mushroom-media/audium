@@ -92,14 +92,20 @@ test.describe("context menu, phone", () => {
 
   test("the … button opens a sheet", async ({ page }) => {
     await ready(page, "library?tab=tracks", "[role=listitem] .title");
-    await page.getByRole("button", { name: /^Mehr zu / }).first().click();
+    await page
+      .getByRole("button", { name: /^Mehr zu / })
+      .first()
+      .click();
     await expect(menu(page)).toBeVisible();
     await scan(page, "phone-menu-track");
   });
 
   test("a sheet opened with the keyboard takes the focus", async ({ page }) => {
     await ready(page, "library?tab=tracks", "[role=listitem] .title");
-    await page.getByRole("button", { name: /^Mehr zu / }).first().focus();
+    await page
+      .getByRole("button", { name: /^Mehr zu / })
+      .first()
+      .focus();
     await page.keyboard.press("Enter");
     await expect(menu(page).getByRole("menuitem").first()).toBeFocused();
   });

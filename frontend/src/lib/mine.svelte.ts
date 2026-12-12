@@ -50,10 +50,7 @@ export type FavoriteKind = "track" | "album";
 const FAVORITE_SET = { track: "favoriteTracks", album: "favoriteAlbums" } as const;
 
 export async function loadFavorites() {
-  const [t, a] = await Promise.all([
-    get<{ ids: number[] }>("/favorites/track/ids"),
-    get<{ ids: number[] }>("/favorites/album/ids"),
-  ]);
+  const [t, a] = await Promise.all([get<{ ids: number[] }>("/favorites/track/ids"), get<{ ids: number[] }>("/favorites/album/ids")]);
   mine.favoriteTracks = new Set(t.ids);
   mine.favoriteAlbums = new Set(a.ids);
   mine.favoritesLoaded = true;

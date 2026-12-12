@@ -107,18 +107,21 @@
 <ContextMenu />
 {#if ui.info}{@const TrackInfo = trackInfoDialog.component}{#if TrackInfo}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}{/if}
 
-{#if ui.albumCover}{@const AlbumCover = albumCoverDialog.component}{#if AlbumCover}<AlbumCover album={ui.albumCover} onclose={() => (ui.albumCover = null)} />{/if}{/if}
+{#if ui.albumCover}{@const AlbumCover = albumCoverDialog.component}{#if AlbumCover}<AlbumCover
+      album={ui.albumCover}
+      onclose={() => (ui.albumCover = null)}
+    />{/if}{/if}
 {#if ui.newPlaylist}
   {@const NewPlaylist = newPlaylistDialog.component}
   {#if NewPlaylist}
-  <NewPlaylist
-    ondone={(pl) => {
-      const p = ui.newPlaylist;
-      ui.newPlaylist = null;
-      p?.resolve(pl);
-    }}
-  />
-{/if}
+    <NewPlaylist
+      ondone={(pl) => {
+        const p = ui.newPlaylist;
+        ui.newPlaylist = null;
+        p?.resolve(pl);
+      }}
+    />
+  {/if}
 {/if}
 
 {#if ui.prompt}

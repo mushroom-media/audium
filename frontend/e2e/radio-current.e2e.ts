@@ -33,5 +33,10 @@ test("the station of the song that plays keeps it, another track of it starts an
   // another track of the station: it becomes the current one
   const other = state.tracks[state.pos + 1].id;
   await page.locator("[role=listitem] .row").nth(1).locator("button.num").click();
-  await expect.poll(async () => { const s = await saved(page); return s.tracks[s.pos].id; }).toBe(other);
+  await expect
+    .poll(async () => {
+      const s = await saved(page);
+      return s.tracks[s.pos].id;
+    })
+    .toBe(other);
 });

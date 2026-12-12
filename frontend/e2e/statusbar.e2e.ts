@@ -40,10 +40,13 @@ async function tappable(locator: Locator, name: string) {
   await expect(locator, name).toBeVisible();
   const box = (await locator.boundingBox())!;
   expect(box.y, `${name} starts below the status bar`).toBeGreaterThanOrEqual(STATUS_BAR);
-  const hit = await locator.evaluate((el, [x, y]) => {
-    const at = document.elementFromPoint(x, y);
-    return !!at && (at === el || el.contains(at));
-  }, [box.x + box.width / 2, box.y + box.height / 2]);
+  const hit = await locator.evaluate(
+    (el, [x, y]) => {
+      const at = document.elementFromPoint(x, y);
+      return !!at && (at === el || el.contains(at));
+    },
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
   expect(hit, `${name} takes a tap`).toBe(true);
 }
 
@@ -71,7 +74,10 @@ test.describe("with a status bar", () => {
 
   test("the start page's logo scrolls away and leaves the status bar clean", async ({ page }) => {
     await ready(page, "", "header.top .top-logo");
-    await page.locator(".page").first().evaluate((el) => el.scrollTo(0, 400));
+    await page
+      .locator(".page")
+      .first()
+      .evaluate((el) => el.scrollTo(0, 400));
     // nothing of the bar may be left in the status bar's 32 px
     await expect
       .poll(async () => {

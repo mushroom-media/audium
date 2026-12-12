@@ -44,7 +44,9 @@
     {/each}
   </ul>
   <p class="hint">
-    {t("Öffne audium auf einem anderen Gerät mit deinem Konto, dann erscheint es hier. Das ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt.")}
+    {t(
+      "Öffne audium auf einem anderen Gerät mit deinem Konto, dann erscheint es hier. Das ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt.",
+    )}
   </p>
   {#if devices.target}
     <button class="btn ghost full" onclick={() => (stopControl(), close())}>{t("Fernsteuerung beenden")}</button>

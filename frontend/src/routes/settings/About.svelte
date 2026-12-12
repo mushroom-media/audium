@@ -6,9 +6,7 @@
   import { toast } from "../../lib/ui.svelte";
 
   const mb = (bytes: number) => (bytes / 1_000_000).toFixed(1);
-  const pct = $derived(
-    appUpdate.progress?.total ? Math.min(100, Math.round((appUpdate.progress.downloaded / appUpdate.progress.total) * 100)) : null,
-  );
+  const pct = $derived(appUpdate.progress?.total ? Math.min(100, Math.round((appUpdate.progress.downloaded / appUpdate.progress.total) * 100)) : null);
 
   async function updateNow() {
     try {
@@ -63,7 +61,11 @@
       <div class="set-row">
         <div class="set-label">
           <strong>{t("Neue Versionen von Hand")}</strong>
-          <small>{t("Diese App aktualisiert sich nicht selbst: Sie ist als Paket installiert oder liegt in einem Ordner, in den sie nicht schreiben darf (auf dem Mac: zuerst in „Programme“ ziehen). Neue Versionen gibt es auf der Download-Seite.")}</small>
+          <small>
+            {t(
+              "Diese App aktualisiert sich nicht selbst: Sie ist als Paket installiert oder liegt in einem Ordner, in den sie nicht schreiben darf (auf dem Mac: zuerst in „Programme“ ziehen). Neue Versionen gibt es auf der Download-Seite.",
+            )}
+          </small>
         </div>
         <a class="btn small" href={APP_DOWNLOADS} target="_blank" rel="noopener noreferrer">{t("Download-Seite")}</a>
       </div>

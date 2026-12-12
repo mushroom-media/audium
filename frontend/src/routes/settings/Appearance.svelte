@@ -41,9 +41,17 @@
     <div class="set-row">
       <div class="set-label">
         <strong>{t("Deine Sprache")}</strong>
-        <small>{t("„Wie der Server“ folgt der Sprache, die der Admin für alle eingestellt hat (gerade: {lang}).", { lang: LANGUAGES[session.settings.language_default] })}</small>
+        <small>
+          {t("„Wie der Server“ folgt der Sprache, die der Admin für alle eingestellt hat (gerade: {lang}).", {
+            lang: LANGUAGES[session.settings.language_default],
+          })}
+        </small>
       </div>
-      <select aria-label={t("Deine Sprache")} value={session.settings.language} onchange={(e) => save({ language: e.currentTarget.value as UserSettings["language"] })}>
+      <select
+        aria-label={t("Deine Sprache")}
+        value={session.settings.language}
+        onchange={(e) => save({ language: e.currentTarget.value as UserSettings["language"] })}
+      >
         <option value="server">{t("Wie der Server")}</option>
         {#each Object.entries(LANGUAGES) as [k, v] (k)}<option value={k}>{v}</option>{/each}
       </select>
@@ -69,7 +77,9 @@
       <div class="set-label"><strong>{t("Farbschema")}</strong><small>{t("„System“ folgt der Einstellung deines Geräts.")}</small></div>
       <div class="segmented" role="radiogroup" aria-label={t("Farbschema")}>
         {#each Object.entries(THEMES) as [k, v] (k)}
-          <button role="radio" aria-checked={session.settings.theme === k} class:on={session.settings.theme === k} onclick={() => save({ theme: k as Theme })}>{t(v)}</button>
+          <button role="radio" aria-checked={session.settings.theme === k} class:on={session.settings.theme === k} onclick={() => save({ theme: k as Theme })}>
+            {t(v)}
+          </button>
         {/each}
       </div>
     </div>

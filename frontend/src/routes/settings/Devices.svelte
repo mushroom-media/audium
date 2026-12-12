@@ -3,16 +3,7 @@
   // the event connection, see devices.svelte.ts) with what they play and a button to steer them,
   // and those seen in the last 90 days as offline (stored by the server, GET /devices/known).
   import { ApiError, del, get } from "../../lib/api";
-  import {
-    autoDeviceName,
-    controlDevice,
-    customDeviceName,
-    deviceId,
-    devices,
-    renameDevice,
-    stopControl,
-    type Device,
-  } from "../../lib/devices.svelte";
+  import { autoDeviceName, controlDevice, customDeviceName, deviceId, devices, renameDevice, stopControl, type Device } from "../../lib/devices.svelte";
   import Icon, { type IconName } from "../../lib/components/Icon.svelte";
   import { ago } from "../../lib/format";
   import { toast } from "../../lib/ui.svelte";
@@ -44,7 +35,12 @@
   }
 
   // Reload when a device comes or goes for good; online/offline and what it plays come live.
-  const liveIds = $derived(devices.list.map((d) => d.id).sort().join(","));
+  const liveIds = $derived(
+    devices.list
+      .map((d) => d.id)
+      .sort()
+      .join(","),
+  );
   $effect(() => {
     void liveIds;
     load();
@@ -164,7 +160,9 @@
     {/each}
   </div>
   <p class="set-note">
-    {t("Jeder Browser und jede audium-App, in der du angemeldet bist, ist ein Gerät. Steuern ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt. Geräte, die 90 Tage nicht online waren, verschwinden von selbst.")}
+    {t(
+      "Jeder Browser und jede audium-App, in der du angemeldet bist, ist ein Gerät. Steuern ist eine Fernbedienung: Dieses Gerät spielt weiter, was es gerade spielt. Geräte, die 90 Tage nicht online waren, verschwinden von selbst.",
+    )}
   </p>
 </section>
 

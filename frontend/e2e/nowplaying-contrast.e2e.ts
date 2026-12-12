@@ -112,7 +112,15 @@ async function open(page: Page) {
       const length = Number(tracks[0].duration_ms) / 1000;
       localStorage.setItem(
         "audium.player",
-        JSON.stringify({ tracks, pos: 0, shuffle: true, repeat: "all", position: length * 0.4, volume: 0.5, source: { kind: "Album", name: album.title, path: `albums/${album.id}` } }),
+        JSON.stringify({
+          tracks,
+          pos: 0,
+          shuffle: true,
+          repeat: "all",
+          position: length * 0.4,
+          volume: 0.5,
+          source: { kind: "Album", name: album.title, path: `albums/${album.id}` },
+        }),
       );
     },
     { tracks: tracks.map((t) => ({ ...t, cover: "contrast" })), album },
@@ -197,7 +205,15 @@ for (const screen of SCREENS) {
             const again = !!el.dataset.tabbed;
             el.dataset.tabbed = "1";
             const opacity = (window as unknown as { seenOpacity: (el: Element) => number }).seenOpacity(el);
-            return { name, again, style: s.outlineStyle, line: parseFloat(s.outlineWidth), color: s.outlineColor, opacity, box: { x: x - 4, y: y - 4, width: width + 8, height: height + 8 } };
+            return {
+              name,
+              again,
+              style: s.outlineStyle,
+              line: parseFloat(s.outlineWidth),
+              color: s.outlineColor,
+              opacity,
+              box: { x: x - 4, y: y - 4, width: width + 8, height: height + 8 },
+            };
           });
           if (ring.again) break;
           expect(ring.style, `focus ring of ${ring.name}`).not.toBe("none");
@@ -208,7 +224,10 @@ for (const screen of SCREENS) {
         await page.evaluate(() => (document.activeElement as HTMLElement).blur());
 
         const probes: Probe[] = [...rings];
-        for (const [list, min] of [[TEXT, 4.5], [CONTROLS, 3]] as const) {
+        for (const [list, min] of [
+          [TEXT, 4.5],
+          [CONTROLS, 3],
+        ] as const) {
           for (const [name, selector] of list) {
             const found = await np.locator(selector).evaluateAll((els) =>
               els
@@ -234,7 +253,13 @@ for (const screen of SCREENS) {
             .filter((el) => (el as HTMLElement).offsetParent !== null)
             .map((el) => {
               const { x, y, width, height } = el.getBoundingClientRect();
-              return { name: el.getAttribute("aria-label")!, x, y: y + height / 2, width, p: parseFloat((el as HTMLElement).style.getPropertyValue("--p")) / 100 };
+              return {
+                name: el.getAttribute("aria-label")!,
+                x,
+                y: y + height / 2,
+                width,
+                p: parseFloat((el as HTMLElement).style.getPropertyValue("--p")) / 100,
+              };
             }),
         );
         expect(sliders.length).toBe(screen.phone ? 1 : 2);

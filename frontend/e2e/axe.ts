@@ -11,7 +11,13 @@ export async function axeFindings(page: Page, include?: string): Promise<string[
   const builder = new AxeBuilder({ page }).withTags(TAGS);
   if (include) builder.include(include);
   const result = await builder.analyze();
-  return result.violations.map((v) => `${v.impact} ${v.id} (${v.nodes.length}): ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
+  return result.violations.map(
+    (v) =>
+      `${v.impact} ${v.id} (${v.nodes.length}): ${v.nodes
+        .map((n) => n.target.join(" "))
+        .slice(0, 3)
+        .join(", ")}`,
+  );
 }
 
 /** `include`: only this part of the page, e.g. "main" for a state of the page's own controls. */

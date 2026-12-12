@@ -26,10 +26,7 @@ describe("lazyRoute", () => {
   });
 
   it("shows the failure when no reload helps, and loads again on retry", async () => {
-    const loader = vi
-      .fn<() => Promise<Module>>()
-      .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValueOnce({ default: Page });
+    const loader = vi.fn<() => Promise<Module>>().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ default: Page });
     const route = lazyRoute(loader, () => false);
     await route.load();
     expect(route.failed).toBe(true);
@@ -42,10 +39,7 @@ describe("lazyRoute", () => {
 
   it("keeps a failed preload quiet: no reload, no message, the page loads when opened", async () => {
     const onFail = vi.fn(() => true);
-    const loader = vi
-      .fn<() => Promise<Module>>()
-      .mockRejectedValueOnce(new Error("flaky"))
-      .mockResolvedValueOnce({ default: Page });
+    const loader = vi.fn<() => Promise<Module>>().mockRejectedValueOnce(new Error("flaky")).mockResolvedValueOnce({ default: Page });
     const route = lazyRoute(loader, onFail);
     await route.load({ quiet: true });
     expect(onFail).not.toHaveBeenCalled();
@@ -104,7 +98,12 @@ describe("reloadOnce", () => {
 
   it("does not reload when the guard cannot be stored", () => {
     const reload = vi.fn();
-    const s = { getItem: () => null, setItem: () => { throw new Error("blocked"); } };
+    const s = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("blocked");
+      },
+    };
     expect(reloadOnce(s, reload, true, 1_000_000)).toBe(false);
     expect(reload).not.toHaveBeenCalled();
   });

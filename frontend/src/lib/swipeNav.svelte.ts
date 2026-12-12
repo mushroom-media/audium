@@ -15,8 +15,7 @@ const WHEEL_PX = 160; // touchpad: how much sideways scrolling until it counts
 const WHEEL_END_MS = 160; // touchpad: no more events this long = fingers off
 
 type Nav = { canGoForward?: boolean };
-const canGo = (dir: "back" | "forward") =>
-  dir === "back" ? router.depth > 0 : ((window as unknown as { navigation?: Nav }).navigation?.canGoForward ?? true);
+const canGo = (dir: "back" | "forward") => (dir === "back" ? router.depth > 0 : ((window as unknown as { navigation?: Nav }).navigation?.canGoForward ?? true));
 
 function show(dir: "back" | "forward" | null, amount: number, full: number) {
   if (!dir || !canGo(dir)) {
