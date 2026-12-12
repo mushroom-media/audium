@@ -3,6 +3,7 @@ package io.github.mushroommedia.audium.plugin
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
@@ -19,6 +20,7 @@ import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import android.Manifest
 import app.tauri.annotation.Permission
+import app.tauri.PermissionState
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
@@ -89,6 +91,8 @@ class VolumeArgs {
         Permission(strings = [Manifest.permission.READ_MEDIA_AUDIO], alias = "audio"),
         Permission(strings = [Manifest.permission.READ_MEDIA_IMAGES], alias = "images"),
         Permission(strings = [Manifest.permission.READ_EXTERNAL_STORAGE], alias = "storage"),
+        // A server in the home network, from Android 17 on (see permissionStates below).
+        Permission(strings = [AudiumPlugin.ACCESS_LOCAL_NETWORK], alias = "localNetwork"),
     ],
 )
 class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
@@ -103,6 +107,13 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
 
     /** The events to the page (PageEvents), once the WebView is there. */
     private var events: PageEvents? = null
+
+    /** Before Android 17 every app with INTERNET reaches the home network: the permission does not
+     * exist there, so it counts as granted and the frontend never asks for it. */
+    override fun getPermissionStates(): Map<String, PermissionState> {
+        val states = super.getPermissionStates()
+        return if (localNetworkIsFree(Build.VERSION.SDK_INT)) states + ("localNetwork" to PermissionState.GRANTED) else states
+    }
 
     override fun load(webView: WebView) {
         events = PageEvents { js -> main.post { webView.evaluateJavascript(js, null) } }
@@ -362,5 +373,11 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
 
     companion object {
         private const val TICK_MS = 500L
+
+        /** Manifest.permission.ACCESS_LOCAL_NETWORK, which the SDK this is compiled with lacks. */
+        const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+        private const val ANDROID_17 = 37
+
+        fun localNetworkIsFree(sdk: Int) = sdk < ANDROID_17
     }
 }

@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Android app on Android 17: no connection to a server in the home network (an address like `http://192.168.…:8091`, a NAS name or Tailscale), and logging in again said "Server not reachable", while the phone's browser worked. Android 17 lets an app into the home network only with the permission "Nearby devices", and the app did not ask for it. It now asks before it connects, and if the permission is refused it says where to allow it (Android settings > Apps > audium > Permissions > Nearby devices). Allow it there too if the app stays offline although the server answers in the browser, for instance with a domain name that points into your home network. Widgets and headphone buttons cannot ask: open the app once after the update.
+
 ## [0.2.9] - 2026-12-12
 
 ### Updating from 0.2.8
