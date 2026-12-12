@@ -33,6 +33,7 @@ for (const screen of [...SCREENS, NARROW]) {
       test(p.name, async ({ page }) => {
         const ids = await libraryIds(page);
         const errors = watchErrors(page);
+        await p.fixed?.(page);
         await ready(page, p.path(ids), p.ready);
         await errors.settle();
         const problems: Record<string, string[]> = {
