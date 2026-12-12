@@ -68,6 +68,16 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: app
 
+      # What Gradle downloads for the app's build. Fetched anew by every run, Maven Central
+      # answered one with "429 Too Many Requests".
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: android-e2e-gradle-${{ hashFiles('app/src-tauri/Cargo.lock', 'app/plugin/android/build.gradle.kts') }}
+          restore-keys: android-e2e-gradle-
+
       # The emulator needs KVM.
       - name: KVM
         run: |
