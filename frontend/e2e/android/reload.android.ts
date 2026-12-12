@@ -10,14 +10,12 @@
 // id"). Ticket "Tauri: Antworten auf Befehle der alten Seite nach Neuladen".
 import { type Page } from "@playwright/test";
 import { consoleLines, expect, go, login, test } from "./app";
+import { reloadIfQuiet, type Tracked } from "./quietReload";
 
 const bar = (page: Page) => page.locator("footer.bar");
 const barTitle = (page: Page) => bar(page).locator(".slide:not([inert]) .title");
 const barButton = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
 const MARK = "e2e: the reload is checked";
-
-type Internals = { callbacks: Map<number, unknown>; invoke: (cmd: string) => Promise<unknown> };
-type Tracked = Window & { __TAURI_INTERNALS__: Internals; e2ePending?: Set<number> };
 
 /** From now on, the callbacks the page registers with Tauri and that are still waiting: each
  * command adds two (answer, error) and drops both with its answer. Through Tauri's `callbacks`
@@ -49,25 +47,12 @@ async function coverDesignsKept(page: Page) {
     .not.toBeNull();
 }
 
-/** Reloads the page as soon as no command waits for its answer. The check and the reload are one
- * task of the page, so no command can start in between. The old page still runs its timers until
- * the new one is there (the player sent its upcoming tracks then, a few ms after the reload began),
- * so from the reload on it sends no command any more. A reload can take the evaluation's answer
- * with it: the next try then finds the new page, which tracks nothing. */
+/** Reloads the page as soon as no command waits for its answer (quietReload.ts). A reload can
+ * take the evaluation's answer with it: the next try then finds the new page, which tracks
+ * nothing. */
 async function reloadWhenQuiet(page: Page) {
   await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const pending = (window as unknown as Tracked).e2ePending;
-          if (!pending) return true; // the new page: the reload has happened
-          if (pending.size > 0) return false;
-          (window as unknown as Tracked).__TAURI_INTERNALS__.invoke = () => new Promise(() => {});
-          location.reload();
-          return true;
-        }),
-      { message: "no Tauri command of the old page waits for its answer", timeout: 30_000 },
-    )
+    .poll(() => page.evaluate(reloadIfQuiet), { message: "no Tauri command of the old page waits for its answer", timeout: 30_000 })
     .toBe(true);
 }
 
