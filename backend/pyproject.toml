@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "audium"
-version = "0.2.8"
+version = "0.2.9"
 description = "Self-hosted music streaming server for large local libraries"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12"
@@ -28,7 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6", "coverage>=7.10"]
 
 [project.scripts]
 audium = "audium.cli:main"
@@ -56,3 +56,17 @@ ignore = [
 "audium/db/migrations/*" = ["E501"]
 "audium/i18n.py" = ["E501"]  # one text per line, however long
 "tests/*" = ["E501"]  # long URLs in assertions read better unwrapped
+
+# Measured by `coverage run -m pytest` in scripts/check.mjs, which holds the changed lines to 80 %.
+[tool.coverage.run]
+source = ["audium"]
+relative_files = true
+# The scanner and the analysis work in processes of their own (forkserver), the tests start some.
+concurrency = ["thread", "multiprocessing"]
+patch = ["subprocess"]
+# Python's sys.monitoring: the tests take as long as without coverage (the tracer adds over 70 %).
+core = "sysmon"
+
+[tool.coverage.report]
+# Also files that no test imports, in folders without __init__.py (db/migrations/versions).
+include_namespace_packages = true

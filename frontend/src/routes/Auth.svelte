@@ -123,67 +123,90 @@
 
 <main class="auth">
   {#if mode === "setup" && !session.setupWindowOpen}
-  <div class="card">
-    <h1>{t("Einrichtung gesperrt")}</h1>
-    <p class="hint">
-      {t("Das Admin-Konto lässt sich nur in den ersten 30 Minuten nach dem Start anlegen, damit niemand anderes dir zuvorkommt. Starte den Container neu, dann hast du wieder 30 Minuten. Das geht auch in Portainer, Unraid oder Synology.")}
-    </p>
-    <button class="btn primary wide" onclick={() => loadSession()}>{t("Erneut prüfen")}</button>
-  </div>
-  {:else}
-  <form class="card" onsubmit={submit}>
-    <div class="brand">
-      <svg aria-hidden="true" viewBox="0 0 64 64" width="44" height="44"><g fill="currentColor"><rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect x="34" y="12" width="6" height="40" rx="3" /><rect x="44" y="22" width="6" height="20" rx="3" /></g></svg>
-      <!-- Only for this page: the language after logging in is the user's or the server's. -->
-      <select class="lang" aria-label="Sprache / Language" value={i18n.lang} onchange={(e) => setLanguage(e.currentTarget.value as Lang)}>
-        {#each Object.entries(LANGUAGES) as [key, name] (key)}<option value={key}>{name}</option>{/each}
-      </select>
+    <div class="card">
+      <h1>{t("Einrichtung gesperrt")}</h1>
+      <p class="hint">
+        {t(
+          "Das Admin-Konto lässt sich nur in den ersten 30 Minuten nach dem Start anlegen, damit niemand anderes dir zuvorkommt. Starte den Container neu, dann hast du wieder 30 Minuten. Das geht auch in Portainer, Unraid oder Synology.",
+        )}
+      </p>
+      <button class="btn primary wide" onclick={() => loadSession()}>{t("Erneut prüfen")}</button>
     </div>
-    {#if mode === "login"}
-      <h1>{t("Anmelden")}</h1>
-      {#if session.demoLogin}
-        <div class="demo">
-          <p class="hint">
-            {t("Das ist eine Demo von audium mit frei lizenzierter Musik. Hören und stöbern geht, ändern lässt sich nichts.")}
-          </p>
-          <button type="button" class="btn primary wide" disabled={busy} onclick={tryDemo}>{t("Demo ausprobieren")}</button>
-          <p class="hint small">
-            {t("Oder melde dich an mit Benutzername {user} und Passwort {password}.", { user: session.demoLogin.username, password: session.demoLogin.password })}
-          </p>
-        </div>
+  {:else}
+    <form class="card" onsubmit={submit}>
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 64 64" width="44" height="44">
+          <g fill="currentColor">
+            <rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect
+              x="34"
+              y="12"
+              width="6"
+              height="40"
+              rx="3"
+            /><rect x="44" y="22" width="6" height="20" rx="3" />
+          </g>
+        </svg>
+        <!-- Only for this page: the language after logging in is the user's or the server's. -->
+        <select class="lang" aria-label="Sprache / Language" value={i18n.lang} onchange={(e) => setLanguage(e.currentTarget.value as Lang)}>
+          {#each Object.entries(LANGUAGES) as [key, name] (key)}<option value={key}>{name}</option>{/each}
+        </select>
+      </div>
+      {#if mode === "login"}
+        <h1>{t("Anmelden")}</h1>
+        {#if session.demoLogin}
+          <div class="demo">
+            <p class="hint">
+              {t("Das ist eine Demo von audium mit frei lizenzierter Musik. Hören und stöbern geht, ändern lässt sich nichts.")}
+            </p>
+            <button type="button" class="btn primary wide" disabled={busy} onclick={tryDemo}>{t("Demo ausprobieren")}</button>
+            <p class="hint small">
+              {t("Oder melde dich an mit Benutzername {user} und Passwort {password}.", {
+                user: session.demoLogin.username,
+                password: session.demoLogin.password,
+              })}
+            </p>
+          </div>
+        {/if}
+      {:else if mode === "setup"}
+        <h1>{t("Willkommen bei audium")}</h1>
+        <p class="hint">{t("Lege zuerst dein Admin-Konto an. Danach hilft dir audium, deine Musik einzubinden.")}</p>
+      {:else}
+        <h1>{t("Konto erstellen")}</h1>
+        {#if inviteValid === false}<p class="error">{t("Diese Einladung ist ungültig oder abgelaufen.")}</p>{/if}
       {/if}
-    {:else if mode === "setup"}
-      <h1>{t("Willkommen bei audium")}</h1>
-      <p class="hint">{t("Lege zuerst dein Admin-Konto an. Danach hilft dir audium, deine Musik einzubinden.")}</p>
-    {:else}
-      <h1>{t("Konto erstellen")}</h1>
-      {#if inviteValid === false}<p class="error">{t("Diese Einladung ist ungültig oder abgelaufen.")}</p>{/if}
-    {/if}
 
-    {#if isApp && mode === "login"}
-      <!-- No server needed: the device's own music, without an account. -->
-      <button type="button" class="btn primary wide" disabled={busy} onclick={useDevice}>{t("Musik auf diesem Gerät")}</button>
-      {#if deviceError}<p class="error" role="alert">{t(deviceError)}</p>{/if}
-      <p class="hint small">{t("Ohne Server und ohne Konto: Wähle einen Ordner mit deiner Musik. Einen audium-Server kannst du später dazu verbinden.")}</p>
-      <h2 class="hint">{t("Oder mit einem audium-Server verbinden")}</h2>
+      {#if isApp && mode === "login"}
+        <!-- No server needed: the device's own music, without an account. -->
+        <button type="button" class="btn primary wide" disabled={busy} onclick={useDevice}>{t("Musik auf diesem Gerät")}</button>
+        {#if deviceError}<p class="error" role="alert">{t(deviceError)}</p>{/if}
+        <p class="hint small">{t("Ohne Server und ohne Konto: Wähle einen Ordner mit deiner Musik. Einen audium-Server kannst du später dazu verbinden.")}</p>
+        <h2 class="hint">{t("Oder mit einem audium-Server verbinden")}</h2>
+        <label>
+          {t("Server")}
+          <input
+            bind:value={server}
+            required
+            placeholder={t("z. B. {example}", { example: "192.168.1.5:8091" })}
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="none"
+            spellcheck="false"
+          />
+        </label>
+      {/if}
+      <label>{t("Benutzername")}<input bind:value={username} required autocomplete="username" autocapitalize="none" spellcheck="false" /></label>
       <label>
-        {t("Server")}
-        <input bind:value={server} required placeholder={t("z. B. {example}", { example: "192.168.1.5:8091" })} inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" />
+        {t("Passwort")}
+        <input type="password" bind:value={password} required minlength={minPassword} autocomplete={mode === "login" ? "current-password" : "new-password"} />
       </label>
-    {/if}
-    <label>{t("Benutzername")}<input bind:value={username} required autocomplete="username" autocapitalize="none" spellcheck="false" /></label>
-    <label>
-      {t("Passwort")}
-      <input type="password" bind:value={password} required minlength={minPassword} autocomplete={mode === "login" ? "current-password" : "new-password"} />
-    </label>
-    {#if mode !== "login"}
-      <label>{t("Passwort wiederholen")}<input type="password" bind:value={password2} required minlength={minPassword} autocomplete="new-password" /></label>
-    {/if}
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <button class="btn primary wide" disabled={busy || (mode === "invite" && inviteValid === false)}>
-      {mode === "login" ? t("Anmelden") : t("Konto erstellen")}
-    </button>
-  </form>
+      {#if mode !== "login"}
+        <label>{t("Passwort wiederholen")}<input type="password" bind:value={password2} required minlength={minPassword} autocomplete="new-password" /></label>
+      {/if}
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+      <button class="btn primary wide" disabled={busy || (mode === "invite" && inviteValid === false)}>
+        {mode === "login" ? t("Anmelden") : t("Konto erstellen")}
+      </button>
+    </form>
   {/if}
 </main>
 

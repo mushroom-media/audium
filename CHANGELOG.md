@@ -8,6 +8,19 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Added
 - A double click on one of your playlists in the sidebar plays it from the top (a single click still opens it), like "Play" in its menu.
+
+### Fixed
+- Android app on Android 17: no connection to a server in the home network (an address like `http://192.168.…:8091`, a NAS name or Tailscale), and logging in again said "Server not reachable", while the phone's browser worked. Android 17 lets an app into the home network only with the permission "Nearby devices", and the app did not ask for it. It now asks before it connects, and if the permission is refused it says where to allow it (Android settings > Apps > audium > Permissions > Nearby devices). Allow it there too if the app stays offline although the server answers in the browser, for instance with a domain name that points into your home network. Widgets and headphone buttons cannot ask: open the app once after the update.
+
+## [0.2.9] - 2026-12-12
+
+### Updating from 0.2.8
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). Migration 0026 runs on start, after a backup in `data/backups/`.
+- Desktop apps update themselves once the app release is out.
+
+### Added
+- Three Christmas playlists on Discover, under "Stimmungen": "Christmas for Kids" (mostly German songs), "Christmas Pop" and "Swinging Christmas". They list the songs your library has (from 10 on) and are suggested from 1 November to 27 December; search finds them all year. Playlists with a season get no weekly mix, so no other songs end up among the Christmas songs.
+- Equalizer under Settings > Playback: on/off, presets (Flat, More bass, More treble, Speech, Loudness) and five sliders (60 Hz, 250 Hz, 1 kHz, 4 kHz, 12 kHz, ±12 dB each), usable with the keyboard and announced with their value. It applies to the device it is set on (headphones, laptop and hi-fi sound different) and is kept there, not in the account. Changes are heard at once, without a gap. Raised bands lower the whole by as much as they lift the loudest frequency, so nothing distorts; ReplayGain and the crossfade work as before. In the browser and the desktop app the music goes through Web Audio only while the equalizer is on (not in Safari on iPhone and iPad, where it would stop playback with the screen locked); in the Android app it is part of the playback service, so it keeps playing in the background and with the screen locked. The streams are now fetched with CORS (`crossOrigin`), which the server already allows for the apps' origins.
 - Admins can give an auto-playlist (genres, decades, moods, charts, own rules; not the mixes, which are made anew all the time) a cover of its own: on the playlist's page, "Change cover" offers the 25 built-in designs and an own picture, and "audium's cover" goes back. The cover is the same for every user of the server and in every language, in the web, the desktop and Android apps and in Subsonic apps (a built-in design is uploaded as an image for them). It stays when the playlist is made anew (new tracks, a new design of audium's covers) or comes back later. Users without admin rights do not see the button, and the server refuses it to them. API: `POST`/`DELETE /api/v1/admin/autoplaylists/{id}/cover`. A database migration (0026) adds a table; nothing existing changes.
 - Android app, playlist and album widget: both can be made as small as one cell. Then they show only the cover, with round corners: a tap plays the playlist or opens the album, and TalkBack reads "Plays <playlist>" or the album and its artist. From two cells on they look as before.
 
@@ -16,6 +29,11 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Apps offline (Android and desktop): Library > Albums now shows only the albums that are downloaded whole. With a filter in the library, or in the search, albums of which only some tracks are downloaded show up too, and their card says how much of them is there ("3 of 12 tracks", or "only 3 tracks" for tracks downloaded alone, where audium cannot know the album's size). An emptied filter goes back to the whole albums. Online nothing changes, and artists, tracks and playlists offline stay as they were.
 
 ### Fixed
+- Accessibility (WCAG 1.4.3 and 1.4.11): in "Now playing" the artist, album, times, the progress bar, the heart, "…" and the other buttons were hard to see over light or colourful covers (down to 1:1 over some), in the light and the dark theme. The blurred cover behind them is now fainter and this view has colours of its own: text has at least 4.5:1, buttons, focus rings and both parts of the progress and volume bars at least 3:1, over any cover.
+- Android app, playlist widget: a playlist with one of the built-in cover designs showed only the placeholder, in the list for choosing the playlist and on the widget (also at one cell). Both now show the design, as the app does. The app draws the designs for the widget about ten seconds after its start, one at a time while it is idle (once, and again after an update that changes a design), so they work without the server too. A widget placed before this version keeps the placeholder until it is placed anew.
+- Android app: after its page was loaded anew while the playback service ran, every event of the service (several a second while music played) left a warning "Couldn't find callback id" in the console: the events still went to the page that was gone. They now reach only the page that is there. Nothing visible went wrong, but the messages hid real ones.
+- Phones and the Android app: a long swipe to the left on a track row could fail to put the track into the queue on a slow phone, which reports few finger moves. The swipe now counts where the finger is lifted, not where it was last reported to move; a finger pulled back before lifting puts nothing into the queue.
+- Phones (WCAG 1.4.10): in Settings > Playback the streaming quality's list stuck out past the right edge of the screen and was cut off; it now fits the width. Settings > Playback is now part of the automatic accessibility and UI checks, which found it.
 - Accessibility (WCAG 2.4.7): in "Change cover" of a playlist, the built-in designs showed no focus ring when reached with the keyboard.
 - After uploading a playlist cover, the message said "Cover hochgeladen" in German also in the English UI; it now says "Cover uploaded".
 - Android app: every start while the playback service held no queue reported an error in the console ("Cannot read properties of null (reading 'duration_ms')"). Nothing visible went wrong, but the error hid real ones; the start is now quiet.
@@ -293,7 +311,10 @@ First public release.
 - English and German, per user.
 - Database migrations run on start, with a backup copy of the database first.
 
-[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/mushroom-media/audium/compare/v0.2.9...HEAD
+[0.2.9]: https://github.com/mushroom-media/audium/compare/v0.2.8...v0.2.9
+[0.2.8]: https://github.com/mushroom-media/audium/compare/v0.2.7...v0.2.8
+[0.2.7]: https://github.com/mushroom-media/audium/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/mushroom-media/audium/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/mushroom-media/audium/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/mushroom-media/audium/compare/v0.2.3...v0.2.4

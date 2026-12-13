@@ -12,9 +12,9 @@
 // Determinism: one system image and API level (below; CI uses the same), one screen size and
 // density, animations off. docs/development.md, "Tests in the Android app".
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer, stopServer } from "./server.mjs";
 
@@ -30,6 +30,8 @@ const FRONTEND = fileURLToPath(new URL("../..", import.meta.url));
 const APP = fileURLToPath(new URL("../../../app", import.meta.url));
 const GEN = join(APP, "src-tauri", "gen", "android");
 const APK = join(GEN, "app", "build", "outputs", "apk", "universal", "debug", "app-universal-debug.apk");
+// Next to Playwright's results (e2e/.results/android, which each run empties); CI uploads both.
+const EMULATOR_LOG = join(FRONTEND, "e2e", ".results", "android-emulator.log");
 
 const argv = process.argv.slice(2);
 const skipBuild = argv.includes("--skip-build");
@@ -94,12 +96,14 @@ function javaHome() {
 function startEmulator() {
   if (!existsSync(EMULATOR)) fail(`no emulator in ${SDK}: install it in Android Studio (SDK Manager > SDK Tools) or set ANDROID_HOME`);
   if (!existsSync(join(SDK, ...SYSTEM_IMAGE.split(";")))) {
-    fail(`system image missing: \`sdkmanager "${SYSTEM_IMAGE}"\` (or Android Studio > SDK Manager > SDK Platforms, Android ${API_LEVEL}, "Google Play Intel x86_64 Atom System Image")`);
+    fail(
+      `system image missing: \`sdkmanager "${SYSTEM_IMAGE}"\` (or Android Studio > SDK Manager > SDK Platforms, Android ${API_LEVEL}, "Google Play Intel x86_64 Atom System Image")`,
+    );
   }
   const avds = execFileSync(EMULATOR, ["-list-avds"], { encoding: "utf8" }).split(/\r?\n/);
   if (!avds.includes(AVD)) {
     const cmdline = join(SDK, "cmdline-tools", "latest", "bin", "avdmanager" + (windows ? ".bat" : ""));
-    if (!existsSync(cmdline)) fail("avdmanager missing: install \"Android SDK Command-line Tools\" in Android Studio's SDK Manager");
+    if (!existsSync(cmdline)) fail('avdmanager missing: install "Android SDK Command-line Tools" in Android Studio\'s SDK Manager');
     console.log(`creating the emulator ${AVD} (${SYSTEM_IMAGE}, ${PROFILE})`);
     run(cmdline, ["create", "avd", "--force", "-n", AVD, "-k", SYSTEM_IMAGE, "-d", PROFILE], {
       input: "no\n",
@@ -108,12 +112,15 @@ function startEmulator() {
     });
   }
   console.log(`starting the emulator ${AVD}`);
-  // The same options as CI (android-e2e.yml): no window, a cold boot, software rendering.
-  const emulator = spawn(EMULATOR, ["-avd", AVD, "-no-window", "-no-snapshot", "-no-boot-anim", "-no-audio", "-gpu", "swiftshader_indirect"], {
-    stdio: "ignore",
-    detached: true,
-    windowsHide: true,
-  });
+  // No window, a cold boot, software rendering; its output goes to a file.
+  mkdirSync(dirname(EMULATOR_LOG), { recursive: true });
+  const log = openSync(EMULATOR_LOG, "w");
+  const emulator = spawn(
+    EMULATOR,
+    ["-avd", AVD, "-no-window", "-no-snapshot", "-no-boot-anim", "-no-audio", "-gpu", "swiftshader_indirect", "-memory", "4096"],
+    { stdio: ["ignore", log, log], detached: true, windowsHide: true },
+  );
+  closeSync(log);
   emulator.unref();
 }
 
@@ -168,13 +175,17 @@ try {
     execFileSync(ADB, ["wait-for-device"], { timeout: 600_000 });
     serial = runningDevices()[0];
   }
-  await until("the emulator to boot", () => {
-    try {
-      return shell("getprop", "sys.boot_completed") === "1";
-    } catch {
-      return false;
-    }
-  }, 600_000);
+  await until(
+    "the emulator to boot",
+    () => {
+      try {
+        return shell("getprop", "sys.boot_completed") === "1";
+      } catch {
+        return false;
+      }
+    },
+    600_000,
+  );
   // About a minute after a boot, SystemUI applies the wallpaper's colours as theme overlays. That
   // relaunches every running activity, the app's too, and its WebView starts over mid-test. Wait
   // until SystemUI's theme controller has nothing pending and, with dynamic colours on, has its
@@ -182,17 +193,21 @@ try {
   // shows the overlays as on differs between emulators (not in CI), so that is not asked.
   let theme = "";
   try {
-    await until("the system theme to settle", () => {
-      try {
-        theme = shell("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "ThemeOverlayController");
-        const pending = !theme.includes("mNeedsOverlayCreation=false") || !theme.includes("mDeferredThemeEvaluation=false");
-        if (pending) return false;
-        if (!theme.includes("mIsMonetEnabled=true")) return true;
-        return theme.includes("mColorScheme=ColorScheme");
-      } catch {
-        return false;
-      }
-    }, 300_000);
+    await until(
+      "the system theme to settle",
+      () => {
+        try {
+          theme = shell("dumpsys", "activity", "service", "com.android.systemui/.SystemUIService", "ThemeOverlayController");
+          const pending = !theme.includes("mNeedsOverlayCreation=false") || !theme.includes("mDeferredThemeEvaluation=false");
+          if (pending) return false;
+          if (!theme.includes("mIsMonetEnabled=true")) return true;
+          return theme.includes("mColorScheme=ColorScheme");
+        } catch {
+          return false;
+        }
+      },
+      300_000,
+    );
   } catch (e) {
     console.error(theme.replace(/^\s+H .*\n/gm, ""));
     throw e;
@@ -213,6 +228,9 @@ try {
   failed = res.status !== 0;
 } catch (e) {
   console.error(`e2e:android: ${e instanceof Error ? e.message : e}`);
+  if (startedEmulator && existsSync(EMULATOR_LOG)) {
+    console.error(`the emulator's last lines (${EMULATOR_LOG}):\n${readFileSync(EMULATOR_LOG, "utf8").split(/\r?\n/).slice(-30).join("\n")}`);
+  }
 } finally {
   if (!keep) {
     if (serial) {
@@ -228,7 +246,10 @@ try {
         // otherwise start a second emulator on the same AVD, which quits at once.
         await until(
           "the emulator to quit",
-          () => !adb("devices").split("\n").some((l) => l.startsWith(serial)),
+          () =>
+            !adb("devices")
+              .split("\n")
+              .some((l) => l.startsWith(serial)),
           120_000,
         ).catch((e) => console.error(`e2e:android: ${e.message}`));
       }

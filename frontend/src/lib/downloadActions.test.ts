@@ -5,7 +5,11 @@ import type { Track } from "./api";
 
 const store = new Map<string, string>();
 vi.stubEnv("VITE_AUDIUM_APP", "1");
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 const calls: [string, Record<string, unknown>][] = [];
 let sets: { kind: string; ref: string; tracks: number; done: number; failed: number }[] = [];
 let failRemove = false;
@@ -13,7 +17,8 @@ vi.stubGlobal("window", {
   __TAURI_INTERNALS__: {
     invoke: (cmd: string, args: Record<string, unknown>) => {
       calls.push([cmd, args]);
-      if (cmd === "download_add") sets.push({ kind: args.kind as string, ref: args.reference as string, tracks: (args.tracks as unknown[]).length, done: 0, failed: 0 });
+      if (cmd === "download_add")
+        sets.push({ kind: args.kind as string, ref: args.reference as string, tracks: (args.tracks as unknown[]).length, done: 0, failed: 0 });
       if (cmd === "download_remove" && failRemove) return Promise.reject(new Error("disk"));
       if (cmd === "download_remove") sets = sets.filter((s) => !(s.kind === args.kind && s.ref === args.reference));
       return Promise.resolve(cmd === "download_state" ? { tracks: {}, bytes: 0, sets } : null);
@@ -134,12 +139,19 @@ describe("downloading from menus and pages", () => {
     calls.length = 0;
     await A.syncSets();
     const added = calls.filter(([c]) => c === "download_add").map(([, x]) => [x.kind, x.reference, (x.tracks as Track[]).length]);
-    expect(added).toEqual([["playlist", "3", 699], ["auto", "5", 2]]);
+    expect(added).toEqual([
+      ["playlist", "3", 699],
+      ["auto", "5", 2],
+    ]);
     expect(calls).toContainEqual(["download_remove", { server: "http://nas:8091", kind: "playlist", reference: "9" }]);
   });
 
   it("downloads a mix from its page's menu as a set of its own", () => {
-    expect(A.setOf({ kind: "tracks", tracks: [track(1), track(2)], download: { kind: "auto", ref: "5", name: "Mix" } })).toEqual({ kind: "auto", ref: "5", name: "Mix" });
+    expect(A.setOf({ kind: "tracks", tracks: [track(1), track(2)], download: { kind: "auto", ref: "5", name: "Mix" } })).toEqual({
+      kind: "auto",
+      ref: "5",
+      name: "Mix",
+    });
   });
 
   it("stops following the server when it is away meanwhile, and deletes nothing for it", async () => {

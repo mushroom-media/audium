@@ -36,10 +36,20 @@
 
 <div class="chip-input">
   {#each values as v, i (v)}
-    <span class="chip">{v}<button aria-label={t("{name} entfernen", { name: v })} onclick={() => values.splice(i, 1)}><Icon name="close" size={14} /></button></span>
+    <span class="chip">
+      {v}<button aria-label={t("{name} entfernen", { name: v })} onclick={() => values.splice(i, 1)}><Icon name="close" size={14} /></button>
+    </span>
   {/each}
-  <input bind:value={input} list={listId} aria-labelledby={labelledby} placeholder={values.length ? morePlaceholder : placeholder}
-    oninput={() => onquery?.(input.trim())} onchange={add} onkeydown={(e) => e.key === "Enter" && add()} />
-  <datalist id={listId}>{#each offered as s (s)}<option value={s}></option>{/each}</datalist>
+  <input
+    bind:value={input}
+    list={listId}
+    aria-labelledby={labelledby}
+    placeholder={values.length ? morePlaceholder : placeholder}
+    oninput={() => onquery?.(input.trim())}
+    onchange={add}
+    onkeydown={(e) => e.key === "Enter" && add()}
+  />
+  <datalist id={listId}>
+    {#each offered as s (s)}<option value={s}></option>{/each}
+  </datalist>
 </div>
-

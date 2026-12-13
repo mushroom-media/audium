@@ -4,7 +4,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = new Map<string, string>();
 vi.stubEnv("VITE_AUDIUM_APP", "1");
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 const calls: [string, unknown][] = [];
 let answer: unknown = null;
 let scanEvent: ((e: { payload: unknown }) => void) | null = null;

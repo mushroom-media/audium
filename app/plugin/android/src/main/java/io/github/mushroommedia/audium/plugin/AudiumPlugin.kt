@@ -3,8 +3,10 @@ package io.github.mushroommedia.audium.plugin
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
@@ -18,6 +20,7 @@ import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import android.Manifest
 import app.tauri.annotation.Permission
+import app.tauri.PermissionState
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
@@ -52,6 +55,19 @@ class PrefsArgs {
 }
 
 @InvokeArg
+class EqualizerArgs {
+    var on: Boolean = false
+    var gains: DoubleArray = DoubleArray(0)
+}
+
+@InvokeArg
+class PresetCoversArgs {
+    var version: String = ""
+    /** Base64 JPEGs, design 1 first. */
+    var images: List<String> = emptyList()
+}
+
+@InvokeArg
 class SeekArgs {
     var positionMs: Long = 0
 }
@@ -63,9 +79,9 @@ class VolumeArgs {
 
 /**
  * The frontend's way to the playback service (frontend/src/lib/native.ts): commands to load and
- * steer the queue, and the event "state" with what the player does, in the words of an <audio>
- * element (play, pause, playing, waiting, timeupdate, ended, error) plus "advanced" when the
- * service moved on to another track by itself or through the notification.
+ * steer the queue, and the event "state" (sent by PageEvents) with what the player does, in the
+ * words of an <audio> element (play, pause, playing, waiting, timeupdate, ended, error) plus
+ * "advanced" when the service moved on to another track by itself or through the notification.
  */
 @TauriPlugin(
     permissions = [
@@ -75,6 +91,8 @@ class VolumeArgs {
         Permission(strings = [Manifest.permission.READ_MEDIA_AUDIO], alias = "audio"),
         Permission(strings = [Manifest.permission.READ_MEDIA_IMAGES], alias = "images"),
         Permission(strings = [Manifest.permission.READ_EXTERNAL_STORAGE], alias = "storage"),
+        // A server in the home network, from Android 17 on (see permissionStates below).
+        Permission(strings = [AudiumPlugin.ACCESS_LOCAL_NETWORK], alias = "localNetwork"),
     ],
 )
 class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
@@ -87,7 +105,18 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     /** Where a widget asked to open the app ("/albums/5", "nowPlaying"), until the frontend asks. */
     private var opening: String? = null
 
+    /** The events to the page (PageEvents), once the WebView is there. */
+    private var events: PageEvents? = null
+
+    /** Before Android 17 every app with INTERNET reaches the home network: the permission does not
+     * exist there, so it counts as granted and the frontend never asks for it. */
+    override fun getPermissionStates(): Map<String, PermissionState> {
+        val states = super.getPermissionStates()
+        return if (localNetworkIsFree(Build.VERSION.SDK_INT)) states + ("localNetwork" to PermissionState.GRANTED) else states
+    }
+
     override fun load(webView: WebView) {
+        events = PageEvents { js -> main.post { webView.evaluateJavascript(js, null) } }
         opening = activity.intent?.getStringExtra(Widgets.OPEN)
         activity.intent?.removeExtra(Widgets.OPEN)
         (activity as? ComponentActivity)?.let { backThroughHistory(it, webView) }
@@ -112,7 +141,7 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     override fun onNewIntent(intent: Intent) {
         val path = intent.getStringExtra(Widgets.OPEN) ?: return
         intent.removeExtra(Widgets.OPEN)
-        trigger("open", JSObject().apply { put("path", path) })
+        events?.send("open", JSObject().apply { put("path", path) }.toString())
     }
 
     /** Where a widget opened the app, once (the frontend asks at its start). */
@@ -126,6 +155,40 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     @Command
     fun setPrefs(invoke: Invoke) {
         Store.setShuffle(activity.applicationContext, invoke.parseArgs(PrefsArgs::class.java).shuffle)
+        invoke.resolve()
+    }
+
+    /** The version of the built-in cover designs the widgets have (PresetCovers); null: none yet. */
+    @Command
+    fun presetCoversVersion(invoke: Invoke) {
+        val version = PresetCovers.version(PresetCovers.dir(activity.applicationContext))
+        invoke.resolve(JSObject().apply { put("version", version) })
+    }
+
+    /** The built-in cover designs as the app draws them, for the playlist widgets and their
+     * picker; the widgets show them at once. */
+    @Command
+    fun setPresetCovers(invoke: Invoke) {
+        val args = invoke.parseArgs(PresetCoversArgs::class.java)
+        val app = activity.applicationContext
+        Thread {
+            try {
+                PresetCovers.save(PresetCovers.dir(app), args.version, args.images.map { Base64.decode(it, Base64.DEFAULT) })
+            } catch (e: Exception) {
+                return@Thread invoke.reject("the cover designs could not be kept: ${e.message}")
+            }
+            main.post { Widgets.updatePlaylists(app, Widgets.ids(app, PlaylistWidget::class.java)) }
+            invoke.resolve()
+        }.start()
+    }
+
+    /** The equalizer (Equalizer.kt): heard at once in what plays, and kept for the next start. */
+    @Command
+    fun setEqualizer(invoke: Invoke) {
+        val args = invoke.parseArgs(EqualizerArgs::class.java)
+        val eq = Equalizer.Settings(args.on, args.gains)
+        Equalizer.settings = eq
+        Store.setEqualizer(activity.applicationContext, eq)
         invoke.resolve()
     }
 
@@ -257,7 +320,7 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     private fun emit(c: MediaController, type: String, extra: JSObject.() -> Unit = {}) {
-        trigger("state", snapshot(c).apply { put("type", type) }.apply(extra))
+        events?.send("state", snapshot(c).apply { put("type", type) }.apply(extra).toString())
     }
 
     /** The controller's events, as the frontend's player knows them from <audio>. */
@@ -310,5 +373,11 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
 
     companion object {
         private const val TICK_MS = 500L
+
+        /** Manifest.permission.ACCESS_LOCAL_NETWORK, which the SDK this is compiled with lacks. */
+        const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+        private const val ANDROID_17 = 37
+
+        fun localNetworkIsFree(sdk: Int) = sdk < ANDROID_17
     }
 }

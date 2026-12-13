@@ -123,7 +123,9 @@ Look first: `docker compose ps` (status) and `docker compose logs --tail 100 aud
 
 - Development setup, tests and layout: [docs/development.md](docs/development.md). Everything runs in Docker (`docker-compose.dev.yml`); `docker-compose.build.yml` builds the image from source.
 - Backend: Python 3.12, FastAPI, SQLAlchemy Core, SQLite, Alembic. Frontend: Svelte 5 + Vite + TypeScript.
-- Before a commit: `ruff check`, `ruff format --check` and `pytest` in the dev container, plus `npm run check` and `npm test` in `frontend/`. CI runs the same.
+- Checking a change: `node scripts/check.mjs` runs everything CI checks (backend, frontend, quality gate), with its own test library and server; no testing by hand. Needs Docker and Node. Single stages: `node scripts/check.mjs backend frontend`. New or changed browser tests: `node scripts/check.mjs quality --repeat 10` (retries stay 0). Details: [docs/development.md](docs/development.md#checking-everything).
 - The quality gate ([docs/quality.md](docs/quality.md)): load times, SQL statements, DOM and bundle size and accessibility (axe, WCAG 2.2 AA) must never get worse than their baselines. A new page or heavy endpoint gets a check there; never raise a baseline to make a change pass.
+- Frontend lint and format: `npm run lint` (ESLint) and `npm run format:check` (Prettier; `npm run format` rewrites) in `frontend/`, both part of the frontend stage. Run the format before committing. Do not switch a rule off to get green; where one does not fit, say why in `eslint.config.js` ([docs/development.md](docs/development.md#frontend)).
+- Diff coverage: the tests must run at least 80 % of the changed lines of `backend/audium` and of `frontend/src`, else the backend or frontend job is red ([docs/development.md](docs/development.md#diff-coverage)). Write the tests with the change; do not exclude code from the measurement.
 - Migrations only append: never change a released migration, always add a new one. Real installations upgrade through all of them.
 - UI texts are German in the source and translated in `frontend/src/lib/i18n/en.ts` (server-side texts in `backend/audium/i18n.py`). New texts need both.

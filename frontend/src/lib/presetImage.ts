@@ -13,16 +13,17 @@ export function presetDocument(n: number, px = PRESET_IMAGE_PX): string | null {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${px}" height="${px}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
 }
 
-/** Design `n` drawn into a JPEG of PRESET_IMAGE_PX, for uploading. */
-export async function presetImage(n: number): Promise<Blob> {
-  const doc = presetDocument(n);
+/** Design `n` drawn into a JPEG of `px` (PRESET_IMAGE_PX for uploading; smaller for the
+ * Android widgets, presetCovers.ts). */
+export async function presetImage(n: number, px = PRESET_IMAGE_PX): Promise<Blob> {
+  const doc = presetDocument(n, px);
   if (!doc) throw new Error(`unknown cover design ${n}`);
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(doc)}`;
   await img.decode();
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = PRESET_IMAGE_PX;
-  canvas.getContext("2d")!.drawImage(img, 0, 0, PRESET_IMAGE_PX, PRESET_IMAGE_PX);
+  canvas.width = canvas.height = px;
+  canvas.getContext("2d")!.drawImage(img, 0, 0, px, px);
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("the cover design could not be drawn"))), "image/jpeg", 0.92),
   );

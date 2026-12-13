@@ -10,7 +10,12 @@
 </script>
 
 {#if artist}
-  <a class="card" href={href(`/artists/${artist.id}`)} title={artist.name} oncontextmenu={(e) => artist && openMenu(e, { kind: "artist", artist }, artist.name)}>
+  <a
+    class="card"
+    href={href(`/artists/${artist.id}`)}
+    title={artist.name}
+    oncontextmenu={(e) => artist && openMenu(e, { kind: "artist", artist }, artist.name)}
+  >
     <Cover hash={artist.cover} alt="" round />
     <div class="name">{artist.name}</div>
     <div class="sub">{plural(artist.album_count, "Album", "Alben")} · {plural(artist.track_count, "Titel", "Titel")}</div>

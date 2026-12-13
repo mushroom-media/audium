@@ -135,13 +135,16 @@
   />
   <div class="now">
     {#if track}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the cover link, the title button on touch screens and the "Jetzt läuft" button are the keyboard targets) -->
+      <!-- The cover link, the title button on touch screens and the "Jetzt läuft" button are the
+           keyboard targets. -->
       <div class="slides" class:sliding use:swipe={slideSwipe} onclickcapture={tapNow}>
         <div class="strip" bind:this={strip}>
           {#each slides as s (s.key)}
             <div class="slide" style:--offset={s.offset} inert={s.offset !== 0}>
               <div class="art">
-                <a href={href(`/albums/${s.track.album_id}`)} title={s.track.album} aria-label={t("Album {album} öffnen", { album: s.track.album ?? "" })}><Cover hash={s.track.cover} size={64} /></a>
+                <a href={href(`/albums/${s.track.album_id}`)} title={s.track.album} aria-label={t("Album {album} öffnen", { album: s.track.album ?? "" })}>
+                  <Cover hash={s.track.cover} size={64} />
+                </a>
                 {#if !isPhone}
                   <button
                     class="cover-toggle"
@@ -174,20 +177,40 @@
   </div>
 
   <div class="controls">
-    <button class="icon-btn side" class:on={player.queue.shuffle} onclick={() => player.toggleShuffle()} disabled={player.radio} title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe (S)")} aria-pressed={player.queue.shuffle} aria-label={t("Zufallswiedergabe")}>
+    <button
+      class="icon-btn side"
+      class:on={player.queue.shuffle}
+      onclick={() => player.toggleShuffle()}
+      disabled={player.radio}
+      title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe (S)")}
+      aria-pressed={player.queue.shuffle}
+      aria-label={t("Zufallswiedergabe")}
+    >
       <Icon name="shuffle" size={18} />
     </button>
     <button class="icon-btn" onclick={() => player.prev()} title={t("Zurück (Shift+←)")} aria-label={t("Zurück")} disabled={!track}>
       <Icon name="prev" size={20} />
     </button>
-    <button class="playpause" onclick={() => player.toggle()} title={t("Abspielen/Pause (Leertaste)")} aria-label={player.playing ? t("Pause") : t("Abspielen")} disabled={!track}>
+    <button
+      class="playpause"
+      onclick={() => player.toggle()}
+      title={t("Abspielen/Pause (Leertaste)")}
+      aria-label={player.playing ? t("Pause") : t("Abspielen")}
+      disabled={!track}
+    >
       {#if player.buffering && player.playing}<span class="spin" aria-hidden="true"></span>{/if}
       <Icon name={player.playing ? "pause" : "play"} size={22} />
     </button>
     <button class="icon-btn" onclick={() => player.next()} title={t("Weiter (Shift+→)")} aria-label={t("Weiter")} disabled={!track}>
       <Icon name="next" size={20} />
     </button>
-    <button class="icon-btn side repeat" class:on={player.queue.repeat !== "off"} onclick={() => player.cycleRepeat()} title={t("Wiederholen (R)")} aria-label={t(REPEAT_LABELS[player.queue.repeat])}>
+    <button
+      class="icon-btn side repeat"
+      class:on={player.queue.repeat !== "off"}
+      onclick={() => player.cycleRepeat()}
+      title={t("Wiederholen (R)")}
+      aria-label={t(REPEAT_LABELS[player.queue.repeat])}
+    >
       <Icon name="repeat" size={18} />
       {#if player.queue.repeat === "one"}<span class="one">1</span>{/if}
     </button>
@@ -215,7 +238,14 @@
         <Icon name="devices" size={18} />
       </button>
     {/if}
-    <button class="icon-btn" class:on={player.queueOpen} onclick={() => (player.queueOpen = !player.queueOpen)} title={t("Warteschlange (Q)")} aria-label={t("Warteschlange")} aria-pressed={player.queueOpen}>
+    <button
+      class="icon-btn"
+      class:on={player.queueOpen}
+      onclick={() => (player.queueOpen = !player.queueOpen)}
+      title={t("Warteschlange (Q)")}
+      aria-label={t("Warteschlange")}
+      aria-pressed={player.queueOpen}
+    >
       <Icon name="queue" size={18} />
     </button>
     <button class="icon-btn" onclick={openNowPlaying} disabled={!track} title={t("Jetzt läuft (N)")} aria-label={t("Jetzt läuft öffnen")}>
@@ -290,7 +320,9 @@
     color: #fff;
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.15s ease, transform 0.15s ease;
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
   }
   .cover-toggle:focus-visible {
     opacity: 1;

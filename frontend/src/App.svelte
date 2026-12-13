@@ -15,7 +15,7 @@
   import { devices } from "./lib/devices.svelte";
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
-  import { followWidgets, nativePlayback } from "./lib/native";
+  import { followWidgets, native, nativePlayback } from "./lib/native";
   import { widgetStep } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
@@ -24,6 +24,7 @@
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
+  import { LOCAL_NETWORK_HINT, localNetwork } from "./lib/localNetwork.svelte";
   import { avatarInitial, avatarStyle } from "./lib/avatar";
   import { headerTitle } from "./lib/headerTitle.svelte";
   import { appUpdate, watchAppUpdate, watchIdleRestart } from "./lib/appUpdate.svelte";
@@ -66,9 +67,7 @@
   };
   // The current route's lazy page, for the message when it cannot load (settingsPage is settings).
   const lazyPage = $derived(
-    (pages as Record<string, { failed: boolean; retry(): void }>)[
-      router.route.name === "settingsPage" ? "settings" : router.route.name
-    ],
+    (pages as Record<string, { failed: boolean; retry(): void }>)[router.route.name === "settingsPage" ? "settings" : router.route.name],
   );
 
   defineRoutes({
@@ -175,13 +174,20 @@
       });
     }
     preloadRoutes([...Object.values(pages), trackInfoDialog, newPlaylistDialog]);
-    // The Android app: a widget opened it at an album, the start page or the player.
-    if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback)
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
+      // The Android app: a widget opened it at an album, the start page or the player.
       followWidgets((path) => {
         const step = widgetStep(path, (location.pathname.slice(basePath.length) || "/") + location.search);
         if (step && "nowPlaying" in step) player.nowPlayingOpen = true;
         else if (step) navigate(step.navigate);
       });
+      // The playlist widget shows the built-in cover designs as the app draws them; well after
+      // the start and one by one (presetCovers.ts), so drawing them (once after an install or a
+      // changed design) does not slow down the start or what the user does then.
+      setTimeout(() => {
+        import("./lib/presetCovers").then((m) => m.syncPresetCovers(native.presetCovers)).catch(() => {});
+      }, 10_000);
+    }
     if (desktopApp) {
       startSwipeNav(); // browsers swipe back and forward themselves
       startExternalLinks();
@@ -224,8 +230,7 @@
     if (session.user) {
       loadMine().catch(() => {});
       loadRecentSearches();
-    }
-    else {
+    } else {
       disconnectEvents();
       forgetPlaylists();
     }
@@ -361,7 +366,7 @@
     profile: msg("Profil"),
   };
   $effect(() => {
-    const name = session.user ? (headerTitle.text || (ROUTE_TITLES[router.route.name] ? t(ROUTE_TITLES[router.route.name]) : "")) : t("Anmelden");
+    const name = session.user ? headerTitle.text || (ROUTE_TITLES[router.route.name] ? t(ROUTE_TITLES[router.route.name]) : "") : t("Anmelden");
     document.title = name ? `${name} – audium` : "audium";
   });
   const initial = $derived(avatarInitial(session.user?.display_name));
@@ -397,7 +402,15 @@
   <!-- Not a logout: the server is starting (e.g. after an update) or not reachable; startSession tries again. -->
   <div class="boot" aria-busy="true">
     {#if session.waiting}
-      <p role="status">{session.waiting === "starting" ? t("audium startet …") : session.waiting === "connecting" ? t("Verbinde mit dem Server …") : t("Server nicht erreichbar – neuer Versuch …")}</p>
+      <p role="status">
+        {session.waiting === "starting"
+          ? t("audium startet …")
+          : session.waiting === "connecting"
+            ? t("Verbinde mit dem Server …")
+            : import.meta.env.VITE_AUDIUM_APP === "1" && localNetwork.denied
+              ? t(LOCAL_NETWORK_HINT)
+              : t("Server nicht erreichbar – neuer Versuch …")}
+      </p>
     {/if}
   </div>
 {:else if session.user && router.route.name === "setup"}
@@ -415,17 +428,40 @@
   <a
     href="#main"
     class:sr-only={!skipFocused}
-    style={skipFocused ? "position:fixed;top:8px;left:8px;z-index:1000;padding:10px 16px;border-radius:8px;background:var(--accent);color:var(--accent-contrast);font-weight:600" : undefined}
+    style={skipFocused
+      ? "position:fixed;top:8px;left:8px;z-index:1000;padding:10px 16px;border-radius:8px;background:var(--accent);color:var(--accent-contrast);font-weight:600"
+      : undefined}
     onfocus={() => (skipFocused = true)}
     onblur={() => (skipFocused = false)}
     onclick={(e) => {
       e.preventDefault();
       document.getElementById("main")?.focus();
-    }}>{t("Zum Inhalt springen")}</a>
-  <div class="shell" class:framed={ownFrame} class:frame-buttons={frameKind === "buttons"} class:frame-mac={frameKind === "mac"} class:queue-open={player.queueOpen} class:own-top={router.route.name === "library"} class:overlay>
+    }}
+  >
+    {t("Zum Inhalt springen")}
+  </a>
+  <div
+    class="shell"
+    class:framed={ownFrame}
+    class:frame-buttons={frameKind === "buttons"}
+    class:frame-mac={frameKind === "mac"}
+    class:queue-open={player.queueOpen}
+    class:own-top={router.route.name === "library"}
+    class:overlay
+  >
     <nav class="side" aria-label={t("Navigation")}>
       <a class="logo" href={href("/")} aria-label={t("audium Start")}>
-        <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><g fill="currentColor"><rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect x="34" y="12" width="6" height="40" rx="3" /><rect x="44" y="22" width="6" height="20" rx="3" /></g></svg>
+        <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
+          <g fill="currentColor">
+            <rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect
+              x="34"
+              y="12"
+              width="6"
+              height="40"
+              rx="3"
+            /><rect x="44" y="22" width="6" height="20" rx="3" />
+          </g>
+        </svg>
         <span>audium</span>
       </a>
       <!-- Search and profile live in the top bar on wide screens. -->
@@ -437,45 +473,68 @@
 
       <!-- Own playlists and favorites: with a server, or once the device keeps them. -->
       {#if can("playlists")}
-      <div class="side-head">
-        <span>{t("Playlists")}</span>
-        <span class="side-btns">
-          {#if !isDemo()}<button class="icon-btn" title={t("Neue Playlist")} aria-label={t("Neue Playlist")} onclick={newPlaylist}><Icon name="plus" size={18} /></button>{/if}
-        </span>
-      </div>
-      <div class="side-lists">
-        <a href={href("/favorites")} class:active={active("favorites")} class="pl">
-          <span class="pl-art fav" aria-hidden="true"><Icon name="heart" size={14} filled /></span><span class="pl-name">{t("Lieblingssongs")}</span>
-        </a>
-        {#each mine.playlists as p (p.id)}
-          <a href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)} ondblclick={() => playPlaylist(p).catch(() => toast(t("Fehlgeschlagen")))} class="pl" class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)} title="{p.name} · {byLine(p)}">
-            <span class="pl-art"><PlaylistCover playlist={p} size={64} /></span>
-            <span class="pl-name">{p.name}</span>
-            {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
+        <div class="side-head">
+          <span>{t("Playlists")}</span>
+          <span class="side-btns">
+            {#if !isDemo()}<button class="icon-btn" title={t("Neue Playlist")} aria-label={t("Neue Playlist")} onclick={newPlaylist}>
+                <Icon name="plus" size={18} />
+              </button>{/if}
+          </span>
+        </div>
+        <div class="side-lists">
+          <a href={href("/favorites")} class:active={active("favorites")} class="pl">
+            <span class="pl-art fav" aria-hidden="true"><Icon name="heart" size={14} filled /></span><span class="pl-name">{t("Lieblingssongs")}</span>
           </a>
-        {/each}
-        <!-- Saved auto-playlists and mixes: they follow audium's playlist (a spark marks them). -->
-        {#each mine.subscriptions as s (s.key)}
-          {#if s.auto_id !== null}
-            <a href={href(`/discover/${s.auto_id}`)} class="pl" class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)} title="{s.name} · {byAudium()}">
-              <span class="pl-art"><Cover hash={s.cover} size={64} /></span>
-              <span class="pl-name">{s.name}</span>
-              <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
+          {#each mine.playlists as p (p.id)}
+            <a
+              href={href(`/playlists/${p.id}`)}
+              oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
+              ondblclick={() => playPlaylist(p).catch(() => toast(t("Fehlgeschlagen")))}
+              class="pl"
+              class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)}
+              title="{p.name} · {byLine(p)}"
+            >
+              <span class="pl-art"><PlaylistCover playlist={p} size={64} /></span>
+              <span class="pl-name">{p.name}</span>
+              {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
             </a>
-          {:else}
-            <span class="pl gone" title={t("{name} ist nicht mehr verfügbar", { name: s.name })}>
-              <span class="pl-art" aria-hidden="true"><Icon name="spark" size={14} /></span>
-              <span class="pl-name">{s.name} · {t("nicht mehr verfügbar")}</span>
-              <button class="icon-btn small" aria-label={t("{name} entfernen", { name: s.name })} title={t("Entfernen")} onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}><Icon name="close" size={13} /></button>
-            </span>
-          {/if}
-        {/each}
-      </div>
+          {/each}
+          <!-- Saved auto-playlists and mixes: they follow audium's playlist (a spark marks them). -->
+          {#each mine.subscriptions as s (s.key)}
+            {#if s.auto_id !== null}
+              <a
+                href={href(`/discover/${s.auto_id}`)}
+                class="pl"
+                class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)}
+                title="{s.name} · {byAudium()}"
+              >
+                <span class="pl-art"><Cover hash={s.cover} size={64} /></span>
+                <span class="pl-name">{s.name}</span>
+                <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
+              </a>
+            {:else}
+              <span class="pl gone" title={t("{name} ist nicht mehr verfügbar", { name: s.name })}>
+                <span class="pl-art" aria-hidden="true"><Icon name="spark" size={14} /></span>
+                <span class="pl-name">{s.name} · {t("nicht mehr verfügbar")}</span>
+                <button
+                  class="icon-btn small"
+                  aria-label={t("{name} entfernen", { name: s.name })}
+                  title={t("Entfernen")}
+                  onclick={() => unsubscribe(s.key).catch(() => toast(t("Fehlgeschlagen")))}
+                >
+                  <Icon name="close" size={13} />
+                </button>
+              </span>
+            {/if}
+          {/each}
+        </div>
       {/if}
       {#if sideCover.open && player.current}
         {@const now = player.current}
         <div class="side-cover">
-          <a href={href(`/albums/${now.album_id}`)} title={now.album} aria-label={t("Album {album} öffnen", { album: now.album ?? "" })}><Cover hash={now.cover} size={600} /></a>
+          <a href={href(`/albums/${now.album_id}`)} title={now.album} aria-label={t("Album {album} öffnen", { album: now.album ?? "" })}>
+            <Cover hash={now.cover} size={600} />
+          </a>
           <button class="cover-hide" onclick={toggleSideCover} title={t("Großes Cover ausblenden")} aria-label={t("Großes Cover ausblenden")}>
             <Icon name="chevron-down" size={16} />
           </button>
@@ -496,7 +555,17 @@
         <button class="icon-btn back" title={t("Zurück")} aria-label={t("Zurück")} onclick={() => goBack(backTo)}><Icon name="back" /></button>
       {:else}
         <a class="top-logo" href={href("/")} aria-label={t("audium Start")}>
-          <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><g fill="currentColor"><rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect x="34" y="12" width="6" height="40" rx="3" /><rect x="44" y="22" width="6" height="20" rx="3" /></g></svg>
+          <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+            <g fill="currentColor">
+              <rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect
+                x="34"
+                y="12"
+                width="6"
+                height="40"
+                rx="3"
+              /><rect x="44" y="22" width="6" height="20" rx="3" />
+            </g>
+          </svg>
           <span>audium</span>
         </a>
       {/if}
@@ -526,7 +595,15 @@
              or is installed for the next start (macOS, Linux). Settings > Apps has the details
              and "restart now". -->
         {#if session.settings.demo}<span class="demo-pill" title={t("Demo: Hören und stöbern geht, ändern lässt sich nichts.")}>{t("Demo")}</span>{/if}
-        {#if appUpdate.version}<a class="update-pill" href={href("/settings/apps")} title={appUpdate.mode === "next-start" ? t("Version {version} ist ab dem nächsten Start da", { version: appUpdate.version }) : t("Version {version} wird beim Schließen installiert", { version: appUpdate.version })}>{t("Update bereit")}</a>{/if}
+        {#if appUpdate.version}<a
+            class="update-pill"
+            href={href("/settings/apps")}
+            title={appUpdate.mode === "next-start"
+              ? t("Version {version} ist ab dem nächsten Start da", { version: appUpdate.version })
+              : t("Version {version} wird beim Schließen installiert", { version: appUpdate.version })}
+          >
+            {t("Update bereit")}
+          </a>{/if}
         <!-- The app with both the device's music and a server: which one plays (sourceSwitch.svelte.ts). -->
         {#if import.meta.env.VITE_AUDIUM_APP === "1" && sources.device && sources.server}
           <!-- A button, not a select: a select changes with each arrow key, and a switch reloads. -->
@@ -536,8 +613,19 @@
             <button class="btn" onclick={() => switchTo("local")}>{t("Zum Gerät wechseln")}</button>
           {/if}
         {/if}
-        {#if router.route.name === "profile"}<a class="icon-btn" href={href("/settings")} aria-label={t("Einstellungen")} title={t("Einstellungen")}><Icon name="settings" /></a>{/if}
-        <a class="me" class:active={active("profile")} href={href("/profile")} aria-label={t("Profil")} title={session.user.display_name} style={avatarStyle(session.user.avatar_color)}>{initial}</a>
+        {#if router.route.name === "profile"}<a class="icon-btn" href={href("/settings")} aria-label={t("Einstellungen")} title={t("Einstellungen")}>
+            <Icon name="settings" />
+          </a>{/if}
+        <a
+          class="me"
+          class:active={active("profile")}
+          href={href("/profile")}
+          aria-label={t("Profil")}
+          title={session.user.display_name}
+          style={avatarStyle(session.user.avatar_color)}
+        >
+          {initial}
+        </a>
       </div>
     </header>
 
@@ -550,18 +638,26 @@
         {:else if router.route.name === "album"}{@const Album = pages.album.component}{#if Album}<Album id={router.route.params.id} />{/if}
         {:else if router.route.name === "artist"}{@const Artist = pages.artist.component}{#if Artist}<Artist id={router.route.params.id} />{/if}
         {:else if router.route.name === "search"}{@const Search = pages.search.component}{#if Search}<Search />{/if}
-        {:else if router.route.name === "settings" || router.route.name === "settingsPage"}{@const Settings = pages.settings.component}{#if Settings}<Settings section={router.route.params.section} />{/if}
+        {:else if router.route.name === "settings" || router.route.name === "settingsPage"}{@const Settings = pages.settings.component}{#if Settings}<Settings
+              section={router.route.params.section}
+            />{/if}
         {:else if router.route.name === "playlist"}{@const Playlist = pages.playlist.component}{#if Playlist}<Playlist id={router.route.params.id} />{/if}
         {:else if router.route.name === "favorites"}{@const Favorites = pages.favorites.component}{#if Favorites}<Favorites />{/if}
         {:else if router.route.name === "favoriteAlbums"}{@const FavoriteAlbums = pages.favoriteAlbums.component}{#if FavoriteAlbums}<FavoriteAlbums />{/if}
         {:else if router.route.name === "profile"}{@const Profile = pages.profile.component}{#if Profile}<Profile />{/if}
         {:else if router.route.name === "discover"}{@const Discover = pages.discover.component}{#if Discover}<Discover />{/if}
         {:else if router.route.name === "genres"}{@const Genres = pages.genres.component}{#if Genres}<Genres />{/if}
-        {:else if router.route.name === "discoverBrowse"}{@const DiscoverBrowse = pages.discoverBrowse.component}{#if DiscoverBrowse}<DiscoverBrowse kind={router.route.params.kind} value={router.route.params.value} />{/if}
+        {:else if router.route.name === "discoverBrowse"}{@const DiscoverBrowse = pages.discoverBrowse.component}{#if DiscoverBrowse}<DiscoverBrowse
+              kind={router.route.params.kind}
+              value={router.route.params.value}
+            />{/if}
         {:else if router.route.name === "neverHeard"}{@const NeverHeard = pages.neverHeard.component}{#if NeverHeard}<NeverHeard />{/if}
         {:else if router.route.name === "auto"}{@const AutoPlaylist = pages.auto.component}{#if AutoPlaylist}<AutoPlaylist id={router.route.params.id} />{/if}
         {:else if router.route.name === "similar"}{@const Similar = pages.similar.component}{#if Similar}<Similar id={router.route.params.id} />{/if}
-        {:else if router.route.name === "radio"}{@const Radio = pages.radio.component}{#if Radio}<Radio kind={router.route.params.kind} id={router.route.params.id} />{/if}
+        {:else if router.route.name === "radio"}{@const Radio = pages.radio.component}{#if Radio}<Radio
+              kind={router.route.params.kind}
+              id={router.route.params.id}
+            />{/if}
         {:else if router.route.name === "albums" || router.route.name === "tracks"}<!-- redirecting -->
         {:else}<div class="page"><p class="empty">{t("Diese Seite gibt es nicht.")} <a href={href("/")}>{t("Zur Startseite")}</a></p></div>
         {/if}
@@ -572,7 +668,11 @@
       <p class="offline" role="status">
         <Icon name="plug" size={15} />
         <!-- The app with downloads plays them meanwhile (lib/offlineMode.svelte.ts). -->
-        {activeSource().kind === "offline" ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.") : t("Keine Verbindung zum Server. audium versucht es weiter …")}
+        {import.meta.env.VITE_AUDIUM_APP === "1" && localNetwork.denied
+          ? t(LOCAL_NETWORK_HINT)
+          : activeSource().kind === "offline"
+            ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.")
+            : t("Keine Verbindung zum Server. audium versucht es weiter …")}
       </p>
     {/if}
 
@@ -724,7 +824,9 @@
     color: #fff;
     cursor: pointer;
     opacity: 0;
-    transition: opacity 0.15s ease, transform 0.15s ease;
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
   }
   .side-cover:hover .cover-hide,
   .cover-hide:focus-visible {

@@ -67,13 +67,7 @@ export function openMenu(e: MouseEvent, subject: MenuSubject, label: string) {
 }
 
 /** The menu for one or more tracks. */
-export function openTrackMenu(
-  e: MouseEvent,
-  tracks: Track[],
-  label = "",
-  dislike?: () => void,
-  remove?: () => void,
-) {
+export function openTrackMenu(e: MouseEvent, tracks: Track[], label = "", dislike?: () => void, remove?: () => void) {
   const name = label || (tracks.length === 1 ? tracks[0].title : t("{n} Titel", { n: tracks.length }));
   openMenu(e, { kind: "tracks", tracks, dislike, remove }, name);
 }

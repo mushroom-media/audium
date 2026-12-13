@@ -24,8 +24,16 @@
       <input type="checkbox" class="toggle" checked={on} onchange={(e) => saveSettings({ shortcuts: e.currentTarget.checked ? "on" : "off" })} />
     </label>
     <label class="set-row" class:off={!on}>
-      <span class="set-label"><strong>{t("Spulen mit ← / →")}</strong><small>{t("10 Sekunden zurück / vor. Aus: Die Pfeiltasten bleiben der Seite überlassen.")}</small></span>
-      <input type="checkbox" class="toggle" disabled={!on} checked={session.settings.seek_keys === "on"} onchange={(e) => saveSettings({ seek_keys: e.currentTarget.checked ? "on" : "off" })} />
+      <span class="set-label">
+        <strong>{t("Spulen mit ← / →")}</strong><small>{t("10 Sekunden zurück / vor. Aus: Die Pfeiltasten bleiben der Seite überlassen.")}</small>
+      </span>
+      <input
+        type="checkbox"
+        class="toggle"
+        disabled={!on}
+        checked={session.settings.seek_keys === "on"}
+        onchange={(e) => saveSettings({ seek_keys: e.currentTarget.checked ? "on" : "off" })}
+      />
     </label>
   </div>
 </section>

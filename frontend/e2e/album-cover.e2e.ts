@@ -19,7 +19,10 @@ async function openAlbum(page: Page): Promise<number> {
 const coverSrc = (page: Page) => page.locator("main .hero .art img").getAttribute("src");
 
 async function openDialog(page: Page) {
-  await page.locator("main .hero").getByRole("button", { name: /^Mehr zu / }).click();
+  await page
+    .locator("main .hero")
+    .getByRole("button", { name: /^Mehr zu / })
+    .click();
   await page.getByRole("menu").getByRole("menuitem", { name: "Albumcover" }).click();
   const dialog = page.getByRole("dialog", { name: "Albumcover" });
   await expect(dialog).toBeVisible();

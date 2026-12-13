@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { createConnection, createServer, type Server, type Socket } from "node:net";
 import { _android, expect, test as base, type AndroidDevice, type Locator, type Page } from "@playwright/test";
+import { topInsets, type TopInsets } from "./insets";
 import { PASSWORD, PORT, SERVER, SERVER_PORT, USER } from "./server.mjs";
 
 export const PKG = "io.github.mushroommedia.audium";
@@ -124,7 +125,7 @@ async function pageTarget(device: AndroidDevice, pid: number) {
       .poll(
         async () => {
           const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) }).catch((e) => String(e));
-          if (typeof res === "string" || !res.ok) return (seen = typeof res === "string" ? res : `HTTP ${res.status}`), false;
+          if (typeof res === "string" || !res.ok) return ((seen = typeof res === "string" ? res : `HTTP ${res.status}`), false);
           const targets: { type: string; url: string }[] = await res.json();
           seen = JSON.stringify(targets.map((t) => `${t.type} ${t.url}`));
           return targets.some((t) => t.type === "page" && t.url.startsWith("http://tauri.localhost/"));
@@ -133,20 +134,22 @@ async function pageTarget(device: AndroidDevice, pid: number) {
       )
       .toBe(true);
   } catch (e) {
-    throw new Error(`${e instanceof Error ? e.message : e}\nDevTools last listed: ${seen}`);
+    throw new Error(`${e instanceof Error ? e.message : e}\nDevTools last listed: ${seen}`, { cause: e });
   } finally {
     adb(device, "forward", "--remove", `tcp:${port}`);
   }
 }
 
-/** What the page wrote to the console as errors since the app started, uncaught ones included.
- * From Android's log (Tauri writes the WebView's console there), so also what came before
- * Playwright was connected. */
-export function consoleErrors(device: AndroidDevice): string[] {
-  return adb(device, "logcat", "-d", "-v", "raw", "-s", "Tauri/Console:E")
+/** What the page wrote to the console since the app started, at `level` and above (E: errors,
+ * uncaught ones included; W: warnings and errors). From Android's log (Tauri writes the WebView's
+ * console there), so also what came before Playwright was connected. */
+export function consoleLines(device: AndroidDevice, level: "E" | "W"): string[] {
+  return adb(device, "logcat", "-d", "-v", "raw", "-s", `Tauri/Console:${level}`)
     .split(/\r?\n/)
     .filter((line) => line.trim() && !line.startsWith("-----"));
 }
+
+export const consoleErrors = (device: AndroidDevice) => consoleLines(device, "E");
 
 /** Logs in to the test server as a user would, in German (the language the tests read). */
 export async function login(page: Page) {
@@ -211,12 +214,9 @@ export async function swipe(device: AndroidDevice, locator: Locator, dx: number)
   await device.shell(events.map((e) => `cmd input motionevent ${e}`).join("; "));
 }
 
-/** The status bar's height in device pixels, as the system lays it out for the app. */
-export async function statusBarHeight(device: AndroidDevice): Promise<number> {
-  const out = (await device.shell("dumpsys window")).toString();
-  const heights = [...out.matchAll(/type=statusBars frame=\[\d+,\d+\]\[\d+,(\d+)\]/g)].map((m) => Number(m[1]));
-  if (!heights.length) throw new Error("no status bar in `dumpsys window`");
-  return Math.max(...heights);
+/** The status bar and the camera cutout, as the system lays them out now (device pixels). */
+export async function screenTop(device: AndroidDevice): Promise<TopInsets> {
+  return topInsets((await device.shell("dumpsys window")).toString());
 }
 
 /** No network: airplane mode (the system says "offline"), and the test server out of reach. */

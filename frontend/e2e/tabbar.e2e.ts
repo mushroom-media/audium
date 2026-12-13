@@ -41,7 +41,9 @@ test("four tabs without Entdecken share the whole width", async ({ page }) => {
   // The web build always talks to a server, which can discover; the app's sources without it
   // (local music, offline) do not run in a browser. The bar then holds the same links less this
   // one, so the test takes it out of the page: the layout is what is tested here.
-  await tabs(page).filter({ hasText: "Entdecken" }).evaluate((a) => a.remove());
+  await tabs(page)
+    .filter({ hasText: "Entdecken" })
+    .evaluate((a) => a.remove());
   await spread(page, 4);
   await expect(tabs(page).last()).toHaveText("Profil");
 });

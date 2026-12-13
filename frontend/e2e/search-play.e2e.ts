@@ -11,9 +11,7 @@ test("a track from the search is queued alone", async ({ page }) => {
   expect(await rows.count()).toBeGreaterThan(2);
   const title = (await rows.nth(1).locator(".title").textContent())!.trim();
   await rows.nth(1).locator("button.num").click();
-  await expect
-    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("audium.player") ?? "{}").tracks?.length ?? 0))
-    .toBe(1);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("audium.player") ?? "{}").tracks?.length ?? 0)).toBe(1);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("audium.player") ?? "{}"));
   expect(saved.tracks[0].title).toBe(title);
 });

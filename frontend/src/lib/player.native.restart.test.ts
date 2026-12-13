@@ -9,9 +9,10 @@ const calls: string[] = [];
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (cmd: string) => {
     calls.push(cmd.replace("plugin:audium|", ""));
-    return Promise.resolve(cmd.endsWith("|state") ? { id: 12, index: 1, positionMs: 30_000, durationMs: 200_000, playing: false, ids: [11, 12, 13] } : undefined);
+    return Promise.resolve(
+      cmd.endsWith("|state") ? { id: 12, index: 1, positionMs: 30_000, durationMs: 200_000, playing: false, ids: [11, 12, 13] } : undefined,
+    );
   },
-  addPluginListener: () => Promise.resolve({ unregister: () => {} }),
 }));
 
 const storage = new Map<string, string>();
@@ -19,15 +20,34 @@ vi.stubEnv("VITE_AUDIUM_APP", "1");
 vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 15) Mobile" });
 vi.stubGlobal("Audio", class {});
 vi.stubGlobal("MediaError", { MEDIA_ERR_NETWORK: 2 });
-vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v), removeItem: (k: string) => void storage.delete(k) });
-vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => ({ canPlayType: () => "probably" }), documentElement: { lang: "" } }));
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k),
+});
+vi.stubGlobal(
+  "document",
+  Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => ({ canPlayType: () => "probably" }), documentElement: { lang: "" } }),
+);
 vi.stubGlobal("addEventListener", () => {});
 vi.stubGlobal("location", { href: "http://localhost/", origin: "http://localhost", pathname: "/", search: "" });
 vi.stubGlobal("window", globalThis);
 vi.stubGlobal("__TAURI_INTERNALS__", {});
 vi.stubGlobal("fetch", () => Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })));
 
-const track = (id: number): Track => ({ id, title: `T${id}`, artist: "A", artist_id: 1, album: "B", album_id: 1, duration_ms: 200_000, codec: "mp3", bitrate: 320, cover: null }) as unknown as Track;
+const track = (id: number): Track =>
+  ({
+    id,
+    title: `T${id}`,
+    artist: "A",
+    artist_id: 1,
+    album: "B",
+    album_id: 1,
+    duration_ms: 200_000,
+    codec: "mp3",
+    bitrate: 320,
+    cover: null,
+  }) as unknown as Track;
 
 let player: typeof import("./player.svelte").localPlayer;
 beforeAll(async () => {
@@ -35,7 +55,14 @@ beforeAll(async () => {
   // Saved from a shuffled playlist: its tracks in play order, each with its place in the playlist.
   storage.set(
     "audium.player",
-    JSON.stringify({ tracks: [track(11), track(12), track(13)], places: [40, 17, 5], pos: 1, shuffle: true, source: { kind: "Playlist", name: "Mix", ref: "playlist:7" }, position: 30 }),
+    JSON.stringify({
+      tracks: [track(11), track(12), track(13)],
+      places: [40, 17, 5],
+      pos: 1,
+      shuffle: true,
+      source: { kind: "Playlist", name: "Mix", ref: "playlist:7" },
+      position: 30,
+    }),
   );
   ({ localPlayer: player } = await import("./player.svelte"));
   player.init();

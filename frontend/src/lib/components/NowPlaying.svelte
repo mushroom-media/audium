@@ -102,10 +102,7 @@
 
   // --- cover swipe: left plays the next track, right the previous one (no restart) ----------
 
-  const canSkip = (dx: number) =>
-    dx < 0
-      ? Q.next(player.queue, false) !== null
-      : Q.prev(player.queue).pos !== player.queue.pos;
+  const canSkip = (dx: number) => (dx < 0 ? Q.next(player.queue, false) !== null : Q.prev(player.queue).pos !== player.queue.pos);
 
   const artTransform = (x: number, w: number) => (x ? `translateX(${x}px) rotate(${(x / w) * 5}deg)` : "");
 
@@ -153,11 +150,23 @@
     const dir = Math.sign(g.dx);
     if (reduced) {
       // No flying: the cover fades out where it was let go and the new one fades in in place.
-      await animateArt([{ transform: from, opacity: 1 }, { transform: from, opacity: 0 }], { duration: 100, fill: "forwards" });
+      await animateArt(
+        [
+          { transform: from, opacity: 1 },
+          { transform: from, opacity: 0 },
+        ],
+        { duration: 100, fill: "forwards" },
+      );
       if (dir < 0) player.next();
       else player.prev({ restart: false });
       art.getAnimations().forEach((a) => a.cancel());
-      await animateArt([{ transform: "", opacity: 0 }, { transform: "", opacity: 1 }], { duration: 140 });
+      await animateArt(
+        [
+          { transform: "", opacity: 0 },
+          { transform: "", opacity: 1 },
+        ],
+        { duration: 140 },
+      );
     } else {
       // Fly out the side it was thrown to, at least as fast as the finger moved, then let the
       // new cover glide in from the other side.
@@ -228,12 +237,21 @@
   out:sink
 >
   {#if backdrop}
-    {#key backdrop}
-      <div class="backdrop" class:paused={!player.playing || !motion} style:--speed={motion || 1} aria-hidden="true" transition:fade={{ duration: reducedMotion?.matches ? 0 : BACKDROP_FADE_MS }}>
-        <div class="layer a" style:background-image="url({backdrop})" use:keepDrift></div>
-        <div class="layer b" style:background-image="url({backdrop})" use:keepDrift></div>
-      </div>
-    {/key}
+    <!-- The wrapper holds the opacity: however many backdrops are fading, no more of a cover than
+         this ever shows, which the text colours rely on. -->
+    <div class="backdrops" aria-hidden="true">
+      {#key backdrop}
+        <div
+          class="backdrop"
+          class:paused={!player.playing || !motion}
+          style:--speed={motion || 1}
+          transition:fade={{ duration: reducedMotion?.matches ? 0 : BACKDROP_FADE_MS }}
+        >
+          <div class="layer a" style:background-image="url({backdrop})" use:keepDrift></div>
+          <div class="layer b" style:background-image="url({backdrop})" use:keepDrift></div>
+        </div>
+      {/key}
+    </div>
   {/if}
 
   <!-- Not a <header>: inside the dialog it would be a second banner landmark of the page. -->
@@ -245,12 +263,17 @@
         {#if player.source.path}<a class="name" href={href(player.source.path)}>{player.source.name}</a>
         {:else}<span class="name">{player.source.name}</span>{/if}
       {:else}
-        <span class="label">{t("Jetzt läuft")}{#if player.radio} {t("· Radio")}{/if}</span>
+        <span class="label">
+          {t("Jetzt läuft")}{#if player.radio}
+            {t("· Radio")}{/if}
+        </span>
       {/if}
       {#if devices.target}<span class="remote">{target()?.name ? t("Auf {device}", { device: target()!.name }) : t("Auf anderem Gerät")}</span>{/if}
     </div>
     {#if others().length || devices.target}
-      <button class="icon-btn" class:on={!!devices.target} onclick={() => (devices.picker = true)} aria-label={t("Gerät steuern")} title={t("Gerät steuern")}><Icon name="devices" size={20} /></button>
+      <button class="icon-btn" class:on={!!devices.target} onclick={() => (devices.picker = true)} aria-label={t("Gerät steuern")} title={t("Gerät steuern")}>
+        <Icon name="devices" size={20} />
+      </button>
     {/if}
     <button class="icon-btn" onclick={showQueue} aria-label={t("Warteschlange")} title={t("Warteschlange")}><Icon name="queue" size={20} /></button>
   </div>
@@ -266,7 +289,16 @@
           <a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>
         </div>
         <Heart {track} size={22} />
-        <button class="icon-btn" aria-label={t("Mehr zu {title}", { title: track.title })} title={t("Mehr")} aria-haspopup="menu" aria-expanded="false" onclick={(e) => openTrackMenu(e, [track])}><Icon name="more" size={22} /></button>
+        <button
+          class="icon-btn"
+          aria-label={t("Mehr zu {title}", { title: track.title })}
+          title={t("Mehr")}
+          aria-haspopup="menu"
+          aria-expanded="false"
+          onclick={(e) => openTrackMenu(e, [track])}
+        >
+          <Icon name="more" size={22} />
+        </button>
       </div>
 
       <div class="transport">
@@ -290,7 +322,15 @@
         </div>
 
         <div class="controls">
-          <button class="icon-btn" class:on={player.queue.shuffle} onclick={() => player.toggleShuffle()} disabled={player.radio} title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe")} aria-pressed={player.queue.shuffle} aria-label={t("Zufallswiedergabe")}>
+          <button
+            class="icon-btn"
+            class:on={player.queue.shuffle}
+            onclick={() => player.toggleShuffle()}
+            disabled={player.radio}
+            title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe")}
+            aria-pressed={player.queue.shuffle}
+            aria-label={t("Zufallswiedergabe")}
+          >
             <Icon name="shuffle" size={22} />
           </button>
           <button class="icon-btn big" onclick={() => player.prev()} aria-label={t("Zurück")}><Icon name="prev" size={28} /></button>
@@ -299,7 +339,13 @@
             <Icon name={player.playing ? "pause" : "play"} size={30} />
           </button>
           <button class="icon-btn big" onclick={() => player.next()} aria-label={t("Weiter")}><Icon name="next" size={28} /></button>
-          <button class="icon-btn repeat" class:on={player.queue.repeat !== "off"} onclick={() => player.cycleRepeat()} aria-label={t(REPEAT_LABELS[player.queue.repeat])} title={t("Wiederholen")}>
+          <button
+            class="icon-btn repeat"
+            class:on={player.queue.repeat !== "off"}
+            onclick={() => player.cycleRepeat()}
+            aria-label={t(REPEAT_LABELS[player.queue.repeat])}
+            title={t("Wiederholen")}
+          >
             <Icon name="repeat" size={22} />
             {#if player.queue.repeat === "one"}<span class="one">1</span>{/if}
           </button>
@@ -342,6 +388,14 @@
     padding: 0 0 env(safe-area-inset-bottom);
     animation: rise 0.22s ease-out;
     transition: transform 0.2s ease-out;
+    /* Colours for what lies over the cover: see app.css. */
+    --text-muted: var(--np-muted);
+    --text-faint: var(--np-muted);
+    --accent: var(--np-accent);
+    --danger: var(--np-danger);
+  }
+  .np input {
+    --surface-2: var(--np-rest);
   }
   .np.swiping {
     transition: none;
@@ -355,12 +409,15 @@
   /* Two blurred copies of the cover drift, turn and breathe against each other very slowly, so
      the colours flow like a calm visualisation. Only transforms animate, so the blur is not
      recomputed per frame. It rests while playback is paused. */
+  .backdrops {
+    /* WCAG 1.4.3 / 1.4.11 over any cover: more would need other colours (app.css, --np-*) */
+    opacity: 0.18;
+    pointer-events: none;
+  }
   .backdrop {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    opacity: 0.4;
-    pointer-events: none;
   }
   .layer {
     position: absolute;
@@ -456,7 +513,8 @@
   .art {
     width: min(100%, 46dvh);
     margin: auto;
-    box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+    /* not wider: in the light theme it darkens what lies behind the title */
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
     border-radius: var(--radius-sm);
   }
   .info {

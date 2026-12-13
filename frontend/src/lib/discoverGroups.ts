@@ -46,10 +46,7 @@ const KNOWN: Group[] = [
 
 /** The sections of Entdecken in their order; "more" takes what no other one does. Countries,
  * decades and genres are tiles there, each opening its overview page. */
-export const GROUPS: Group[] = [
-  ...KNOWN,
-  { id: "more", title: msg("Weitere"), test: (a) => !isGenre(a) && !inDecades(a) && !KNOWN.some((g) => g.test(a)) },
-];
+export const GROUPS: Group[] = [...KNOWN, { id: "more", title: msg("Weitere"), test: (a) => !isGenre(a) && !inDecades(a) && !KNOWN.some((g) => g.test(a)) }];
 
 /** The sections of an overview page: every playlist is in exactly one. A decade's page shows its
  * charts, the decade itself and its genres; a genre's page the genre, its genres and decades. */
@@ -138,13 +135,7 @@ export const familySlug = (f: GenreFamily) => f.playlist.key.replace(/^family:/,
 export const familyOf = (value: string, families: GenreFamily[]) => families.find((f) => familySlug(f) === value) ?? null;
 
 /** The title of an overview page, or null when there is no such way in. */
-export function facetTitle(
-  kind: string,
-  value: string,
-  lists: AutoPlaylist[],
-  locale: string,
-  families: GenreFamily[] = [],
-): string | null {
+export function facetTitle(kind: string, value: string, lists: AutoPlaylist[], locale: string, families: GenreFamily[] = []): string | null {
   if (kind === "country") return /^[a-z]{2}$/.test(value) ? countryName(value, locale) : null;
   if (kind === "decade") return /^\d{4}$/.test(value) ? t("Die {d}", { d: decadeLabel(Number(value)) }) : null;
   // While the playlists load, a genre is called by its address.
@@ -178,17 +169,10 @@ export function facetLists(kind: string, value: string, lists: AutoPlaylist[], f
 
 function genreLists(value: string, lists: AutoPlaylist[], family: GenreFamily | null): AutoPlaylist[] {
   const slugs = new Set([value, ...(family?.genres.map((g) => g.key.replace(/^genre:/, "")) ?? [])]);
-  const rank = (a: AutoPlaylist) =>
-    a.key === `family:${value}` ? 0 : a.key === `genre:${value}` ? 1 : a.key.startsWith("genre:") ? 2 : 3;
+  const rank = (a: AutoPlaylist) => (a.key === `family:${value}` ? 0 : a.key === `genre:${value}` ? 1 : a.key.startsWith("genre:") ? 2 : 3);
   // The genres as big as the server sorts them (biggest first), the decades in order of time.
   const order = new Map(family?.genres.map((g, i) => [g.key, i]) ?? []);
   return lists
     .filter((a) => a.key === `family:${value}` || slugs.has(genreOf(a.key) ?? ""))
-    .sort(
-      (a, b) =>
-        rank(a) - rank(b) ||
-        (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0) ||
-        yearOf(a) - yearOf(b) ||
-        a.name.localeCompare(b.name),
-    );
+    .sort((a, b) => rank(a) - rank(b) || (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0) || yearOf(a) - yearOf(b) || a.name.localeCompare(b.name));
 }

@@ -1,7 +1,7 @@
 {
   "name": "audium-web",
   "private": true,
-  "version": "0.2.8",
+  "version": "0.2.9",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -10,6 +10,9 @@
     "dev:app": "vite --mode app",
     "build:app": "vite build --mode app --outDir dist-app",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:android": "node e2e/android/run.mjs",
@@ -17,13 +20,21 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "10.0.1",
     "@playwright/test": "^1.65.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/api": "^2.13.0",
     "@tsconfig/svelte": "^5.0.9",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-svelte": "4.2.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
+    "typescript-eslint": "8.75.0",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }

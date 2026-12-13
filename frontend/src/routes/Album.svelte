@@ -65,9 +65,21 @@
         <div class="actions">
           <PlayToggle ref="album:{album.id}" start={() => play(0, false)} />
           <ShuffleToggle ref="album:{album.id}" start={() => play(null, true)} />
-          {#if can("radio")}<button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}><Icon name="radio" size={18} /> {t("Radio")}</button>{/if}
+          {#if can("radio")}<button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}>
+              <Icon name="radio" size={18} />
+              {t("Radio")}
+            </button>{/if}
           <Heart kind="album" id={album.id} size={22} />
-          <button class="icon-btn" title={t("Mehr")} aria-label={t("Mehr zu {title}", { title: album.title })} aria-haspopup="menu" aria-expanded="false" onclick={(e) => album && openMenu(e, { kind: "album", album }, album.title)}><Icon name="more" size={20} /></button>
+          <button
+            class="icon-btn"
+            title={t("Mehr")}
+            aria-label={t("Mehr zu {title}", { title: album.title })}
+            aria-haspopup="menu"
+            aria-expanded="false"
+            onclick={(e) => album && openMenu(e, { kind: "album", album }, album.title)}
+          >
+            <Icon name="more" size={20} />
+          </button>
           {#if DownloadStatus}<DownloadStatus subject={{ kind: "album", album }} key="album:{album.id}" />{/if}
         </div>
       </div>
@@ -83,7 +95,15 @@
           </h2>
         {/if}
         <div class="row-h">
-          <TrackRow {track} source="album:{album.id}" index={i} number={track.track_no ?? i + 1} showCover={false} showAlbum={false} onplay={() => play(i, false)} />
+          <TrackRow
+            {track}
+            source="album:{album.id}"
+            index={i}
+            number={track.track_no ?? i + 1}
+            showCover={false}
+            showAlbum={false}
+            onplay={() => play(i, false)}
+          />
         </div>
       {/each}
     </div>

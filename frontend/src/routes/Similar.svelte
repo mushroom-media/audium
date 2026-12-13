@@ -18,14 +18,13 @@
 
   $effect(() => {
     const ctrl = new AbortController();
-    Promise.all([
-      get<Track>(`/tracks/${id}`, undefined, ctrl.signal),
-      get<Track[]>(`/tracks/${id}/similar`, { limit: 50 }, ctrl.signal),
-    ]).then(([t, s]) => {
-      seed = t;
-      tracks = s;
-      rememberEntry(`similar:${id}`, { seed: t, tracks: s });
-    }).catch(() => {});
+    Promise.all([get<Track>(`/tracks/${id}`, undefined, ctrl.signal), get<Track[]>(`/tracks/${id}/similar`, { limit: 50 }, ctrl.signal)])
+      .then(([t, s]) => {
+        seed = t;
+        tracks = s;
+        rememberEntry(`similar:${id}`, { seed: t, tracks: s });
+      })
+      .catch(() => {});
     return () => ctrl.abort();
   });
 
@@ -42,8 +41,13 @@
         <p class="by">{seed.artist}</p>
         <div class="actions">
           <button class="btn primary" onclick={() => seed && navigate(radioPath("track", seed.id))}><Icon name="radio" size={18} /> {t("Zum Radio")}</button>
-          <button class="btn" disabled={!tracks?.length} onclick={() => seed && tracks && player.playTracks([seed, ...tracks], 0, undefined, similarSource(seed))}>
-            <Icon name="play" size={18} /> {t("Alle abspielen")}
+          <button
+            class="btn"
+            disabled={!tracks?.length}
+            onclick={() => seed && tracks && player.playTracks([seed, ...tracks], 0, undefined, similarSource(seed))}
+          >
+            <Icon name="play" size={18} />
+            {t("Alle abspielen")}
           </button>
         </div>
       </div>
@@ -54,7 +58,15 @@
   {:else if tracks}
     <div class="list">
       {#each tracks as t, i (t.id)}
-        <div class="row-h"><TrackRow track={t} source={seed ? `/tracks/${seed.id}/similar` : undefined} number={i + 1} note={t.reason} onplay={() => tracks && player.playTracks(tracks, i, undefined, seed && similarSource(seed))} /></div>
+        <div class="row-h">
+          <TrackRow
+            track={t}
+            source={seed ? `/tracks/${seed.id}/similar` : undefined}
+            number={i + 1}
+            note={t.reason}
+            onplay={() => tracks && player.playTracks(tracks, i, undefined, seed && similarSource(seed))}
+          />
+        </div>
       {/each}
     </div>
   {/if}

@@ -5,17 +5,14 @@ import type { Track } from "./api";
 
 type Call = { cmd: string; args?: Record<string, unknown> };
 const calls: Call[] = [];
-let emit: (s: Record<string, unknown>) => void = () => {};
+/** An event of the service, as the plugin sends it (PageEvents.kt): to the page's receiver. */
+const emit = (s: Record<string, unknown>) => (globalThis as unknown as { __AUDIUM_NATIVE__: (e: string, p: unknown) => void }).__AUDIUM_NATIVE__("state", s);
 let serviceState: Record<string, unknown> = { id: null, index: 0, positionMs: 0, durationMs: 0, playing: false, ids: [] };
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: Record<string, unknown>) => {
     calls.push({ cmd: cmd.replace("plugin:audium|", ""), args });
     return Promise.resolve(cmd.endsWith("|state") ? serviceState : undefined);
-  },
-  addPluginListener: (_plugin: string, _event: string, fn: (s: Record<string, unknown>) => void) => {
-    emit = fn;
-    return Promise.resolve({ unregister: () => {} });
   },
 }));
 
@@ -25,8 +22,15 @@ vi.stubEnv("VITE_AUDIUM_APP", "1");
 vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 15) Mobile" });
 vi.stubGlobal("Audio", class {});
 vi.stubGlobal("MediaError", { MEDIA_ERR_NETWORK: 2 });
-vi.stubGlobal("localStorage", { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v), removeItem: (k: string) => void storage.delete(k) });
-vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => ({ canPlayType: () => "probably" }), documentElement: { lang: "" } }));
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => storage.get(k) ?? null,
+  setItem: (k: string, v: string) => void storage.set(k, v),
+  removeItem: (k: string) => void storage.delete(k),
+});
+vi.stubGlobal(
+  "document",
+  Object.assign(new EventTarget(), { visibilityState: "visible", createElement: () => ({ canPlayType: () => "probably" }), documentElement: { lang: "" } }),
+);
 vi.stubGlobal("addEventListener", () => {});
 vi.stubGlobal("location", { href: "http://localhost/", origin: "http://localhost", pathname: "/", search: "" });
 vi.stubGlobal("window", globalThis);
@@ -36,8 +40,21 @@ vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
   return Promise.resolve(new Response(JSON.stringify({ id: posts.length }), { status: 200, headers: { "Content-Type": "application/json" } }));
 });
 
-const track = (id: number): Track => ({ id, title: `T${id}`, artist: "A", artist_id: 1, album: "B", album_id: 1, duration_ms: 200_000, codec: "mp3", bitrate: 320, cover: null }) as unknown as Track;
-const state = (type: string, extra: Record<string, unknown> = {}) => emit({ type, id: null, index: 0, positionMs: 0, durationMs: 200_000, playing: true, ...extra });
+const track = (id: number): Track =>
+  ({
+    id,
+    title: `T${id}`,
+    artist: "A",
+    artist_id: 1,
+    album: "B",
+    album_id: 1,
+    duration_ms: 200_000,
+    codec: "mp3",
+    bitrate: 320,
+    cover: null,
+  }) as unknown as Track;
+const state = (type: string, extra: Record<string, unknown> = {}) =>
+  emit({ type, id: null, index: 0, positionMs: 0, durationMs: 200_000, playing: true, ...extra });
 const last = (cmd: string) => calls.filter((c) => c.cmd === cmd).at(-1);
 
 let player: typeof import("./player.svelte").localPlayer;
@@ -45,6 +62,7 @@ let atStart: Call[] = [];
 beforeAll(async () => {
   storage.set("audium.connection", JSON.stringify({ server: "https://music.example.org", token: "tok" }));
   storage.set("audium.player", JSON.stringify({ tracks: [track(7), track(8)], pos: 1, position: 12 }));
+  storage.set("audium.equalizer", JSON.stringify({ on: true, gains: [6, 4, 0, 0, 0] }));
   serviceState = { id: 8, index: 1, positionMs: 64_000, durationMs: 200_000, playing: true, ids: [7, 8] };
   ({ localPlayer: player } = await import("./player.svelte"));
   player.init();
@@ -64,6 +82,15 @@ describe("the Android app plays through the native service", () => {
     // From beforeAll: the saved queue was at track 8, 12 s; the service played on to 64 s.
     expect(player.current?.id).toBe(8);
     expect(player.playing).toBe(true);
+  });
+
+  it("hands the equalizer to the service, which plays it also in the background: at the start and when it changes", async () => {
+    expect(player.eqAvailable).toBe(true);
+    expect(atStart.find((c) => c.cmd === "set_equalizer")?.args).toEqual({ on: true, gains: [6, 4, 0, 0, 0] });
+    player.setEqualizer({ on: false, gains: [0, 0, 0, 3, 6] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(last("set_equalizer")!.args).toEqual({ on: false, gains: [0, 0, 0, 3, 6] });
+    expect(JSON.parse(storage.get("audium.equalizer")!)).toEqual({ on: false, gains: [0, 0, 0, 3, 6] });
   });
 
   it("hands over the current track and those ahead, with the track before for previous", async () => {

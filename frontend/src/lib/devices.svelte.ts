@@ -83,21 +83,30 @@ export async function renameDevice(name: string) {
 /** E.g. "Chrome auf Windows". */
 export function autoDeviceName(): string {
   const ua = navigator.userAgent;
-  const browser =
-    /Edg\//.test(ua) ? "Edge"
-    : /OPR\//.test(ua) ? "Opera"
-    : /Firefox\//.test(ua) ? "Firefox"
-    : /Chrome\//.test(ua) ? "Chrome"
-    : /Safari\//.test(ua) ? "Safari"
-    : "Browser";
-  const os =
-    /iPhone/.test(ua) ? "iPhone"
-    : /iPad/.test(ua) ? "iPad"
-    : /Android/.test(ua) ? "Android"
-    : /Windows/.test(ua) ? "Windows"
-    : /Mac OS X/.test(ua) ? "Mac"
-    : /Linux/.test(ua) ? "Linux"
-    : "";
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /OPR\//.test(ua)
+      ? "Opera"
+      : /Firefox\//.test(ua)
+        ? "Firefox"
+        : /Chrome\//.test(ua)
+          ? "Chrome"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : "Browser";
+  const os = /iPhone/.test(ua)
+    ? "iPhone"
+    : /iPad/.test(ua)
+      ? "iPad"
+      : /Android/.test(ua)
+        ? "Android"
+        : /Windows/.test(ua)
+          ? "Windows"
+          : /Mac OS X/.test(ua)
+            ? "Mac"
+            : /Linux/.test(ua)
+              ? "Linux"
+              : "";
   const what = isApp ? t("audium-App") : browser;
   return os ? t("{what} auf {os}", { what, os }) : what;
 }
@@ -110,8 +119,7 @@ function deviceKind(): Device["kind"] {
 }
 
 /** Query parameters that make the event connection the device: only the leading tab's. */
-export const deviceParams = () =>
-  tabs.role === "leader" ? { device: deviceId, name: customDeviceName() || autoDeviceName(), kind: deviceKind() } : undefined;
+export const deviceParams = () => (tabs.role === "leader" ? { device: deviceId, name: customDeviceName() || autoDeviceName(), kind: deviceKind() } : undefined);
 
 export const self = () => devices.list.find((d) => d.id === deviceId);
 export const others = () => devices.list.filter((d) => d.id !== deviceId);

@@ -66,10 +66,7 @@ export function placeMenu(
 const TEXT_INPUTS = new Set(["text", "search", "email", "password", "url", "tel", "number"]);
 
 /** In text fields and on selected text the app keeps the browser's menu (copy, paste). */
-export function keepNativeMenu(
-  target: { closest(selector: string): { tagName: string; type?: string } | null } | null,
-  selectedText: string,
-): boolean {
+export function keepNativeMenu(target: { closest(selector: string): { tagName: string; type?: string } | null } | null, selectedText: string): boolean {
   if (selectedText.trim()) return true;
   const field = target?.closest('input, textarea, [contenteditable]:not([contenteditable="false"])');
   if (!field) return false;

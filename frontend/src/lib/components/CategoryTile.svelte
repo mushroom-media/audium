@@ -2,13 +2,7 @@
   // A tile of Entdecken: a broad genre, a country or a decade. Its name on a picture of it (the
   // genre's blurred cover, the flag, the decade's cover) or, without one, on a gradient of its own,
   // the same for a name every time. A tile opens a page; the playlist cards stay for playlists.
-  let {
-    href,
-    label,
-    sub,
-    image = null,
-    title,
-  }: { href: string; label: string; sub: string; image?: string | null; title?: string } = $props();
+  let { href, label, sub, image = null, title }: { href: string; label: string; sub: string; image?: string | null; title?: string } = $props();
   const hue = $derived([...label].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7));
   const fallback = $derived(`linear-gradient(135deg, hsl(${hue} 55% 42%), hsl(${(hue + 40) % 360} 60% 24%))`);
 </script>

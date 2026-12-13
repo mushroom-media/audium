@@ -47,6 +47,7 @@ object Store {
     private const val SERVER = "server"
     private const val TOKEN = "token"
     private const val SHUFFLE = "shuffle"
+    private const val EQUALIZER = "equalizer"
     private const val KEY_ALIAS = "audium.credentials"
 
     @Volatile private var cached: Credentials? = null
@@ -66,6 +67,13 @@ object Store {
     }
 
     fun shuffle(context: Context): Boolean = prefs(context).getBoolean(SHUFFLE, false)
+
+    /** The equalizer, for a service started without the app (headphones, a widget). */
+    fun setEqualizer(context: Context, eq: Equalizer.Settings) {
+        prefs(context).edit().putString(EQUALIZER, eq.encode()).apply()
+    }
+
+    fun equalizer(context: Context): Equalizer.Settings = Equalizer.Settings.decode(prefs(context).getString(EQUALIZER, null))
 
     fun forgetQueue(context: Context) {
         prefs(context).edit().remove(QUEUE).apply()

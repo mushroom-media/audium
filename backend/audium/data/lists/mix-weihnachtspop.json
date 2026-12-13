@@ -1,0 +1,441 @@
+{
+ "id": "mix-weihnachtspop",
+ "name": "Weihnachtspop",
+ "name_en": "Christmas Pop",
+ "description": "Die Weihnachtshits aus dem Radio.",
+ "description_en": "The Christmas hits from the radio.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "show_missing": false,
+ "season": {"from": "11-01", "to": "12-27"},
+ "min_found": 10,
+ "entries": [
+  {
+   "artist": "Mariah Carey",
+   "title": "All I Want for Christmas Is You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wham!",
+   "title": "Last Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chris Rea",
+   "title": "Driving Home for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Band Aid",
+   "title": "Do They Know It's Christmas?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Shakin' Stevens",
+   "title": "Merry Christmas Everyone",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "John Lennon",
+   "title": "Happy Xmas (War Is Over)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Paul McCartney",
+   "title": "Wonderful Christmastime",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Queen",
+   "title": "Thank God It's Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wizzard",
+   "title": "I Wish It Could Be Christmas Everyday",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slade",
+   "title": "Merry Xmas Everybody",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Elton John",
+   "title": "Step into Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Brenda Lee",
+   "title": "Rockin' Around the Christmas Tree",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ariana Grande",
+   "title": "Santa Tell Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kelly Clarkson",
+   "title": "Underneath the Tree",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Justin Bieber",
+   "title": "Mistletoe",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Leona Lewis",
+   "title": "One More Sleep",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Coldplay",
+   "title": "Christmas Lights",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Frankie Goes to Hollywood",
+   "title": "The Power of Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Pogues",
+   "title": "Fairytale of New York",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "East 17",
+   "title": "Stay Another Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Mary's Boy Child / Oh My Lord",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Little Drummer Boy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "José Feliciano",
+   "title": "Feliz Navidad",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Darkness",
+   "title": "Christmas Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jona Lewie",
+   "title": "Stop the Cavalry",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mud",
+   "title": "Lonely This Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Johnny Mathis",
+   "title": "When a Child Is Born",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "Mistletoe and Wine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cliff Richard",
+   "title": "Saviour's Day",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Aled Jones",
+   "title": "Walking in the Air",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chris de Burgh",
+   "title": "A Spaceman Came Travelling",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eagles",
+   "title": "Please Come Home for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chuck Berry",
+   "title": "Run Rudolph Run",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bruce Springsteen",
+   "title": "Santa Claus Is Comin' to Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Ronettes",
+   "title": "Sleigh Ride",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Darlene Love",
+   "title": "Christmas (Baby Please Come Home)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Ronettes",
+   "title": "Frosty the Snowman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Jackson 5",
+   "title": "I Saw Mommy Kissing Santa Claus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Donny Hathaway",
+   "title": "This Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Destiny's Child",
+   "title": "8 Days of Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Christmas Tree Farm",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jonas Brothers",
+   "title": "Like It's Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sia",
+   "title": "Santa's Coming for Us",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sia",
+   "title": "Snowman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ed Sheeran & Elton John",
+   "title": "Merry Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rosie Thomas",
+   "title": "Christmas Don't Be Late",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Britney Spears",
+   "title": "My Only Wish (This Year)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Waitresses",
+   "title": "Christmas Wrapping",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pretenders",
+   "title": "2000 Miles",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mike Oldfield",
+   "title": "In Dulci Jubilo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "George Michael",
+   "title": "December Song (I Dreamed of Christmas)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eurythmics",
+   "title": "Winter Wonderland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Cold December Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Roland Kaiser",
+   "title": "Weihnachten steht vor der Tür",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Toten Hosen",
+   "title": "Zu Weihnachten",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Band Aid 20",
+   "title": "Do They Know It's Christmas?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "John & Yoko",
+   "title": "Happy Xmas (War Is Over)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mel & Kim",
+   "title": "Rockin' Around the Christmas Tree",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gabrielle Aplin",
+   "title": "The Power of Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Feliz Navidad",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bryan Adams",
+   "title": "Christmas Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Boney M.",
+   "title": "When a Child Is Born",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bon Jovi",
+   "title": "Please Come Home for Christmas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kelly Clarkson",
+   "title": "Run Rudolph Run",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Jackson 5",
+   "title": "Santa Claus Is Comin' to Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "U2",
+   "title": "Christmas (Baby Please Come Home)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Ronettes",
+   "title": "I Saw Mommy Kissing Santa Claus",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Band Aid 30",
+   "title": "Do They Know It's Christmas?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Celine Dion",
+   "title": "Happy Xmas (War Is Over)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mariah Carey",
+   "title": "Santa Claus Is Comin' to Town",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mariah Carey",
+   "title": "Christmas (Baby Please Come Home)",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}

@@ -75,6 +75,47 @@ class LibraryTest {
     }
 
     @Test
+    fun aPlaylistKeepsItsBuiltInCoverDesign() {
+        val playlists = json.readTree(
+            """[
+              {"kind":"manual","id":1,"name":"Sommer","cover":"c1","cover_preset":3},
+              {"kind":"manual","id":2,"name":"Party","cover":null,"cover_preset":null},
+              {"kind":"manual","id":3,"name":"Alt","cover":null},
+              {"kind":"subscription","key":"rule:workout","auto_id":7,"available":true,"name":"Workout","cover":"w"}
+            ]"""
+        )
+        assertEquals(listOf(3, null, null, null), Library.choices(playlists, json.readTree("[]")).map { it.preset })
+    }
+
+    /** As the app (PlaylistCover.svelte): the design first, else the image, else the placeholder. */
+    @Test
+    fun theCoverIsTheDesignElseTheImageElseNone() {
+        val design = Choice("playlist", 1, "Sommer", "c1", "Jo", preset = 3)
+        assertEquals(CoverSource.Preset(3), Library.coverOf(server, design, 256))
+        assertEquals(CoverSource.Preset(3), Library.coverOf(null, design, 256))
+        assertEquals(
+            CoverSource.Image("https://music.example.org/audium/api/v1/covers/c1/256"),
+            Library.coverOf(server, Choice("playlist", 1, "Sommer", "c1"), 256),
+        )
+        assertEquals(CoverSource.None, Library.coverOf(server, Choice("auto", 8, "Leer", null), 256))
+        assertEquals(CoverSource.None, Library.coverOf(null, Choice("playlist", 1, "Sommer", "c1"), 256))
+    }
+
+    /** A widget keeps its playlist with the design; one placed before there were designs has none. */
+    @Test
+    fun aKeptChoiceComesBackWithItsDesign() {
+        val choice = Choice("playlist", 1, "Sommer", "c1", preset = 3)
+        assertEquals(choice, Library.decodeChoice(Library.encodeChoice(choice)))
+        val plain = Choice("auto", 8, "90er Rock", null)
+        assertEquals(plain, Library.decodeChoice(Library.encodeChoice(plain)))
+        assertEquals(
+            Choice("playlist", 1, "Sommer", "c1"),
+            Library.decodeChoice("""{"kind":"playlist","id":1,"name":"Sommer","cover":"c1"}"""),
+        )
+        assertNull(Library.decodeChoice("kaputt"))
+    }
+
+    @Test
     fun aSectionWithoutPlaylistsHasNoHeading() {
         val own = Choice("playlist", 1, "Sommer", null, "Jo")
         val rock = Choice("auto", 8, "90er Rock", "r")

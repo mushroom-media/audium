@@ -5,11 +5,7 @@
   import Icon from "./Icon.svelte";
   import { t } from "../i18n.svelte";
 
-  let {
-    query,
-    placeholder,
-    onchange,
-  }: { query: string; placeholder: string; onchange: (q: string) => void } = $props();
+  let { query, placeholder, onchange }: { query: string; placeholder: string; onchange: (q: string) => void } = $props();
 
   let value = $state(untrack(() => query));
   let timer: ReturnType<typeof setTimeout> | undefined;

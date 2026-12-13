@@ -13,7 +13,10 @@ async function apiJson<T>(page: Page, path: string): Promise<T> {
 
 async function twoAlbums(page: Page): Promise<number[]> {
   const albums = await apiJson<{ items: { id: number; track_count: number }[] }>(page, "/albums?limit=50");
-  return albums.items.filter((a) => a.track_count >= 4).slice(0, 2).map((a) => a.id);
+  return albums.items
+    .filter((a) => a.track_count >= 4)
+    .slice(0, 2)
+    .map((a) => a.id);
 }
 
 test.describe("shuffle button on an album page", () => {
@@ -138,10 +141,11 @@ test.describe("icon buttons on a touch screen", () => {
     await expect.poll(() => shuffle.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
     expect(await colour()).not.toBe(off);
     // and not only in the colour: a dot under the icon while it is on
-    const dot = () => shuffle.evaluate((el) => {
-      const d = getComputedStyle(el, "::after");
-      return d.content !== "none" && d.display !== "none" && parseFloat(d.width) > 0;
-    });
+    const dot = () =>
+      shuffle.evaluate((el) => {
+        const d = getComputedStyle(el, "::after");
+        return d.content !== "none" && d.display !== "none" && parseFloat(d.width) > 0;
+      });
     expect(await dot()).toBe(true);
     await shuffle.tap();
     await expect(shuffle).toHaveAttribute("aria-pressed", "false");
@@ -169,7 +173,10 @@ test.describe("back button on a phone", () => {
     const bg = () => back.evaluate((el) => getComputedStyle(el).backgroundColor);
     await expect.poll(async () => alpha(await bg())).toBeLessThan(0.5);
 
-    await page.locator(".page").first().evaluate((el) => el.scrollTo(0, 40));
+    await page
+      .locator(".page")
+      .first()
+      .evaluate((el) => el.scrollTo(0, 40));
     await expect.poll(async () => alpha(await bg())).toBeGreaterThanOrEqual(0.96);
     await scan(page, "phone-album-scrolled", "header.top");
   });
@@ -217,14 +224,14 @@ test.describe("Now Playing on a phone", () => {
     { width: 812, height: 375 },
   ])
     test(`${size.width}x${size.height}: nothing overlaps and everything can be reached`, async ({ page }) => {
-    await page.setViewportSize(size);
-    const { np, box } = await open(page);
-    const art = await box(".art");
-    const info = await box(".info");
-    expect(art.y + art.height).toBeLessThanOrEqual(info.y);
-    await np.getByRole("button", { name: /Wiederholen/ }).scrollIntoViewIfNeeded();
-    await expect(np.getByRole("button", { name: /Wiederholen/ })).toBeInViewport();
-  });
+      await page.setViewportSize(size);
+      const { np, box } = await open(page);
+      const art = await box(".art");
+      const info = await box(".info");
+      expect(art.y + art.height).toBeLessThanOrEqual(info.y);
+      await np.getByRole("button", { name: /Wiederholen/ }).scrollIntoViewIfNeeded();
+      await expect(np.getByRole("button", { name: /Wiederholen/ })).toBeInViewport();
+    });
 });
 
 test.describe("edge to edge like the Android app", () => {

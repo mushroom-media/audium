@@ -3,11 +3,7 @@
 
   // A-Z strip at the right edge of long alphabetical lists (touch devices): drag along it to jump
   // straight to a letter, like the contacts app. Letters without entries jump to the one before.
-  let {
-    letters,
-    current,
-    onjump,
-  }: { letters: Letter[]; /** The row at the top of the view. */ current: number; onjump: (offset: number) => void } = $props();
+  let { letters, current, onjump }: { letters: Letter[]; /** The row at the top of the view. */ current: number; onjump: (offset: number) => void } = $props();
 
   const ALL = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
   const present = $derived(new Map(letters.map((l) => [l.letter, l.offset])));

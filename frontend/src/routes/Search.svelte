@@ -64,9 +64,7 @@
   const ownLists = $derived(q.length < 2 ? [] : mine.playlists.filter((p) => matches(p.name)).slice(0, 12));
   const autoLists = $derived(q.length < 2 ? [] : autos.filter((a) => matches(a.name)).slice(0, 12));
 
-  const nothing = $derived(
-    result && !result.tracks.length && !result.albums.length && !result.artists.length && !ownLists.length && !autoLists.length,
-  );
+  const nothing = $derived(result && !result.tracks.length && !result.albums.length && !result.artists.length && !ownLists.length && !autoLists.length);
 
   // Opening an artist or album remembers that; playing a title remembers the query.
   const openedArtist = (a: Artist) => rememberSearch({ kind: "artist", id: a.id, name: a.name, cover: a.cover });
@@ -102,7 +100,9 @@
                 <span class="text"><span class="name">{e.title}</span><span class="sub">{t("Album")} · {e.artist}</span></span>
               {/if}
             </a>
-            <button class="icon-btn" aria-label={t("Aus dem Verlauf entfernen")} title={t("Entfernen")} onclick={() => forgetSearch(e)}><Icon name="close" size={18} /></button>
+            <button class="icon-btn" aria-label={t("Aus dem Verlauf entfernen")} title={t("Entfernen")} onclick={() => forgetSearch(e)}>
+              <Icon name="close" size={18} />
+            </button>
           </li>
         {/each}
       </ul>
@@ -116,7 +116,12 @@
       <h2 class="section">{t("Künstler")}</h2>
       <div class="artists" use:keepScroll={"artists"}>
         {#each result.artists as a (a.id)}
-          <a class="artist" href={href(`/artists/${a.id}`)} onclick={() => openedArtist(a)} oncontextmenu={(e) => openMenu(e, { kind: "artist", artist: a }, a.name)}>
+          <a
+            class="artist"
+            href={href(`/artists/${a.id}`)}
+            onclick={() => openedArtist(a)}
+            oncontextmenu={(e) => openMenu(e, { kind: "artist", artist: a }, a.name)}
+          >
             <Cover hash={a.cover} size={256} round />
             <span>{a.name}</span>
           </a>

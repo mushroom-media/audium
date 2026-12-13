@@ -97,7 +97,7 @@ media token in their URLs.
 Widgets for the home screen (`plugin/android/.../Widgets.kt`, layouts in `res/`) are native
 too, since the WebView cannot draw them:
 - **Player:** its buttons send media buttons, as headphones would.
-- **Playlist:** a tap fetches the playlist's tracks with the stored token and hands them to the service. `PlaylistPicker` chooses the playlist when the widget is placed, a screen in audium's colours: saved playlists first, then audium's other auto-playlists and mixes (`Library.rows`).
+- **Playlist:** a tap fetches the playlist's tracks with the stored token and hands them to the service. `PlaylistPicker` chooses the playlist when the widget is placed, a screen in audium's colours: saved playlists first, then audium's other auto-playlists and mixes (`Library.rows`). A playlist with a built-in cover design (`cover_preset`) shows it in the picker and the widget: the app draws the 25 designs in its WebView with the pages' own SVG (`frontend/src/lib/presetCovers.ts`) and hands them to the plugin once after an install and whenever a design changed; `PresetCovers` keeps them in the app's files, so they need no server.
 - **Album of the day:** taken from `/albums` at a place given by the date; only albums with a cover count.
 
 Which layout a widget shows at which size is `WidgetSizes` (playlist and album: one cell only the cover).
@@ -107,7 +107,10 @@ A widget that opens the app passes the page in the launch intent, and the fronte
 `values-de`), so they follow the phone's language, not the language set in audium.
 
 Swiping the notification away while paused ends the service on purpose: play on the headphones
-then starts it again with the saved queue. Crossfade is not available on Android.
+then starts it again with the saved queue. Crossfade is not available on Android. The equalizer
+(Settings > Playback) is part of the service too, an audio processor in ExoPlayer (`Equalizer.kt`),
+so it keeps playing in the background; the frontend hands over its settings (`set_equalizer`) and
+the service keeps them for a start without the app.
 
 Building (Android Studio with its SDK and NDK, and the Rust targets
 `rustup target add aarch64-linux-android x86_64-linux-android`); `app/src-tauri/gen/android`

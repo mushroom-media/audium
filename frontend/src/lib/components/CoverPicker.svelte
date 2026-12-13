@@ -56,7 +56,7 @@
   }
 </script>
 
-<Modal title={t("Cover ändern")} onclose={onclose} width={520}>
+<Modal title={t("Cover ändern")} {onclose} width={520}>
   <!-- Styled in app.css (cover-grid, set-actions, set-note): the picker is shared by two lazily
        loaded pages, and a stylesheet of its own cost more than its rules in the bundle gate. -->
   <div class="cover-grid">

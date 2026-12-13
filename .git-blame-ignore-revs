@@ -1,0 +1,5 @@
+# Commits that only reformatted: git blame skips them. GitHub reads this file by itself; locally once:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the frontend with Prettier
+3049aaa775a5dc8928bf89085807b472e07f72d4

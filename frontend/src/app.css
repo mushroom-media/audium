@@ -25,6 +25,12 @@
   --accent-contrast: #1a1408;
   --danger: #d9534f;
   --ok: #5fb878;
+  /* "Now playing" lies over the blurred cover (NowPlaying.svelte), 18 % of it on --bg: these hold
+     4.5:1 (text) and 3:1 (controls, the slider's bar) even over a white cover (light theme: a black one). */
+  --np-muted: #c4c6cc;
+  --np-accent: #e9b872;
+  --np-danger: #ff9d99;
+  --np-rest: #878787;
 
   --radius-sm: 8px;
   --side-w: 232px;
@@ -51,6 +57,10 @@
     --accent: #94590b; /* 4.5:1 and more as text on --surface-1 */
     --danger: #b93a32; /* 4.5:1 on the light surfaces too (#d9534f is 3.96:1 on white) */
     --accent-contrast: #ffffff;
+    --np-muted: #3f3f45;
+    --np-accent: #6b4005;
+    --np-danger: #8c221d;
+    --np-rest: #6a6a6e;
     color-scheme: light;
   }
 }
@@ -68,6 +78,10 @@
   --accent: #94590b;
   --danger: #b93a32;
   --accent-contrast: #ffffff;
+  --np-muted: #3f3f45;
+  --np-accent: #6b4005;
+  --np-danger: #8c221d;
+  --np-rest: #6a6a6e;
   color-scheme: light;
 }
 
@@ -84,7 +98,13 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family:
-    "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
   font-size: 15px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -336,7 +356,9 @@ select {
   color: var(--text-muted);
   opacity: 1;
 }
+/* max-width: a long option (Settings > Playback, streaming quality) would widen it past a phone's edge. */
 select {
+  max-width: 100%;
   padding-right: 28px;
   cursor: pointer;
 }

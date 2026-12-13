@@ -4,7 +4,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = new Map<string, string>([["audium.connection", JSON.stringify({ server: "http://nas:8091", token: "t1" })]]);
 vi.stubEnv("VITE_AUDIUM_APP", "1");
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 const connection = Object.assign(new EventTarget(), { type: "wifi" });
 vi.stubGlobal("navigator", { userAgent: "Android", connection });
 const calls: [string, unknown][] = [];
@@ -20,7 +24,9 @@ vi.stubGlobal("window", {
         const { event, handler } = args as { event: string; handler: number };
         listeners[event] = callbacks[handler];
       }
-      return Promise.resolve(cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234, sets: [{ kind: "album", ref: "7", tracks: 2, done: 1, failed: 0 }] } : null);
+      return Promise.resolve(
+        cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234, sets: [{ kind: "album", ref: "7", tracks: 2, done: 1, failed: 0 }] } : null,
+      );
     },
     transformCallback: (cb: Listener) => callbacks.push(cb) - 1,
   },

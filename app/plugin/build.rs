@@ -12,10 +12,11 @@ const COMMANDS: &[&str] = &[
     "state",
     "take_open",
     "set_prefs",
+    "set_equalizer",
+    "preset_covers_version",
+    "set_preset_covers",
     "check_permissions",
     "request_permissions",
-    "register_listener",
-    "remove_listener",
 ];
 
 fn main() {

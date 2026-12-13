@@ -109,13 +109,24 @@
 
 <div class="filters">
   <span class="label" id="genre-{uid}">{t("Genre")}</span>
-  <ChipInput bind:values={values.genres} suggestions={allGenres} labelledby="genre-{uid}"
-    placeholder={t("Genre wählen …")} morePlaceholder={t("weiteres Genre …")} />
+  <ChipInput
+    bind:values={values.genres}
+    suggestions={allGenres}
+    labelledby="genre-{uid}"
+    placeholder={t("Genre wählen …")}
+    morePlaceholder={t("weiteres Genre …")}
+  />
 
   <span class="label" id="artist-{uid}">{t("In Richtung von")}</span>
   <div>
-    <ChipInput bind:values={values.artists} suggestions={artistSuggestions} labelledby="artist-{uid}" onquery={findArtists}
-      placeholder={t("Künstler eingeben …")} morePlaceholder={t("weiterer Künstler …")} />
+    <ChipInput
+      bind:values={values.artists}
+      suggestions={artistSuggestions}
+      labelledby="artist-{uid}"
+      onquery={findArtists}
+      placeholder={t("Künstler eingeben …")}
+      morePlaceholder={t("weiterer Künstler …")}
+    />
     <p class="field-hint">{t("Titel dieser Künstler, dazu ähnliche Künstler und ihre Stilrichtung.")}</p>
   </div>
 
@@ -142,4 +153,3 @@
     <span>{t("Tagen")}</span>
   </div>
 </div>
-

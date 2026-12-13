@@ -16,11 +16,12 @@ const BASELINE = join(ROOT, "e2e/baseline.json");
 const args = new Set(process.argv.slice(2));
 
 /** Allowed growth per value before the gate fails. Requests, covers and DOM size only allow for
- * measurement noise. The bundle (at start and all files) may grow by 5 %: a normal feature fits,
- * a heavy new library does not. (The bytes of the API answers are logged, not gated: they varied most and caught nothing
+ * measurement noise. The bundle at start (what a phone loads first) may grow by 5 %: a normal
+ * feature fits, a heavy new library does not. All files together, pages loaded later with
+ * `import()` included, may grow by 15 %: a new page has to add code, and it does not slow the
+ * start down. (The bytes of the API answers are logged, not gated: they varied most and caught nothing
  * that requests and DOM size miss.) */
-const SLACK = { requests: 0, covers: 0, dom_nodes: 0.02, gzip_bytes: 0.05 };
-
+const SLACK = { requests: 0, covers: 0, dom_nodes: 0.02, gzip_bytes_start: 0.05, gzip_bytes_all: 0.15 };
 
 const current = {};
 if (existsSync(METRICS)) {
@@ -30,7 +31,10 @@ if (existsSync(METRICS)) {
   }
 }
 const b = bundle(join(ROOT, "dist"));
-if (b) console.log(`bundle (gzip): at start ${b.js_gzip_bytes} B JS, ${b.css_gzip_bytes} B CSS; all files ${b.all_js_gzip_bytes} B JS, ${b.all_css_gzip_bytes} B CSS`);
+if (b)
+  console.log(
+    `bundle (gzip): at start ${b.js_gzip_bytes} B JS, ${b.css_gzip_bytes} B CSS; all files ${b.all_js_gzip_bytes} B JS, ${b.all_css_gzip_bytes} B CSS`,
+  );
 if (b) current.bundle = { name: "bundle", ...b };
 
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};
@@ -64,7 +68,7 @@ for (const [name, now] of Object.entries(current)) {
     }
   } else if (now.kind === "bundle") {
     for (const key of ["js_gzip_bytes", "css_gzip_bytes", "all_js_gzip_bytes", "all_css_gzip_bytes"]) {
-      worse(name, key, now[key], before[key], SLACK.gzip_bytes);
+      worse(name, key, now[key], before[key], key.startsWith("all_") ? SLACK.gzip_bytes_all : SLACK.gzip_bytes_start);
     }
   }
 }

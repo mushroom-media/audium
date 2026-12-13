@@ -41,9 +41,7 @@
     container-type: inline-size;
     color: #fff;
     background:
-      radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.14), transparent 62%),
-      linear-gradient(160deg, transparent 30%, rgb(0 0 0 / 0.35)),
-      var(--bg);
+      radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.14), transparent 62%), linear-gradient(160deg, transparent 30%, rgb(0 0 0 / 0.35)), var(--bg);
     transition: background-color 0.3s ease;
   }
   .disc {

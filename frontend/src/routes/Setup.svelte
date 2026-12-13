@@ -241,7 +241,9 @@
     if (info.data_persistent === false)
       out.push({
         title: t("Deine Daten könnten verloren gehen"),
-        text: t("Konto, Playlists und Favoriten liegen nicht in einem festen Ordner auf dem Server. Wird der Container neu erstellt, sind sie weg. Binde dafür einen Ordner als /data ein, zum Beispiel:"),
+        text: t(
+          "Konto, Playlists und Favoriten liegen nicht in einem festen Ordner auf dem Server. Wird der Container neu erstellt, sind sie weg. Binde dafür einen Ordner als /data ein, zum Beispiel:",
+        ),
         code: "./data:/data",
       });
     if (info.admin_from_env)
@@ -252,13 +254,17 @@
     if (info.proxy_not_trusted)
       out.push({
         title: t("Reverse-Proxy noch nicht eingetragen"),
-        text: t("Deine Anfragen laufen über einen Proxy, dem audium noch nicht vertraut. Login-Sperren treffen dann alle Nutzer gemeinsam. Trage ihn so ein (Adresse anpassen):"),
+        text: t(
+          "Deine Anfragen laufen über einen Proxy, dem audium noch nicht vertraut. Login-Sperren treffen dann alle Nutzer gemeinsam. Trage ihn so ein (Adresse anpassen):",
+        ),
         code: "AUDIUM_TRUSTED_PROXIES=172.16.0.1",
       });
     if (!info.https)
       out.push({
         title: t("Verbindung ohne HTTPS"),
-        text: t("Im Heimnetz funktioniert alles. Nur audium als App auf dem Handy installieren geht erst mit HTTPS, und von unterwegs solltest du nie ohne zugreifen. Wie das geht, steht in docs/reverse-proxy.md."),
+        text: t(
+          "Im Heimnetz funktioniert alles. Nur audium als App auf dem Handy installieren geht erst mit HTTPS, und von unterwegs solltest du nie ohne zugreifen. Wie das geht, steht in docs/reverse-proxy.md.",
+        ),
       });
     if (-new Date().getTimezoneOffset() !== info.utc_offset_minutes)
       out.push({
@@ -380,7 +386,17 @@
 <div class="wizard">
   <main>
     <header>
-      <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><g fill="currentColor"><rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect x="34" y="12" width="6" height="40" rx="3" /><rect x="44" y="22" width="6" height="20" rx="3" /></g></svg>
+      <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+        <g fill="currentColor">
+          <rect x="14" y="26" width="6" height="12" rx="3" /><rect x="24" y="18" width="6" height="28" rx="3" /><rect
+            x="34"
+            y="12"
+            width="6"
+            height="40"
+            rx="3"
+          /><rect x="44" y="22" width="6" height="20" rx="3" />
+        </g>
+      </svg>
       <ol aria-label={t("Schritte der Einrichtung")}>
         {#each steps as s, i (s.id)}
           <li class:now={i === current} class:past={i < current} aria-current={i === current ? "step" : undefined}>
@@ -404,29 +420,54 @@
       {:else if probing > 0 && !folders.some((f) => probes[f])}
         <p class="lead">{t("audium sucht nach Musik …")}</p>
       {:else}
-        <p class="lead"><strong>{t("audium sieht noch keine Musik.")}</strong> {t("Es läuft in einem Docker-Container und sieht nur Ordner, die du ihm freigibst. Du hast zwei Möglichkeiten. Diese Seite merkt von selbst, wenn es geklappt hat.")}</p>
+        <p class="lead">
+          <strong>{t("audium sieht noch keine Musik.")}</strong>
+          {t(
+            "Es läuft in einem Docker-Container und sieht nur Ordner, die du ihm freigibst. Du hast zwei Möglichkeiten. Diese Seite merkt von selbst, wenn es geklappt hat.",
+          )}
+        </p>
         <div class="set-card help">
           <div class="set-row">
             <div class="set-label">
               <strong>{t("Am einfachsten: Musik in den Ordner „music“ legen")}</strong>
-              <small>{t("Wenn du nichts weiter eingestellt hast, gibt es neben der Datei")} <code>{t("docker-compose.yml")}</code> {t("einen Ordner")} <code>{t("music")}</code>{t(". Kopiere deine Musik einfach dorthin.")}</small>
+              <small>
+                {t("Wenn du nichts weiter eingestellt hast, gibt es neben der Datei")} <code>{t("docker-compose.yml")}</code>
+                {t("einen Ordner")} <code>{t("music")}</code>{t(". Kopiere deine Musik einfach dorthin.")}
+              </small>
             </div>
           </div>
           <div class="set-row host">
             <div class="set-label">
               <strong>{t("Oder: einen vorhandenen Ordner freigeben")}</strong>
               <small>{t("Wo liegt deine Musik auf dem Server?")}</small>
-              <input bind:value={hostPath} placeholder={t(t("/pfad/zu/deiner/musik"))} aria-label={t("Musikordner auf dem Server")} autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <input
+                bind:value={hostPath}
+                placeholder={t(t("/pfad/zu/deiner/musik"))}
+                aria-label={t("Musikordner auf dem Server")}
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
               <details open>
                 <summary>{t("Mit docker compose")}</summary>
                 <ol class="howto">
-                  <li>{t("Trage diese Zeile in die Datei")} <code>{t(".env")}</code> {t("neben")} <code>{t("docker-compose.yml")}</code> {t("ein:")} {@render command(envLine)}</li>
+                  <li>
+                    {t("Trage diese Zeile in die Datei")} <code>{t(".env")}</code>
+                    {t("neben")} <code>{t("docker-compose.yml")}</code>
+                    {t("ein:")}
+                    {@render command(envLine)}
+                  </li>
                   <li>{t("Starte audium im selben Ordner neu:")} {@render command("docker compose up -d")}</li>
                 </ol>
               </details>
               <details>
                 <summary>{t("Mit Portainer, Unraid oder Synology")}</summary>
-                <p class="note">{t("Bearbeite den audium-Container und ergänze bei den Volumes oder Ordnern:")} {t("Pfad auf dem Server")} <code>{hostPath.trim() || t("/pfad/zu/deiner/musik")}</code>, {t("Pfad im Container")} <code>/music/main</code>, {t("nur lesen. Starte ihn danach neu.")}</p>
+                <p class="note">
+                  {t("Bearbeite den audium-Container und ergänze bei den Volumes oder Ordnern:")}
+                  {t("Pfad auf dem Server")} <code>{hostPath.trim() || t("/pfad/zu/deiner/musik")}</code>, {t("Pfad im Container")} <code>/music/main</code>, {t(
+                    "nur lesen. Starte ihn danach neu.",
+                  )}
+                </p>
               </details>
             </div>
           </div>
@@ -455,10 +496,14 @@
                     <small>{t("Wird geprüft …")}</small>
                   {:else if p.readable}
                     <small>
-                      {#if isRoot(path)}{t("Schon in der Bibliothek.")} {/if}
+                      {#if isRoot(path)}{t("Schon in der Bibliothek.")}
+                      {/if}
                       {#if p.audio_files}
                         {summary(p)}<br />{formats(p)}<br />
-                        {t("{folders} mit Musik, davon {covers} mit Coverbild", { folders: plural(p.folders_with_music, "Ordner", "Ordner"), covers: p.folders_with_cover })}
+                        {t("{folders} mit Musik, davon {covers} mit Coverbild", {
+                          folders: plural(p.folders_with_music, "Ordner", "Ordner"),
+                          covers: p.folders_with_cover,
+                        })}
                       {/if}
                     </small>
                   {/if}
@@ -469,7 +514,12 @@
                   {#each p?.warnings ?? [] as w (w)}<li class="set-warn">{WARNINGS[w] ? t(WARNINGS[w]) : w}</li>{/each}
                   {#if mount?.network}<li>{t("Das ist eine Netzwerkfreigabe. Der erste Scan kann etwas länger dauern.")}</li>{/if}
                   {#if mount && !mount.read_only}
-                    <li>{t("audium könnte in diesen Ordner schreiben. Es tut das nie, aber sicherer ist es, ihn nur zum Lesen freizugeben (")}<code>{t(":ro")}</code> {t("am Ende der Volume-Zeile).")}</li>
+                    <li>
+                      {t("audium könnte in diesen Ordner schreiben. Es tut das nie, aber sicherer ist es, ihn nur zum Lesen freizugeben (")}<code>
+                        {t(":ro")}
+                      </code>
+                      {t("am Ende der Volume-Zeile).")}
+                    </li>
                   {/if}
                 </ul>
               {/if}
@@ -477,7 +527,10 @@
                 <details class="more">
                   <summary>{t("Details und Lösung")}</summary>
                   <p class="note">
-                    {t("audium läuft als Nutzer")} <code>{p.container_user ?? "1000:1000"}</code>{t(", der Ordner gehört")} <code>{p.owner ?? "?"}</code> {t("(Rechte")} <code>{p.mode ?? "?"}</code>{t("). Das hier gibt allen Lesezugriff. Führe es auf dem Server aus, mit deinem Ordner statt des Beispielpfads:")}
+                    {t("audium läuft als Nutzer")} <code>{p.container_user ?? "1000:1000"}</code>{t(", der Ordner gehört")} <code>{p.owner ?? "?"}</code>
+                    {t("(Rechte")} <code>{p.mode ?? "?"}</code>{t(
+                      "). Das hier gibt allen Lesezugriff. Führe es auf dem Server aus, mit deinem Ordner statt des Beispielpfads:",
+                    )}
                   </p>
                   {@render command(`sudo chmod -R a+rX ${hostPath.trim() || t("/pfad/zu/deiner/musik")}`)}
                 </details>
@@ -485,7 +538,9 @@
               {#if p?.unreadable_examples.length}
                 <details class="more">
                   <summary>{t("{folders} nicht lesbar", { folders: plural(p.unreadable_folders, "Unterordner", "Unterordner") })}</summary>
-                  <ul class="samples">{#each p.unreadable_examples as u (u)}<li class="set-mono">{u}</li>{/each}</ul>
+                  <ul class="samples">
+                    {#each p.unreadable_examples as u (u)}<li class="set-mono">{u}</li>{/each}
+                  </ul>
                 </details>
               {/if}
               {#if p?.samples.length}
@@ -494,7 +549,8 @@
                   <ul class="samples">
                     {#each p.samples as s (s.path)}
                       <li>
-                        {#if s.tagged}<strong>{s.artist}</strong> – {s.title}{#if s.album} <span class="muted">({s.album})</span>{/if}
+                        {#if s.tagged}<strong>{s.artist}</strong> – {s.title}{#if s.album}
+                            <span class="muted">({s.album})</span>{/if}
                         {:else}<span class="set-mono">{s.path}</span> <span class="muted">{t("(keine Angaben)")}</span>{/if}
                       </li>
                     {/each}
@@ -525,28 +581,67 @@
               <label class="set-row">
                 <span class="set-label">
                   <strong>{t("Musik analysieren")}</strong>
-                  <small>{t("Erkennt Tempo, Stimmung und Klang für Radio, Mixe und „Ähnliche Titel“. Läuft im Hintergrund mit niedriger Priorität, Musikhören geht immer vor. Große Sammlungen brauchen dafür Tage.")}</small>
+                  <small>
+                    {t(
+                      "Erkennt Tempo, Stimmung und Klang für Radio, Mixe und „Ähnliche Titel“. Läuft im Hintergrund mit niedriger Priorität, Musikhören geht immer vor. Große Sammlungen brauchen dafür Tage.",
+                    )}
+                  </small>
                 </span>
-                <input type="checkbox" class="toggle" checked={server.analysis_paused === "off"} onchange={(e) => save({ analysis_paused: e.currentTarget.checked ? "off" : "on" })} />
+                <input
+                  type="checkbox"
+                  class="toggle"
+                  checked={server.analysis_paused === "off"}
+                  onchange={(e) => save({ analysis_paused: e.currentTarget.checked ? "off" : "on" })}
+                />
               </label>
               {#if server.analysis_paused === "off"}
                 <div class="set-row">
-                  <div class="set-label"><strong>{t("Gleichzeitige Analysen")}</strong><small>{tn(info.cpus, "Jede nutzt einen CPU-Kern. Der Server hat {n} Kern. Mehr geht schneller, macht den Server aber lauter.", "Jede nutzt einen CPU-Kern. Der Server hat {n} Kerne. Mehr geht schneller, macht den Server aber lauter.")}</small></div>
-                  <select aria-label={t("Gleichzeitige Analysen")} value={server.analysis_workers} onchange={(e) => save({ analysis_workers: e.currentTarget.value })}>
+                  <div class="set-label">
+                    <strong>{t("Gleichzeitige Analysen")}</strong><small>
+                      {tn(
+                        info.cpus,
+                        "Jede nutzt einen CPU-Kern. Der Server hat {n} Kern. Mehr geht schneller, macht den Server aber lauter.",
+                        "Jede nutzt einen CPU-Kern. Der Server hat {n} Kerne. Mehr geht schneller, macht den Server aber lauter.",
+                      )}
+                    </small>
+                  </div>
+                  <select
+                    aria-label={t("Gleichzeitige Analysen")}
+                    value={server.analysis_workers}
+                    onchange={(e) => save({ analysis_workers: e.currentTarget.value })}
+                  >
                     <option value="default">{t("Standard")}</option>
                     {#each workerChoices as n (n)}<option value={n}>{n}</option>{/each}
                   </select>
                 </div>
                 <label class="set-row">
-                  <span class="set-label"><strong>{t("Nur nachts")}</strong><small>{t("Von {from} bis {until} Uhr, wenn der Server sonst nichts zu tun hat.", { from: Number(server.analysis_from), until: Number(server.analysis_until) })}</small></span>
-                  <input type="checkbox" class="toggle" checked={server.analysis_schedule === "window"} onchange={(e) => save({ analysis_schedule: e.currentTarget.checked ? "window" : "always" })} />
+                  <span class="set-label">
+                    <strong>{t("Nur nachts")}</strong><small>
+                      {t("Von {from} bis {until} Uhr, wenn der Server sonst nichts zu tun hat.", {
+                        from: Number(server.analysis_from),
+                        until: Number(server.analysis_until),
+                      })}
+                    </small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    class="toggle"
+                    checked={server.analysis_schedule === "window"}
+                    onchange={(e) => save({ analysis_schedule: e.currentTarget.checked ? "window" : "always" })}
+                  />
                 </label>
               {/if}
             {:else}
-              <div class="set-row"><span class="set-label">
-                <strong>{t("Auf diesem Server nicht verfügbar")}</strong>
-                <small>{t("Die Audioanalyse gibt es nur für x86_64-Prozessoren. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre und Jahr funktionieren trotzdem.")}</small>
-              </span></div>
+              <div class="set-row">
+                <span class="set-label">
+                  <strong>{t("Auf diesem Server nicht verfügbar")}</strong>
+                  <small>
+                    {t(
+                      "Die Audioanalyse gibt es nur für x86_64-Prozessoren. Auto-Playlists nach Genre und Jahrzehnt und das Radio nach Genre und Jahr funktionieren trotzdem.",
+                    )}
+                  </small>
+                </span>
+              </div>
             {/if}
           </div>
         </section>
@@ -558,9 +653,19 @@
               <label class="set-row">
                 <span class="set-label">
                   <strong>{t("Modelle für die Klangerkennung laden")}</strong>
-                  <small>{t("Lädt einmalig rund 20 MB von essentia.upf.edu, für Stilrichtungen und „klingt ähnlich“. Dabei wird nichts über dich gesendet. Die Modelle sind nur für nicht-kommerzielle Nutzung freigegeben (CC BY-NC-SA).")}</small>
+                  <small>
+                    {t(
+                      "Lädt einmalig rund 20 MB von essentia.upf.edu, für Stilrichtungen und „klingt ähnlich“. Dabei wird nichts über dich gesendet. Die Modelle sind nur für nicht-kommerzielle Nutzung freigegeben (CC BY-NC-SA).",
+                    )}
+                  </small>
                 </span>
-                <input type="checkbox" class="toggle" disabled={!env.model_download_available} checked={env.model_download_available && server.model_download === "on"} onchange={(e) => save({ model_download: e.currentTarget.checked ? "on" : "off" })} />
+                <input
+                  type="checkbox"
+                  class="toggle"
+                  disabled={!env.model_download_available}
+                  checked={env.model_download_available && server.model_download === "on"}
+                  onchange={(e) => save({ model_download: e.currentTarget.checked ? "on" : "off" })}
+                />
               </label>
             {/if}
             <label class="set-row">
@@ -578,11 +683,24 @@
           <div class="set-card">
             <label class="set-row">
               <span class="set-label"><strong>{t("audium-Apps")}</strong><small>{t("Die audium-Apps für Desktop und Handy.")}</small></span>
-              <input type="checkbox" class="toggle" checked={server.app_access === "on"} onchange={(e) => save({ app_access: e.currentTarget.checked ? "on" : "off" })} />
+              <input
+                type="checkbox"
+                class="toggle"
+                checked={server.app_access === "on"}
+                onchange={(e) => save({ app_access: e.currentTarget.checked ? "on" : "off" })}
+              />
             </label>
             <label class="set-row">
-              <span class="set-label"><strong>{t("Andere Musik-Apps (Subsonic)")}</strong><small>{t("Zum Beispiel Symfonium, Amperfy oder Feishin.")}</small></span>
-              <input type="checkbox" class="toggle" disabled={!env.subsonic_available} checked={env.subsonic_available && server.subsonic_api === "on"} onchange={(e) => save({ subsonic_api: e.currentTarget.checked ? "on" : "off" })} />
+              <span class="set-label">
+                <strong>{t("Andere Musik-Apps (Subsonic)")}</strong><small>{t("Zum Beispiel Symfonium, Amperfy oder Feishin.")}</small>
+              </span>
+              <input
+                type="checkbox"
+                class="toggle"
+                disabled={!env.subsonic_available}
+                checked={env.subsonic_available && server.subsonic_api === "on"}
+                onchange={(e) => save({ subsonic_api: e.currentTarget.checked ? "on" : "off" })}
+              />
             </label>
           </div>
         </section>
@@ -625,7 +743,13 @@
         <div class="set-card">
           <div class="set-row">
             <div class="set-label">
-              <strong>{plural(stats?.tracks ?? 0, "Titel", "Titel")} · {plural(stats?.albums ?? 0, "Album", "Alben")} · {plural(stats?.artists ?? 0, "Künstler", "Künstler")}</strong>
+              <strong>
+                {plural(stats?.tracks ?? 0, "Titel", "Titel")} · {plural(stats?.albums ?? 0, "Album", "Alben")} · {plural(
+                  stats?.artists ?? 0,
+                  "Künstler",
+                  "Künstler",
+                )}
+              </strong>
               {#if scanning && job}
                 <small>{t("{n} Dateien geprüft", { n: job.progress })}</small>
                 <div class="set-progress" role="progressbar"><div class="indeterminate" style:width="100%"></div></div>
@@ -642,10 +766,23 @@
       <section class="set-group next">
         <h2>{t("Als Nächstes")}</h2>
         <div class="set-card">
-          <a class="set-row link" href={href("/settings/users")}><span class="set-label"><strong>{t("Andere einladen")}</strong><small>{t("Familie und Freunde bekommen eigene Konten und Playlists.")}</small></span><Icon name="chevron" size={16} /></a>
-          <a class="set-row link" href={href("/settings/apps")}><span class="set-label"><strong>{t("Apps verbinden")}</strong><small>{t("Musik auf dem Handy oder am Desktop hören.")}</small></span><Icon name="chevron" size={16} /></a>
+          <a class="set-row link" href={href("/settings/users")}>
+            <span class="set-label">
+              <strong>{t("Andere einladen")}</strong><small>{t("Familie und Freunde bekommen eigene Konten und Playlists.")}</small>
+            </span><Icon name="chevron" size={16} />
+          </a>
+          <a class="set-row link" href={href("/settings/apps")}>
+            <span class="set-label"><strong>{t("Apps verbinden")}</strong><small>{t("Musik auf dem Handy oder am Desktop hören.")}</small></span><Icon
+              name="chevron"
+              size={16}
+            />
+          </a>
         </div>
-        <p class="set-note">{t("Denk an Backups: Sichere den Ordner")} <code>{t("data")}</code>{t(", darin liegen Konten, Playlists und Favoriten. Besonders wichtig sind")} <code>{t("audium.db")}</code> {t("und")} <code>{t("secret.key")}</code>.</p>
+        <p class="set-note">
+          {t("Denk an Backups: Sichere den Ordner")} <code>{t("data")}</code>{t(", darin liegen Konten, Playlists und Favoriten. Besonders wichtig sind")}
+          <code>{t("audium.db")}</code>
+          {t("und")} <code>{t("secret.key")}</code>.
+        </p>
       </section>
       <footer>
         <span></span>

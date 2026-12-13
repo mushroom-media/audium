@@ -124,7 +124,12 @@ export async function syncSets() {
           get<{ name: string }>(`/autoplaylists/${ref}`),
           get<{ items: { track: Track | null }[] }>(`/autoplaylists/${ref}/items`, { limit: 1000 }),
         ]);
-        await downloadSet("auto", ref, auto.name, items.items.flatMap((i) => (i.track ? [i.track] : [])));
+        await downloadSet(
+          "auto",
+          ref,
+          auto.name,
+          items.items.flatMap((i) => (i.track ? [i.track] : [])),
+        );
       }
     } catch (e) {
       // Gone on the server (deleted, no longer shared): its download goes too. Only the server's

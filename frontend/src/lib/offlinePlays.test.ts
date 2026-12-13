@@ -3,7 +3,11 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = new Map<string, string>();
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 const sent: unknown[] = [];
 let answer: (body: { track_id: number }) => Promise<unknown> = () => Promise.resolve({ id: 1 });
 vi.mock("./api", () => ({
@@ -31,7 +35,12 @@ describe("plays while offline", () => {
     expect([a, b]).toEqual([-1, -2]);
     P.keepListened(a, 5000);
     P.keepListened(a, 3000); // only grows
-    expect(JSON.parse(store.get("audium.offlinePlays:http://nas:8091")!)[0]).toMatchObject({ track_id: 7, listened_ms: 5000, played_at: 1_000, context: "album:3" });
+    expect(JSON.parse(store.get("audium.offlinePlays:http://nas:8091")!)[0]).toMatchObject({
+      track_id: 7,
+      listened_ms: 5000,
+      played_at: 1_000,
+      context: "album:3",
+    });
   });
 
   it("are reported later with when they were, and go once the server took them", async () => {

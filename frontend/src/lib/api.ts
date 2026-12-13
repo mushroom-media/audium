@@ -5,6 +5,7 @@ import { uiMessage } from "./errors";
 import { t } from "./i18n.svelte";
 import { failing, GRACE_MS, link, linkFailed, linkUp, whenOnline } from "./link.svelte";
 import { cacheGeneration, recall, remember, setCacheScope } from "./offlineCache";
+import { LOCAL_NETWORK_HINT, localNetwork, mayUseLocalNetwork } from "./localNetwork.svelte";
 import { nativeConnect, nativePlayback } from "./native";
 import { activeSource } from "./source.svelte";
 
@@ -86,11 +87,16 @@ export function normalizeServer(input: string): string {
 /** Checks that `server` is an audium server and logs in there; the app then talks to it. */
 export async function connectServer(server: string, username: string, password: string, device?: string) {
   const base = normalizeServer(server);
-  let health: { server?: string };
-  try {
-    const res = await fetch(`${base}/api/health`, { credentials: "omit" });
-    health = await res.json();
-  } catch {
+  // Android 17: the app may reach the home network only with the permission (localNetwork.svelte.ts).
+  if (import.meta.env.VITE_AUDIUM_APP === "1") {
+    localNetwork.denied = false; // an earlier refusal must not explain this try
+    await mayUseLocalNetwork(base);
+  }
+  let health = await findServer(base);
+  // A name on the internet that points into the home network: asked only after a try without answer.
+  if (!health && import.meta.env.VITE_AUDIUM_APP === "1" && !localNetwork.denied && (await mayUseLocalNetwork(base, true))) health = await findServer(base);
+  if (!health) {
+    if (import.meta.env.VITE_AUDIUM_APP === "1" && localNetwork.denied) throw new ApiError(0, "local_network", t(LOCAL_NETWORK_HINT));
     throw new ApiError(0, "unreachable", t("Server nicht erreichbar. Stimmt die Adresse?"));
   }
   if (health.server !== "audium") throw new ApiError(0, "not_audium", t("Das ist kein audium-Server."));
@@ -99,6 +105,16 @@ export async function connectServer(server: string, username: string, password: 
   saveConnection({ server: base, token: res.token });
   await refreshMediaToken();
   return res.user;
+}
+
+/** What `base` says about itself, or null if nothing answers there. */
+async function findServer(base: string): Promise<{ server?: string } | null> {
+  try {
+    const res = await fetch(`${base}/api/health`, { credentials: "omit" });
+    return await res.json();
+  } catch {
+    return null;
+  }
 }
 
 /** Whether the server answers and is ready (see link.svelte.ts). */
@@ -387,7 +403,8 @@ function query(params?: Params): string {
   if (!params) return "";
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (Array.isArray(v)) for (const item of v) q.append(k, String(item)); // ?k=1&k=2
+    if (Array.isArray(v))
+      for (const item of v) q.append(k, String(item)); // ?k=1&k=2
     else if (v !== null && v !== undefined && v !== "") q.set(k, String(v));
   }
   const s = q.toString();
@@ -412,7 +429,11 @@ const RETRIES_WHILE_UP = 3;
 
 /** One attempt: the answer, "network" when nothing came back at all, "proxy" when a reverse
  * proxy answered for a server that did not (502/504). */
-async function send(method: string, url: string, options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean }): Promise<Response | "network" | "proxy"> {
+async function send(
+  method: string,
+  url: string,
+  options: { body?: unknown; signal?: AbortSignal; keepalive?: boolean },
+): Promise<Response | "network" | "proxy"> {
   // A Blob (an image upload) is sent as it is, everything else as JSON.
   const file = options.body instanceof Blob ? options.body : null;
   let res: Response;
@@ -500,8 +521,7 @@ export async function request<T>(
   return data;
 }
 
-export const get = <T>(path: string, params?: Params, signal?: AbortSignal) =>
-  request<T>("GET", path, { params, signal });
+export const get = <T>(path: string, params?: Params, signal?: AbortSignal) => request<T>("GET", path, { params, signal });
 export const post = <T>(path: string, body?: unknown) => request<T>("POST", path, { body: body ?? {} });
 export const patch = <T>(path: string, body: unknown) => request<T>("PATCH", path, { body });
 

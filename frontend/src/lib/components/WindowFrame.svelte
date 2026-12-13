@@ -8,13 +8,8 @@
    *   tauri.linux.conf.json); this component draws minimize, maximize and close.
    * - "mac" (macOS): the page reaches up under a transparent title bar that keeps the system's
    *   buttons at the top left (tauri.macos.conf.json); here only the room for them. */
-  export const frameKind: "buttons" | "mac" | null = !isApp || /Android|iPhone|iPad/.test(ua)
-    ? null
-    : /Macintosh/.test(ua)
-      ? "mac"
-      : /Windows|Linux/.test(ua)
-        ? "buttons"
-        : null;
+  export const frameKind: "buttons" | "mac" | null =
+    !isApp || /Android|iPhone|iPad/.test(ua) ? null : /Macintosh/.test(ua) ? "mac" : /Windows|Linux/.test(ua) ? "buttons" : null;
   export const ownFrame = frameKind !== null;
 </script>
 
@@ -34,17 +29,19 @@
     if (import.meta.env.VITE_AUDIUM_APP !== "1") return; // the web build leaves out the Tauri API
     let unlisten: (() => void) | undefined;
     let gone = false;
-    import("@tauri-apps/api/window").then(async ({ getCurrentWindow }) => {
-      win = getCurrentWindow();
-      maximized = await win.isMaximized();
-      const off = await win.onResized(async () => {
-        maximized = (await win?.isMaximized()) ?? false;
+    import("@tauri-apps/api/window")
+      .then(async ({ getCurrentWindow }) => {
+        win = getCurrentWindow();
+        maximized = await win.isMaximized();
+        const off = await win.onResized(async () => {
+          maximized = (await win?.isMaximized()) ?? false;
+        });
+        if (gone) off();
+        else unlisten = off;
+      })
+      .catch(() => {
+        /* not inside Tauri (the app build opened in a browser): the buttons do nothing */
       });
-      if (gone) off();
-      else unlisten = off;
-    }).catch(() => {
-      /* not inside Tauri (the app build opened in a browser): the buttons do nothing */
-    });
     return () => {
       gone = true;
       unlisten?.();
@@ -67,25 +64,25 @@
 <!-- In the top bar the buttons are as tall as the bar, so their icons line up with the search
      field and the profile picture. macOS draws its own buttons. -->
 {#if frameKind === "buttons"}
-<div class="controls" class:tall={!strip}>
-  <button title={t("Minimieren")} aria-label={t("Minimieren")} onclick={() => win?.minimize()}>
-    <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" /></svg>
-  </button>
-  <button
-    title={maximized ? t("Verkleinern") : t("Maximieren")}
-    aria-label={maximized ? t("Verkleinern") : t("Maximieren")}
-    onclick={() => win?.toggleMaximize()}
-  >
-    {#if maximized}
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 2.5h7v7h-7z M2.5 2.5v-2h7v7h-2" /></svg>
-    {:else}
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 0.5h9v9h-9z" /></svg>
-    {/if}
-  </button>
-  <button class="close" title={t("Schließen")} aria-label={t("Schließen")} onclick={() => win?.close()}>
-    <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" /></svg>
-  </button>
-</div>
+  <div class="controls" class:tall={!strip}>
+    <button title={t("Minimieren")} aria-label={t("Minimieren")} onclick={() => win?.minimize()}>
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" /></svg>
+    </button>
+    <button
+      title={maximized ? t("Verkleinern") : t("Maximieren")}
+      aria-label={maximized ? t("Verkleinern") : t("Maximieren")}
+      onclick={() => win?.toggleMaximize()}
+    >
+      {#if maximized}
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 2.5h7v7h-7z M2.5 2.5v-2h7v7h-2" /></svg>
+      {:else}
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0.5 0.5h9v9h-9z" /></svg>
+      {/if}
+    </button>
+    <button class="close" title={t("Schließen")} aria-label={t("Schließen")} onclick={() => win?.close()}>
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" /></svg>
+    </button>
+  </div>
 {/if}
 
 <style>

@@ -46,13 +46,34 @@
       >
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" fill="none" stroke="var(--surface-2)" stroke-width="3" />
-          <circle cx="12" cy="12" r="9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 12 12)" stroke-dasharray={RING} stroke-dashoffset={RING * (1 - percent / 100)} />
+          <circle
+            cx="12"
+            cy="12"
+            r="9"
+            fill="none"
+            stroke="var(--accent)"
+            stroke-width="3"
+            stroke-linecap="round"
+            transform="rotate(-90 12 12)"
+            stroke-dasharray={RING}
+            stroke-dashoffset={RING * (1 - percent / 100)}
+          />
         </svg>
         <span aria-hidden="true" style="font-variant-numeric: tabular-nums">{percent} %</span>
       </span>
       {#if set.failed}<span>{t("{failed} fehlgeschlagen", { failed: set.failed })}</span>{/if}
-    {:else if set && set.failed}{t("{done} von {n} heruntergeladen, {failed} fehlgeschlagen", { done: set.done, n: set.tracks, failed: set.failed })}{:else if set}<Icon name="download" size={16} /> {t("Heruntergeladen")}{/if}
+    {:else if set && set.failed}{t("{done} von {n} heruntergeladen, {failed} fehlgeschlagen", {
+        done: set.done,
+        n: set.tracks,
+        failed: set.failed,
+      })}{:else if set}<Icon name="download" size={16} /> {t("Heruntergeladen")}{/if}
   </span>
   <!-- Said once at the end, not at every track (the ring above is not a live region). -->
-  <span class="sr-only" role="status">{finished ? (set!.failed ? t("{done} von {n} heruntergeladen, {failed} fehlgeschlagen", { done: set!.done, n: set!.tracks, failed: set!.failed }) : t("Heruntergeladen")) : ""}</span>
+  <span class="sr-only" role="status">
+    {finished
+      ? set!.failed
+        ? t("{done} von {n} heruntergeladen, {failed} fehlgeschlagen", { done: set!.done, n: set!.tracks, failed: set!.failed })
+        : t("Heruntergeladen")
+      : ""}
+  </span>
 {/if}

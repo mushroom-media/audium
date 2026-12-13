@@ -18,7 +18,7 @@ of the UI: one artist with 400 albums who also appears on 300 albums of others, 
 | Load time in the browser: start page, library (tracks, albums, artists, jump far down), artist with 400 albums, its "appears on", album, playlist with 20,000 tracks (start and end), playlist with 2,000, search as you type, discover, a decade's overview, "Noch nie gehört" (with fixed tracks: the real ones change every week), Settings > Library folders (until the scan button is ready) | `frontend/e2e/perf.e2e.ts` | time ≤ budget; API requests, covers loaded, DOM elements (in `<body>`: the `<link>`s in `<head>` come and go with lazily loaded pages) ≤ `frontend/e2e/baseline.json` |
 | Accessibility (axe, WCAG 2.2 A and AA plus best practices): every page logged in, on desktop light, desktop dark and phone; the login page; the website (en, de) | `frontend/e2e/a11y.e2e.ts` | no rule broken on more elements than in the baseline. The baseline is empty, so no violation at all is allowed |
 | What a person used to check by hand after each UI change (below): console and network, structure, keyboard and focus, layout at 320 px, reduced motion; every page on desktop light, desktop dark, phone and 320 px, and the important dialogs and menus | `frontend/e2e/ui.e2e.ts`, `ui-dialogs.e2e.ts` (checks in `ui.ts`) | no finding at all: the test fails and names the element |
-| Size of the web UI (JS and CSS, gzip): at start (`dist/index.html` and its static imports, what a phone loads first) and all files (pages loaded later with `import()` included) | `frontend/e2e/bundle.mjs`, `gate.mjs` | each ≤ baseline (+5 %: a normal feature fits, a heavy new library does not) |
+| Size of the web UI (JS and CSS, gzip): at start (`dist/index.html` and its static imports, what a phone loads first) and all files (pages loaded later with `import()` included) | `frontend/e2e/bundle.mjs`, `gate.mjs` | at start ≤ baseline +5 % (a normal feature fits, a heavy new library does not); all files ≤ baseline +15 % (a new page adds code, but loaded later it does not slow the start down) |
 
 Times have absolute budgets. CI machines are slower or faster than yours, so a time baseline would
 only hold on the machine that wrote it. The deterministic values hold everywhere: SQL statements,
@@ -47,9 +47,11 @@ have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every sc
 | No keyboard trap; dialogs keep the focus inside | same | Tab moves on each time and only comes round through the start; in a dialog it stays in (a modal `<dialog>` may let it out to the browser once) |
 | Focus goes into a dialog or menu and back to its opener | `ui-dialogs.e2e.ts`, `keyboard.e2e.ts`, `contextmenu.e2e.ts` | opened with Enter, closed with Escape |
 | Skip link, live region, page title in the tab | `keyboard.e2e.ts` | |
+| Settings > Library folders while a scan runs (queued, running, total unknown): the progress bar has a name, axe finds nothing | `settings-scan.e2e.ts` | the scan job is a fixed answer (`scan.ts`) |
 | No sideways scrolling at 320 px (1.4.10) | `ui.e2e.ts` (screen `narrow`) | the document and no scroll area is wider than it may be; a row made to scroll sideways (a shelf of covers) may |
 | Nothing cut off or covered; landmarks apart (player, queue, navigation, page) | `ui.e2e.ts` (each screen), `ui-dialogs.e2e.ts` | `layout()`: no control or heading cut off by a container that does not scroll (text shortened with "…" is fine), none outside the window sideways, the middle of each control in view belongs to it, the landmarks do not overlap |
 | The window itself never scrolls (app and web) | `frame.e2e.ts` | |
+| Contrast over the cover in "Now playing" (1.4.3, 1.4.11): texts, buttons, focus rings and both bars, over white, black and saturated covers, desktop and phone, light and dark | `nowplaying-contrast.e2e.ts` | the page is photographed with its texts and icons hidden; each text, icon and focus ring is held against every pixel behind it (alpha and opacity included), the bars at one point of the played part and one of the rest |
 | Target size at least 24 px (2.5.8) | `a11y.e2e.ts` and at 320 px `ui.e2e.ts` | axe `target-size` |
 | `prefers-reduced-motion` is followed (2.3.3) | `ui.e2e.ts`, `ui-dialogs.e2e.ts` | all UI checks run with reduced motion; no animation or transition runs longer than a moment, on a page or in a just opened dialog (the bar of a task without known end may) |
 | Light and dark theme, phone and desktop | all of the above | `SCREENS` and `NARROW` in `pages.ts` |
@@ -57,6 +59,8 @@ have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every sc
 `ui-selftest.e2e.ts` plants one fault of each kind in a page and makes sure the checks find it,
 so a check that went blind fails too. What the checks cannot see: content laid over a control
 with `pointer-events: none` (the hit test looks through it), and contrast over pictures.
+
+Settings > Library folders changes with the scan the server may be running (it starts one at its start), so the gate, the UI checks and the load time pin it to "no scan running" with a fixed answer of the jobs list (`fixed` in `pages.ts`, `scan.ts`); the running states are checked in `settings-scan.e2e.ts`.
 
 The UI checks fail on any finding; there is no baseline for them. They are deterministic: fixed
 test data, reduced motion (the app then has no animations), and they wait for conditions (the
@@ -72,6 +76,22 @@ covers; the checks skip a colour behind which lies an image), behaviour on real 
 the native clients (Tauri, Android), which these tests do not run.
 
 ## Running it locally
+
+```bash
+node scripts/check.mjs quality
+```
+
+does all of it, as CI does: a fresh library, the API checks, the builds, audium on a free port, the
+browser checks and the gate ([development.md](development.md#checking-everything)). To repeat new or
+changed browser tests: `--repeat 10`.
+
+Requests, covers and SQL statements are the same on Windows as on CI. DOM elements are not quite:
+some pages count 3 more, on Windows (each time so far) and now and then on CI too (which pages
+differs from run to run there). It is within the allowed 2 %, on the smallest of these pages (a
+decade's overview) just: there, one element more can fail on Windows and still pass in CI. CI
+decides; do not raise the baseline for it.
+
+To work on single checks, set up the parts yourself and keep them running:
 
 The baselines hold only on a library that `gen-testlib` made alone, as CI makes it on every run.
 `docker volume create` quietly reuses a volume of the same name, and a library added to an older

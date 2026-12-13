@@ -1,0 +1,8 @@
+# Built or generated: not written by hand.
+dist/
+dist-app/
+coverage/
+e2e/.results/
+package-lock.json
+# Written by e2e/gate.mjs (--update-baseline) in its own layout.
+e2e/baseline.json

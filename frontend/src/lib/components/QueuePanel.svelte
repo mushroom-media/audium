@@ -36,7 +36,10 @@
   {#if source}
     <div class="label">{t("Gestartet von")}</div>
     <div class="item now">
-      <div class="meta"><div class="a">{source.kind}</div><div class="t src">{source.name}</div></div>
+      <div class="meta">
+        <div class="a">{source.kind}</div>
+        <div class="t src">{source.name}</div>
+      </div>
       {#if source.path}<button class="btn" onclick={openSource}>{t("Öffnen")}</button>{/if}
     </div>
   {/if}
@@ -44,7 +47,10 @@
     <div class="label">{t("Läuft gerade")}</div>
     <div class="item now">
       <div class="thumb"><Cover hash={current.cover} size={64} /></div>
-      <div class="meta"><div class="t">{current.title}</div><div class="a">{current.artist}</div></div>
+      <div class="meta">
+        <div class="t">{current.title}</div>
+        <div class="a">{current.artist}</div>
+      </div>
       <span class="d">{duration(current.duration_ms)}</span>
     </div>
   {/if}
@@ -55,9 +61,17 @@
         {#snippet row(i)}
           {@const u = upcoming[i]}
           <div class="item">
-            <button class="hit" onclick={() => player.jump(u.orderPos)} oncontextmenu={(e) => openTrackMenu(e, [u.track], "", undefined, () => removeLater(u.orderPos, u.track.id))} aria-label={t("{title} abspielen", { title: u.track.title })}>
+            <button
+              class="hit"
+              onclick={() => player.jump(u.orderPos)}
+              oncontextmenu={(e) => openTrackMenu(e, [u.track], "", undefined, () => removeLater(u.orderPos, u.track.id))}
+              aria-label={t("{title} abspielen", { title: u.track.title })}
+            >
               <div class="thumb"><Cover hash={u.track.cover} size={64} /></div>
-              <div class="meta"><div class="t">{u.track.title}</div><div class="a">{u.track.artist}</div></div>
+              <div class="meta">
+                <div class="t">{u.track.title}</div>
+                <div class="a">{u.track.artist}</div>
+              </div>
             </button>
             <button class="icon-btn rm" aria-label={t("Entfernen")} onclick={() => player.remove(u.orderPos)}><Icon name="close" size={16} /></button>
           </div>

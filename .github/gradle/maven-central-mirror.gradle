@@ -1,0 +1,18 @@
+// For CI only: android-e2e.yml puts this into ~/.gradle/init.d. Maven Central answers GitHub's
+// runners with "429 Too Many Requests" now and then, and the plugin portal sends Gradle on to it.
+// Google's mirror of Maven Central serves the same files; it is asked first, the others stay
+// behind it for what it lacks.
+def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = mirror }
+        google()
+        gradlePluginPortal()
+    }
+}
+
+allprojects {
+    buildscript.repositories { maven { url = mirror } }
+    repositories { maven { url = mirror } }
+}

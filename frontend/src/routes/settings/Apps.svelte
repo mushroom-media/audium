@@ -93,7 +93,11 @@
       <div class="set-row">
         <div class="set-label">
           <strong>{t("Das Programm für den PC")}</strong>
-          <small>{t("Kann alles, was diese Seite kann, in einem eigenen Fenster. Installieren, starten und mit dieser Server-Adresse, deinem Benutzernamen und deinem normalen Passwort anmelden.")}</small>
+          <small>
+            {t(
+              "Kann alles, was diese Seite kann, in einem eigenen Fenster. Installieren, starten und mit dieser Server-Adresse, deinem Benutzernamen und deinem normalen Passwort anmelden.",
+            )}
+          </small>
         </div>
         <a class="btn small" href={APP_DOWNLOADS} target="_blank" rel="noopener noreferrer"><Icon name="desktop" size={16} /> {t("Herunterladen")}</a>
       </div>
@@ -106,11 +110,19 @@
       </div>
     </div>
     {#if desktopOs === "macOS"}
-      <p class="set-note">{t("Für den Mac die .dmg-Datei: öffnen und audium in „Programme“ ziehen. macOS blockiert den ersten Start, weil das Programm noch nicht von Apple geprüft ist: dann unter Systemeinstellungen > Datenschutz & Sicherheit „Dennoch öffnen“.")}</p>
+      <p class="set-note">
+        {t(
+          "Für den Mac die .dmg-Datei: öffnen und audium in „Programme“ ziehen. macOS blockiert den ersten Start, weil das Programm noch nicht von Apple geprüft ist: dann unter Systemeinstellungen > Datenschutz & Sicherheit „Dennoch öffnen“.",
+        )}
+      </p>
     {:else if desktopOs === "Linux"}
-      <p class="set-note">{t("Für Linux das AppImage (aktualisiert sich selbst; ausführbar machen und starten) oder das .deb-Paket für Debian und Ubuntu (Updates von Hand).")}</p>
+      <p class="set-note">
+        {t("Für Linux das AppImage (aktualisiert sich selbst; ausführbar machen und starten) oder das .deb-Paket für Debian und Ubuntu (Updates von Hand).")}
+      </p>
     {:else}
-      <p class="set-note">{t("Windows warnt beim ersten Start, weil das Programm noch nicht signiert ist: „Weitere Informationen“ und dann „Trotzdem ausführen“.")}</p>
+      <p class="set-note">
+        {t("Windows warnt beim ersten Start, weil das Programm noch nicht signiert ist: „Weitere Informationen“ und dann „Trotzdem ausführen“.")}
+      </p>
     {/if}
   </section>
 {:else if appUpdate.mode && appUpdate.mode !== "manual" && appUpdate.current}
@@ -146,12 +158,18 @@
 {/if}
 
 <p class="intro">
-  {t("Mit einer Subsonic-App wie")} <strong>{t("Symfonium")}</strong> {t("(Android),")} <strong>{t("Amperfy")}</strong> {t("(iPhone) oder")} <strong>{t("Feishin")}</strong>
+  {t("Mit einer Subsonic-App wie")} <strong>{t("Symfonium")}</strong>
+  {t("(Android),")} <strong>{t("Amperfy")}</strong>
+  {t("(iPhone) oder")} <strong>{t("Feishin")}</strong>
   {t("(Desktop) hörst du deine Bibliothek auch offline.")}
 </p>
 
 {#if session.settings.subsonic_api === "off"}
-  <p class="intro warn">{t("Die Subsonic-API ist auf diesem Server gerade abgeschaltet. Verbundene Apps werden abgewiesen, bis ein Admin sie unter „Schnittstellen“ wieder einschaltet.")}</p>
+  <p class="intro warn">
+    {t(
+      "Die Subsonic-API ist auf diesem Server gerade abgeschaltet. Verbundene Apps werden abgewiesen, bis ein Admin sie unter „Schnittstellen“ wieder einschaltet.",
+    )}
+  </p>
 {/if}
 
 <div class="top-actions">
@@ -167,7 +185,9 @@
           <strong>{e.name} <span class="set-mono prefix">{e.prefix}…</span></strong>
           <small>
             {t("angelegt {date}", { date: fmtDate(e.created_at) })} ·
-            {#if e.last_used_at}{e.last_client ? t("zuletzt benutzt {date} von {client}", { date: fmtDate(e.last_used_at), client: e.last_client }) : t("zuletzt benutzt {date}", { date: fmtDate(e.last_used_at) })}{:else}{t("noch nie benutzt")}{/if}
+            {#if e.last_used_at}{e.last_client
+                ? t("zuletzt benutzt {date} von {client}", { date: fmtDate(e.last_used_at), client: e.last_client })
+                : t("zuletzt benutzt {date}", { date: fmtDate(e.last_used_at) })}{:else}{t("noch nie benutzt")}{/if}
           </small>
         </div>
         <button class="btn small ghost" onclick={() => revoke(e)}>{t("Widerrufen")}</button>
@@ -204,9 +224,15 @@
       <dt>{t("Server")}</dt>
       <dd><code>{server}</code><button class="btn small ghost" onclick={() => copy(server, "Server")}>{t("Kopieren")}</button></dd>
       <dt>{t("Benutzername")}</dt>
-      <dd><code>{session.user?.username}</code><button class="btn small ghost" onclick={() => copy(session.user?.username ?? "", "Benutzername")}>{t("Kopieren")}</button></dd>
+      <dd>
+        <code>{session.user?.username}</code><button class="btn small ghost" onclick={() => copy(session.user?.username ?? "", "Benutzername")}>
+          {t("Kopieren")}
+        </button>
+      </dd>
       <dt>{t("Passwort")}</dt>
-      <dd><code class="pw">{created.password}</code><button class="btn small ghost" onclick={() => copy(created!.password, "Passwort")}>{t("Kopieren")}</button></dd>
+      <dd>
+        <code class="pw">{created.password}</code><button class="btn small ghost" onclick={() => copy(created!.password, "Passwort")}>{t("Kopieren")}</button>
+      </dd>
     </dl>
     {#if insecure}
       <p class="hint warn">{t("Die Verbindung ist unverschlüsselt (http). Für Apps außerhalb des Heimnetzes einen Reverse Proxy mit HTTPS verwenden.")}</p>

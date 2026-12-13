@@ -37,7 +37,10 @@ describe("the device's own music on Android", () => {
   });
 
   it("asks for the audio files and the images; images refused is fine", async () => {
-    answers = [{ audio: "prompt", images: "prompt", storage: "denied" }, { audio: "granted", images: "denied" }];
+    answers = [
+      { audio: "prompt", images: "prompt", storage: "denied" },
+      { audio: "granted", images: "denied" },
+    ];
     expect(await L.mayReadMusic()).toBe(true);
     expect(calls[1]).toEqual(["plugin:audium|request_permissions", { permissions: ["audio", "images"] }]);
   });

@@ -83,69 +83,85 @@
     </div>
     <!-- Demo mode: the shared account cannot be changed, so only who is logged in and the logout show. -->
     {#if !isDemo()}
-    <div class="set-row">
-      <div class="set-label">
-        <strong>{t("Farbe des Profilbilds")}</strong>
-        <small>{t("Der Hintergrund hinter deinem Anfangsbuchstaben.")}</small>
+      <div class="set-row">
+        <div class="set-label">
+          <strong>{t("Farbe des Profilbilds")}</strong>
+          <small>{t("Der Hintergrund hinter deinem Anfangsbuchstaben.")}</small>
+        </div>
+        <div class="swatches" role="radiogroup" aria-label={t("Farbe des Profilbilds")}>
+          <button
+            class="swatch accent"
+            role="radio"
+            aria-checked={color === ""}
+            class:on={color === ""}
+            title={t("Akzentfarbe")}
+            aria-label={t("Akzentfarbe")}
+            onclick={() => pickColor("")}
+          ></button>
+          {#each Object.keys(AVATAR_COLORS) as c (c)}
+            <button
+              class="swatch"
+              role="radio"
+              aria-checked={color === c}
+              class:on={color === c}
+              style={avatarStyle(c)}
+              aria-label={c}
+              onclick={() => pickColor(c)}
+            ></button>
+          {/each}
+        </div>
       </div>
-      <div class="swatches" role="radiogroup" aria-label={t("Farbe des Profilbilds")}>
-        <button class="swatch accent" role="radio" aria-checked={color === ""} class:on={color === ""} title={t("Akzentfarbe")} aria-label={t("Akzentfarbe")} onclick={() => pickColor("")}></button>
-        {#each Object.keys(AVATAR_COLORS) as c (c)}
-          <button class="swatch" role="radio" aria-checked={color === c} class:on={color === c} style={avatarStyle(c)} aria-label={c} onclick={() => pickColor(c)}></button>
-        {/each}
-      </div>
-    </div>
-    <form class="set-row" onsubmit={saveDisplayName}>
-      <label class="set-label" for="display-name">
-        <strong>{t("Anzeigename")}</strong>
-        <small>{t("So sehen dich andere, z. B. bei geteilten Playlists.")}</small>
-      </label>
-      <div class="field">
-        <input id="display-name" bind:value={displayName} maxlength="64" autocomplete="name" />
-        <button class="btn" disabled={!nameChanged}>{t("Speichern")}</button>
-      </div>
-    </form>
-    <form class="set-row" onsubmit={saveUsername}>
-      <label class="set-label" for="username">
-        <strong>{t("Benutzername")}</strong>
-        <small>{t("Damit meldest du dich an. Wenn du ihn änderst, trag ihn auch in deinen Apps neu ein.")}</small>
-      </label>
-      <div class="field">
-        <input id="username" bind:value={username} maxlength="32" autocapitalize="none" autocomplete="username" spellcheck="false" />
-        <button class="btn" disabled={!usernameChanged}>{t("Ändern")}</button>
-      </div>
-    </form>
+      <form class="set-row" onsubmit={saveDisplayName}>
+        <label class="set-label" for="display-name">
+          <strong>{t("Anzeigename")}</strong>
+          <small>{t("So sehen dich andere, z. B. bei geteilten Playlists.")}</small>
+        </label>
+        <div class="field">
+          <input id="display-name" bind:value={displayName} maxlength="64" autocomplete="name" />
+          <button class="btn" disabled={!nameChanged}>{t("Speichern")}</button>
+        </div>
+      </form>
+      <form class="set-row" onsubmit={saveUsername}>
+        <label class="set-label" for="username">
+          <strong>{t("Benutzername")}</strong>
+          <small>{t("Damit meldest du dich an. Wenn du ihn änderst, trag ihn auch in deinen Apps neu ein.")}</small>
+        </label>
+        <div class="field">
+          <input id="username" bind:value={username} maxlength="32" autocapitalize="none" autocomplete="username" spellcheck="false" />
+          <button class="btn" disabled={!usernameChanged}>{t("Ändern")}</button>
+        </div>
+      </form>
     {/if}
   </div>
 </section>
 
 {#if !isDemo()}
-<section class="set-group">
-  <h2>{t("Passwort")}</h2>
-  <form class="set-card" onsubmit={changePassword}>
-    <!-- Lets password managers tell which account the new password belongs to. -->
-    <input class="hidden-user" type="text" value={session.user?.username ?? ""} autocomplete="username" readonly tabindex="-1" aria-hidden="true" />
-    <div class="set-row">
-      <label class="set-label" for="pw-current"><strong>{t("Aktuelles Passwort")}</strong></label>
-      <input id="pw-current" type="password" bind:value={currentPw} required autocomplete="current-password" />
-    </div>
-    <div class="set-row">
-      <label class="set-label" for="pw-new"><strong>{t("Neues Passwort")}</strong></label>
-      <input id="pw-new" type="password" bind:value={newPw} required minlength="3" autocomplete="new-password" />
-    </div>
-    <div class="set-row">
-      <label class="set-label" for="pw-repeat">
-        <strong>{t("Passwort wiederholen")}</strong>
-        {#if pwMismatch}<small class="set-warn">{t("Die Passwörter sind nicht gleich.")}</small>{/if}
-      </label>
-      <input id="pw-repeat" type="password" bind:value={repeatPw} required autocomplete="new-password" />
-    </div>
-    <div class="set-row end">
-      <small class="set-label hint">{t("Andere Geräte und Browser werden danach abgemeldet.")}</small>
-      <button class="btn primary" disabled={pwBusy || !currentPw || !newPw || newPw !== repeatPw}>{t("Passwort ändern")}</button>
-    </div>
-  </form>
-</section>
+  <section class="set-group">
+    <h2>{t("Passwort")}</h2>
+    <form class="set-card" onsubmit={changePassword}>
+      <!-- Lets password managers tell which account the new password belongs to. -->
+      <input class="hidden-user" type="text" value={session.user?.username ?? ""} autocomplete="username" readonly tabindex="-1" aria-hidden="true" />
+      <div class="set-row">
+        <label class="set-label" for="pw-current"><strong>{t("Aktuelles Passwort")}</strong></label>
+        <input id="pw-current" type="password" bind:value={currentPw} required autocomplete="current-password" />
+      </div>
+      <div class="set-row">
+        <label class="set-label" for="pw-new"><strong>{t("Neues Passwort")}</strong></label>
+        <input id="pw-new" type="password" bind:value={newPw} required minlength="3" autocomplete="new-password" />
+      </div>
+      <div class="set-row">
+        <label class="set-label" for="pw-repeat">
+          <strong>{t("Passwort wiederholen")}</strong>
+          {#if pwMismatch}<small class="set-warn">{t("Die Passwörter sind nicht gleich.")}</small>{/if}
+        </label>
+        <input id="pw-repeat" type="password" bind:value={repeatPw} required autocomplete="new-password" />
+      </div>
+      <div class="set-row end">
+        <small class="set-label hint">{t("Andere Geräte und Browser werden danach abgemeldet.")}</small>
+        <button class="btn primary" disabled={pwBusy || !currentPw || !newPw || newPw !== repeatPw}>{t("Passwort ändern")}</button>
+      </div>
+    </form>
+  </section>
 {/if}
 
 <section class="set-group">

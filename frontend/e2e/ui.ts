@@ -57,9 +57,7 @@ export function structure(page: Page): Promise<string[]> {
     const out: string[] = [];
     const shown = (el: Element) => el.checkVisibility({ visibilityProperty: true }) && !el.closest("[aria-hidden=true], [inert]");
     // a heading of level 1 for screen readers: an h1 not set to another level, or role=heading level 1
-    const h1 = [...document.querySelectorAll("h1, [role=heading][aria-level=\"1\"]")].filter(
-      (h) => shown(h) && (h.getAttribute("aria-level") ?? "1") === "1",
-    );
+    const h1 = [...document.querySelectorAll('h1, [role=heading][aria-level="1"]')].filter((h) => shown(h) && (h.getAttribute("aria-level") ?? "1") === "1");
     if (h1.length !== 1) out.push(`${h1.length} h1 instead of one: ${h1.map((h) => JSON.stringify(h.textContent?.trim())).join(", ")}`);
     if (!/^\S.* – audium$/.test(document.title)) out.push(`title ${JSON.stringify(document.title)} does not name the page ("<page> – audium")`);
     const mains = [...document.querySelectorAll("main, [role=main]")].filter(shown);
@@ -198,7 +196,10 @@ export function unreachable(page: Page, root = "body"): Promise<string[]> {
     const out: string[] = [];
     const scope = document.querySelector(rootSel);
     if (!scope) return [`${rootSel} not found`];
-    const ROLES = "button, link, menuitem, menuitemcheckbox, menuitemradio, tab, checkbox, switch, radio, slider, option, treeitem, combobox, textbox, searchbox, spinbutton".split(", ");
+    const ROLES =
+      "button, link, menuitem, menuitemcheckbox, menuitemradio, tab, checkbox, switch, radio, slider, option, treeitem, combobox, textbox, searchbox, spinbutton".split(
+        ", ",
+      );
     const NATIVE = "a[href], button, input:not([type=hidden]), select, textarea, summary";
     const GROUPS = "[role=menu], [role=menubar], [role=tablist], [role=listbox], [role=radiogroup], [role=toolbar], [role=grid], [role=tree], [role=treegrid]";
     const FOCUSABLE = `${NATIVE}, [tabindex]`;
@@ -322,7 +323,11 @@ export function layout(page: Page, root = "body"): Promise<string[]> {
 
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
-    const controls = [...scope.querySelectorAll<HTMLElement>("a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=link], [role=menuitem], [role=tab], [role=slider], [role=switch], [role=checkbox], h1, h2, h3")];
+    const controls = [
+      ...scope.querySelectorAll<HTMLElement>(
+        "a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=link], [role=menuitem], [role=tab], [role=slider], [role=switch], [role=checkbox], h1, h2, h3",
+      ),
+    ];
     for (const el of controls) {
       if (!shown(el)) continue;
       const r = el.getBoundingClientRect();
@@ -350,8 +355,9 @@ export function layout(page: Page, root = "body"): Promise<string[]> {
       }
       // a container that scrolls hides what is scrolled away: not cut off, and not checked further
       if (cut && !inScroller) out.push(`cut off by ${describe(cut)}: ${describe(el)}`);
-      if (!sideways && (r.left < -1 || r.right > vw + 1)) out.push(`sticks out of the window sideways: ${describe(el)} (${Math.round(r.left)}..${Math.round(r.right)} of ${vw})`);
-      if (cut || inScroller && (r.top < 0 || r.bottom > vh || r.left < 0 || r.right > vw)) continue;
+      if (!sideways && (r.left < -1 || r.right > vw + 1))
+        out.push(`sticks out of the window sideways: ${describe(el)} (${Math.round(r.left)}..${Math.round(r.right)} of ${vw})`);
+      if (cut || (inScroller && (r.top < 0 || r.bottom > vh || r.left < 0 || r.right > vw))) continue;
       if (el.matches("h1, h2, h3") || getComputedStyle(el).pointerEvents === "none") continue;
       // fully in view: its middle belongs to it, nothing lies on top
       const x = Math.min(Math.max((r.left + r.right) / 2, 0), vw - 1);

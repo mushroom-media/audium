@@ -33,7 +33,17 @@ export interface Capabilities {
 
 export type Capability = keyof Capabilities;
 
-export const ALL: Capabilities = { analysis: true, discover: true, radio: true, users: true, remote: true, admin: true, transcode: true, playlists: true, edit: true };
+export const ALL: Capabilities = {
+  analysis: true,
+  discover: true,
+  radio: true,
+  users: true,
+  remote: true,
+  admin: true,
+  transcode: true,
+  playlists: true,
+  edit: true,
+};
 
 export interface Source {
   /** "offline": the server's downloads while the server is out of reach (offlineSource.ts). */

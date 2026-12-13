@@ -29,7 +29,8 @@
     {#if list.total}
       <div class="actions">
         <button class="btn" onclick={shuffleAll} title={t("Alle Titel der Lieblingsalben zufällig abspielen")}>
-          <Icon name="shuffle" size={18} /> {t("Zufällig")}
+          <Icon name="shuffle" size={18} />
+          {t("Zufällig")}
         </button>
       </div>
     {/if}

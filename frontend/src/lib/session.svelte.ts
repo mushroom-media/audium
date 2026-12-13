@@ -17,6 +17,7 @@ import {
 } from "./api";
 import { browserLanguage, setLanguage, type Lang } from "./i18n.svelte";
 import { link, linkDown } from "./link.svelte";
+import { localNetwork, mayUseLocalNetwork } from "./localNetwork.svelte";
 import { clearCache } from "./offlineCache";
 import { localSource, onLibraryChanged, startLocal, usesDevice } from "./localSource";
 import { router } from "./router.svelte";
@@ -119,9 +120,13 @@ export async function loadSession() {
     session.ready = true;
     return;
   }
+  // Android 17: no way into the home network without the permission; asked once, not on retries.
+  if (import.meta.env.VITE_AUDIUM_APP === "1" && !localNetwork.denied) await mayUseLocalNetwork(currentConnection()!.server);
   try {
     await refreshMediaToken();
     session.user = await get<User>("/auth/me");
+    // The server answers: allowed in the settings meanwhile, or never needed.
+    if (import.meta.env.VITE_AUDIUM_APP === "1") localNetwork.denied = false;
     session.settings = await get<UserSettings>("/auth/me/settings");
     applyTheme(session.settings.theme);
     applyLanguage(session.settings);
@@ -205,8 +210,7 @@ function useRemembered(): boolean {
  * after an update, when it migrates the database) says so and tries again. Without network the
  * remembered session stands in, so the app opens with a notice instead of an empty window. */
 export async function startSession(attempt = 0) {
-  const slow =
-    attempt === 0 ? setTimeout(() => useRemembered() || (session.waiting ??= "connecting"), SLOW_START_MS) : undefined;
+  const slow = attempt === 0 ? setTimeout(() => useRemembered() || (session.waiting ??= "connecting"), SLOW_START_MS) : undefined;
   try {
     await loadSession();
   } catch (e) {
@@ -241,7 +245,17 @@ export async function logout() {
 /** Shown next to the app's token in the settings, so it can be told apart and revoked. */
 function deviceName(): string {
   const ua = navigator.userAgent;
-  const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Mac/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "";
+  const os = /Android/.test(ua)
+    ? "Android"
+    : /iPhone|iPad/.test(ua)
+      ? "iOS"
+      : /Mac/.test(ua)
+        ? "macOS"
+        : /Windows/.test(ua)
+          ? "Windows"
+          : /Linux/.test(ua)
+            ? "Linux"
+            : "";
   return os ? `audium (${os})` : "audium";
 }
 

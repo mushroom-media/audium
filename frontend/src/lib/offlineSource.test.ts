@@ -5,9 +5,24 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.stubEnv("VITE_AUDIUM_APP", "1");
 const store = new Map<string, string>([["audium.connection", JSON.stringify({ server: "http://nas:8091", token: "t" })]]);
-vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+});
 const track = (id: number, album_id: number, title: string, artist = "Rine", track_no = 1) => ({
-  id, title, album_id, album: `Album ${album_id}`, artist, artist_id: artist === "Rine" ? 1 : 2, duration_ms: 1000, track_no, disc_no: 1, year: 1998, cover: `c${album_id}`, path: `C:/Data/downloads/ab/${id}.mp3`,
+  id,
+  title,
+  album_id,
+  album: `Album ${album_id}`,
+  artist,
+  artist_id: artist === "Rine" ? 1 : 2,
+  duration_ms: 1000,
+  track_no,
+  disc_no: 1,
+  year: 1998,
+  cover: `c${album_id}`,
+  path: `C:/Data/downloads/ab/${id}.mp3`,
 });
 const catalog = {
   sets: [
@@ -36,7 +51,10 @@ beforeAll(async () => {
 describe("the downloads answer offline", () => {
   it("lists only the downloaded albums, with their tracks in disc order", () => {
     const albums = O.answer("GET", "/albums", { sort: "title" }) as { items: { id: number; track_count: number }[]; total: number };
-    expect(albums.items.map((a) => [a.id, a.track_count])).toEqual([[7, 2], [8, 1]]);
+    expect(albums.items.map((a) => [a.id, a.track_count])).toEqual([
+      [7, 2],
+      [8, 1],
+    ]);
     const album = O.answer("GET", "/albums/7", undefined) as { tracks: { title: string }[] };
     expect(album.tracks.map((t) => t.title)).toEqual(["Alpha", "Beta"]);
     expect(() => O.answer("GET", "/albums/99", undefined)).toThrow(expect.objectContaining({ status: 404 }));
@@ -44,7 +62,11 @@ describe("the downloads answer offline", () => {
 
   it("filters, sorts and finds as the server does", () => {
     expect((O.answer("GET", "/tracks", { sort: "title" }) as { items: { title: string }[] }).items.map((t) => t.title)).toEqual(["Alpha", "Beta", "Zeta"]);
-    expect(O.answer("GET", "/tracks/letters", {})).toEqual([{ letter: "A", offset: 0 }, { letter: "B", offset: 1 }, { letter: "Z", offset: 2 }]);
+    expect(O.answer("GET", "/tracks/letters", {})).toEqual([
+      { letter: "A", offset: 0 },
+      { letter: "B", offset: 1 },
+      { letter: "Z", offset: 2 },
+    ]);
     expect(O.answer("GET", "/tracks/ids", { artist_id: 2 })).toEqual([3]);
     const found = O.answer("GET", "/search", { q: "ixto" }) as { tracks: unknown[]; artists: { name: string }[] };
     expect([found.tracks.length, found.artists.map((a) => a.name)]).toEqual([1, ["Ixto"]]);
@@ -52,7 +74,10 @@ describe("the downloads answer offline", () => {
 
   it("keeps a downloaded playlist in its order, and the favorites", () => {
     // A downloaded mix is a playlist offline too, apart by its negative id.
-    expect((O.answer("GET", "/playlists", undefined) as { id: number; name: string; item_count: number }[]).map((p) => [p.id, p.name, p.item_count])).toEqual([[3, "Mix", 2], [-5, "Mix", 1]]);
+    expect((O.answer("GET", "/playlists", undefined) as { id: number; name: string; item_count: number }[]).map((p) => [p.id, p.name, p.item_count])).toEqual([
+      [3, "Mix", 2],
+      [-5, "Mix", 1],
+    ]);
     expect((O.answer("GET", "/playlists/-5/items", {}) as { items: { track: { id: number } }[] }).items.map((i) => i.track.id)).toEqual([2]);
     const items = O.answer("GET", "/playlists/3/items", {}) as { items: { track: { id: number } }[] };
     expect(items.items.map((i) => i.track.id)).toEqual([3, 1]);

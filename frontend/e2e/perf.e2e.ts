@@ -3,6 +3,7 @@
 // times; the median time counts, and the smallest number of requests, covers and bytes (see
 // measure). The gate (e2e/gate.mjs) compares with e2e/baseline.json.
 import { expect, test, type Page } from "@playwright/test";
+import { scanState } from "./scan";
 import { domNodes, median, save, watchApi } from "./metrics";
 
 const RUNS = 3;
@@ -109,12 +110,22 @@ let tinyPlaylist = 0;
 
 test("artist with a single track", async ({ page }) => {
   test.skip(!soloArtist, "library without --scenarios");
-  await measure(page, "artist-solo", { before: blank, act: (p) => p.goto(`artists/${soloArtist}`), ready: (p) => p.getByRole("heading", { level: 1 }), budget_ms: 1500 });
+  await measure(page, "artist-solo", {
+    before: blank,
+    act: (p) => p.goto(`artists/${soloArtist}`),
+    ready: (p) => p.getByRole("heading", { level: 1 }),
+    budget_ms: 1500,
+  });
 });
 
 test("album with a single track", async ({ page }) => {
   test.skip(!singleAlbum, "library without --scenarios");
-  await measure(page, "album-single", { before: blank, act: (p) => p.goto(`albums/${singleAlbum}`), ready: (p) => p.locator("main .row .title"), budget_ms: 1500 });
+  await measure(page, "album-single", {
+    before: blank,
+    act: (p) => p.goto(`albums/${singleAlbum}`),
+    ready: (p) => p.locator("main .row .title"),
+    budget_ms: 1500,
+  });
 });
 
 test("box set with 200 tracks", async ({ page }) => {
@@ -161,11 +172,18 @@ test("library: jump far down the track list", async ({ page }) => {
     },
     // A fixed place per run (not a random one): the same pages and covers load on every machine.
     act: (p, run) =>
-      p.locator(".scroller:has([role=list])").evaluate((el, f) => {
-        el.scrollTop = el.scrollHeight * f;
-      }, 0.6 + run * 0.05),
+      p.locator(".scroller:has([role=list])").evaluate(
+        (el, f) => {
+          el.scrollTop = el.scrollHeight * f;
+        },
+        0.6 + run * 0.05,
+      ),
     // a row drawn with its title (not a skeleton) far below the top
-    ready: (p) => p.locator("[role=listitem]").filter({ has: p.locator(".title") }).nth(3),
+    ready: (p) =>
+      p
+        .locator("[role=listitem]")
+        .filter({ has: p.locator(".title") })
+        .nth(3),
     budget_ms: 800,
   });
 });
@@ -211,7 +229,11 @@ test("playlist with 20,000 tracks", async ({ page }) => {
       p.locator(".scroller:has([role=list])").evaluate((el) => {
         el.scrollTop = el.scrollHeight;
       }),
-    ready: (p) => p.locator("[role=listitem]").filter({ has: p.locator(".title") }).nth(3),
+    ready: (p) =>
+      p
+        .locator("[role=listitem]")
+        .filter({ has: p.locator(".title") })
+        .nth(3),
     budget_ms: 800,
   });
 });
@@ -261,6 +283,7 @@ test("discover, a decade", async ({ page }) => {
 // Settings > Library folders: usable (scan button ready) without waiting for the library counts,
 // which the server keeps in memory until the library changes.
 test("settings: library folders", async ({ page }) => {
+  await scanState(page, "idle"); // a scan the server runs at its start would change the page
   await measure(page, "settings-library", {
     before: blank,
     act: goto("settings/library"),
