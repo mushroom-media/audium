@@ -19,6 +19,7 @@
   import { widgetStep } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
+  import { playPlaylist } from "./lib/playPlaylist";
   import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
@@ -488,6 +489,7 @@
             <a
               href={href(`/playlists/${p.id}`)}
               oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
+              ondblclick={() => playPlaylist(p).catch(() => toast(t("Fehlgeschlagen")))}
               class="pl"
               class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)}
               title="{p.name} · {byLine(p)}"
