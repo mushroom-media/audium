@@ -20,6 +20,10 @@ if (isApp) {
   });
 }
 
+// The Android app is no web page: a long press marks no text there (android.css). Not in the
+// browser, the installed web app or the desktop app.
+if (import.meta.env.VITE_AUDIUM_APP === "1" && /Android/.test(navigator.userAgent)) import("./android.css");
+
 // Installable app (PWA) + offline app shell. Only in production builds: during development the
 // worker would cache files that Vite serves fresh. Not in the apps: their files are inside the app.
 if (import.meta.env.PROD && !isApp && "serviceWorker" in navigator) {

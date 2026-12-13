@@ -1,0 +1,23 @@
+/* The Android app only (main.ts loads it there): a long press marks no text, as in other apps.
+   Screen readers, text size and zoom are not affected. */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* What stays markable: text fields, and what people have to copy. That is .selectable, plus the
+   classes such content has already: app password, server address, invite link and commands
+   (code), paths and messages of jobs (.set-mono), error messages (the others). */
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]),
+.selectable,
+code,
+.set-mono,
+.set-warn,
+.error,
+.err,
+.bad + small,
+.failures li {
+  -webkit-user-select: text;
+  user-select: text;
+}
