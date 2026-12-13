@@ -188,13 +188,15 @@ export async function downloadAlbum(page: Page): Promise<string> {
   return title;
 }
 
-/** The point of the screen (device pixels) at the centre of `locator`. The WebView fills the
- * screen (edge to edge), so CSS pixels times the device pixel ratio. */
-async function screenPoint(locator: Locator) {
+/** The point of the screen (device pixels) at the centre of `locator`, or `position` CSS pixels
+ * from its top left corner. The WebView fills the screen (edge to edge), so CSS pixels times the
+ * device pixel ratio. */
+async function screenPoint(locator: Locator, position?: { x: number; y: number }) {
   await expect(locator).toBeVisible();
   const box = (await locator.boundingBox())!;
   const ratio = await locator.page().evaluate(() => devicePixelRatio);
-  return { x: Math.round((box.x + box.width / 2) * ratio), y: Math.round((box.y + box.height / 2) * ratio), ratio };
+  const at = position ?? { x: box.width / 2, y: box.height / 2 };
+  return { x: Math.round((box.x + at.x) * ratio), y: Math.round((box.y + at.y) * ratio), ratio };
 }
 
 /** A finger tap on the screen at the centre of `locator`. */
@@ -212,6 +214,13 @@ export async function swipe(device: AndroidDevice, locator: Locator, dx: number)
   const at = (i: number) => `${Math.round(x + (dx * ratio * i) / steps)} ${y}`;
   const events = [`DOWN ${at(0)}`, ...Array.from({ length: steps }, (_, i) => `MOVE ${at(i + 1)}`), `UP ${at(steps)}`];
   await device.shell(events.map((e) => `cmd input motionevent ${e}`).join("; "));
+}
+
+/** A finger held on `locator` (its centre, or `position`) until Android takes it for a long
+ * press. */
+export async function longPress(device: AndroidDevice, locator: Locator, position?: { x: number; y: number }) {
+  const { x, y } = await screenPoint(locator, position);
+  await device.shell(`cmd input motionevent DOWN ${x} ${y}; sleep 1; cmd input motionevent UP ${x} ${y}`);
 }
 
 /** The status bar and the camera cutout, as the system lays them out now (device pixels). */
