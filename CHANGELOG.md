@@ -10,6 +10,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - A double click on one of your playlists in the sidebar plays it from the top (a single click still opens it), like "Play" in its menu.
 
 ### Changed
+- No connection to the server (web player, installed web app, desktop and Android apps): the notice no longer stays for good. It hides by itself after a few seconds, or with a tap, a click or Enter; a small "Offline" mark stays until the server is back, and then "Connected again" shows for a moment (before, only the apps with downloads said so). The messages have a row of their own above the player and cover no control, screen readers announce them, and a gap of up to five seconds says nothing, also when audium starts. Android app: if the permission "Nearby devices" was refused, the notice that says where to allow it stays until tapped away.
 - Android app: a long press no longer marks text (titles, names, headings, lists, tiles, the player, menus), so no handles and no "Copy" bar appear, as in other apps; the long press on tracks, albums, artists and playlists still opens audium's menu. Text fields stay markable, and so does what you may want to copy: the app password, server address, invite link and error messages. The browser, the installed web app and the desktop app are unchanged.
 
 ### Fixed

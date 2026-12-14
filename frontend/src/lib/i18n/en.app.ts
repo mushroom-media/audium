@@ -58,7 +58,6 @@ export const enApp: Record<string, string> = {
   "{done} von {n} heruntergeladen, {failed} fehlgeschlagen": "{done} of {n} downloaded, {failed} failed",
   "Erneut versuchen ({failed} fehlgeschlagen)": "Try again ({failed} failed)",
   "Du bist offline – es werden nur heruntergeladene Titel angezeigt.": "You are offline – only downloaded tracks are shown.",
-  "Wieder verbunden": "Connected again",
   "Das ist nicht heruntergeladen.": "This is not downloaded.",
   "Offline geht das nicht. Versuch es wieder, wenn der Server erreichbar ist.": "This does not work offline. Try again when the server can be reached.",
   "{have} von {n} Titel": "{have} of {n} track",

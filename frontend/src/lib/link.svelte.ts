@@ -32,6 +32,11 @@ export function failing(): boolean {
   return failingSince !== null;
 }
 
+/** For how long no answer has come; 0 while the server answers. */
+export function failingFor(): number {
+  return failingSince === null ? 0 : Date.now() - failingSince;
+}
+
 /** A request got no answer. Starts the grace period; the notice shows only if it runs out. */
 export function linkFailed() {
   if (failingSince !== null) return;

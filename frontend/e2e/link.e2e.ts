@@ -7,7 +7,8 @@ import { ready } from "./axe";
 // Low, so the album page scrolls.
 test.use({ viewport: { width: 1440, height: 480 } });
 
-const notice = "p.offline";
+// The notice hides itself after a few seconds; a small mark stays while the server is away.
+const notice = ".link-note.offline, .link-mark";
 
 /** The element that scrolls the page (it differs from page to page). */
 const SCROLLER = `(() => [document.querySelector("main"), ...document.querySelectorAll("main *")].find((e) => e && e.scrollHeight > e.clientHeight + 50 && /auto|scroll/.test(getComputedStyle(e).overflowY)) ?? null)()`;
@@ -30,7 +31,7 @@ async function watch(page: Page) {
     w.__page = document.querySelector("main .page, main > *");
     w.__noticeSeen = false;
     new MutationObserver(() => {
-      if (document.querySelector("p.offline")) w.__noticeSeen = true;
+      if (document.querySelector(".link-note, .link-mark")) w.__noticeSeen = true;
     }).observe(document.body, { childList: true, subtree: true });
   });
 }

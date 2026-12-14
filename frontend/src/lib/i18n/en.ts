@@ -4,6 +4,7 @@ export const en: Record<string, string> = {
   "Server nicht erreichbar – neuer Versuch …": "Server not reachable – trying again …",
   "Verbinde mit dem Server …": "Connecting to the server …",
   "Keine Verbindung zum Server. audium versucht es weiter …": "No connection to the server. audium keeps trying …",
+  "Wieder verbunden": "Connected again",
   "Navigation": "Navigation",
   "Zum Inhalt springen": "Skip to content",
   "audium Start": "audium home",

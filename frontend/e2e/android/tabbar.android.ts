@@ -34,6 +34,6 @@ test("offline with a download, four tabs without Entdecken share the whole width
   await login(page);
   await downloadAlbum(page);
   offline(device, link);
-  await expect(page.locator("p.offline")).toHaveText(/Du bist offline/);
+  await expect(page.locator(".link-note.offline")).toContainText("Du bist offline");
   await spread(page, ["Start", "Suche", "Bibliothek", "Profil"]);
 });
