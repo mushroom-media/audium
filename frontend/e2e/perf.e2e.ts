@@ -254,25 +254,34 @@ test("search as you type", async ({ page }) => {
   });
 });
 
-test("discover", async ({ page }) => {
-  await measure(page, "discover", { before: blank, act: goto("discover"), ready: (p) => p.locator(".page h1, main h1"), budget_ms: 1500 });
-});
-
-test("never heard", async ({ page }) => {
-  // The server picks other tracks every week, and other tracks load other covers: the page is
-  // measured with fixed ones (the first 30 by title). The server's side is in backend/perf.
+/** "Noch nie gehört" with fixed tracks (the first 30 by title) and the given picture. The server
+ * picks others every week: the pages that show it would measure the week. The server's side is in
+ * backend/perf. */
+async function fixNeverHeard(page: Page, cover?: string | null) {
   const tracks = (await apiJson<{ items: { cover: string | null }[] }>(page, "/tracks?sort=title&limit=30")).items;
   const week = Date.UTC(2026, 10, 30, 3);
   const fixed = {
     theme: { key: "genre:jazz", kind: "genre", name: "Jazz" },
     name: "Noch nie gehört: Jazz",
     description: "Titel aus deiner Bibliothek, die du noch nie gehört hast – diese Woche: Jazz. Jeden Montag neu.",
-    cover: tracks[0].cover,
+    cover: cover ?? tracks[0].cover,
     week_start: week,
     next_at: week + 7 * 86_400_000,
     tracks,
   };
   await page.route("**/api/v1/discover/never-heard", (route) => route.fulfill({ json: fixed }));
+}
+
+test("discover", async ({ page }) => {
+  // The weekly card gets the picture of the first genre's tile. Whether its own picture is one the
+  // page loads anyway changes with the week, and with it the number of covers.
+  const genres = await apiJson<{ families: { playlist: { cover: string | null } }[] }>(page, "/discover/genres");
+  await fixNeverHeard(page, genres.families[0].playlist.cover);
+  await measure(page, "discover", { before: blank, act: goto("discover"), ready: (p) => p.locator(".page h1, main h1"), budget_ms: 1500 });
+});
+
+test("never heard", async ({ page }) => {
+  await fixNeverHeard(page);
   await measure(page, "never-heard", { before: blank, act: goto("discover/never-heard"), ready: (p) => p.locator("main .row .title"), budget_ms: 1500 });
 });
 
