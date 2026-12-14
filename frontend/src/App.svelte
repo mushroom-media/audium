@@ -10,6 +10,7 @@
   import NowPlaying from "./lib/components/NowPlaying.svelte";
   import PlayerBar from "./lib/components/PlayerBar.svelte";
   import QueuePanel from "./lib/components/QueuePanel.svelte";
+  import { queueMustClose } from "./lib/queueOverlay";
   import DevicePicker from "./lib/components/DevicePicker.svelte";
   import WindowFrame, { frameKind, ownFrame } from "./lib/components/WindowFrame.svelte";
   import { devices } from "./lib/devices.svelte";
@@ -633,7 +634,15 @@
     <!-- Before the page in the tab order; shown above the player (grid area "notice"). -->
     <LinkNotice />
 
-    <main id="main" tabindex="-1" class="content" onscrollcapture={onPageScroll}>
+    <main
+      id="main"
+      tabindex="-1"
+      class="content"
+      onscrollcapture={onPageScroll}
+      onfocusin={(e) => {
+        if (player.queueOpen && queueMustClose(e.target)) player.queueOpen = false;
+      }}
+    >
       <!-- link.epoch: the real session replaced the remembered one, the page loads again with it. -->
       <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
       {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + (router.route.params.value ?? "") + link.epoch}
@@ -992,6 +1001,17 @@
   }
   .tabs {
     display: none;
+  }
+
+  /* Narrow desktop windows: beside the queue the page would be too narrow to read (WCAG 1.4.10),
+     so the queue lies over its right side. The same widths as in lib/queueOverlay.ts. */
+  @media (min-width: 861px) and (max-width: 1279px) {
+    .queue {
+      grid-area: 2 / 2 / 4 / 3;
+      justify-self: end;
+      z-index: 5;
+      box-shadow: -8px 0 24px rgb(0 0 0 / 0.28);
+    }
   }
 
   @media (max-width: 860px) {
