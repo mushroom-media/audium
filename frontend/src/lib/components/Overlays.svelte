@@ -10,7 +10,8 @@
   import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
   import { t } from "../i18n.svelte";
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
+  import { linkNotice } from "../linkNotice.svelte";
 
   // The live region's text: emptied for a moment before each notice, so the same notice twice in a
   // row is said twice.
@@ -20,6 +21,15 @@
     void ui.toast?.id;
     said = "";
     if (text) void tick().then(() => (said = text));
+  });
+  // The messages about the connection (LinkNotice.svelte) are said by the same live region.
+  let saidLink = "";
+  $effect(() => {
+    const text = linkNotice.said;
+    untrack(() => {
+      if (text || said === saidLink) said = text;
+      saidLink = text;
+    });
   });
   import { appReleaseUrl, appUpdate } from "../appUpdate.svelte";
 
@@ -187,7 +197,7 @@
 {/if}
 
 <!-- WCAG 4.1.3: one live region that is always there, so screen readers say each notice; the
-     toast below only shows it. -->
+     toast below (and LinkNotice.svelte) only shows it. -->
 <div class="sr-only" role="status">{said}</div>
 {#if ui.toast}
   {#key ui.toast.id}<div class="toast" aria-hidden="true">{ui.toast.text}</div>{/key}

@@ -25,6 +25,7 @@
   import { isDemo, session, startSession } from "./lib/session.svelte";
   import { link, watchLink } from "./lib/link.svelte";
   import { LOCAL_NETWORK_HINT, localNetwork } from "./lib/localNetwork.svelte";
+  import LinkNotice from "./lib/components/LinkNotice.svelte";
   import { avatarInitial, avatarStyle } from "./lib/avatar";
   import { headerTitle } from "./lib/headerTitle.svelte";
   import { appUpdate, watchAppUpdate, watchIdleRestart } from "./lib/appUpdate.svelte";
@@ -40,7 +41,7 @@
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { newPlaylistDialog, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
-  import { activeSource, can } from "./lib/source.svelte";
+  import { can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
   import { usesDevice } from "./lib/localSource";
   import { downloadColumnShown } from "./lib/downloadState.svelte";
@@ -629,6 +630,9 @@
       </div>
     </header>
 
+    <!-- Before the page in the tab order; shown above the player (grid area "notice"). -->
+    <LinkNotice />
+
     <main id="main" tabindex="-1" class="content" onscrollcapture={onPageScroll}>
       <!-- link.epoch: the real session replaced the remembered one, the page loads again with it. -->
       <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
@@ -664,18 +668,6 @@
         {#if lazyPage?.failed}{@render loadFailed(lazyPage)}{/if}
       {/key}
     </main>
-    {#if link.offline}
-      <p class="offline" role="status">
-        <Icon name="plug" size={15} />
-        <!-- The app with downloads plays them meanwhile (lib/offlineMode.svelte.ts). -->
-        {import.meta.env.VITE_AUDIUM_APP === "1" && localNetwork.denied
-          ? t(LOCAL_NETWORK_HINT)
-          : activeSource().kind === "offline"
-            ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.")
-            : t("Keine Verbindung zum Server. audium versucht es weiter …")}
-      </p>
-    {/if}
-
     {#if player.queueOpen}<div class="queue"><QueuePanel /></div>{/if}
 
     <div class="player"><PlayerBar /></div>
@@ -709,10 +701,11 @@
   .shell {
     display: grid;
     grid-template-columns: var(--side-w) minmax(0, 1fr) auto;
-    grid-template-rows: var(--top-h) minmax(0, 1fr) var(--player-h);
+    grid-template-rows: var(--top-h) minmax(0, 1fr) auto var(--player-h);
     grid-template-areas:
       "side top queue"
       "side main queue"
+      "side notice queue"
       "player player player";
     height: calc(100dvh - var(--frame-top, 0px));
   }
@@ -724,6 +717,7 @@
       grid-template-areas:
         "side top top"
         "side main queue"
+        "side notice queue"
         "player player player";
     }
     .frame-buttons .top {
@@ -993,26 +987,6 @@
     grid-area: queue;
     min-height: 0;
   }
-  /* Over the bottom of the page, above the player: the pages stay usable, the notice explains
-     why they are empty. */
-  .offline {
-    grid-area: main;
-    align-self: end;
-    justify-self: center;
-    z-index: 5;
-    margin: 0 16px 14px;
-    padding: 8px 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
-    font-size: 0.88rem;
-    color: var(--text);
-    pointer-events: none;
-  }
   .player {
     grid-area: player;
   }
@@ -1023,13 +997,13 @@
   @media (max-width: 860px) {
     .shell {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: var(--top-h) minmax(0, 1fr) var(--player-h) var(--tabs-space);
-      grid-template-areas: "top" "main" "player" "tabs";
+      grid-template-rows: var(--top-h) minmax(0, 1fr) auto var(--player-h) var(--tabs-space);
+      grid-template-areas: "top" "main" "notice" "player" "tabs";
     }
     /* The library brings its own top bar that scrolls away with the list. */
     .shell.own-top {
-      grid-template-rows: minmax(0, 1fr) var(--player-h) var(--tabs-space);
-      grid-template-areas: "main" "player" "tabs";
+      grid-template-rows: minmax(0, 1fr) auto var(--player-h) var(--tabs-space);
+      grid-template-areas: "main" "notice" "player" "tabs";
     }
     .own-top .top {
       display: none;
@@ -1047,7 +1021,7 @@
     }
     /* Laid over the page, which keeps the bar's height free at its top (--page-top). */
     .shell.overlay {
-      grid-template-areas: "main" "main" "player" "tabs";
+      grid-template-areas: "main" "main" "notice" "player" "tabs";
     }
     .overlay .top {
       grid-area: main;

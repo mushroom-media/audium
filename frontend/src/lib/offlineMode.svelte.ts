@@ -1,15 +1,14 @@
 // Offline with downloads (the app with a server): when the server stays out of reach
 // (link.svelte.ts), the pages answer from what is downloaded (offlineSource.ts) and say so;
-// when it answers again, back to the server, "Wieder verbunden", and the page loads anew.
+// when it answers again, back to the server, and the page loads anew (the shell says both,
+// linkNotice.svelte.ts).
 // Started with the downloads (downloads.svelte.ts), so only the app loads it.
 
 import { currentConnection } from "./api";
 import { dl } from "./downloads.svelte";
-import { t } from "./i18n.svelte";
 import { link } from "./link.svelte";
 import { hasDownloads, offlineSource, useCatalog, type Catalog } from "./offlineSource";
 import { activeSource, serverSource, useSource } from "./source.svelte";
-import { toast } from "./ui.svelte";
 import { loadFavorites, loadPlaylists } from "./mine.svelte";
 import { player } from "./player.svelte";
 import { forgetEntries } from "./router.svelte";
@@ -39,7 +38,6 @@ export function goOnline() {
   if (activeSource().kind !== "offline") return;
   useSource(serverSource);
   switched();
-  toast(t("Wieder verbunden"));
   // What was played offline counts now (recently played, statistics, rewind), and playlists that
   // changed meanwhile follow.
   void catchUp();

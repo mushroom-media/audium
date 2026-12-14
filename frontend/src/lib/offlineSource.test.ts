@@ -182,6 +182,7 @@ describe("offline and back", () => {
     M.goOnline();
     expect(src.activeSource().kind).toBe("server");
     expect(link.epoch).toBe(epoch + 2);
-    expect(ui.ui.toast?.text).toBe("Wieder verbunden");
+    // said by the shell, once for every way back (linkNotice.svelte.ts)
+    expect(ui.ui.toast).toBeNull();
   });
 });
