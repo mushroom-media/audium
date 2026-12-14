@@ -17,15 +17,36 @@ const OFFLINE = "Keine Verbindung zum Server. audium versucht es weiter …";
 /** The requests still under way, per page. */
 const requests = new WeakMap<Page, ReturnType<typeof watchErrors>>();
 
-/** Stops the page's clock: from here on time only passes when a test says so. Only just ahead:
- * a long jump would run every timer of the page at once. */
+/** Stops the page's clock: from here on time only passes when a test says so. Only a little ahead,
+ * as the jump runs the timers that are due meanwhile; but far enough that a busy machine does not
+ * pass that time before the clock stops ("Cannot fast-forward to the past"). */
 async function pause(page: Page) {
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 10_000);
+}
+
+/** What happened to the message, the focus and the requests: for a failure's text. */
+const trails = new WeakMap<Page, string[]>();
+
+async function follow(page: Page) {
+  const trail: string[] = [];
+  trails.set(page, trail);
+  page.on("console", (m) => m.text().startsWith("trail ") && trail.push(m.text()));
+  page.on("response", (r) => r.url().includes("/api/") && !r.url().includes("/covers/") && trail.push(`answered ${r.status()} ${new URL(r.url()).pathname}`));
+  await page.addInitScript(() => {
+    let last = "";
+    const note = (what: string) => console.log(`trail ${Date.now()} ${what}`);
+    new MutationObserver(() => {
+      const row = document.querySelector(".link-row")?.textContent?.trim() ?? "no row";
+      if (row !== last) note((last = row));
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+    for (const type of ["focusin", "focusout", "click", "online", "offline"]) addEventListener(type, () => note(type), true);
+  });
 }
 
 /** Opens a page with its clock in the test's hand. */
 async function open(page: Page, path = "./") {
   requests.set(page, watchErrors(page));
+  await follow(page);
   await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
   await ready(page, path, ".page h1, main h1, [role=listitem] .title");
   await pause(page);
@@ -115,7 +136,7 @@ for (const screen of [...SCREENS, NARROW]) {
         await page.clock.resume();
         expect(await axe(page)).toEqual([]);
         await pause(page);
-        await expect(offline(page)).toBeVisible();
+        await expect(offline(page), trails.get(page)!.join("\n")).toBeVisible();
         await offline(page).blur();
 
         await page.clock.runFor(SHOWN_MS);
