@@ -1,5 +1,5 @@
 <script lang="ts">
-  // What a scan with no known end shows: the number of files checked and a bar. A screen reader
+  // What the first-run scan shows: the number of files checked and an indeterminate bar. A screen reader
   // needs the bar's name (axe: aria-progressbar-name): "waiting" until the scan starts, then
   // "running".
   import { t } from "../i18n.svelte";
