@@ -761,6 +761,8 @@ export const en: Record<string, string> = {
   "analysiert": "analyzed",
   "Künstler|Anzahl": "artists",
   "Treffer": "matches",
+  "{n} Treffer|eins": "{n} match",
+  "{n} Treffer": "{n} matches",
   "ohne MusicBrainz-ID": "without MusicBrainz ID",
   "offen": "open",
   "erstellt": "created",

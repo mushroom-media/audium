@@ -121,6 +121,8 @@
       : null,
   );
   const total = $derived((tracks ?? albums ?? artists)?.total ?? null);
+  // What screen readers hear while filtering: how much is left, or that nothing is.
+  const status = $derived(!filter || total === null ? "" : total ? countLabel(tab, total) : t(NONE_FOR[tab], { filter }));
 
   // The A-Z index only makes sense for the alphabetical sorts.
   let letters = $state<Letter[] | null>(null);
@@ -214,6 +216,7 @@
 {#snippet spacer()}<div style:height="{topHeight}px"></div>{/snippet}
 
 <div class="lib">
+  <p class="sr-only" role="status">{status}</p>
   <div class="top" class:float={phone} style:transform={phone && lift ? `translateY(${-lift}px)` : undefined} bind:clientHeight={topHeight}>
     {#if phone}
       <div class="brand">

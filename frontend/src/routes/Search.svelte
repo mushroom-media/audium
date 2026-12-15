@@ -17,10 +17,13 @@
   import { href, recallEntry, rememberEntry, router } from "../lib/router.svelte";
   import { openMenu } from "../lib/ui.svelte";
   import { t } from "../lib/i18n.svelte";
+  import { plural } from "../lib/format";
 
   const q = $derived(router.route.query.get("q")?.trim() ?? "");
   let result = $state<SearchResult | null>(untrack(() => recallEntry(`search:${q}`)) ?? null);
   let loading = $state(false);
+  // Which query `result` answers. Not `loading`: the aborted request before clears it too early.
+  let answered = $state(untrack(() => (result ? q : "")));
 
   $effect(() => {
     const query = q;
@@ -33,6 +36,7 @@
     get<SearchResult>("/search", { q: query, limit: 24 }, ctrl.signal)
       .then((r) => {
         result = r;
+        answered = query;
         rememberEntry(`search:${query}`, r);
       })
       .catch(() => {})
@@ -66,6 +70,13 @@
 
   const nothing = $derived(result && !result.tracks.length && !result.albums.length && !result.artists.length && !ownLists.length && !autoLists.length);
 
+  // What screen readers hear once the answer to this query is here: the page changes silently.
+  const ALBUMS_SHOWN = 12;
+  const hits = $derived(
+    result ? result.artists.length + Math.min(result.albums.length, ALBUMS_SHOWN) + result.tracks.length + ownLists.length + autoLists.length : 0,
+  );
+  const status = $derived(q.length < 2 || answered !== q ? "" : hits ? plural(hits, "Treffer", "Treffer") : t("Nichts gefunden."));
+
   // Opening an artist or album remembers that; playing a title remembers the query.
   const openedArtist = (a: Artist) => rememberSearch({ kind: "artist", id: a.id, name: a.name, cover: a.cover });
   const openedAlbum = (a: Album) => rememberSearch({ kind: "album", id: a.id, title: a.title, artist: a.artist, cover: a.cover });
@@ -79,6 +90,7 @@
 
 <div class="page" use:keepScroll>
   <div class="toolbar"><h1>{q ? t("„{filter}“", { filter: q }) : t("Suche")}</h1></div>
+  <p class="sr-only" role="status">{status}</p>
   {#if q.length < 2}
     {#if recentSearches.items.length}
       <div class="recent-head">
@@ -146,7 +158,7 @@
     {#if result.albums.length}
       <h2 class="section">{t("Alben")}</h2>
       <div class="grid">
-        {#each result.albums.slice(0, 12) as album (album.id)}
+        {#each result.albums.slice(0, ALBUMS_SHOWN) as album (album.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div onclick={() => openedAlbum(album)}><AlbumCard {album} /></div>
         {/each}
