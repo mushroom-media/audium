@@ -48,6 +48,7 @@ have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every sc
 | Focus goes into a dialog or menu and back to its opener | `ui-dialogs.e2e.ts`, `keyboard.e2e.ts`, `contextmenu.e2e.ts` | opened with Enter, closed with Escape |
 | Skip link, live region, page title in the tab | `keyboard.e2e.ts` | |
 | Settings > Library folders while a scan runs (queued, running, total unknown): the progress bar has a name, axe finds nothing | `settings-scan.e2e.ts` | the scan job is a fixed answer (`scan.ts`) |
+| The last step of the first-run dialog while the first scan runs (queued, running): the progress bar has a name, axe finds nothing | `setup-scan.e2e.ts` | the answers of the setup and the scan job are fixed (`scan.ts`); nothing real is completed or scanned |
 | No sideways scrolling at 320 px (1.4.10) | `ui.e2e.ts` (screen `narrow`) | the document and no scroll area is wider than it may be; a row made to scroll sideways (a shelf of covers) may |
 | Nothing cut off or covered; landmarks apart (player, queue, navigation, page) | `ui.e2e.ts` (each screen), `ui-dialogs.e2e.ts` | `layout()`: no control or heading cut off by a container that does not scroll (text shortened with "…" is fine), none outside the window sideways, the middle of each control in view belongs to it, the landmarks do not overlap |
 | The window itself never scrolls (app and web) | `frame.e2e.ts` | |
