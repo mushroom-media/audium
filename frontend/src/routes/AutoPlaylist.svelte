@@ -9,6 +9,7 @@
   import { pageTitle } from "../lib/headerTitle.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import MissingRow from "../lib/components/MissingRow.svelte";
   import Modal from "../lib/components/Modal.svelte";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
@@ -267,12 +268,7 @@
           />
         {:else if items[i].missing}
           <!-- An entry of the list the library does not have: greyed out at its place. -->
-          <div class="missing" title={t("Nicht in deiner Bibliothek")}>
-            <span class="num">{i + 1}</span>
-            <span class="what"><span class="mtitle">{items[i].missing!.title}</span><span class="martist">{items[i].missing!.artist}</span></span>
-            <span class="mnote">{items[i].reason ?? ""}</span>
-            <span class="mlabel">{t("Nicht in deiner Bibliothek")}</span>
-          </div>
+          <MissingRow n={i + 1} title={items[i].missing!.title} artist={items[i].missing!.artist} reason={items[i].reason} />
         {/if}
       </div>
     {/snippet}
@@ -424,48 +420,6 @@
   .buttons {
     display: flex;
     justify-content: flex-end;
-  }
-  .missing {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 0.8fr) auto;
-    align-items: center;
-    gap: 12px;
-    height: 100%;
-    padding: 0 16px 0 8px;
-    opacity: 0.45;
-    cursor: default;
-  }
-  .missing .num {
-    text-align: right;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .missing .what {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .mtitle,
-  .martist,
-  .mnote {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .martist,
-  .mnote,
-  .mlabel {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
-  @media (max-width: 640px) {
-    .missing {
-      grid-template-columns: 32px minmax(0, 1fr);
-    }
-    .mnote,
-    .mlabel {
-      display: none;
-    }
   }
   .excluded {
     display: flex;

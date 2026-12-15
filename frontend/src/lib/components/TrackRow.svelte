@@ -128,7 +128,6 @@
       class:active
       class:elsewhere={playing === "elsewhere"}
       class:unavailable
-      title={unavailable ? t("Datei fehlt gerade in der Bibliothek") : undefined}
       oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike)}
       class:no-album={!showAlbum}
       class:has-count={count != null}
@@ -157,7 +156,9 @@
               <Icon name="spark" size={13} />
             </span>{/if}
         </div>
-        <div class="artist"><ArtistLinks {track} link={!touch} /></div>
+        <div class="artist">
+          <ArtistLinks {track} link={!touch} />{#if unavailable}<span class="gone">{t("Datei fehlt")}</span>{/if}
+        </div>
       </div>
       {#if showAlbum}
         {#if note}<span class="album note" title={note}>{note}</span>
@@ -458,8 +459,13 @@
       transform: scaleY(1);
     }
   }
-  .unavailable {
-    opacity: 0.45;
+  /* Not just paler: the title is muted (4.5:1 and more) and the line says why, also without a tooltip. */
+  .unavailable .title {
+    color: var(--text-muted);
+  }
+  .gone {
+    margin-left: 8px;
+    font-weight: 600;
   }
   .note {
     color: var(--accent);

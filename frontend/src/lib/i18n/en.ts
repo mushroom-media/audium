@@ -235,7 +235,7 @@ export const en: Record<string, string> = {
   "Info": "Info",
   "Neue Playlist …": "New playlist …",
   "Noch keine Playlists.": "No playlists yet.",
-  "Datei fehlt gerade in der Bibliothek": "File is missing from the library right now",
+  "Datei fehlt": "File missing",
   "Mag ich nicht": "Dislike",
   "{title}: Mag ich nicht": "{title}: dislike",
   "Aus Playlist entfernen": "Remove from playlist",
