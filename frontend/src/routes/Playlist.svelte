@@ -15,7 +15,7 @@
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
-  import { loadPlaylists, mine } from "../lib/mine.svelte";
+  import { hasFixedTracks, loadPlaylists, mine } from "../lib/mine.svelte";
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -87,8 +87,9 @@
   });
 
   const isSmart = $derived(meta?.kind === "smart");
-  // Smart playlists fill themselves from their rule: no manual add/remove/reorder.
-  const canEdit = $derived((meta?.role === "owner" || meta?.role === "editor") && !isSmart && !isDemo());
+  // Smart playlists and Rewinds are filled by audium: no manual add/remove/reorder.
+  const isFixed = $derived(!!meta && hasFixedTracks(meta));
+  const canEdit = $derived((meta?.role === "owner" || meta?.role === "editor") && !isFixed && !isDemo());
   let editingRule = $state(false);
   let editing = $state(false);
   let pickingCover = $state(false);
@@ -258,7 +259,7 @@
                 </button>{/if}
               {#if isSmart}<button class="btn ghost" onclick={() => (editingRule = true)}><Icon name="spark" size={18} /> {t("Regel")}</button>{/if}
               <!-- Filling with filters needs the server's rules: on the device, renaming only. -->
-              {#if isSmart || !can("analysis")}
+              {#if isFixed || !can("analysis")}
                 <button class="icon-btn" title={t("Umbenennen")} aria-label={t("Umbenennen")} onclick={rename}><Icon name="edit" size={18} /></button>
               {:else}
                 <!-- Name and, for a playlist filled automatically, its filters (fill it anew). -->
@@ -312,7 +313,7 @@
             index={item ? queueIndex.get(item.item_id) : undefined}
             number={i + 1}
             unavailable={item ? !item.available : false}
-            auto={!isSmart && !!item?.auto}
+            auto={!isFixed && !!item?.auto}
             onplay={() => play(i)}
             onremove={canEdit && item ? () => removeItem(item) : undefined}
           />

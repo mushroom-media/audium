@@ -42,7 +42,7 @@ Tips per app:
 | Covers | WebP for apps that ask for it, JPEG for all others |
 | Favorites | the app's stars are your audium favorites (both directions) |
 | History | plays from apps appear in your audium history with the app's name; plays an app reports later (offline listening) keep their time |
-| Playlists | your own, shared and public playlists; create, rename, add/remove/reorder by replacing, delete, with the same rights as in the web UI. Smart playlists and auto-playlists appear read-only |
+| Playlists | your own, shared and public playlists; create, rename, add/remove/reorder by replacing, delete, with the same rights as in the web UI. Smart playlists, Rewinds and auto-playlists appear read-only |
 | Radio | "similar songs" / "instant mix" use audium's sound-based radio |
 | Play queue | apps that save the play queue (e.g. to continue on another device) can do so |
 | Now playing | shows only your own devices, never what other users listen to |

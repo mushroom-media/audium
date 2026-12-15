@@ -2,12 +2,14 @@
 
 from sqlalchemy import Connection, delete, func, select, update
 
+from audium.analysis import charts
 from audium.db.dialect import insert_for
 from audium.db.pagination import fetch_ordered
 from audium.db.schema import albums, artists, favorites, play_history, tracks
 from audium.errors import BadRequest, Forbidden, NotFound
 from audium.i18n import tr, user_language
 from audium.services import auto as auto_service
+from audium.services import rewind
 from audium.services.library import album_item, album_select, artist_item, artist_select, track_item, track_select
 from audium.services.permissions import require_playlist
 from audium.services.playlists import playlist_out
@@ -16,7 +18,8 @@ from audium.util import now_ms
 
 ITEM_TYPES = {"track": tracks, "album": albums, "artist": artists}
 MAX_FAVORITE_IDS = 50_000
-HISTORY_RETENTION = 10_000  # entries per user
+HISTORY_RETENTION = 10_000  # entries per user; more are kept while a Rewind still counts them
+HISTORY_LIMIT = 200_000  # entries per user, Rewind or not
 RECENT_SCAN = 500  # history entries looked at for "recently played"
 # Where a track was played from, as sent by the client and stored in play_history.context.
 CONTEXT_PATTERN = r"^((album|playlist|auto):\d{1,12}|favorites|radio:(track|album|artist):\d{1,12})$"
@@ -109,16 +112,23 @@ def record_play(
         )
     ).inserted_primary_key[0]
     # Keep history bounded per user; cheap thanks to the (user_id, played_at) index.
-    cutoff = conn.execute(
+    cutoff = _played_at_of_entry(conn, user_id, HISTORY_RETENTION)
+    if cutoff is not None:
+        cutoff = min(cutoff, rewind.history_needed_since(charts.today()) - 1)
+        cutoff = max(cutoff, _played_at_of_entry(conn, user_id, HISTORY_LIMIT) or 0)
+        conn.execute(delete(play_history).where(play_history.c.user_id == user_id, play_history.c.played_at <= cutoff))
+    return play_id
+
+
+def _played_at_of_entry(conn: Connection, user_id: int, index: int) -> int | None:
+    """When the user's play number `index` (0 = the newest) was, or None with fewer plays."""
+    return conn.execute(
         select(play_history.c.played_at)
         .where(play_history.c.user_id == user_id)
         .order_by(play_history.c.played_at.desc())
-        .offset(HISTORY_RETENTION)
+        .offset(index)
         .limit(1)
     ).scalar()
-    if cutoff is not None:
-        conn.execute(delete(play_history).where(play_history.c.user_id == user_id, play_history.c.played_at <= cutoff))
-    return play_id
 
 
 def _cap(listened_ms: int, duration_ms: int) -> int:
