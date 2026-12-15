@@ -205,7 +205,7 @@ There are two tags per release, `v0.2.1` and `app-v0.2.1`, because the two are p
 
 ### Releasing the desktop app
 
-The app (`app/`) has the server's version and is tagged with it (`app-v0.2.1`, step 2 above). `.github/workflows/app.yml` builds the app for changes under `app/` (download the packages from the run's page) and, for an `app-v*` tag, puts them into a draft release: the Windows installer (`…_x64-setup.exe`), the macOS disk image (`…_universal.dmg`, Apple silicon and Intel), the Linux AppImage and .deb package, the signed update files and `latest.json`. The job "Draft release" checks the version (`scripts/version.mjs check`) and creates the draft first, the three builds upload to it, and the job "Update manifest" writes `latest.json` from their signatures.
+The app (`app/`) has the server's version and is tagged with it (`app-v0.2.1`, step 2 above). `.github/workflows/app.yml` builds the app for changes under `app/` (download the packages from the run's page) and, for an `app-v*` tag, puts them into a draft release: the Windows installer (`…_x64-setup.exe`), the macOS disk image (`…_universal.dmg`, Apple silicon and Intel), the Linux AppImage and .deb package, the signed Android APK ([below](#android-release-key)), the signed update files and `latest.json`. The job "Draft release" checks the version (`scripts/version.mjs check`) and creates the draft first, the builds upload to it, and the job "Update manifest" writes `latest.json` from their signatures.
 
 1. The version is set with the server's (`node scripts/version.mjs set`, above). The workflow refuses an `app-v*` tag that does not match it.
 2. The tag `app-v0.2.1` is pushed with the server's (above).
@@ -214,7 +214,7 @@ The app (`app/`) has the server's version and is tagged with it (`app-v0.2.1`, s
 
 Up to 0.1.3 the app had versions of its own; from 0.2.1 on it follows the server. The updater only compares versions (semver), so installed 0.1.x apps update to 0.2.1 like to any newer version. The one exception to "both tags on the same commit" is this switch: `v0.2.1` was tagged before the app had the version, so `app-v0.2.1` goes on the merge commit of the change that set it (`node scripts/version.mjs check app-v0.2.1` must pass there).
 
-Nothing is code-signed yet: Windows SmartScreen warns on first start, and macOS blocks the first start of the Mac app (signed only ad hoc, not notarized) until it is allowed under System Settings > Privacy & Security. Notarizing needs an Apple Developer account (99 $ a year).
+Only the Android APK is signed so far (with the key below); the Windows installer and the Mac app are not. Windows SmartScreen warns on first start, and macOS blocks the first start of the Mac app (signed only ad hoc, not notarized) until it is allowed under System Settings > Privacy & Security. Notarizing needs an Apple Developer account (99 $ a year).
 
 #### App updates
 
@@ -228,6 +228,19 @@ It never closes by itself while in use. Once an update is ready and the app has 
 Updates are checked with an updater signature (minisign, not the Windows code signature). The public key is `plugins.updater.pubkey` in `tauri.conf.json`; the private key is the repository secret `TAURI_SIGNING_PRIVATE_KEY` (and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, empty or unset for a key without a password). Tag builds stop without it. **Keep a backup of the private key**: without it, no installed app accepts an update anymore, and everyone would have to reinstall by hand after a new key. A new key pair: `npx tauri signer generate -w ~/.tauri/audium-updater.key` in `app/`.
 
 To build signed update files locally: `TAURI_SIGNING_PRIVATE_KEY=<path to the key> npx tauri build --config src-tauri/tauri.updater.conf.json` in `app/`.
+
+#### Android release key
+
+An `app-v*` tag also builds the Android app (job "Android release APK" in `app.yml`) as `audium_<version>_android.apk` (64-bit phones) and puts it into the draft release. It is signed with audium's own key; Android installs a new version over an old one only if both have the same key. **Keep a backup of the keystore and its passwords**: without them nobody can update the app without uninstalling it (and losing its data) first. Google Play and F-Droid would need more later (ticket "App-Downloads ohne Sicherheitswarnung").
+
+The key is made once, by hand, and never enters the repository:
+
+```bash
+keytool -genkeypair -v -keystore audium-release.jks -alias audium -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 audium-release.jks > audium-release.jks.base64     # macOS: base64 -i audium-release.jks
+```
+
+Four repository secrets (Settings > Secrets and variables > Actions): `ANDROID_KEYSTORE_BASE64` (the content of the `.base64` file), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`audium`) and `ANDROID_KEY_PASSWORD`. Tag builds stop without them. Pull requests and `main` build the same release APK unsigned (`audium_<version>_android-unsigned.apk` in the run's artifacts), which cannot be installed but shows that the release build works. `scripts/android-signing.mjs` adds the signing to the generated Android project after `tauri android init`; the job "Check the signature" runs `apksigner verify` and prints the certificate's fingerprint. The release build also allows `http://` to the user's server, like the debug build, because many servers at home have no HTTPS.
 
 ### Running a local build
 
