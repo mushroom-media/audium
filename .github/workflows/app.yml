@@ -15,9 +15,9 @@ on:
   push:
     branches: [main]
     tags: ["app-v*"]
-    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs", "scripts/android-signing.mjs"]
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs", "scripts/android-signing.mjs"]
   release:
     types: [published]
   workflow_dispatch:
@@ -304,19 +304,19 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # the draft release
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GH_REPO: ${{ github.repository }}
-      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      AUDIUM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      AUDIUM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      AUDIUM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    # The key's secrets are set on the two steps that need them, not here: npm's install scripts,
+    # the Rust build and the actions would otherwise see them too.
     steps:
       - uses: actions/checkout@v7
 
       # Without the key a release APK would be unsigned: it cannot be installed at all.
       - name: Signing key
         if: startsWith(github.ref, 'refs/tags/app-v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          AUDIUM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AUDIUM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AUDIUM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           for name in KEYSTORE_BASE64 AUDIUM_KEYSTORE_PASSWORD AUDIUM_KEY_ALIAS AUDIUM_KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
@@ -354,6 +354,10 @@ jobs:
 
       - name: Build
         working-directory: app
+        env:
+          AUDIUM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AUDIUM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AUDIUM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           npx tauri android init --ci
@@ -365,7 +369,7 @@ jobs:
         run: |
           version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
           apk=$(find app/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -path '*release*')
-          [ "$(echo "$apk" | wc -l)" = 1 ] || { echo "::error::Expected one release APK, found: $apk"; exit 1; }
+          [ -n "$apk" ] && [ "$(echo "$apk" | wc -l)" = 1 ] || { echo "::error::Expected one release APK, found: $apk"; exit 1; }
           mkdir out
           if [ -n "$AUDIUM_KEYSTORE_FILE" ]; then
             cp "$apk" "out/audium_${version}_android.apk"
@@ -389,6 +393,9 @@ jobs:
 
       - name: Upload to the draft release
         if: startsWith(github.ref, 'refs/tags/app-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: gh release upload "$GITHUB_REF_NAME" out/* --clobber
 
       - uses: actions/upload-artifact@v7
