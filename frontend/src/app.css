@@ -23,7 +23,8 @@
   --text-faint: #8b8e96; /* 4.5:1 and more on --bg and --surface-1 (WCAG AA for text) */
   --accent: #e9b872;
   --accent-contrast: #1a1408;
-  --danger: #d9534f;
+  --danger: #ee7a76; /* text: 4.5:1 and more on every dark surface (#d9534f was 3.5 to 4.7) */
+  --danger-fill: #b93a32; /* behind white text, both themes (5.6:1) */
   --ok: #5fb878;
   /* "Now playing" lies over the blurred cover (NowPlaying.svelte), 18 % of it on --bg: these hold
      4.5:1 (text) and 3:1 (controls, the slider's bar) even over a white cover (light theme: a black one). */
@@ -55,7 +56,7 @@
     --text-muted: #5c5c62;
     --text-faint: #69696e;
     --accent: #94590b; /* 4.5:1 and more as text on --surface-1 */
-    --danger: #b93a32; /* 4.5:1 on the light surfaces too (#d9534f is 3.96:1 on white) */
+    --danger: #a8332c; /* text: 4.5:1 and more on every light surface */
     --accent-contrast: #ffffff;
     --np-muted: #3f3f45;
     --np-accent: #6b4005;
@@ -76,7 +77,7 @@
   --text-muted: #5c5c62;
   --text-faint: #69696e;
   --accent: #94590b;
-  --danger: #b93a32;
+  --danger: #a8332c;
   --accent-contrast: #ffffff;
   --np-muted: #3f3f45;
   --np-accent: #6b4005;
@@ -553,7 +554,7 @@ input[type="range"]:disabled {
   background: var(--ok);
 }
 .set-dot.bad {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 .set-mono {
   font-family: ui-monospace, monospace;

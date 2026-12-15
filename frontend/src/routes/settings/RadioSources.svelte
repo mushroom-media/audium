@@ -190,7 +190,8 @@
     color: var(--text-muted);
     font-size: 0.88rem;
   }
-  .off .weight {
+  /* Only the disabled slider fades; the "aus" next to it stays readable (4.5:1). */
+  .off .weight input {
     opacity: 0.45;
   }
   h2.sub {
