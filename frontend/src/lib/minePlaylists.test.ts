@@ -1,12 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const get = vi.fn();
 vi.mock("./api", () => ({ get: (...args: unknown[]) => get(...args) }));
 vi.mock("./devices.svelte", () => ({ deviceParams: () => ({}), unwireDevices: () => {}, wireDevices: () => {} }));
 vi.mock("./tabs.svelte", () => ({ onRole: () => {}, ready: () => true }));
 vi.mock("./ui.svelte", () => ({ ui: {} }));
+vi.mock("./source.svelte", () => ({ can: () => false }));
 
-const { editable, forgetPlaylists, hasFixedTracks, loadPlaylists, mine } = await import("./mine.svelte");
+const { editable, forgetPlaylists, hasFixedTracks, loadMine, loadPlaylists, mine } = await import("./mine.svelte");
 
 beforeEach(() => {
   get.mockReset();
@@ -34,6 +35,45 @@ describe("playlists of the start page", () => {
     forgetPlaylists();
     expect(mine.playlists).toEqual([]);
     expect(mine.playlistsLoaded).toBe(false);
+  });
+});
+
+describe("loading right after the login", () => {
+  const answer = (path: string) => (path === "/playlists" ? [{ id: 1, kind: "manual", role: "owner" }] : { ids: [7] });
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("tries again when the first request fails, so the context menu is not left without playlists", async () => {
+    let playlistRequests = 0;
+    get.mockImplementation(async (path: string) => {
+      if (path === "/playlists" && ++playlistRequests === 1) throw new Error("starting");
+      return answer(path);
+    });
+    const loaded = loadMine();
+    await vi.runAllTimersAsync();
+    await loaded;
+    expect(mine.playlists).toEqual([{ id: 1, kind: "manual", role: "owner" }]);
+    expect(mine.favoriteTracks.has(7)).toBe(true);
+  });
+
+  it("gives up after a few tries and says why", async () => {
+    get.mockRejectedValue(new Error("down"));
+    const loaded = loadMine().catch((e) => e);
+    await vi.runAllTimersAsync();
+    expect(String(await loaded)).toContain("down");
+    expect(get.mock.calls.filter(([path]) => path === "/playlists")).toHaveLength(4);
+  });
+
+  it("stops trying when the user logs out meanwhile", async () => {
+    get.mockRejectedValue(new Error("down"));
+    const loaded = loadMine();
+    await vi.advanceTimersByTimeAsync(0);
+    forgetPlaylists();
+    await vi.runAllTimersAsync();
+    await loaded;
+    expect(get.mock.calls.filter(([path]) => path === "/playlists")).toHaveLength(1);
+    expect(mine.playlists).toEqual([]);
   });
 });
 
