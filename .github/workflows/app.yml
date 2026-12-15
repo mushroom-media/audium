@@ -291,6 +291,47 @@ jobs:
           path: app/src-tauri/gen/android/app/build/outputs/apk/universal/debug/*.apk
           if-no-files-found: error
 
+  # The iOS app for the simulator: it must build, without a signature and without an Apple account
+  # (ticket "iOS app"). The iOS project (app/src-tauri/gen/apple) is generated, as the Android one.
+  # The Intel runner, like the Mac app above: the Apple silicon ones were often not free. Only
+  # builds that are never installed on a phone: a phone needs a signature (docs/development.md).
+  ios:
+    name: iOS app (simulator)
+    if: ${{ github.event_name != 'release' && !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            app/package-lock.json
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: x86_64-apple-ios
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: app/src-tauri -> target
+          key: ios
+
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm ci --no-audit --no-fund
+        working-directory: app
+
+      - name: Build
+        working-directory: app
+        run: |
+          npx tauri ios init --ci
+          npx tauri ios build --ci --debug --target x86_64
+
+      - name: What was built
+        run: find app/src-tauri/gen/apple -name '*.app' -o -name '*.ipa' | head
+
   # The Android app for download: a release APK, signed with audium's own key on a tag build and
   # put into the draft release. Pull requests and main build the same release APK unsigned (R8 and
   # the manifest differ from the debug build above), without a release. The key is the keystore
