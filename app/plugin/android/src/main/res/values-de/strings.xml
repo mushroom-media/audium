@@ -25,7 +25,9 @@
     <string name="picker_close">Schließen</string>
     <string name="picker_saved">Gespeicherte Playlists</string>
     <string name="picker_more">Weitere Playlists</string>
-    <string name="picker_row">%1$s, von %2$s</string>
+    <string name="picker_by_you">von dir</string>
+    <string name="picker_by">von %1$s</string>
+    <string name="picker_row">%1$s, %2$s</string>
     <string name="picker_offline">Server nicht erreichbar. Prüfe die Verbindung und versuche es noch einmal.</string>
     <string name="picker_empty">Noch keine Playlists. Lege in audium eine an oder speichere einen Mix und füge das Widget dann noch einmal hinzu.</string>
     <string name="picker_retry">Erneut versuchen</string>
