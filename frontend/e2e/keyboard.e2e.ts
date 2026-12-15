@@ -83,6 +83,6 @@ test.describe("dialogs and menus with the keyboard", () => {
       .getByRole("menuitem", { name: /Zur Warteschlange|Add to queue|Als Nächstes|Play next/ })
       .first()
       .click();
-    await expect(page.locator("[role=status].sr-only")).not.toHaveText("");
+    await expect(page.locator("div[role=status].sr-only")).not.toHaveText(""); // the app-wide one, not a page's own
   });
 });

@@ -75,7 +75,7 @@
   const hits = $derived(
     result ? result.artists.length + Math.min(result.albums.length, ALBUMS_SHOWN) + result.tracks.length + ownLists.length + autoLists.length : 0,
   );
-  const status = $derived(q.length < 2 || answered !== q ? "" : hits ? plural(hits, "Treffer", "Treffer") : t("Nichts gefunden."));
+  const status = $derived(q.length < 2 || !result || answered !== q ? "" : hits ? plural(hits, "Treffer", "Treffer") : t("Nichts gefunden."));
 
   // Opening an artist or album remembers that; playing a title remembers the query.
   const openedArtist = (a: Artist) => rememberSearch({ kind: "artist", id: a.id, name: a.name, cover: a.cover });

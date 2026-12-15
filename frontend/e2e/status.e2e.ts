@@ -11,6 +11,27 @@ test("the search says how many hits there are", async ({ page }) => {
   await expect(status).toHaveText("Nichts gefunden.");
 });
 
+// Emptied and typed again, the page stays: nothing may be said before the new answer is here.
+test("the search says nothing before the answer to the same query typed again", async ({ page }) => {
+  await ready(page, "search?q=Heavy", ".tracks .row .title");
+  const status = page.locator(".page > [role=status]");
+  const field = page.locator("input[type=search]").first();
+  await field.fill("");
+  await expect(page.locator(".page h1")).toHaveText("Suche");
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/api/v1/search?*", async (r) => {
+    await held;
+    await r.fallback();
+  });
+  const asked = page.waitForRequest("**/api/v1/search?*");
+  await field.fill("Heavy");
+  await asked;
+  await expect(status).toHaveText("");
+  answer();
+  await expect(status).toHaveText(/^\d+ Treffer$/);
+});
+
 test("the library filter says how much is left", async ({ page }) => {
   await ready(page, "library?tab=tracks", "[role=listitem] .title");
   const status = page.locator(".lib > [role=status]");
