@@ -352,6 +352,18 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: app
 
+      # Maven Central answers runners with "429 Too Many Requests" now and then (android-e2e.yml):
+      # Gradle's files come from a mirror (.github/gradle), and are kept between runs.
+      - name: Gradle mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: android-release-gradle-${{ hashFiles('app/src-tauri/Cargo.lock', 'app/plugin/android/build.gradle.kts') }}
+          restore-keys: android-release-gradle-
+
       - name: Build
         working-directory: app
         env:
