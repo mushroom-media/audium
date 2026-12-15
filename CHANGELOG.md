@@ -16,6 +16,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Android app: a long press no longer marks text (titles, names, headings, lists, tiles, the player, menus), so no handles and no "Copy" bar appear, as in other apps; the long press on tracks, albums, artists and playlists still opens audium's menu. Text fields stay markable, and so does what you may want to copy: the app password, server address, invite link and error messages. The browser, the installed web app and the desktop app are unchanged.
 
 ### Fixed
+- The Space key on a focused button, menu item, tab, switch or other control now presses that control, as it should; before, it toggled play/pause instead and the control did nothing. Without a control that uses Space in focus (and on links), Space is still play/pause.
 - If one request for your playlists or favorites failed right after logging in (the server busy, a gap in the network), the playlists stayed empty until you reloaded: "Add to playlist" said "No playlists yet" and the share dialog did not open. audium now tries again a few times.
 - First-run dialog: the progress bar of the first scan on the last step now has a name ("Scan running" or "Scan waiting"), so screen readers announce what it is. Settings > Library folders had it already.
 - Narrow desktop windows (below 1280 px): the open queue lies over the page instead of squeezing it, so titles no longer break inside words and tables no longer scroll sideways. It closes when the keyboard focus moves into the page.
