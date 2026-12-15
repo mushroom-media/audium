@@ -529,6 +529,12 @@ export function coverUrl(hash: string | null, size: 64 | 256 | 600 = 256): strin
   return hash ? mediaUrl(`/covers/${hash}/${size}`) : null;
 }
 
+/** The cover for the Android service (widget, notification): a downloaded file while offline,
+ * else the same address as the pages use. */
+export function nativeCoverUrl(hash: string | null): string | null {
+  return (hash && activeSource().coverFile?.(hash)) || coverUrl(hash, 600);
+}
+
 /** A country's flag ("de", "uk": the code of the chart lists), for the country tiles. */
 export function flagUrl(country: string): string {
   return mediaUrl(`/flags/${country}`);

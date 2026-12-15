@@ -356,6 +356,11 @@ function asUrl(path: string, forPlayer: boolean): string {
   return tauri().convertFileSrc(path, "asset");
 }
 
+/** A downloaded cover as a file address for Android's service, if it was downloaded. */
+function coverFile(hash: string): string | undefined {
+  return covers.has(hash) && catalog.covers_dir ? asUrl(`${catalog.covers_dir}/${hash}.jpg`, true) : undefined;
+}
+
 /** A downloaded track's file as a URL to play. */
 export function fileUrl(trackId: number): string {
   const t = byId.get(trackId);
@@ -372,6 +377,7 @@ export const offlineSource: Source = {
   async handle(method, path, params, body) {
     return answer(method, path, params, body);
   },
+  coverFile,
   mediaUrl(path) {
     const stream = path.match(/^\/tracks\/(\d+)\/stream$/);
     if (stream) return fileUrl(Number(stream[1]));
