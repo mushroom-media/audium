@@ -6,7 +6,7 @@ vi.mock("./devices.svelte", () => ({ deviceParams: () => ({}), unwireDevices: ()
 vi.mock("./tabs.svelte", () => ({ onRole: () => {}, ready: () => true }));
 vi.mock("./ui.svelte", () => ({ ui: {} }));
 
-const { forgetPlaylists, loadPlaylists, mine } = await import("./mine.svelte");
+const { editable, forgetPlaylists, hasFixedTracks, loadPlaylists, mine } = await import("./mine.svelte");
 
 beforeEach(() => {
   get.mockReset();
@@ -49,5 +49,22 @@ describe("saved auto-playlists", () => {
     expect(mine.subscriptions.map((s) => s.key)).toEqual(["rule:workout"]);
     forgetPlaylists();
     expect(mine.subscriptions).toEqual([]);
+  });
+});
+
+describe("playlists audium fills", () => {
+  it("are smart playlists and Rewinds", () => {
+    expect(["smart", "rewind"].map((kind) => hasFixedTracks({ kind }))).toEqual([true, true]);
+    expect(["manual", "frozen_auto"].map((kind) => hasFixedTracks({ kind }))).toEqual([false, false]);
+  });
+
+  it("leave a Rewind out of the playlists tracks can be added to", async () => {
+    get.mockResolvedValueOnce([
+      { id: 1, kind: "manual", role: "owner" },
+      { id: 2, kind: "rewind", role: "owner" },
+      { id: 3, kind: "manual", role: "viewer" },
+    ]);
+    await loadPlaylists();
+    expect(editable().map((p) => p.id)).toEqual([1]);
   });
 });

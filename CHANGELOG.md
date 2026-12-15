@@ -7,6 +7,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Added
+- Rewind: from 6 December every user has a playlist "Rewind <year>" with their 50 most played tracks of the year (a play counts from half of the track; plays from Subsonic apps count). It is refreshed daily until 31 December and then stays; a year with fewer than 20 different tracks gets none. After an update in the new year, last year's Rewind is made once from the history. It is made on your server from your own history, has its own cover, and once deleted it stays deleted. To have the whole year, the play history now keeps all plays of the current year, also beyond 10,000 entries.
 - A double click on one of your playlists in the sidebar plays it from the top (a single click still opens it), like "Play" in its menu.
 
 ### Changed
@@ -14,6 +15,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Android app: a long press no longer marks text (titles, names, headings, lists, tiles, the player, menus), so no handles and no "Copy" bar appear, as in other apps; the long press on tracks, albums, artists and playlists still opens audium's menu. Text fields stay markable, and so does what you may want to copy: the app password, server address, invite link and error messages. The browser, the installed web app and the desktop app are unchanged.
 
 ### Fixed
+- First-run dialog: the progress bar of the first scan on the last step now has a name ("Scan running" or "Scan waiting"), so screen readers announce what it is. Settings > Library folders had it already.
+- Narrow desktop windows (below 1280 px): the open queue lies over the page instead of squeezing it, so titles no longer break inside words and tables no longer scroll sideways. It closes when the keyboard focus moves into the page.
 - Android app on Android 17: no connection to a server in the home network (an address like `http://192.168.…:8091`, a NAS name or Tailscale), and logging in again said "Server not reachable", while the phone's browser worked. Android 17 lets an app into the home network only with the permission "Nearby devices", and the app did not ask for it. It now asks before it connects, and if the permission is refused it says where to allow it (Android settings > Apps > audium > Permissions > Nearby devices). Allow it there too if the app stays offline although the server answers in the browser, for instance with a domain name that points into your home network. Widgets and headphone buttons cannot ask: open the app once after the update.
 
 ## [0.2.9] - 2026-12-12
