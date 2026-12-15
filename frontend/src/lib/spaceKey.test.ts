@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { usesSpace } from "./spaceKey";
+import { spaceBelongsToControl, usesSpace } from "./spaceKey";
 
 // vitest runs in node: a minimal stand-in for the parts of an element that usesSpace reads.
 const el = (tagName: string, role?: string, isContentEditable = false) =>
@@ -27,5 +27,20 @@ describe("usesSpace", () => {
     expect(usesSpace(el("A"))).toBe(false);
     expect(usesSpace(el("DIV", "slider"))).toBe(false);
     expect(usesSpace(el("DIV", "dialog"))).toBe(false);
+  });
+});
+
+describe("spaceBelongsToControl", () => {
+  it("is true for Space on a button", () => {
+    expect(spaceBelongsToControl({ key: " ", target: el("BUTTON") as unknown as EventTarget })).toBe(true);
+  });
+
+  it("is false for Space on the page or without a target", () => {
+    expect(spaceBelongsToControl({ key: " ", target: el("BODY") as unknown as EventTarget })).toBe(false);
+    expect(spaceBelongsToControl({ key: " ", target: null })).toBe(false);
+  });
+
+  it("is false for other keys, even on a button", () => {
+    expect(spaceBelongsToControl({ key: "Enter", target: el("BUTTON") as unknown as EventTarget })).toBe(false);
   });
 });
