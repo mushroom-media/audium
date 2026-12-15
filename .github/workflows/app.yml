@@ -374,8 +374,10 @@ jobs:
           fi
           ls -l out
 
+      # A release build shortens the resource names, so only Tauri's icons can be searched for;
+      # audium's are in by the "apply" step above (the debug job checks them by name).
       - name: App icon
-        run: node scripts/android-icons.mjs check out/*.apk
+        run: node scripts/android-icons.mjs check out/*.apk --release
 
       # The APK must be signed with audium's key, and only a signed one goes to the release. The
       # fingerprint in the log is the one to compare when the key changes by mistake.

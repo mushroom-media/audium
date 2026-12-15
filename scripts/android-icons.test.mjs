@@ -89,6 +89,14 @@ test("an APK with Tauri's icon fails, also under another name", () => {
   ]);
 });
 
+test("a release APK has shortened names: only Tauri's icons are searched for", () => {
+  const tauri = Buffer.from("Tauri's blue and yellow circles");
+  const hashes = new Set([createHash("sha256").update(tauri).digest("hex")]);
+  const release = { byName: false };
+  assert.deepEqual(checkApk(zip([["res/Ab.png", "audium's, under a short name"]]), ICONS, hashes, release), []);
+  assert.deepEqual(checkApk(zip([["res/Ab.png", tauri]]), ICONS, hashes, release), ["Tauri's icon: res/Ab.png"]);
+});
+
 test("an APK without audium's icons, or with other pictures under their names, fails", () => {
   const apk = zip([["res/mipmap-hdpi-v4/ic_launcher.png", "another picture"]]);
   const problems = checkApk(apk);

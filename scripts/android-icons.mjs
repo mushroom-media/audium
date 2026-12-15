@@ -99,14 +99,18 @@ export function readZip(data) {
  * background colour) go into resources.arsc, and the build fails without them. No file may be one
  * of Tauri's icons.
  */
-export function checkApk(apk, icons = ICONS, tauri = TAURI_ICONS) {
+export function checkApk(apk, icons = ICONS, tauri = TAURI_ICONS, { byName = true } = {}) {
   const files = readZip(apk);
   const problems = [];
   let expected = [];
-  try {
-    expected = iconFiles(icons);
-  } catch {
-    problems.push(`no audium icons in ${icons}`);
+  // A release build shortens the resource paths (res/mipmap-hdpi-v4/ic_launcher.png becomes
+  // res/Ab.png), so there is nothing to look for by name: only Tauri's icons are searched for.
+  if (byName) {
+    try {
+      expected = iconFiles(icons);
+    } catch {
+      problems.push(`no audium icons in ${icons}`);
+    }
   }
   for (const [dir, file] of expected.filter(([dir]) => dir !== "values")) {
     const entry = [`res/${dir}/${file}`, `res/${dir}-v4/${file}`].find((name) => files.has(name));
@@ -116,28 +120,29 @@ export function checkApk(apk, icons = ICONS, tauri = TAURI_ICONS) {
       problems.push(`not audium's icon: ${entry}`);
     }
   }
-  if (!files.has(NOTIFICATION_ICON)) problems.push(`missing: ${NOTIFICATION_ICON} (notification icon)`);
+  if (byName && !files.has(NOTIFICATION_ICON)) problems.push(`missing: ${NOTIFICATION_ICON} (notification icon)`);
   for (const [name, data] of files) {
     if (tauri.has(sha256(data))) problems.push(`Tauri's icon: ${name}`);
   }
   return problems;
 }
 
-function main([command, path]) {
+function main([command, path, flag]) {
   if (command === "apply" && path) {
     applyIcons(path);
     console.log(`audium icons copied into ${path}`);
-  } else if (command === "check" && path) {
-    const problems = checkApk(readFileSync(path));
+  } else if (command === "check" && path && [undefined, "--release"].includes(flag)) {
+    const release = flag === "--release";
+    const problems = checkApk(readFileSync(path), ICONS, TAURI_ICONS, { byName: !release });
     for (const problem of problems) console.log(`::error::${problem}`);
     if (problems.length) {
       console.log(`${path}: wrong app icon. Was "node scripts/android-icons.mjs apply" run after "tauri android init"?`);
       process.exitCode = 1;
     } else {
-      console.log(`${path}: audium's icons, none of Tauri's`);
+      console.log(release ? `${path}: none of Tauri's icons` : `${path}: audium's icons, none of Tauri's`);
     }
   } else {
-    console.error("usage: node scripts/android-icons.mjs apply <gen/android> | check <apk>");
+    console.error("usage: node scripts/android-icons.mjs apply <gen/android> | check <apk> [--release]");
     process.exitCode = 2;
   }
 }
