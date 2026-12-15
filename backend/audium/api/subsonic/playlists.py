@@ -69,7 +69,7 @@ def create_playlist(call: Call) -> dict:
             if kind == ids.AUTO:
                 raise SubsonicError(NOT_AUTHORIZED, _READONLY)
             row, _role = require_playlist(conn, call.user, playlist_id, "edit")
-            if row.kind == "smart":
+            if row.kind in svc.FIXED_KINDS:
                 raise SubsonicError(NOT_AUTHORIZED, _READONLY)
             old = svc.all_item_ids(conn, playlist_id)
             if old:
@@ -110,7 +110,7 @@ def update_playlist(call: Call) -> dict:
             events.append(svc.update_playlist(conn, call.user, playlist_id, **changes)[1])
         if to_add or to_remove:
             row, _role = require_playlist(conn, call.user, playlist_id, "edit")
-            if row.kind == "smart":
+            if row.kind in svc.FIXED_KINDS:
                 raise SubsonicError(NOT_AUTHORIZED, _READONLY)
             if to_remove:
                 # Indexes refer to the list getPlaylist returned (playable tracks only).

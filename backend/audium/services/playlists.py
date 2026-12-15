@@ -57,9 +57,15 @@ def _clean_name(name: str) -> str:
     return n
 
 
-def _not_smart(row) -> None:
+# Their tracks cannot be added, removed or moved by hand.
+FIXED_KINDS = ("smart", "rewind")
+
+
+def _not_fixed(row) -> None:
     if row.kind == "smart":
         raise BadRequest("smart playlists fill themselves from their rule; edit the rule instead")
+    if row.kind == "rewind":
+        raise BadRequest("the tracks of a Rewind come from your listening history")
 
 
 def _check_version(row, if_version: int | None) -> None:
@@ -146,7 +152,7 @@ def playlist_out(conn: Connection, row, role: str) -> dict:
         "kind": row.kind,
         # Manual playlists keep the filters of "fill automatically" in the same column; they never
         # refresh themselves (only smart ones do, see analysis/autoplaylists.py).
-        "rule": json.loads(row.rule_json) if row.rule_json and row.kind != "manual" else None,
+        "rule": json.loads(row.rule_json) if row.rule_json and row.kind == "smart" else None,
         "fill_rule": json.loads(row.rule_json) if row.rule_json and row.kind == "manual" else None,
         "owner": {"id": row.owner_id, "username": owner.username, "display_name": owner.display_name},
         "role": role,
@@ -345,6 +351,58 @@ def update_playlist(
     return playlist_out(conn, new, "owner"), _event(conn, new, "updated", user, rec)
 
 
+# --- Rewind (services/rewind.py): made and filled by audium, owned by the user ---------------
+
+
+def _rewind_rule(year: int) -> str:
+    return json.dumps({"year": year})
+
+
+def find_rewind(conn: Connection, user_id: int, year: int):
+    return conn.execute(
+        select(playlists).where(
+            playlists.c.owner_id == user_id, playlists.c.kind == "rewind", playlists.c.rule_json == _rewind_rule(year)
+        )
+    ).first()
+
+
+def create_rewind(
+    conn: Connection, user: User, year: int, track_ids: list[int], cover: tuple[str, int, int] | None
+) -> None:
+    """The playlist "Rewind <year>"; `cover`: the rendered image (see set_cover)."""
+    ts = now_ms()
+    playlist_id = conn.execute(
+        insert(playlists).values(
+            owner_id=user.id,
+            name=f"Rewind {year}",
+            visibility="private",
+            kind="rewind",
+            rule_json=_rewind_rule(year),
+            cover_id=uploaded_cover_id(conn, cover) if cover else None,
+            version=1,
+            created_at=ts,
+            updated_at=ts,
+        )
+    ).inserted_primary_key[0]
+    _insert_items(conn, playlist_id, user, track_ids, after_item_id=None, at_end=True, auto=True)
+    _event(conn, _touch(conn, playlist_id, items_changed=True), "created", user)
+
+
+def refill_rewind(conn: Connection, user: User, row, track_ids: list[int]) -> bool:
+    """Replace the tracks; False if they are these already."""
+    current = conn.execute(
+        select(playlist_items.c.track_id)
+        .where(playlist_items.c.playlist_id == row.id)
+        .order_by(playlist_items.c.position, playlist_items.c.id)
+    )
+    if [r[0] for r in current] == track_ids:
+        return False
+    conn.execute(delete(playlist_items).where(playlist_items.c.playlist_id == row.id))
+    _insert_items(conn, row.id, user, track_ids, after_item_id=None, at_end=True, auto=True)
+    _event(conn, _touch(conn, row.id, items_changed=True), "items", user)
+    return True
+
+
 def uploaded_cover_id(conn: Connection, rendered: tuple[str, int, int]) -> int:
     """The covers row of an uploaded image (already rendered by the cover store: hash, width,
     height), made if it is new. Also for the admin's covers of auto-playlists (services/auto.py)."""
@@ -474,7 +532,7 @@ def add_items(
     if len(track_ids) > MAX_ADD:
         raise BadRequest(f"at most {MAX_ADD} tracks per request")
     row, _ = require_playlist(conn, user, playlist_id, "edit")
-    _not_smart(row)
+    _not_fixed(row)
     _check_version(row, if_version)
     item_ids = _insert_items(conn, playlist_id, user, track_ids, after_item_id, at_end)
     if not item_ids:
@@ -485,7 +543,7 @@ def add_items(
 
 def remove_items(conn: Connection, user: User, playlist_id: int, item_ids: list[int], if_version: int | None = None):
     row, _ = require_playlist(conn, user, playlist_id, "edit")
-    _not_smart(row)
+    _not_fixed(row)
     _check_version(row, if_version)
     # Removing an item someone else already removed is fine: the result is the same.
     conn.execute(
@@ -504,7 +562,7 @@ def move_item(
     if_version: int | None = None,
 ):
     row, _ = require_playlist(conn, user, playlist_id, "edit")
-    _not_smart(row)
+    _not_fixed(row)
     _check_version(row, if_version)
     exists = conn.execute(
         select(playlist_items.c.id).where(playlist_items.c.id == item_id, playlist_items.c.playlist_id == playlist_id)

@@ -2,7 +2,7 @@
 
 import time
 
-from audium.analysis import taste
+from audium.analysis import charts, taste
 from audium.auth import ratelimit
 from audium.config import Settings
 from audium.db.engine import Database
@@ -15,8 +15,8 @@ from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
 from audium.services import auth as auth_service
 from audium.services import playlists as playlist_service
+from audium.services import rewind, similar_artists
 from audium.services import roots as root_service
-from audium.services import similar_artists
 from audium.util import now_ms
 
 log = get_logger(__name__)
@@ -24,6 +24,7 @@ log = get_logger(__name__)
 SCAN_QUEUE = "scan"
 _LAST_AUTO_SCAN = "scan.last_auto"
 _LAST_MAINTENANCE = "maintenance.last_run"
+_LAST_REWIND_DAY = "rewind.last_day"
 _TICK_S = 60.0
 _DAY_MS = 86_400_000
 _JOB_RETENTION_MS = 30 * _DAY_MS
@@ -136,3 +137,14 @@ class ScanScheduler:
                 playlist_service.prune_events(conn)
                 taste.prune_skips(conn)
                 set_state(conn, _LAST_MAINTENANCE, str(now))
+        self._rewinds()
+
+    def _rewinds(self) -> None:
+        """Once a day, soon after midnight: the Rewind playlists (services/rewind.py)."""
+        today = charts.today()
+        with self.db.read() as conn:
+            if get_state(conn, _LAST_REWIND_DAY) == today.isoformat():
+                return
+        rewind.update(self.db, CoverStore(self.settings.covers_dir), today)
+        with self.db.write() as conn:
+            set_state(conn, _LAST_REWIND_DAY, today.isoformat())

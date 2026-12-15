@@ -8,6 +8,7 @@ from sqlalchemy import Connection
 
 from audium.api.subsonic import ids
 from audium.services import catalog
+from audium.services.playlists import FIXED_KINDS
 from audium.services.streaming import content_type
 from audium.services.users import User
 
@@ -186,9 +187,9 @@ def artist_objects(conn: Connection, user: User, rows: list) -> list[dict]:
 
 
 def playlist(pl: dict, allowed_users: list[str] | None = None) -> dict:
-    """From services.playlists.playlist_out. Smart playlists fill themselves and are read-only
-    here; frozen auto-playlists are ordinary editable lists."""
-    editable = pl["role"] in ("owner", "editor") and pl["kind"] != "smart"
+    """From services.playlists.playlist_out. Smart playlists and Rewinds are filled by audium and
+    read-only here; frozen auto-playlists are ordinary editable lists."""
+    editable = pl["role"] in ("owner", "editor") and pl["kind"] not in FIXED_KINDS
     return _clean(
         {
             "id": ids.make(ids.PLAYLIST, pl["id"]),

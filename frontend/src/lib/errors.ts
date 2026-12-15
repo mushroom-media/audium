@@ -24,6 +24,7 @@ const RULES: Rule[] = [
   [/^only smart playlists have a rule$/, () => t("Nur Smart-Playlists haben eine Regel.")],
   [/^smart playlists fill themselves/, () => t("Smart-Playlists füllen sich selbst – ändere stattdessen die Regel.")],
   // playlists
+  [/^the tracks of a Rewind/, () => t("Die Titel eines Rewind kommen aus deinem Hörverlauf und lassen sich nicht ändern.")],
   [/^name must not be empty$/, () => t("Bitte einen Namen angeben.")],
   [/^a playlist can hold at most (\d+) tracks$/, (m) => t("Eine Playlist kann höchstens {n} Titel enthalten.", { n: Number(m[1]) })],
   [/^at most (\d+) tracks per request$/, (m) => t("Höchstens {n} Titel auf einmal.", { n: Number(m[1]) })],
