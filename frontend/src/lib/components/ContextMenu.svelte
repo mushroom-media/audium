@@ -11,6 +11,7 @@
   import { fade } from "svelte/transition";
   import type { Track } from "../api";
   import { moveFocus, placeMenu } from "../contextMenu";
+  import { inModal } from "../modalFocus";
   import { tracksOf } from "../menuTracks";
   import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
   import { isDemo, session } from "../session.svelte";
@@ -134,8 +135,9 @@
     };
     setTimeout(() => {
       document.addEventListener("pointerdown", close);
-      document.addEventListener("keydown", esc);
     });
+    // At once, not with the click-away listener: an Escape right after opening must close the menu too.
+    document.addEventListener("keydown", esc);
     window.addEventListener("popstate", back);
     return () => {
       document.removeEventListener("pointerdown", close);
@@ -475,7 +477,7 @@
 
 {#if menu}
   <!-- A landmark of its own while open: everything on the page is in one (axe "region"). -->
-  <aside aria-label={t("Kontextmenü")}>
+  <aside aria-label={t("Kontextmenü")} use:inModal>
     {#if sheet}
       <div
         class="backdrop"

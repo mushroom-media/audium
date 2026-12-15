@@ -1,6 +1,6 @@
 // Keyboard paths axe does not check (WCAG 2.4.1, 2.4.3): the first Tab reaches a link past the
 // navigation, and it moves the focus to the page.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./axe";
 
 test("the first Tab offers to skip to the content, which then has the focus", async ({ page }) => {
@@ -53,6 +53,44 @@ test.describe("dialogs and menus with the keyboard", () => {
     await page.keyboard.press("Escape");
     await expect(np).toBeHidden();
     await expect(opener).toBeFocused();
+  });
+
+  async function openNowPlaying(page: Page) {
+    await ready(page, "library?tab=tracks", "[role=listitem] .title");
+    await page.locator("[role=listitem] .row").first().dblclick();
+    await page.getByRole("button", { name: /Jetzt läuft öffnen|Open now playing/ }).click();
+    const np = page.getByRole("dialog", { name: /Jetzt läuft|Now playing/ });
+    await expect(np).toBeVisible();
+    return np;
+  }
+
+  test("Escape in the … menu of now playing closes only the menu and gives the focus back to …", async ({ page }) => {
+    const np = await openNowPlaying(page);
+    const more = np.getByRole("button", { name: /^Mehr zu / });
+    await more.focus();
+    await page.keyboard.press("Enter");
+    // inside the aria-modal dialog, or screen readers hide the menu with the rest of the page
+    const menu = np.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("menuitem").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(np).toBeVisible();
+    await expect(more).toBeFocused();
+    // the next Escape closes the view
+    await page.keyboard.press("Escape");
+    await expect(np).toBeHidden();
+  });
+
+  test("Queue in now playing puts the focus into the queue, not on the button behind", async ({ page }) => {
+    const np = await openNowPlaying(page);
+    const queue = np.getByRole("button", { name: "Warteschlange" });
+    await queue.focus();
+    await page.keyboard.press("Enter");
+    await expect(np).toBeHidden();
+    const panel = page.getByRole("complementary", { name: "Warteschlange" });
+    await expect(panel).toBeVisible();
+    await expect(panel.locator(":focus")).toHaveCount(1);
   });
 
   test("a dialog gives the focus back to what opened it, and ArrowRight opens a submenu", async ({ page }) => {
