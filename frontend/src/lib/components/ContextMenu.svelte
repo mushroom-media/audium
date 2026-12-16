@@ -324,7 +324,7 @@
 <!-- What the page adds, below a line: each closes the menu first, so a dialog it opens gets the focus. -->
 {#snippet actionEntries(actions: MenuAction[] | undefined, size: number)}
   {#if actions?.length}
-    <div class="sep" role="separator"></div>
+    <hr />
     {#each actions as action (action.label)}
       <button
         role="menuitem"
@@ -562,7 +562,7 @@
     z-index: 50;
     width: 260px;
     /* A long menu (an admin's mix) on a low window scrolls. */
-    max-height: calc(100vh - 16px);
+    max-height: 85dvh;
     overflow-y: auto;
     padding: 6px;
     border-radius: 12px;
@@ -600,10 +600,6 @@
   [role="menu"] :global(button:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
-  }
-  .sep {
-    margin: 4px 10px;
-    border-top: 1px solid var(--surface-2);
   }
   .chev {
     margin-left: auto;
