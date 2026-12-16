@@ -25,7 +25,7 @@ from audium.db.schema import (
     track_genres,
     tracks,
 )
-from audium.services.library import artist_cover_column
+from audium.services.library import artist_cover_column, track_cover_id
 from audium.util import norm
 
 _album_artist = artists.alias("album_artist")
@@ -88,7 +88,7 @@ def song_select():
             covers.c.hash.label("cover"),
         )
         .join(albums, albums.c.id == tracks.c.album_id)
-        .outerjoin(covers, covers.c.id == tracks.c.cover_id)
+        .outerjoin(covers, covers.c.id == track_cover_id)
         .where(tracks.c.missing_since.is_(None))
     )
 
@@ -266,7 +266,7 @@ def cover_of(conn: Connection, kind: str, item_id: int) -> str | None:
             select(covers.c.hash, _album_cover.c.hash.label("album_cover"))
             .select_from(tracks)
             .join(albums, albums.c.id == tracks.c.album_id)
-            .outerjoin(covers, covers.c.id == tracks.c.cover_id)
+            .outerjoin(covers, covers.c.id == track_cover_id)
             .outerjoin(_album_cover, _album_cover.c.id == albums.c.cover_id)
             .where(tracks.c.id == item_id, tracks.c.missing_since.is_(None))
         ).first()
