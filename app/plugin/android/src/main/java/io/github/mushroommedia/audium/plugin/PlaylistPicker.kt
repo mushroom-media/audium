@@ -178,7 +178,11 @@ class PlaylistPicker : Activity() {
                     it.findViewById<View>(R.id.cover).clipToOutline = true
                 }
                 val c = row.choice
-                val owner = c.owner ?: getString(R.string.picker_audium)
+                val owner = when (val by = c.by) {
+                    Owner.You -> getString(R.string.picker_by_you)
+                    is Owner.Other -> getString(R.string.picker_by, by.name)
+                    Owner.Audium -> getString(R.string.picker_audium)
+                }
                 view.findViewById<TextView>(R.id.title).text = c.name
                 view.findViewById<TextView>(R.id.subtitle).text = owner
                 view.contentDescription = getString(R.string.picker_row, c.name, owner)

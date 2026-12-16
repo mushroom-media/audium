@@ -26,7 +26,9 @@
     <string name="picker_saved">Saved playlists</string>
     <string name="picker_more">More playlists</string>
     <string name="picker_audium" translatable="false">audium</string>
-    <string name="picker_row">%1$s, by %2$s</string>
+    <string name="picker_by_you">by you</string>
+    <string name="picker_by">by %1$s</string>
+    <string name="picker_row">%1$s, %2$s</string>
     <string name="picker_offline">Server not reachable. Check the connection and try again.</string>
     <string name="picker_empty">No playlists yet. Create one in audium or save a mix, then add the widget again.</string>
     <string name="picker_retry">Try again</string>

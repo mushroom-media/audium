@@ -60,8 +60,12 @@ class PlaylistPickerTest {
         val row = views(xml("layout/widget_picker_row.xml"))
         assertEquals("no", row.first { it.getAttribute("android:id") == "@+id/cover" }.getAttribute("android:importantForAccessibility"))
         assertEquals("noHideDescendants", row.first { it.tagName == "LinearLayout" }.getAttribute("android:importantForAccessibility"))
-        assertEquals("%1\$s, by %2\$s", strings("values")["picker_row"])
-        assertEquals("%1\$s, von %2\$s", strings("values-de")["picker_row"])
+        assertEquals("%1\$s, %2\$s", strings("values")["picker_row"])
+        assertEquals("%1\$s, %2\$s", strings("values-de")["picker_row"])
+        assertEquals("by you", strings("values")["picker_by_you"])
+        assertEquals("von dir", strings("values-de")["picker_by_you"])
+        assertEquals("by %1\$s", strings("values")["picker_by"])
+        assertEquals("von %1\$s", strings("values-de")["picker_by"])
     }
 
     private fun dp(value: String) = value.removeSuffix("dp").toInt()

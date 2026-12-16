@@ -5,15 +5,16 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import java.util.TimeZone
 
 /** Something to play from a widget: a playlist of the user's, a saved auto-playlist or mix
- * ("subscription"), or an auto-playlist or mix of the server ("auto"). `owner`: whose playlist it
- * is; null for audium's own (auto-playlists and mixes). `preset`: the playlist's built-in cover
+ * ("subscription"), or an auto-playlist or mix of the server ("auto"). `by`: whose playlist it
+ * is: you, someone else (the name), or audium itself (auto-playlists and mixes), as in the app
+ * (owner.ts). `preset`: the playlist's built-in cover
  * design (`cover_preset`, 1-25), which the app draws instead of `cover`. */
 data class Choice(
     val kind: String,
     val id: Long,
     val name: String,
     val cover: String?,
-    val owner: String? = null,
+    val by: Owner = Owner.Audium,
     val preset: Int? = null,
 ) {
     /** Saved: the user's playlists (own and shared) and the auto-playlists they saved. */
@@ -21,6 +22,13 @@ data class Choice(
 
     /** The server's address of its tracks (the first 1000: a widget plays no longer list). */
     fun itemsPath(): String = if (kind == "playlist") "/api/v1/playlists/$id/items?limit=1000" else "/api/v1/autoplaylists/$id/items?limit=1000"
+}
+
+/** Whose a playlist is. `Other.name` is the owner's display name, else the username. */
+sealed class Owner {
+    object You : Owner()
+    object Audium : Owner()
+    data class Other(val name: String) : Owner()
 }
 
 /** The two parts of the playlist widget's picker, in this order. */
@@ -95,8 +103,8 @@ object Library {
                 saved.add(id)
                 out.add(Choice("subscription", id, p.path("name").asText(), p.text("cover")))
             } else {
-                val owner = p.path("owner").let { it.text("display_name") ?: it.text("username") }
-                out.add(Choice("playlist", p.path("id").asLong(), p.path("name").asText(), p.text("cover"), owner, p.preset("cover_preset")))
+                val by = if (p.path("role").asText() == "owner") Owner.You else p.path("owner").let { it.text("display_name") ?: it.text("username") }?.let { Owner.Other(it) } ?: Owner.Audium
+                out.add(Choice("playlist", p.path("id").asLong(), p.path("name").asText(), p.text("cover"), by, p.preset("cover_preset")))
             }
         }
         for (a in autos) {
