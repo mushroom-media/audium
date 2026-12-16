@@ -438,7 +438,7 @@
     bottom: calc(100% + 12px);
     left: 50%;
     transform: translateX(-50%);
-    background: var(--danger);
+    background: var(--danger-fill);
     color: white;
     padding: 6px 12px;
     border-radius: var(--radius-sm);

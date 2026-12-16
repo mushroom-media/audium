@@ -110,7 +110,7 @@ object Widgets {
         val app = context.applicationContext
         if (loggedOut) {
             prefs(app).edit().clear().apply()
-            art = null
+            art.forget()
         }
         main.post { updateAll(app) {} }
     }
@@ -128,10 +128,8 @@ object Widgets {
 
     class NowPlaying(var title: String = "", var artist: String = "", var art: String? = null, var playing: Boolean = false)
 
-    /** The last cover, with the address it came from. */
-    private class Art(val url: String, val bitmap: Bitmap?)
-
-    @Volatile private var art: Art? = null
+    /** The last cover, with the address it came from; a failed load is tried again later (Art.kt). */
+    private val art = ArtMemory<Bitmap>()
 
     private fun nowPlaying(context: Context): NowPlaying? = prefs(context).getString("player", null)?.let {
         try {
@@ -159,15 +157,20 @@ object Widgets {
         if (ids(app, PlayerWidget::class.java).isEmpty()) return
         val now = nowPlaying(app)
         val url = now?.art
-        val cached = art
-        if (url == null || cached?.url == url) return drawPlayer(app, now, cached?.bitmap)
-        drawPlayer(app, now, null)
-        io.execute {
-            val bmp = Api.bitmap(app, url, 300)
-            main.post {
-                art = Art(url, bmp)
-                val current = nowPlaying(app)
-                if (current?.art == url) drawPlayer(app, current, bmp)
+        if (url == null) return drawPlayer(app, now, null)
+        when (art.step(url, System.currentTimeMillis())) {
+            ArtMemory.Step.USE -> drawPlayer(app, now, art.cover(url))
+            ArtMemory.Step.WAIT -> drawPlayer(app, now, null)
+            ArtMemory.Step.LOAD -> {
+                drawPlayer(app, now, null)
+                io.execute {
+                    val bmp = Api.bitmap(app, url, 300)
+                    main.post {
+                        art.loaded(url, bmp, System.currentTimeMillis())
+                        val current = nowPlaying(app)
+                        if (current?.art == url) drawPlayer(app, current, bmp)
+                    }
+                }
             }
         }
     }

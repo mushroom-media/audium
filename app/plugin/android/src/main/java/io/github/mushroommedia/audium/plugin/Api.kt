@@ -49,11 +49,15 @@ object Api {
         throw e as? ApiException ?: ApiException(Problem.OFFLINE)
     }
 
-    /** A cover, at most `px` wide; null if there is none or it cannot be read. */
+    /** A cover, at most `px` wide; null if there is none or it cannot be read. A downloaded one
+     * (`file://`) is read from its file, so it needs no connection. */
     fun bitmap(context: Context, url: String?, px: Int): Bitmap? {
-        if (url == null) return null
         return try {
-            val bytes = fetch(url, Store.credentials(context))
+            val bytes = when (val source = ArtSource.of(url)) {
+                is ArtSource.Download -> source.file.readBytes()
+                is ArtSource.Server -> fetch(source.url, Store.credentials(context))
+                ArtSource.Placeholder -> return null
+            }
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
             var sample = 1

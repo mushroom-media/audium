@@ -21,7 +21,7 @@
 // The equalizer (equalizer.ts) is this device's: in the browser and the desktop app the elements go
 // through Web Audio (eqGraph.ts) once it is on, on Android the service has it in its own playback.
 
-import { coverUrl, get, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
+import { coverUrl, get, nativeCoverUrl, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
 import * as Q from "./queue";
 import { endlessStation, keepsCurrent, runsOut } from "./endless";
@@ -1211,7 +1211,7 @@ class Player {
         title: track.title,
         artist: track.artist,
         album: track.album,
-        art: coverUrl(track.cover, 600), // in the app an absolute URL
+        art: nativeCoverUrl(track.cover), // in the app an absolute URL, or a file of the downloads offline
         durationMs: track.duration_ms,
       };
     };
