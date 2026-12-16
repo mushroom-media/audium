@@ -1,0 +1,542 @@
+{
+ "id": "mix-gym-hiphop",
+ "name": "Gym: Hip-Hop",
+ "name_en": "Gym: Hip-Hop",
+ "description": "Neuer Hip-Hop mit Wucht fürs Krafttraining: Trap, US-Rap und Deutschrap.",
+ "description_en": "Heavy new hip-hop for lifting: trap, US rap and German rap.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "show_missing": false,
+ "min_found": 15,
+ "entries": [
+  {
+   "artist": "Kendrick Lamar",
+   "title": "HUMBLE.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "DNA.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Alright",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "m.A.A.d city",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "King Kunta",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Not Like Us",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Backseat Freestyle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Swimming Pools (Drank)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "SICKO MODE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "goosebumps",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "HIGHEST IN THE ROOM",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "FE!N",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "Antidote",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "Butterfly Effect",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drake",
+   "title": "God's Plan",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drake",
+   "title": "Started From the Bottom",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drake",
+   "title": "Energy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drake",
+   "title": "Nonstop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drake",
+   "title": "Headlines",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drake",
+   "title": "Back to Back",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Drake",
+   "title": "Jumpman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "Mask Off",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "March Madness",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "Low Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "Commas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "21 Savage",
+   "title": "Bank Account",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "21 Savage",
+   "title": "redrum",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "21 Savage",
+   "title": "a lot",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Baby",
+   "title": "Drip Too Hard",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Baby",
+   "title": "Sum 2 Prove",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Baby",
+   "title": "Woah",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cardi B",
+   "title": "Bodak Yellow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cardi B",
+   "title": "I Like It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cardi B",
+   "title": "WAP",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Megan Thee Stallion",
+   "title": "Savage",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Megan Thee Stallion",
+   "title": "Body",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nicki Minaj",
+   "title": "Super Bass",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nicki Minaj",
+   "title": "Anaconda",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "J. Cole",
+   "title": "No Role Modelz",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "J. Cole",
+   "title": "Middle Child",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "J. Cole",
+   "title": "Work Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West",
+   "title": "Stronger",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West",
+   "title": "POWER",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West",
+   "title": "Black Skinhead",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West",
+   "title": "All of the Lights",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kanye West",
+   "title": "Mercy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Not Afraid",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Till I Collapse",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Rap God",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Venom",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Godzilla",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Post Malone",
+   "title": "rockstar",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Post Malone",
+   "title": "White Iverson",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Post Malone",
+   "title": "Better Now",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Wayne",
+   "title": "A Milli",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rick Ross",
+   "title": "B.M.F. (Blowin' Money Fast)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rick Ross",
+   "title": "Aston Martin Music",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Chainz",
+   "title": "No Lie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A$AP Rocky",
+   "title": "Wild for the Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "A$AP Rocky",
+   "title": "Praise the Lord (Da Shine)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Bad and Boujee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Walk It Talk It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Stir Fry",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "T-Shirt",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DaBaby",
+   "title": "BOP",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DaBaby",
+   "title": "Suge",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Roddy Ricch",
+   "title": "The Box",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Uzi Vert",
+   "title": "XO Tour Llif3",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Uzi Vert",
+   "title": "Money Longer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Playboi Carti",
+   "title": "Magnolia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pop Smoke",
+   "title": "Dior",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pop Smoke",
+   "title": "Welcome to the Party",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tyler, The Creator",
+   "title": "NEW MAGIC WAND",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Denzel Curry",
+   "title": "ULT",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vince Staples",
+   "title": "Norf Norf",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run The Jewels",
+   "title": "Legend Has It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run The Jewels",
+   "title": "Close Your Eyes (And Count to Fuck)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Run The Jewels",
+   "title": "Ooh La La",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sheck Wes",
+   "title": "Mo Bamba",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Pump",
+   "title": "Gucci Gang",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Neymar",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Capital Bra",
+   "title": "Cherry Lady",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Apache 207",
+   "title": "Roller",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "RAF Camora",
+   "title": "Andiamo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bonez MC",
+   "title": "Palmen aus Plastik",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Haftbefehl",
+   "title": "Chabos wissen wer der Babo ist",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kollegah",
+   "title": "Du bist Boss",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Farid Bang",
+   "title": "0815",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}
