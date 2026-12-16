@@ -77,7 +77,7 @@ async function restore(page: Page) {
 const offline = (page: Page) => page.locator(".link-note.offline");
 const back = (page: Page) => page.locator(".link-note.back");
 const mark = (page: Page) => page.locator(".link-mark");
-const said = (page: Page) => page.locator("[role=status].sr-only");
+const said = (page: Page) => page.locator("div[role=status].sr-only"); // the app-wide one, not a page's own
 
 /** The live region says `text`. Its delay runs on the page's clock, and the app may start it only
  * after the clock was moved: move it on until the text is there. */
