@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-16
+
+### Updating from 0.2.9
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). There is no database migration.
+- Desktop apps update themselves once the app release is out.
+
 ### Added
 - Discover: four more curated playlists under "Moods": "Running: 7:00 pace", "Gym: Hip-Hop", "Gym: Rock" and "Southern Trap". Like the other mixes, each appears once your library has enough of its songs and lists only those.
 - Rewind: from 6 December every user has a playlist "Rewind <year>" with their 50 most played tracks of the year (a play counts from half of the track; plays from Subsonic apps count). It is refreshed daily until 31 December and then stays; a year with fewer than 20 different tracks gets none. After an update in the new year, last year's Rewind is made once from the history. It is made on your server from your own history, has its own cover, and once deleted it stays deleted. To have the whole year, the play history now keeps all plays of the current year, also beyond 10,000 entries.
