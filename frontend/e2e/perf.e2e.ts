@@ -272,7 +272,29 @@ async function fixNeverHeard(page: Page, cover?: string | null) {
   await page.route("**/api/v1/discover/never-heard", (route) => route.fulfill({ json: fixed }));
 }
 
+/** The day the pages that suggest seasonal lists are measured on: in the middle of the Christmas
+ * lists' season (1 Nov to 27 Dec). The server decides "in season" by its own clock, so the
+ * measurement would change on 28 Dec: the lists would no longer be suggested, and the cards, covers
+ * and DOM nodes with them. AUDIUM_GATE_DAY (MM-DD) only exists to prove the numbers do not depend on it. */
+const MEASURED_DAY = process.env.AUDIUM_GATE_DAY ?? "12-15";
+
+/** Whether MM-DD `day` lies in the season (both ends included; may run over New Year). */
+function inSeasonOn(season: { from: string; to: string }, day: string) {
+  return season.from <= season.to ? day >= season.from && day <= season.to : day >= season.from || day <= season.to;
+}
+
+/** The lists as the server sends them, but with "in season" worked out for MEASURED_DAY. */
+async function fixSeason(page: Page) {
+  await page.route("**/api/v1/autoplaylists", async (route) => {
+    const response = await route.fetch();
+    const lists = (await response.json()) as { season?: { from: string; to: string } | null; in_season?: boolean | null }[];
+    for (const list of lists) if (list.season) list.in_season = inSeasonOn(list.season, MEASURED_DAY);
+    await route.fulfill({ response, json: lists });
+  });
+}
+
 test("discover", async ({ page }) => {
+  await fixSeason(page);
   // The weekly card gets the picture of the first genre's tile. Whether its own picture is one the
   // page loads anyway changes with the week, and with it the number of covers.
   const genres = await apiJson<{ families: { playlist: { cover: string | null } }[] }>(page, "/discover/genres");
@@ -286,6 +308,7 @@ test("never heard", async ({ page }) => {
 });
 
 test("discover, a decade", async ({ page }) => {
+  await fixSeason(page);
   await measure(page, "discover-decade", { before: blank, act: goto("discover/decade/1980"), ready: (p) => p.locator("main a.card"), budget_ms: 1500 });
 });
 

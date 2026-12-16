@@ -9,7 +9,8 @@
   import { href } from "../router.svelte";
   import { session } from "../session.svelte";
   import { resist } from "../swipe";
-  import { openTrackMenu } from "../ui.svelte";
+  import { closesOnEscape, focusQueueSoon, leaveDialog } from "../modalFocus";
+  import { openTrackMenu, ui } from "../ui.svelte";
   import { fade } from "svelte/transition";
   import ArtistLinks from "./ArtistLinks.svelte";
   import Cover from "./Cover.svelte";
@@ -187,6 +188,8 @@
     // On phones the queue page takes this view's place in the history; wide screens show it beside the page.
     player.queueOpen = true;
     if (player.nowPlayingOpen) close();
+    // The focus goes into the queue; this view then does not hand it back to what opened it.
+    void focusQueueSoon(document);
   }
   // WCAG 2.4.3 / 2.1.2: a modal view takes the focus when it opens, keeps Tab inside, and gives
   // the focus back to what opened it when it closes.
@@ -195,7 +198,7 @@
     const opener = document.activeElement as HTMLElement | null;
     dialogEl?.focus();
     return () => {
-      if (opener?.isConnected) opener.focus();
+      leaveDialog(opener, document, ui);
     };
   });
 
@@ -218,7 +221,8 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === "Escape" && close()} />
+<!-- Capture: before an open menu (which closes on the same key) has closed, so only it closes. -->
+<svelte:window onkeydowncapture={(e) => closesOnEscape(e, ui) && close()} />
 
 <div
   bind:this={dialogEl}

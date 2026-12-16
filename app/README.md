@@ -135,7 +135,11 @@ are in it.
 
 The unit tests of the service: `gradlew :tauri-plugin-audium:testDebugUnitTest` in
 `src-tauri/gen/android`. The workflow `.github/workflows/app.yml` builds a debug APK on every
-pull request that changes `app/`.
+pull request that changes `app/`, and a release APK: unsigned there, signed with audium's key for
+an `app-v*` tag (`scripts/android-signing.mjs`, key and secrets in docs/development.md, Android
+release key). To build a signed one locally, run `node ../scripts/android-signing.mjs apply
+src-tauri/gen/android` after the init, set `AUDIUM_KEYSTORE_FILE`, `AUDIUM_KEYSTORE_PASSWORD`,
+`AUDIUM_KEY_ALIAS` and `AUDIUM_KEY_PASSWORD`, and run `npx tauri android build --apk --target aarch64`.
 
 ## Local music (in progress)
 

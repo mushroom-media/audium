@@ -187,3 +187,24 @@ def test_subsonic_and_lists_show_the_custom_cover(db, admin_client, album):
         assert catalog.cover_of(conn, "album", album) == uploaded  # Subsonic getCoverArt al-<id>
     listed = admin_client.get("/api/v1/albums").json()["items"]
     assert [a["cover"] for a in listed if a["id"] == album] == [uploaded]
+
+
+def test_the_tracks_show_the_custom_cover_too(library, db, admin_client):
+    """The player shows the track's cover: one set by hand counts there too, also for tracks without any."""
+    library.add("Band/Bare/01.mp3", tags("B", artist="Band", album="Bare"))
+    library.scan()
+    with db.read() as conn:
+        album_id = conn.execute(select(albums.c.id).where(albums.c.title == "Bare")).scalar()
+    track = admin_client.get(f"/api/v1/albums/{album_id}").json()["tracks"][0]
+    assert track["cover"] is None
+    uploaded = admin_client.post(f"/api/v1/albums/{album_id}/cover", content=cover_bytes()).json()["cover"]
+
+    assert admin_client.get(f"/api/v1/albums/{album_id}").json()["tracks"][0]["cover"] == uploaded
+    assert admin_client.get(f"/api/v1/tracks/{track['id']}").json()["cover"] == uploaded
+    assert admin_client.get("/api/v1/tracks/by-ids", params={"ids": [track["id"]]}).json()[0]["cover"] == uploaded
+    with db.read() as conn:
+        assert catalog.cover_of(conn, "track", track["id"]) == uploaded  # Subsonic getCoverArt tr-<id>
+        assert catalog.songs(conn, [track["id"]])[0].cover == uploaded
+
+    admin_client.delete(f"/api/v1/albums/{album_id}/cover")
+    assert admin_client.get(f"/api/v1/albums/{album_id}").json()["tracks"][0]["cover"] is None

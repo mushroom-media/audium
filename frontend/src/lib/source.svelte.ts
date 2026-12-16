@@ -59,6 +59,9 @@ export interface Source {
   /** The URL of a stream (/tracks/{id}/stream) or cover (/covers/{hash}/{size}), for sources that
    * serve them themselves. Not the server's live events: a source without a server has none. */
   mediaUrl?(path: string, params?: Params): string | undefined;
+  /** A cover as a file address the Android service can read itself (it cannot load the web
+   * view's asset URLs): its widget and notification show it without a connection. */
+  coverFile?(hash: string): string | undefined;
 }
 
 /** The audium server: everything, over HTTP (api.ts does that itself). */
