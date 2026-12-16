@@ -173,7 +173,7 @@
   }
 
   // Everything the header's "…" menu offers beyond playing and queueing.
-  const actions = $derived(
+  const menuActions = $derived(
     auto
       ? autoPlaylistActions(
           {
@@ -202,7 +202,7 @@
   function more(e: MouseEvent) {
     if (!auto) return;
     const download = { kind: "auto" as const, ref: String(id), name: auto.name };
-    openMenu(e, { kind: "tracks", tracks: playable, download, actions }, auto.name);
+    openMenu(e, { kind: "tracks", tracks: playable, download, actions: menuActions }, auto.name);
   }
 
   const STATUS: Record<string, string> = { suggested: msg("Vorschlag"), published: msg("Veröffentlicht"), dismissed: msg("Ausgeblendet") };
@@ -237,7 +237,7 @@
             aria-label={t("Mehr zu {title}", { title: auto!.name })}
             aria-haspopup="menu"
             aria-expanded="false"
-            disabled={!playable.length && !actions.length}
+            disabled={!playable.length && !menuActions.length}
             onclick={more}
           >
             <Icon name="more" size={20} />

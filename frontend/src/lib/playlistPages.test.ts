@@ -14,6 +14,13 @@ vi.mock("./router.svelte", async (original) => ({
   recallEntry: (key: string) => entry.values[key],
 }));
 
+// The real entries, with a look at what the page wires to them.
+vi.mock("./playlistActions", async (original) => {
+  const real = await original<typeof import("./playlistActions")>();
+  return { ...real, autoPlaylistActions: vi.fn(real.autoPlaylistActions) };
+});
+
+const { autoPlaylistActions } = await import("./playlistActions");
 const { default: Playlist } = await import("../routes/Playlist.svelte");
 const { default: AutoPlaylist } = await import("../routes/AutoPlaylist.svelte");
 const { default: ContextMenu } = await import("./components/ContextMenu.svelte");
@@ -78,6 +85,38 @@ describe("the head of a playlist's page", () => {
     expect(mix).toContain("Automatische Playlist");
     expect(mix).toContain("von audium");
     expect(mix).toContain("3 von 10 Titeln");
+  });
+});
+
+describe("the admin's entries of a mix", () => {
+  it("leave the … button usable without a track to play; anyone else has nothing to open then", () => {
+    entry.values = { "auto:1": { auto, items: [] } };
+    const disabled = () => /<button[^>]*aria-label="Mehr zu Mix"[^>]* disabled/.test(render(AutoPlaylist, { props: { id: "1" } }).body);
+    expect(disabled()).toBe(false);
+    session.user = { id: 2, role: "user" } as typeof session.user;
+    expect(disabled()).toBe(true);
+  });
+
+  it("publish and withdraw it", async () => {
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+      sent.push(`${init?.method} ${url} ${String(init?.body)}`);
+      return Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }));
+    });
+    entry.values = { "auto:1": { auto, items: [] } };
+    // A server render happens when its result is read.
+    expect(render(AutoPlaylist, { props: { id: "1" } }).body).toContain("Mehr zu Mix");
+    const run = vi.mocked(autoPlaylistActions).mock.calls.at(-1)![1];
+
+    run.publish();
+    run.withdraw();
+    await vi.waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[0]).toMatch(/^PATCH .*\/admin\/autoplaylists\/1 \{"status":"published"\}$/);
+    expect(sent[1]).toMatch(/\{"status":"suggested"\}$/);
+    // These only open their dialog: nothing is sent.
+    run.cover();
+    run.rule();
+    expect(sent).toHaveLength(2);
   });
 });
 
