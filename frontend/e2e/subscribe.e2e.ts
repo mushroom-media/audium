@@ -1,5 +1,5 @@
-// Saving an auto-playlist subscribes to it: the button turns into "Gespeichert", the sidebar lists
-// it with its mark, and a second click ends it. No copy is made.
+// Saving an auto-playlist subscribes to it (in its "…" menu): the sidebar lists it with its mark,
+// the menu then offers to end it, which does. No copy is made.
 import { expect, test, type Page } from "@playwright/test";
 import { ready, scan } from "./axe";
 
@@ -17,17 +17,19 @@ test("save an auto-playlist as a subscription and stop saving it", async ({ page
   const before = await apiJson<unknown[]>(page, "/playlists");
 
   await ready(page, `discover/${auto.id}`, "main .row .title");
-  const save = page.locator("main").getByRole("button", { name: "Als Playlist speichern" });
-  await save.click();
-  const saved = page.locator("main").getByRole("button", { name: "Gespeichert" });
-  await expect(saved).toHaveAttribute("aria-pressed", "true");
+  const more = page.locator("main .hero").getByRole("button", { name: /^Mehr zu / });
+  const entry = (name: string) => page.getByRole("menu").getByRole("menuitem", { name });
+  await more.click();
+  await entry("Als Playlist speichern").click();
   const side = page.locator("nav.side").getByRole("link", { name: auto.name });
   await expect(side).toBeVisible();
   await expect(side.getByRole("img", { name: "gespeicherter Mix von audium" })).toBeVisible();
   expect(await apiJson<unknown[]>(page, "/playlists")).toEqual(before); // no copy
   await scan(page, "desktop-auto-saved", "main");
 
-  await saved.click();
-  await expect(save).toHaveAttribute("aria-pressed", "false");
+  await more.click();
+  await entry("Nicht mehr speichern").click();
   await expect(side).toHaveCount(0);
+  await more.click();
+  await expect(entry("Als Playlist speichern")).toBeVisible();
 });

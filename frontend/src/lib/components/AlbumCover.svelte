@@ -9,6 +9,7 @@
   import { shrinkImage } from "../shrinkImage";
   import { toast, ui } from "../ui.svelte";
   import { t } from "../i18n.svelte";
+  import { localPlayer } from "../player.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
   import { untrack } from "svelte";
@@ -36,6 +37,7 @@
       await fn();
       if (done) {
         ui.coverChanged++;
+        void localPlayer.refreshAlbumCover(id);
         toast(done);
         onclose();
       }

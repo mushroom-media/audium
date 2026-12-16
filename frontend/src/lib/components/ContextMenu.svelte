@@ -18,7 +18,7 @@
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
   import { navigate } from "../router.svelte";
-  import { promptText, toast, ui, type MenuSubject } from "../ui.svelte";
+  import { promptText, toast, ui, type MenuAction, type MenuSubject } from "../ui.svelte";
   import Cover from "./Cover.svelte";
   import Icon from "./Icon.svelte";
   import PlaylistCover from "./PlaylistCover.svelte";
@@ -321,6 +321,25 @@
   {/if}
 {/snippet}
 
+<!-- What the page adds, below a line: each closes the menu first, so a dialog it opens gets the focus. -->
+{#snippet actionEntries(actions: MenuAction[] | undefined, size: number)}
+  {#if actions?.length}
+    <div class="sep" role="separator"></div>
+    {#each actions as action (action.label)}
+      <button
+        role="menuitem"
+        onclick={async () => {
+          await done();
+          action.run();
+        }}
+      >
+        <Icon name={action.icon} {size} />
+        {action.label}
+      </button>
+    {/each}
+  {/if}
+{/snippet}
+
 {#snippet items(m: NonNullable<typeof menu>, size: number)}
   {@const s = m.subject}
   {#if sub}
@@ -336,7 +355,8 @@
       {/each}
     </div>
   {:else if s.kind === "tracks"}
-    {@render queueEntries(size)}
+    <!-- A list without a track to play (the "…" of an empty mix) has only its own entries. -->
+    {#if s.tracks.length}{@render queueEntries(size)}{/if}
     {#if s.dislike}
       {@const dislike = s.dislike}
       <button
@@ -418,7 +438,8 @@
         </button>
       {/if}
     {/if}
-    {#if s.download}{@render downloadEntry(size, `${s.download.kind}:${s.download.ref}`)}{/if}
+    {#if s.download && s.tracks.length}{@render downloadEntry(size, `${s.download.kind}:${s.download.ref}`)}{/if}
+    {@render actionEntries(s.actions, size)}
   {:else if s.kind === "album"}
     {@const album = s.album}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
@@ -472,6 +493,7 @@
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}
     {@render downloadEntry(size, `playlist:${s.playlist.id}`)}
+    {@render actionEntries(s.actions, size)}
   {/if}
 {/snippet}
 
@@ -539,6 +561,9 @@
     position: fixed;
     z-index: 50;
     width: 260px;
+    /* A long menu (an admin's mix) on a low window scrolls. */
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
     padding: 6px;
     border-radius: 12px;
     background: var(--surface-1);
@@ -575,6 +600,10 @@
   [role="menu"] :global(button:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
+  }
+  .sep {
+    margin: 4px 10px;
+    border-top: 1px solid var(--surface-2);
   }
   .chev {
     margin-left: auto;
