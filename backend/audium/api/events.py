@@ -86,7 +86,9 @@ async def events(
                 try:
                     event = await asyncio.wait_for(sub.queue.get(), timeout=KEEPALIVE_S)
                 except TimeoutError:
-                    yield ": keepalive\n\n"  # keeps proxies from closing an idle connection
+                    # Keeps proxies from closing an idle connection. An event, not a comment: the
+                    # client sees it and notices a connection that silently stopped (mine.svelte.ts).
+                    yield "event: ping\ndata: {}\n\n"
                     continue
                 if event.seq is not None:
                     if event.seq <= seen:

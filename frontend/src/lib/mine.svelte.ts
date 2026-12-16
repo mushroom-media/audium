@@ -121,6 +121,55 @@ function scheduleReload() {
 
 let wanted = false;
 
+// Nothing from the server for this long (it says "ping" every 15 s): the connection stopped without
+// an error, as after a long time in the background or a change of network. Older servers never ping.
+const SILENT_MS = 50_000;
+const WATCH_MS = 20_000;
+const MIN_RESTART_MS = 30_000;
+const RETRY_MS = 5000;
+const MAX_RETRY_MS = 60_000;
+let heard = 0;
+let pinged = false;
+let opened = 0;
+let watchdog: ReturnType<typeof setInterval> | undefined;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Every event the server sends: each one says the connection is alive, not only "ping", which
+ * the server leaves out while there is other traffic. */
+const EVENTS = ["open", "ping", "playlist", "resync", "device", "device-queue", "device-gone", "command"];
+
+/** A new connection does not get what the old one missed: the playlists and open pages load anew. */
+function catchUp() {
+  mine.resync++;
+  scheduleReload();
+}
+
+/** A new connection for one that no longer works. */
+function restartEvents() {
+  if (!source || Date.now() - opened < MIN_RESTART_MS) return;
+  source.close();
+  source = null;
+  open();
+  catchUp();
+}
+
+/** Closed for good (e.g. the media token of an app expired): start over with a fresh URL. Tries
+ * until it works: in the background the network is often away at just this moment, and without a
+ * connection the other devices no longer see this one. */
+function reconnectLater(delay = RETRY_MS) {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => {
+    if (!wanted || source) return;
+    refreshMediaToken().then(
+      () => {
+        connectEvents();
+        catchUp();
+      },
+      () => reconnectLater(Math.min(delay * 2, MAX_RETRY_MS)),
+    );
+  }, delay);
+}
+
 export function connectEvents() {
   // Live updates and the remote control come from a server; the device's own music has none.
   if (!can("remote")) return;
@@ -143,14 +192,21 @@ function open() {
   // EventSource reconnects by itself and sends Last-Event-ID; the server replays what we missed.
   // In the leading tab it also makes this browser a device of the remote control (devices.svelte.ts).
   source = new EventSource(eventsUrl(deviceParams()));
-  wireDevices(source);
+  opened = heard = Date.now();
+  wireDevices(source, restartEvents);
   source.addEventListener("open", () => (mine.connected = true));
+  source.addEventListener("ping", () => (pinged = true));
+  for (const type of EVENTS) source.addEventListener(type, () => (heard = Date.now()));
+  clearInterval(watchdog);
+  watchdog = setInterval(() => {
+    if (pinged && mine.connected && Date.now() - heard > SILENT_MS) restartEvents();
+  }, WATCH_MS);
   source.addEventListener("error", () => {
     mine.connected = false;
     // Closed for good (e.g. the media token of an app expired): start over with a fresh URL.
     if (source?.readyState === EventSource.CLOSED && currentConnection()?.token) {
       source = null;
-      setTimeout(() => refreshMediaToken().then(connectEvents, () => {}), 5000);
+      reconnectLater();
     }
   });
   source.addEventListener("playlist", (e) => {
@@ -166,6 +222,9 @@ function open() {
 
 export function disconnectEvents() {
   wanted = false;
+  pinged = false; // the next server may be an older one that never pings
+  clearInterval(watchdog);
+  clearTimeout(retryTimer);
   unwireDevices();
   source?.close();
   source = null;

@@ -150,9 +150,13 @@ async function loadDevices() {
   }
 }
 
-/** Wires the device events into the app's event connection. */
-export function wireDevices(source: EventSource) {
+/** The server does not know this device although its connection seems open (set by wireDevices). */
+let forgotten: () => void = () => {};
+
+/** Wires the device events into the app's event connection. `onForgotten`: connect anew. */
+export function wireDevices(source: EventSource, onForgotten: () => void = () => {}) {
   connected = false;
+  forgotten = onForgotten;
   source.addEventListener("open", () => {
     connected = true;
     loadDevices();
@@ -221,8 +225,9 @@ export function reportState() {
     if (tabs.role !== "leader" || !connected) return;
     const status = $state.snapshot(playerStatus());
     const queue = changedQueue();
-    put(`/devices/${deviceId}/state`, { status, queue: queue && $state.snapshot(queue) }).catch(() => {
+    put(`/devices/${deviceId}/state`, { status, queue: queue && $state.snapshot(queue) }).catch((e) => {
       sentQueue = null; // send it again next time
+      if (e?.status === 404) forgotten();
     });
   }, REPORT_DELAY_MS);
 }
