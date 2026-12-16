@@ -1,0 +1,554 @@
+{
+ "id": "mix-southern-trap",
+ "name": "Southern Trap",
+ "name_en": "Southern Trap",
+ "description": "Trap und Rap aus dem Süden der USA, von den 2000ern bis heute.",
+ "description_en": "Trap and rap from the US South, from the 2000s to today.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "show_missing": false,
+ "min_found": 15,
+ "entries": [
+  {
+   "artist": "Jermaine Dupri, Ludacris",
+   "title": "Welcome to Atlanta (feat. Ludacris)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gucci Mane, Ludacris",
+   "title": "Atlanta Zoo (feat. Ludacris)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Stir Fry",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "One Time",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Cook It Up",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Spray The Champagne",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos, Jermaine Dupri, Rich Homie Quan, Young Thug",
+   "title": "New Atlanta (feat. Rich Homie Quan, Young Thug, Jermaine Dupri)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gucci Mane, Migos",
+   "title": "I Get the Bag (feat. Migos)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Chainz, Travis Scott",
+   "title": "4 AM",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Chainz, Lil Wayne",
+   "title": "MFN Right - Remix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Chainz",
+   "title": "Neighborhood",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gunna",
+   "title": "Helluva Price",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "21 Savage",
+   "title": "Bank Account",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "21 Savage",
+   "title": "Red Opps",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "Real Sisters",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young Thug",
+   "title": "Digits",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "USHER, Young Thug",
+   "title": "No Limit",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yo Gotti, Nicki Minaj",
+   "title": "Rake It Up (feat. Nicki Minaj)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tay-K",
+   "title": "The Race",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "YBN Nahmir",
+   "title": "Bounce Out With That",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Smokepurpp",
+   "title": "Drop",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kodak Black",
+   "title": "Patty Cake",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kodak Black",
+   "title": "Skrt",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "DRAM, Lil Yachty",
+   "title": "Broccoli",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "ILOVEMAKONNEN",
+   "title": "Flippin All Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "D4L",
+   "title": "Laffy Taffy",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "OJ Da Juiceman",
+   "title": "Math",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "OJ Da Juiceman",
+   "title": "No Hook",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gizzle",
+   "title": "Oh Na Na",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Big-A Prado, Nino Cahootz, Amy Luciani",
+   "title": "Mudd",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nevelle Viracocha",
+   "title": "Dirrty Game",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nevelle Viracocha",
+   "title": "Mind Made",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Miguel Fresco",
+   "title": "Above Ground",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Syph, Tracy T",
+   "title": "The Bag (feat. Tracy T)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young Dolph",
+   "title": "Get Paid",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Adamn Killa",
+   "title": "Back 2 Ballin",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young Dro",
+   "title": "We In Da City",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Cousin Stizz",
+   "title": "Shoutout",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Doe B",
+   "title": "Let Me Find Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jeezy, Bankroll Fresh",
+   "title": "All There",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "SahBabii, T3",
+   "title": "Marsupial Superstars (feat. T3)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yung Bans",
+   "title": "Right Through You",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Jay Critch, Rich The Kid",
+   "title": "Did It Again",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Steve G. Lover III, Gonage",
+   "title": "Spray (feat. Gonage)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yo Gotti, E-40",
+   "title": "Law (feat. E-40)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Scrappy",
+   "title": "Prince of the South",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Baby D., Pastor Troy, Archie, Lil Jon",
+   "title": "ATL Hoe",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Crime Mob, Lil Scrappy",
+   "title": "Knuck If You Buck (feat. Lil' Scrappy)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Juicy J, Wale, Trey Songz",
+   "title": "Bounce It (feat. Wale & Trey Songz)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eearz",
+   "title": "Ride Shotgun - Alternate Version 1",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "TJ Boyce",
+   "title": "H Town Chick",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Spencer Bonds, Keith Stanfield",
+   "title": "Coyote Ugly (feat. Keith Stanfield)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Keith Ape, A$AP Ferg, Father, Dumbfoundead, Waka Flocka Flame",
+   "title": "IT G MA REMIX (feat. A$AP Ferg, Father, Dumbfoundead, Waka Flocka Flame)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nelly, City Spud",
+   "title": "Ride Wit Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Versace",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Bad and Boujee",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "T-Shirt",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Migos",
+   "title": "Fight Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "Mask Off",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "March Madness",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Future",
+   "title": "Fuck Up Some Commas",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gucci Mane",
+   "title": "Lemonade",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young Jeezy",
+   "title": "Soul Survivor",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "T.I.",
+   "title": "What You Know",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "T.I.",
+   "title": "Rubber Band Man",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Chainz",
+   "title": "I'm Different",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "2 Chainz",
+   "title": "No Lie",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rich Homie Quan",
+   "title": "Type of Way",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young Thug",
+   "title": "Best Friend",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Baby",
+   "title": "Drip Too Hard",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Baby",
+   "title": "Yes Indeed",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Gunna",
+   "title": "Pushin P",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "21 Savage",
+   "title": "a lot",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Metro Boomin",
+   "title": "Creepin'",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "goosebumps",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Kodak Black",
+   "title": "Tunnel Vision",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rich The Kid",
+   "title": "Plug Walk",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Lil Yachty",
+   "title": "Minnesota",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Young Dolph",
+   "title": "100 Shots",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Key Glock",
+   "title": "Since 6ix",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Three 6 Mafia",
+   "title": "Stay Fly",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Juicy J",
+   "title": "Bandz a Make Her Dance",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yo Gotti",
+   "title": "Down in the DM",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Waka Flocka Flame",
+   "title": "No Hands",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Waka Flocka Flame",
+   "title": "Hard in da Paint",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "OT Genasis",
+   "title": "CoCo",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rae Sremmurd",
+   "title": "No Type",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rae Sremmurd",
+   "title": "Black Beatles",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Porter",
+   "title": "Make It Rain",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rick Ross",
+   "title": "B.M.F. (Blowin' Money Fast)",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}

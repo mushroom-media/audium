@@ -107,8 +107,8 @@
     flex: none;
   }
   .btn.danger.solid {
-    background: var(--danger);
-    border-color: var(--danger);
+    background: var(--danger-fill);
+    border-color: var(--danger-fill);
     color: #fff;
   }
   .form {

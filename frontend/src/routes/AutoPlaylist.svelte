@@ -3,12 +3,14 @@
   import { untrack } from "svelte";
   import { ApiError, del, get, patch, post, type AutoItem, type AutoPlaylist, type Rule, type Track, type UserRef } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
+  import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
+  import { autoPlaylistActions } from "../lib/playlistActions";
   import CoverPicker from "../lib/components/CoverPicker.svelte";
   import { presetImage } from "../lib/presetImage";
   import Icon from "../lib/components/Icon.svelte";
-  import { pageTitle } from "../lib/headerTitle.svelte";
   import PlayToggle from "../lib/components/PlayToggle.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import MissingRow from "../lib/components/MissingRow.svelte";
   import Modal from "../lib/components/Modal.svelte";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
@@ -170,6 +172,39 @@
     reload++;
   }
 
+  // Everything the header's "…" menu offers beyond playing and queueing.
+  const menuActions = $derived(
+    auto
+      ? autoPlaylistActions(
+          {
+            canSave: !isDemo() && (saved || playable.length > 0),
+            saved,
+            isAdmin,
+            published: auto.status === "published",
+            coverChangeable: !!auto.cover_changeable,
+            custom: auto.generator === "custom",
+          },
+          {
+            save: toggleSaved,
+            publish: () => admin({ status: "published" }, t("Veröffentlicht")),
+            withdraw: () => admin({ status: "suggested" }, t("Zurückgezogen")),
+            access: openAccess,
+            rename,
+            cover: () => (pickingCover = true),
+            rule: () => (editingRule = true),
+            excluded: openExcluded,
+            remove,
+          },
+        )
+      : [],
+  );
+
+  function more(e: MouseEvent) {
+    if (!auto) return;
+    const download = { kind: "auto" as const, ref: String(id), name: auto.name };
+    openMenu(e, { kind: "tracks", tracks: playable, download, actions: menuActions }, auto.name);
+  }
+
   const STATUS: Record<string, string> = { suggested: msg("Vorschlag"), published: msg("Veröffentlicht"), dismissed: msg("Ausgeblendet") };
   const ACCESS: Record<string, string> = { all: msg("Alle Nutzer"), restricted: msg("Ausgewählte Nutzer"), admin_only: msg("Nur Admin") };
 </script>
@@ -179,72 +214,40 @@
 {:else if auto}
   <VirtualList count={items.length} rowHeight={56} label={t("Titel")} keep="auto:{id}">
     {#snippet header()}
-      <header class="hero">
-        <div class="art"><Cover hash={auto!.cover} size={256} /></div>
-        <div class="info">
-          <p class="kind">
-            <Icon name={ORIGINS[auto!.origin].icon} size={13} />
-            {t("Automatische Playlist")} · {t(ORIGINS[auto!.origin].label)}
-            {#if isAdmin && auto!.status}· {t(STATUS[auto!.status])} · {t(ACCESS[auto!.access ?? "all"])}{/if}
-          </p>
-          <h1 use:pageTitle={auto!.name}>{auto!.name}</h1>
-          {#if auto!.description}<p class="desc">{auto!.description}</p>{/if}
-          <p class="by">
-            {byAudium()} · {#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", {
-                n: auto!.track_count,
-                total: auto!.list_size,
-              })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}{#if originNote(auto!)}
-              · {originNote(auto!)}{/if}
-          </p>
-          <div class="actions">
-            <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play()} />
-            <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
-            {#if !isDemo()}
-              <button
-                class="btn ghost"
-                class:on={saved}
-                aria-pressed={saved}
-                disabled={saving || (!saved && !playable.length)}
-                onclick={toggleSaved}
-                title={saved ? t("Nicht mehr speichern") : undefined}
-              >
-                <Icon name={saved ? "check" : "plus"} size={18} />
-                {saved ? t("Gespeichert") : t("Als Playlist speichern")}
-              </button>
-            {/if}
-            <button
-              class="icon-btn"
-              title={t("Mehr")}
-              aria-label={t("Mehr zu {title}", { title: auto!.name })}
-              aria-haspopup="menu"
-              aria-expanded="false"
-              disabled={!playable.length}
-              onclick={(e) => openMenu(e, { kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }, auto!.name)}
-            >
-              <Icon name="more" size={20} />
-            </button>
-            {#if DownloadStatus}<DownloadStatus
-                subject={{ kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }}
-                key="auto:{id}"
-              />{/if}
-          </div>
-          {#if isAdmin}
-            <div class="actions admin">
-              {#if auto!.status === "published"}
-                <button class="btn small" onclick={() => admin({ status: "suggested" }, t("Zurückgezogen"))}>{t("Zurückziehen")}</button>
-              {:else}
-                <button class="btn primary small" onclick={() => admin({ status: "published" }, t("Veröffentlicht"))}>{t("Veröffentlichen")}</button>
-              {/if}
-              <button class="btn small ghost" onclick={openAccess}>{t("Zugriff")}</button>
-              <button class="btn small ghost" onclick={rename}>{t("Umbenennen")}</button>
-              {#if auto!.cover_changeable}<button class="btn small ghost" onclick={() => (pickingCover = true)}>{t("Cover ändern")}</button>{/if}
-              {#if auto!.generator === "custom"}<button class="btn small ghost" onclick={() => (editingRule = true)}>{t("Regel bearbeiten")}</button>{/if}
-              <button class="btn small ghost" onclick={openExcluded}>{t("Entfernte Titel")}</button>
-              <button class="btn small ghost" onclick={remove}>{auto!.generator === "custom" ? t("Löschen") : t("Ausblenden")}</button>
-            </div>
-          {/if}
-        </div>
-      </header>
+      <PlaylistHeader name={auto!.name} description={auto!.description} onCover={isAdmin && auto!.cover_changeable ? () => (pickingCover = true) : undefined}>
+        {#snippet cover()}<Cover hash={auto!.cover} size={256} />{/snippet}
+        {#snippet kind()}
+          <Icon name={ORIGINS[auto!.origin].icon} size={13} />{t("Automatische Playlist")} · {t(ORIGINS[auto!.origin].label)}
+          {#if isAdmin && auto!.status}· {t(STATUS[auto!.status])} · {t(ACCESS[auto!.access ?? "all"])}{/if}
+          · {byAudium()}
+        {/snippet}
+        {#snippet by()}
+          {#if auto!.list_size}{t("{n} von {total} Titeln in deiner Bibliothek", {
+              n: auto!.track_count,
+              total: auto!.list_size,
+            })}{:else}{plural(auto!.track_count, "Titel", "Titel")}{/if}{#if auto!.duration_ms}, {longDuration(auto!.duration_ms)}{/if}{#if originNote(auto!)}
+            · {originNote(auto!)}{/if}
+        {/snippet}
+        {#snippet actions()}
+          <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play()} />
+          <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
+          <button
+            class="icon-btn"
+            title={t("Mehr")}
+            aria-label={t("Mehr zu {title}", { title: auto!.name })}
+            aria-haspopup="menu"
+            aria-expanded="false"
+            disabled={!playable.length && !menuActions.length}
+            onclick={more}
+          >
+            <Icon name="more" size={20} />
+          </button>
+          {#if DownloadStatus}<DownloadStatus
+              subject={{ kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }}
+              key="auto:{id}"
+            />{/if}
+        {/snippet}
+      </PlaylistHeader>
       {#if !items.length}<p class="empty">{t("Gerade passt kein Titel.")}</p>{/if}
     {/snippet}
     {#snippet columns()}
@@ -267,12 +270,7 @@
           />
         {:else if items[i].missing}
           <!-- An entry of the list the library does not have: greyed out at its place. -->
-          <div class="missing" title={t("Nicht in deiner Bibliothek")}>
-            <span class="num">{i + 1}</span>
-            <span class="what"><span class="mtitle">{items[i].missing!.title}</span><span class="martist">{items[i].missing!.artist}</span></span>
-            <span class="mnote">{items[i].reason ?? ""}</span>
-            <span class="mlabel">{t("Nicht in deiner Bibliothek")}</span>
-          </div>
+          <MissingRow n={i + 1} title={items[i].missing!.title} artist={items[i].missing!.artist} reason={items[i].reason} />
         {/if}
       </div>
     {/snippet}
@@ -340,59 +338,6 @@
 {/if}
 
 <style>
-  .hero {
-    display: flex;
-    gap: 28px;
-    align-items: flex-end;
-    padding: 32px 24px 20px;
-  }
-  .art {
-    width: min(220px, 36vw);
-    flex: none;
-    box-shadow: 0 18px 44px rgb(0 0 0 / 0.3);
-    border-radius: var(--radius-sm);
-  }
-  .info {
-    min-width: 0;
-  }
-  .kind {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  h1 {
-    font-size: clamp(1.6rem, 4vw, 2.8rem);
-    line-height: 1.1;
-    margin: 6px 0 8px;
-    letter-spacing: -0.02em;
-  }
-  .desc,
-  .by {
-    color: var(--text-muted);
-    margin: 0 0 10px;
-  }
-  .actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
-  .admin {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--surface-2);
-  }
-  .small {
-    height: 34px;
-    padding: 0 14px;
-    font-size: 0.86rem;
-  }
   .pad {
     height: 100%;
     padding: 0 16px;
@@ -425,48 +370,6 @@
     display: flex;
     justify-content: flex-end;
   }
-  .missing {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 0.8fr) auto;
-    align-items: center;
-    gap: 12px;
-    height: 100%;
-    padding: 0 16px 0 8px;
-    opacity: 0.45;
-    cursor: default;
-  }
-  .missing .num {
-    text-align: right;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .missing .what {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .mtitle,
-  .martist,
-  .mnote {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .martist,
-  .mnote,
-  .mlabel {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-  }
-  @media (max-width: 640px) {
-    .missing {
-      grid-template-columns: 32px minmax(0, 1fr);
-    }
-    .mnote,
-    .mlabel {
-      display: none;
-    }
-  }
   .excluded {
     display: flex;
     gap: 12px;
@@ -478,15 +381,5 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  @media (max-width: 640px) {
-    .hero {
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 20px 16px 12px;
-    }
-    .art {
-      width: min(200px, 60vw);
-    }
   }
 </style>

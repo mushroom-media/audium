@@ -1,0 +1,356 @@
+{
+ "id": "mix-run-pace-7",
+ "name": "Laufen: 7:00er Pace",
+ "name_en": "Running: 7:00 pace",
+ "description": "Songs um 160–170 BPM (oder im halben Tempo, 80–85 BPM), der Schrittfrequenz bei 7:00 min pro km. Pop, Punk, Indie und Drum'n'Bass.",
+ "description_en": "Songs around 160–170 BPM (or at half tempo, 80–85 BPM), the step rate at a 7:00 min per km pace. Pop, punk, indie and drum and bass.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "show_missing": false,
+ "min_found": 12,
+ "entries": [
+  {
+   "artist": "Rancid",
+   "title": "Time Bomb",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rancid",
+   "title": "Ruby Soho",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Tom Petty",
+   "title": "Runnin' Down a Dream",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Angie McMahon",
+   "title": "Letting Go",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Demi Lovato",
+   "title": "La La Land",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Cruel Summer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Bad Blood",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Shake It Off",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "...Ready for It?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Queens of the Stone Age",
+   "title": "No One Knows",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wiz Khalifa",
+   "title": "Go Hard or Go Home",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Muse",
+   "title": "Survival",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "blink-182",
+   "title": "After Midnight",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "blink-182",
+   "title": "What's My Age Again?",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The National",
+   "title": "Graceless",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Grateful Dead",
+   "title": "Touch of Grey",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Fall Out Boy",
+   "title": "Sugar, We're Goin Down",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Lose Yourself",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Eminem",
+   "title": "Till I Collapse",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "M.I.A.",
+   "title": "Paper Planes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Weeknd",
+   "title": "Blinding Lights",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "OutKast",
+   "title": "Hey Ya!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "a-ha",
+   "title": "Take On Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Electric Light Orchestra",
+   "title": "Mr. Blue Sky",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Green Day",
+   "title": "Basket Case",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Paramore",
+   "title": "Misery Business",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Green Day",
+   "title": "Boulevard of Broken Dreams",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Panic! At The Disco",
+   "title": "High Hopes",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Dropkick Murphys",
+   "title": "I'm Shipping Up to Boston",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "The Pretender",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "Everlong",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "Monkey Wrench",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Queen",
+   "title": "Don't Stop Me Now",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Strokes",
+   "title": "Reptilia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Yeah Yeah Yeahs",
+   "title": "Heads Will Roll",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Vampire Weekend",
+   "title": "A-Punk",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Imagine Dragons",
+   "title": "Thunder",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Harry Styles",
+   "title": "As It Was",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Olivia Rodrigo",
+   "title": "good 4 u",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Olivia Rodrigo",
+   "title": "brutal",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Twenty One Pilots",
+   "title": "Stressed Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Glass Animals",
+   "title": "Heat Waves",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The Lumineers",
+   "title": "Ho Hey",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Post Malone",
+   "title": "rockstar",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Travis Scott",
+   "title": "SICKO MODE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rudimental",
+   "title": "Feel the Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rudimental",
+   "title": "Waiting All Night",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sub Focus",
+   "title": "Rock It",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wilkinson",
+   "title": "Afterglow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pendulum",
+   "title": "Hold Your Colour",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pendulum",
+   "title": "Slam",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chase & Status",
+   "title": "Let You Go",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Chase & Status",
+   "title": "Blind Faith",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Westerland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Toten Hosen",
+   "title": "Tage wie diese",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sportfreunde Stiller",
+   "title": "54, 74, 90, 2006",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Wir sind Helden",
+   "title": "Denkmal",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}

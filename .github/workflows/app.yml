@@ -15,9 +15,9 @@ on:
   push:
     branches: [main]
     tags: ["app-v*"]
-    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs", "scripts/android-signing.mjs"]
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs"]
+    paths: ["app/**", ".github/workflows/app.yml", "frontend/src/lib/native*.ts", "frontend/src/lib/player.svelte.ts", "scripts/android-icons.mjs", "scripts/android-signing.mjs"]
   release:
     types: [published]
   workflow_dispatch:
@@ -74,13 +74,14 @@ jobs:
             exit 0
           fi
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "audium app $version (Windows, macOS, Linux)" \
+            --title "audium app $version (Windows, macOS, Linux, Android)" \
             --notes-file - <<'NOTES'
           Desktop app for an audium server: install, start, enter the server address and log in. It updates itself.
 
           - **Windows:** `audium_…_x64-setup.exe`. The installer is not signed yet: Windows SmartScreen asks once (More info > Run anyway).
           - **macOS** (Apple silicon and Intel): `audium_…_universal.dmg`. Open it and drag audium to Applications. The app is not notarized by Apple yet: macOS blocks the first start; then choose Open Anyway under System Settings > Privacy & Security.
           - **Linux:** `audium_…_amd64.AppImage` (make it executable and start it; updates itself) or `audium_…_amd64.deb` for Debian and Ubuntu (updates by hand).
+          - **Android:** `audium_…_android.apk` for 64-bit phones. Open the file; Android asks once to allow installs from this source (your browser or file manager). It does not update itself: install a new version over the old one.
           NOTES
 
   build:
@@ -288,6 +289,131 @@ jobs:
         with:
           name: audium-android-debug
           path: app/src-tauri/gen/android/app/build/outputs/apk/universal/debug/*.apk
+          if-no-files-found: error
+
+  # The Android app for download: a release APK, signed with audium's own key on a tag build and
+  # put into the draft release. Pull requests and main build the same release APK unsigned (R8 and
+  # the manifest differ from the debug build above), without a release. The key is the keystore
+  # in the secrets (docs/development.md, Android release key); the APK is not updated by the app
+  # (the updater above is for the desktop), a new version is installed over the old one, which
+  # works only with the same key.
+  android-release:
+    name: Android release APK
+    needs: draft
+    if: ${{ !cancelled() && github.event_name != 'release' && (needs.draft.result == 'success' || (needs.draft.result == 'skipped' && !startsWith(github.ref, 'refs/tags/app-v'))) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the draft release
+    # The key's secrets are set on the two steps that need them, not here: npm's install scripts,
+    # the Rust build and the actions would otherwise see them too.
+    steps:
+      - uses: actions/checkout@v7
+
+      # Without the key a release APK would be unsigned: it cannot be installed at all.
+      - name: Signing key
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          AUDIUM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AUDIUM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AUDIUM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 AUDIUM_KEYSTORE_PASSWORD AUDIUM_KEY_ALIAS AUDIUM_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret for $name is missing (docs/development.md, Android release key)"
+              exit 1
+            fi
+          done
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/audium.jks"
+          echo "AUDIUM_KEYSTORE_FILE=$RUNNER_TEMP/audium.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            app/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: app/src-tauri -> target
+          key: android-release
+
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm ci --no-audit --no-fund
+        working-directory: app
+
+      # Maven Central answers runners with "429 Too Many Requests" now and then (android-e2e.yml):
+      # Gradle's files come from a mirror (.github/gradle), and are kept between runs.
+      - name: Gradle mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: android-release-gradle-${{ hashFiles('app/src-tauri/Cargo.lock', 'app/plugin/android/build.gradle.kts') }}
+          restore-keys: android-release-gradle-
+
+      - name: Build
+        working-directory: app
+        env:
+          AUDIUM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AUDIUM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AUDIUM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android init --ci
+          node ../scripts/android-icons.mjs apply src-tauri/gen/android
+          node ../scripts/android-signing.mjs apply src-tauri/gen/android
+          npx tauri android build --ci --apk --target aarch64
+
+      - name: Collect the APK
+        run: |
+          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
+          apk=$(find app/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -path '*release*')
+          [ -n "$apk" ] && [ "$(echo "$apk" | wc -l)" = 1 ] || { echo "::error::Expected one release APK, found: $apk"; exit 1; }
+          mkdir out
+          if [ -n "$AUDIUM_KEYSTORE_FILE" ]; then
+            cp "$apk" "out/audium_${version}_android.apk"
+          else
+            cp "$apk" "out/audium_${version}_android-unsigned.apk"
+          fi
+          ls -l out
+
+      # A release build shortens the resource names, so only Tauri's icons can be searched for;
+      # audium's are in by the "apply" step above (the debug job checks them by name).
+      - name: App icon
+        run: node scripts/android-icons.mjs check out/*.apk --release
+
+      # The APK must be signed with audium's key, and only a signed one goes to the release. The
+      # fingerprint in the log is the one to compare when the key changes by mistake.
+      - name: Check the signature
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs --verbose out/*.apk
+
+      - name: Upload to the draft release
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$GITHUB_REF_NAME" out/* --clobber
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: audium-android-release
+          path: out/*.apk
           if-no-files-found: error
 
   # latest.json for the updater, from the signatures of all three builds: one file, written once,

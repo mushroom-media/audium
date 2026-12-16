@@ -71,6 +71,11 @@ def _artist_credits():
     )
 
 
+# The cover a track shows: the one an admin set for its album comes before the track's own
+# (from the file or its folder). The query has to join `albums`.
+track_cover_id = func.coalesce(albums.c.custom_cover_id, tracks.c.cover_id)
+
+
 def track_select():
     return (
         select(
@@ -94,7 +99,7 @@ def track_select():
             covers.c.hash.label("cover"),
         )
         .join(albums, albums.c.id == tracks.c.album_id)
-        .outerjoin(covers, covers.c.id == tracks.c.cover_id)
+        .outerjoin(covers, covers.c.id == track_cover_id)
     )
 
 
@@ -238,7 +243,7 @@ def get_track(conn: Connection, track_id: int) -> dict:
         )
         .join(albums, albums.c.id == tracks.c.album_id)
         .join(library_roots, library_roots.c.id == tracks.c.root_id)
-        .outerjoin(covers, covers.c.id == tracks.c.cover_id)
+        .outerjoin(covers, covers.c.id == track_cover_id)
         .where(tracks.c.id == track_id, tracks.c.missing_since.is_(None))
     ).first()
     if row is None:

@@ -24,7 +24,11 @@ export const mine = $state({
   connected: false,
 });
 
-export const editable = () => mine.playlists.filter((p) => p.role !== "viewer");
+/** Filled by audium (smart playlist, Rewind): no tracks are added, removed or moved by hand. */
+export const hasFixedTracks = (p: { kind: string }) => p.kind === "smart" || p.kind === "rewind";
+
+/** The playlists tracks can be added to (smart ones are listed too; the server says why not). */
+export const editable = () => mine.playlists.filter((p) => p.role !== "viewer" && p.kind !== "rewind");
 
 export async function loadPlaylists() {
   try {
@@ -40,6 +44,7 @@ export async function loadPlaylists() {
 
 /** Logged out: the next user must not see these playlists, and their start page waits for its own. */
 export function forgetPlaylists() {
+  userEpoch++;
   mine.playlists = [];
   mine.subscriptions = [];
   mine.playlistsLoaded = false;
@@ -167,8 +172,30 @@ export function disconnectEvents() {
   mine.connected = false;
 }
 
+/** Counts the logouts: a load that was waiting to try again then drops out. */
+let userEpoch = 0;
+
+/** Pauses (ms) before each new try of the first load. */
+const RETRY_AFTER_MS = [1000, 3000, 10_000];
+
+/** One failed request right after the login (the server busy, a gap in the network) must not leave
+ * the playlists empty for the whole session: the context menu would say "no playlists yet" and the
+ * share dialog would not open. So it tries again a few times, as long as the same user is there. */
+async function withRetries(load: () => Promise<void>) {
+  const epoch = userEpoch;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await load();
+    } catch (e) {
+      if (epoch !== userEpoch || attempt >= RETRY_AFTER_MS.length) throw e;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS[attempt]));
+      if (epoch !== userEpoch) return;
+    }
+  }
+}
+
 export async function loadMine() {
-  await Promise.all([loadPlaylists(), loadFavorites()]);
+  await Promise.all([withRetries(loadPlaylists), withRetries(loadFavorites)]);
   connectEvents();
 }
 

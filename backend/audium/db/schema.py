@@ -317,7 +317,7 @@ playlists = Table(
     Column("name", Text, nullable=False),
     Column("description", Text),
     Column("visibility", Text, nullable=False, default="private"),  # private | users
-    Column("kind", Text, nullable=False, default="manual"),  # manual | smart | frozen_auto (phase 4)
+    Column("kind", Text, nullable=False, default="manual"),  # manual | smart | frozen_auto | rewind
     Column("rule_json", Text),  # smart playlists (phase 4)
     Column("version", Integer, nullable=False, default=1),  # +1 on every change
     Column("item_count", Integer, nullable=False, default=0),

@@ -1,0 +1,548 @@
+{
+ "id": "mix-gym-rock",
+ "name": "Gym: Rock",
+ "name_en": "Gym: Rock",
+ "description": "Hard Rock, Metal und Alternative für schwere Sätze, von AC/DC bis Rammstein.",
+ "description_en": "Hard rock, metal and alternative for heavy sets, from AC/DC to Rammstein.",
+ "source": "audium",
+ "license": "",
+ "url": null,
+ "show_missing": false,
+ "min_found": 15,
+ "entries": [
+  {
+   "artist": "Survivor",
+   "title": "Eye of the Tiger",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Metallica",
+   "title": "Enter Sandman",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Metallica",
+   "title": "Master of Puppets",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Metallica",
+   "title": "Fuel",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Metallica",
+   "title": "For Whom the Bell Tolls",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rage Against the Machine",
+   "title": "Killing in the Name",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rage Against the Machine",
+   "title": "Bulls on Parade",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rage Against the Machine",
+   "title": "Guerrilla Radio",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rage Against the Machine",
+   "title": "Bombtrack",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AC/DC",
+   "title": "Thunderstruck",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AC/DC",
+   "title": "Back in Black",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AC/DC",
+   "title": "Highway to Hell",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AC/DC",
+   "title": "T.N.T.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "AC/DC",
+   "title": "You Shook Me All Night Long",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guns N' Roses",
+   "title": "Welcome to the Jungle",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guns N' Roses",
+   "title": "Paradise City",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Guns N' Roses",
+   "title": "You Could Be Mine",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Linkin Park",
+   "title": "Faint",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Linkin Park",
+   "title": "One Step Closer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Linkin Park",
+   "title": "Papercut",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Linkin Park",
+   "title": "Bleed It Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Papa Roach",
+   "title": "Last Resort",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Disturbed",
+   "title": "Down with the Sickness",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Disturbed",
+   "title": "Stricken",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Disturbed",
+   "title": "Indestructible",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pantera",
+   "title": "Walk",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pantera",
+   "title": "Cowboys from Hell",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Pantera",
+   "title": "Cemetery Gates",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slipknot",
+   "title": "Duality",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slipknot",
+   "title": "Wait and Bleed",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Slipknot",
+   "title": "Psychosocial",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "System of a Down",
+   "title": "Chop Suey!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "System of a Down",
+   "title": "B.Y.O.B.",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "System of a Down",
+   "title": "Toxicity",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Korn",
+   "title": "Freak on a Leash",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Korn",
+   "title": "Blind",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Limp Bizkit",
+   "title": "Break Stuff",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Limp Bizkit",
+   "title": "Rollin' (Air Raid Vehicle)",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Du hast",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Sonne",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Ich will",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Feuer frei!",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Mein Teil",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Rammstein",
+   "title": "Deutschland",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Black Sabbath",
+   "title": "Iron Man",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Black Sabbath",
+   "title": "Paranoid",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Led Zeppelin",
+   "title": "Immigrant Song",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Led Zeppelin",
+   "title": "Whole Lotta Love",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Deep Purple",
+   "title": "Highway Star",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Deep Purple",
+   "title": "Smoke on the Water",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Judas Priest",
+   "title": "Breaking the Law",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Judas Priest",
+   "title": "Painkiller",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Iron Maiden",
+   "title": "The Trooper",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Iron Maiden",
+   "title": "Run to the Hills",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Iron Maiden",
+   "title": "Fear of the Dark",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Motörhead",
+   "title": "Ace of Spades",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "The Pretender",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "Everlong",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "Monkey Wrench",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Foo Fighters",
+   "title": "All My Life",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Audioslave",
+   "title": "Cochise",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Alice in Chains",
+   "title": "Man in the Box",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Nirvana",
+   "title": "In Bloom",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Queens of the Stone Age",
+   "title": "No One Knows",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Queens of the Stone Age",
+   "title": "Go with the Flow",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Royal Blood",
+   "title": "Figure It Out",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Muse",
+   "title": "Hysteria",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Muse",
+   "title": "Knights of Cydonia",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Muse",
+   "title": "Uprising",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Avenged Sevenfold",
+   "title": "Bat Country",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Avenged Sevenfold",
+   "title": "Hail to the King",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bring Me The Horizon",
+   "title": "Can You Feel My Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Bring Me The Horizon",
+   "title": "Throne",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Volbeat",
+   "title": "Still Counting",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Van Halen",
+   "title": "Jump",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Van Halen",
+   "title": "Panama",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Mötley Crüe",
+   "title": "Kickstart My Heart",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Skid Row",
+   "title": "Youth Gone Wild",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Def Leppard",
+   "title": "Pour Some Sugar on Me",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Joan Jett & the Blackhearts",
+   "title": "Bad Reputation",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sabaton",
+   "title": "Primo Victoria",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Sabaton",
+   "title": "Ghost Division",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Ghost",
+   "title": "Square Hammer",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Måneskin",
+   "title": "Zitti e buoni",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Måneskin",
+   "title": "I WANNA BE YOUR SLAVE",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "The White Stripes",
+   "title": "Seven Nation Army",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Toten Hosen",
+   "title": "Hier kommt Alex",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Die Ärzte",
+   "title": "Schrei nach Liebe",
+   "mbid": null,
+   "note": null
+  },
+  {
+   "artist": "Böhse Onkelz",
+   "title": "Danke für nichts",
+   "mbid": null,
+   "note": null
+  }
+ ]
+}

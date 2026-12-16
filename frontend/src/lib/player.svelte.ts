@@ -21,7 +21,7 @@
 // The equalizer (equalizer.ts) is this device's: in the browser and the desktop app the elements go
 // through Web Audio (eqGraph.ts) once it is on, on Android the service has it in its own playback.
 
-import { coverUrl, get, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track } from "./api";
+import { coverUrl, get, nativeCoverUrl, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track, type AlbumDetail } from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
 import * as Q from "./queue";
 import { endlessStation, keepsCurrent, runsOut } from "./endless";
@@ -1134,6 +1134,21 @@ class Player {
     this.playing = false;
   }
 
+  // --- covers ------------------------------------------------------------------------------
+
+  /** An admin set or removed an album's cover: the queued tracks of that album take it on at
+   * once, the playing one included. They are changed in place, so the queue stays the same one. */
+  async refreshAlbumCover(albumId: number) {
+    const album = await get<AlbumDetail>(`/albums/${albumId}`).catch(() => null);
+    if (!album) return; // offline: the next time the tracks are loaded they have it
+    const covers = new Map(album.tracks.map((t) => [t.id, t.cover]));
+    for (const track of this.queue.tracks) {
+      if (covers.has(track.id)) track.cover = covers.get(track.id)!;
+    }
+    if (this.current && covers.has(this.current.id)) this.#updateMetadata(this.current);
+    this.#scheduleSave();
+  }
+
   // --- Media Session (lock screen, Bluetooth, media keys) ------------------------------------
 
   #setupMediaSession() {
@@ -1201,7 +1216,7 @@ class Player {
       const q = this.queue;
       const tracks = aheadOf(q.repeat === "one" ? { ...q, repeat: "off" } : q);
       // The source in the key: offline and back the same ids get other URLs (files, the server's).
-      return { tracks, key: `${activeSource().kind}:${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => t.id).join()}` };
+      return { tracks, key: `${activeSource().kind}:${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => `${t.id}/${t.cover}`).join()}` };
     };
     const toNative = (track: Track, url?: string): NativeTrack => {
       const choice = this.#choose(track);
@@ -1211,7 +1226,7 @@ class Player {
         title: track.title,
         artist: track.artist,
         album: track.album,
-        art: coverUrl(track.cover, 600), // in the app an absolute URL
+        art: nativeCoverUrl(track.cover), // in the app an absolute URL, or a file of the downloads offline
         durationMs: track.duration_ms,
       };
     };

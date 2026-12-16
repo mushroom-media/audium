@@ -7,6 +7,7 @@
   import Icon from "../lib/components/Icon.svelte";
   import Modal from "../lib/components/Modal.svelte";
   import { focusHeading } from "../lib/focusHeading";
+  import ScanProgress from "../lib/components/ScanProgress.svelte";
   import { plural } from "../lib/format";
   import { href, navigate } from "../lib/router.svelte";
   import { session } from "../lib/session.svelte";
@@ -754,8 +755,7 @@
                 )}
               </strong>
               {#if scanning && job}
-                <small>{t("{n} Dateien geprüft", { n: job.progress })}</small>
-                <div class="set-progress" role="progressbar"><div class="indeterminate" style:width="100%"></div></div>
+                <ScanProgress status={job.status} progress={job.progress} />
               {:else if job?.status === "failed"}
                 <small class="set-warn">{t("Der Scan ist fehlgeschlagen: {error}", { error: job.error ?? "" })}</small>
               {/if}

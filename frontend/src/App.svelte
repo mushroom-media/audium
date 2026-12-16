@@ -45,6 +45,7 @@
   import { can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
   import { usesDevice } from "./lib/localSource";
+  import { spaceBelongsToControl } from "./lib/spaceKey";
   import { downloadColumnShown } from "./lib/downloadState.svelte";
   import { DOWNLOAD_COLUMN } from "./lib/trackColumns";
 
@@ -286,6 +287,8 @@
       if (e.key === "Escape") t.blur();
       return;
     }
+    // Space belongs to a focused button, menu item, summary ...: it presses that, not play/pause.
+    if (spaceBelongsToControl(e)) return;
     if (e.ctrlKey || e.metaKey || e.altKey || session.settings.shortcuts === "off") return;
     const seekKeys = session.settings.seek_keys === "on";
     const actions: Record<string, (() => void) | undefined> = {

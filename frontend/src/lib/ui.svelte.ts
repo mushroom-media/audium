@@ -1,17 +1,32 @@
 // App-wide UI state: the track context menu, the text prompt, short notifications.
 
+import type { IconName } from "./components/Icon.svelte";
 import type { Album, Artist, Playlist, Track } from "./api";
 import { menuAnchor, openedByKeyboard, type Anchor } from "./contextMenu";
 import { t } from "./i18n.svelte";
+
+/** An entry of its own that a page's "…" button adds to the menu (playlistActions.ts). */
+export interface MenuAction {
+  icon: IconName;
+  label: string;
+  run: () => void;
+}
 
 /** What a context menu is about; each kind has its own entries (see ContextMenu.svelte). */
 export type MenuSubject =
   /** `dislike`: radio stations, the track doesn't fit. `remove`: take it out of the queue.
    * `download`: the list is a set of its own to download (an auto-playlist or mix). */
-  | { kind: "tracks"; tracks: Track[]; dislike?: () => void; remove?: () => void; download?: { kind: "auto"; ref: string; name: string } }
+  | {
+      kind: "tracks";
+      tracks: Track[];
+      dislike?: () => void;
+      remove?: () => void;
+      download?: { kind: "auto"; ref: string; name: string };
+      actions?: MenuAction[];
+    }
   | { kind: "album"; album: Album }
   | { kind: "artist"; artist: Artist }
-  | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset"> };
+  | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset">; actions?: MenuAction[] };
 
 export interface Menu {
   anchor: Anchor;
