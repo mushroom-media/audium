@@ -1215,4 +1215,15 @@ export const en: Record<string, string> = {
   "Das Bild lässt sich nicht lesen. Bitte ein JPG, PNG oder WebP wählen.": "The image cannot be read. Please choose a JPG, PNG or WebP.",
   "Die Cover-Suche ist nicht erreichbar. Ist der Server mit dem Internet verbunden?":
     "The cover search cannot be reached. Is the server connected to the internet?",
+  // questions before something is removed, saving audium playlists, the Rewind
+  "Playlist löschen": "Delete playlist",
+  "Playlist ausblenden": "Hide playlist",
+  "App widerrufen": "Revoke app",
+  "Vorschläge veröffentlichen": "Publish suggestions",
+  "Gerät entfernen": "Remove device",
+  "Downloads löschen": "Delete downloads",
+  "In deiner Bibliothek speichern": "Save to your library",
+  "Gespeichert – aus deiner Bibliothek entfernen": "Saved – remove from your library",
+  "Dein Rückblick": "Your year in review",
+  "Deine meistgehörten Titel des Jahres": "Your most played tracks of the year",
 };

@@ -6,6 +6,19 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Playlists show a play button on their cover when you point at them (sidebar, start page, audium's playlists on Discover). A double click on a saved playlist or your favourite songs in the sidebar plays it, as for your own.
+- audium's playlists have a check button in their head: save them to your library or take them out again.
+- Your Rewind of the year stands under "Fits now" on Discover until 15 January, and in its first week also as a block of its own on the start page.
+
+### Changed
+- audium's playlists no longer play tracks of one artist back to back. Charts and award lists keep their order.
+- The playlist "Calm" ("Zur Ruhe kommen") is now "At Home" ("Zuhause").
+
+### Fixed
+- Android app: a phone that had played in the background for a long time could disappear from your other devices. The live connection now comes back by itself.
+- Questions before something is deleted or removed are audium's own dialog, no longer a browser window ("tauri.localhost says ...").
+
 ## [0.2.10] - 2026-12-16
 
 ### Updating from 0.2.9

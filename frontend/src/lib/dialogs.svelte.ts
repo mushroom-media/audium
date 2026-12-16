@@ -5,5 +5,7 @@ import { lazyRoute } from "./lazyRoute.svelte";
 
 export const trackInfoDialog = lazyRoute(() => import("./components/TrackInfo.svelte"));
 export const newPlaylistDialog = lazyRoute(() => import("./components/NewPlaylist.svelte"));
+/** The new Rewind on the start page: one week a year, so its styles are not loaded at every start. */
+export const rewindBlock = lazyRoute(() => import("./components/RewindFeature.svelte"));
 /** Admins only, rarely: not preloaded, loaded when it opens. */
 export const albumCoverDialog = lazyRoute(() => import("./components/AlbumCover.svelte"));

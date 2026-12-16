@@ -36,8 +36,8 @@ test("what an admin manages of a mix is in its menu", async ({ page }) => {
   const autos = await apiJson<{ id: number; track_count: number }[]>(page, "/autoplaylists");
   const auto = autos.find((a) => a.track_count > 0)!;
   await ready(page, `discover/${auto.id}`, "main .row .title");
-  // Play, shuffle and "…".
-  await expect(page.locator("main .hero .actions button")).toHaveCount(3);
+  // Play, shuffle, save to the library and "…".
+  await expect(page.locator("main .hero .actions button")).toHaveCount(4);
 
   const menu = await openMore(page);
   for (const name of ["Zugriff", "Umbenennen", "Entfernte Titel"]) await expect(menu.getByRole("menuitem", { name, exact: true })).toBeVisible();

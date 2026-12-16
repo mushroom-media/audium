@@ -12,6 +12,7 @@
   import { t } from "../i18n.svelte";
   import { tick, untrack } from "svelte";
   import { linkNotice } from "../linkNotice.svelte";
+  import { router } from "../router.svelte";
 
   // The live region's text: emptied for a moment before each notice, so the same notice twice in a
   // row is said twice.
@@ -67,6 +68,17 @@
     ui.prompt = null;
     p?.resolve(value && value.trim() ? value.trim() : null);
   }
+
+  function decide(ok: boolean) {
+    const c = ui.confirm;
+    ui.confirm = null;
+    c?.resolve(ok);
+  }
+
+  $effect(() => {
+    void router.route.path;
+    untrack(() => decide(false));
+  });
 
   // --- sharing -------------------------------------------------------------------------------
   let shares = $state<Share[]>([]);
@@ -149,6 +161,18 @@
         <button class="btn primary" disabled={!promptValue.trim()}>{ui.prompt.confirm}</button>
       </div>
     </form>
+  </Modal>
+{/if}
+
+{#if ui.confirm}
+  <Modal title={ui.confirm.title} onclose={() => decide(false)}>
+    <p style="margin:0;line-height:1.5;overflow-wrap:anywhere">{ui.confirm.message}</p>
+    <div class="buttons">
+      <!-- The focus starts on cancel: Enter must not remove anything by accident. -->
+      <!-- svelte-ignore a11y_autofocus -->
+      <button type="button" class="btn ghost" autofocus onclick={() => decide(false)}>{t("Abbrechen")}</button>
+      <button type="button" class="btn primary" onclick={() => decide(true)}>{ui.confirm.confirm}</button>
+    </div>
   </Modal>
 {/if}
 

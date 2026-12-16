@@ -22,7 +22,7 @@
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
-  import { openMenu, promptText, toast } from "../lib/ui.svelte";
+  import { confirmDialog, openMenu, promptText, toast } from "../lib/ui.svelte";
   import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
   // The app's only: the constant leaves it out of the web build.
   const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
@@ -106,8 +106,12 @@
 
   async function remove() {
     const custom = auto?.generator === "custom";
-    if (!confirm(custom ? t("Diese Regel-Playlist löschen?") : t("Ausblenden? Sie wird dann nicht mehr erzeugt."))) return;
-    await del(`/admin/autoplaylists/${id}`);
+    const target = id; // the page can change while the question is open
+    const sure = custom
+      ? confirmDialog(t("Playlist löschen"), t("Diese Regel-Playlist löschen?"), t("Löschen"))
+      : confirmDialog(t("Playlist ausblenden"), t("Ausblenden? Sie wird dann nicht mehr erzeugt."), t("Ausblenden"));
+    if (!(await sure)) return;
+    await del(`/admin/autoplaylists/${target}`);
     navigate("/discover", { replace: true });
   }
 
@@ -231,6 +235,18 @@
         {#snippet actions()}
           <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play()} />
           <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
+          {#if !isDemo() && (saved || playable.length)}
+            <button
+              class="icon-btn save"
+              class:saved
+              aria-pressed={saved}
+              aria-label={t("In deiner Bibliothek speichern")}
+              title={saved ? t("Gespeichert – aus deiner Bibliothek entfernen") : t("In deiner Bibliothek speichern")}
+              onclick={toggleSaved}
+            >
+              <span><Icon name={saved ? "check" : "plus"} size={16} /></span>
+            </button>
+          {/if}
           <button
             class="icon-btn"
             title={t("Mehr")}
@@ -338,6 +354,19 @@
 {/if}
 
 <style>
+  .save span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+  }
+  .save.saved span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
   .pad {
     height: 100%;
     padding: 0 16px;

@@ -4,6 +4,8 @@
   import { basePath, currentConnection, setUnauthorizedHandler, type Unauthorized } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
   import PlaylistCover from "./lib/components/PlaylistCover.svelte";
+  import CardPlay from "./lib/components/CardPlay.svelte";
+  import { peek } from "./lib/peek";
   import Cover from "./lib/components/Cover.svelte";
   import { sideCover, toggleSideCover } from "./lib/sideCover.svelte";
   import Overlays from "./lib/components/Overlays.svelte";
@@ -20,7 +22,7 @@
   import { widgetStep } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
-  import { playPlaylist } from "./lib/playPlaylist";
+  import { playAuto, playFavorites, playPlaylist } from "./lib/playPlaylist";
   import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
   import { isDemo, session, startSession } from "./lib/session.svelte";
@@ -238,6 +240,12 @@
       forgetPlaylists();
     }
   });
+
+  /** The sidebar row under the pointer or with the focus: only it has the play button (peek.ts). */
+  // Each on its own: the focus can be on one and the pointer on another.
+  let pointed = $state<Record<string, boolean>>({});
+  const point = (key: string, on: boolean) => (pointed[key] = on);
+  const startPlaying = (started: Promise<unknown>) => started.catch(() => toast(t("Fehlgeschlagen")));
 
   async function newPlaylist() {
     const pl = await newPlaylistFlow();
@@ -487,19 +495,32 @@
           </span>
         </div>
         <div class="side-lists">
-          <a href={href("/favorites")} class:active={active("favorites")} class="pl">
-            <span class="pl-art fav" aria-hidden="true"><Icon name="heart" size={14} filled /></span><span class="pl-name">{t("Lieblingssongs")}</span>
+          <a
+            href={href("/favorites")}
+            class:active={active("favorites")}
+            class="pl"
+            use:peek={(on) => point("favorites", on)}
+            ondblclick={() => startPlaying(playFavorites())}
+          >
+            <span class="pl-art fav" style="position:relative">
+              <Icon name="heart" size={14} filled />
+              {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
+            </span><span class="pl-name">{t("Lieblingssongs")}</span>
           </a>
           {#each mine.playlists as p (p.id)}
             <a
               href={href(`/playlists/${p.id}`)}
               oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
-              ondblclick={() => playPlaylist(p).catch(() => toast(t("Fehlgeschlagen")))}
+              ondblclick={() => startPlaying(playPlaylist(p))}
+              use:peek={(on) => point(`playlist:${p.id}`, on)}
               class="pl"
               class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)}
               title="{p.name} · {byLine(p)}"
             >
-              <span class="pl-art"><PlaylistCover playlist={p} size={64} /></span>
+              <span class="pl-art" style="position:relative">
+                <PlaylistCover playlist={p} size={64} />
+                {#if pointed[`playlist:${p.id}`]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
+              </span>
               <span class="pl-name">{p.name}</span>
               {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
             </a>
@@ -507,13 +528,19 @@
           <!-- Saved auto-playlists and mixes: they follow audium's playlist (a spark marks them). -->
           {#each mine.subscriptions as s (s.key)}
             {#if s.auto_id !== null}
+              {@const autoId = s.auto_id}
               <a
-                href={href(`/discover/${s.auto_id}`)}
+                href={href(`/discover/${autoId}`)}
                 class="pl"
+                use:peek={(on) => point(s.key, on)}
+                ondblclick={() => startPlaying(playAuto(autoId, s.name))}
                 class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)}
                 title="{s.name} · {byAudium()}"
               >
-                <span class="pl-art"><Cover hash={s.cover} size={64} /></span>
+                <span class="pl-art" style="position:relative">
+                  <Cover hash={s.cover} size={64} />
+                  {#if pointed[s.key]}<CardPlay cover ref="auto:{autoId}" name={s.name} start={() => playAuto(autoId, s.name)} />{/if}
+                </span>
                 <span class="pl-name">{s.name}</span>
                 <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
               </a>

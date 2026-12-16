@@ -6,7 +6,7 @@
   import { autoDeviceName, controlDevice, customDeviceName, deviceId, devices, renameDevice, stopControl, type Device } from "../../lib/devices.svelte";
   import Icon, { type IconName } from "../../lib/components/Icon.svelte";
   import { ago } from "../../lib/format";
-  import { toast } from "../../lib/ui.svelte";
+  import { confirmDialog, toast } from "../../lib/ui.svelte";
   import { t } from "../../lib/i18n.svelte";
 
   interface Known {
@@ -99,7 +99,8 @@
   }
 
   async function forget(r: Row) {
-    if (!confirm(t("„{name}“ aus der Liste entfernen? Meldet es sich wieder an, erscheint es wieder.", { name: r.name }))) return;
+    const question = t("„{name}“ aus der Liste entfernen? Meldet es sich wieder an, erscheint es wieder.", { name: r.name });
+    if (!(await confirmDialog(t("Gerät entfernen"), question, t("Entfernen")))) return;
     try {
       await del(`/devices/${r.id}`);
       known = known.filter((k) => k.id !== r.id);
