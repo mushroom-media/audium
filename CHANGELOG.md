@@ -19,6 +19,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Android app: a phone that had played in the background for a long time could disappear from your other devices. The live connection now comes back by itself.
 - Questions before something is deleted or removed are audium's own dialog, no longer a browser window ("tauri.localhost says ...").
 
+### Accessibility
+- Playlists (for owners and editors) and the queue can be reordered without dragging: the track menu has "Move up", "Move down", "Move to the start" and "Move to the end", and the queue rows got a "…" button. The result is announced.
+
 ## [0.2.10] - 2026-12-16
 
 ### Updating from 0.2.9

@@ -437,6 +437,13 @@ class Player {
     this.#scheduleSave();
   }
 
+  /** Move an upcoming track to another place in the queue (the menu's up, down, start, end). */
+  move(from: number, to: number) {
+    this.#clearSpare(); // what comes next may have changed
+    this.queue = Q.move(this.queue, from, to);
+    this.#scheduleSave();
+  }
+
   // --- transport ---------------------------------------------------------------------------
 
   toggle() {

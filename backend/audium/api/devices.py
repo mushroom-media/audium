@@ -230,7 +230,7 @@ class StateIn(BaseModel):
 
 Action = Literal[
     "toggle", "play", "pause", "next", "prev", "seek", "volume", "mute", "shuffle", "repeat",
-    "jump", "remove", "play_tracks", "play_pool", "play_radio", "play_next", "append", "enqueue",
+    "jump", "remove", "move", "play_tracks", "play_pool", "play_radio", "play_next", "append", "enqueue",
 ]  # fmt: skip
 
 
