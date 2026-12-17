@@ -49,6 +49,7 @@ have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every sc
 | Skip link, live region, page title in the tab | `keyboard.e2e.ts` | |
 | Settings > Library folders while a scan runs (queued, running, total unknown): the progress bar has a name, axe finds nothing | `settings-scan.e2e.ts` | the scan job is a fixed answer (`scan.ts`) |
 | The last step of the first-run dialog while the first scan runs (queued, running): the progress bar has a name, axe finds nothing | `setup-scan.e2e.ts` | the answers of the setup and the scan job are fixed (`scan.ts`); nothing real is completed or scanned |
+| The apps' welcome assistant (first start): every screen on both ways passes axe, keyboard, focus, layout and motion checks on desktop light and dark, phone and 320 px; the way back, skipping, "seen", the error for a server that does not answer, English | `welcome.e2e.ts` | the assistant is only in the apps, so the test serves the app build (`npm run build:app`, `dist-app`) from a server of its own and needs no audium server; no finding at all. The Android app's own run is `e2e/android/welcome.android.ts` ([development.md](development.md#tests-in-the-android-app)) |
 | No sideways scrolling at 320 px (1.4.10) | `ui.e2e.ts` (screen `narrow`) | the document and no scroll area is wider than it may be; a row made to scroll sideways (a shelf of covers) may |
 | Nothing cut off or covered; landmarks apart (player, queue, navigation, page) | `ui.e2e.ts` (each screen), `ui-dialogs.e2e.ts` | `layout()`: no control or heading cut off by a container that does not scroll (text shortened with "…" is fine), none outside the window sideways, the middle of each control in view belongs to it, the landmarks do not overlap |
 | The window itself never scrolls (app and web) | `frame.e2e.ts` | |
@@ -74,7 +75,7 @@ measure the layout instead.
 VoiceOver, TalkBack: order, announcements, whether the names make sense), whether it looks right as
 a whole (alignment, spacing, consistency, texts), contrast over pictures (text and focus ring on
 covers; the checks skip a colour behind which lies an image), behaviour on real touch devices, and
-the native clients (Tauri, Android), which these tests do not run.
+the native clients (Tauri, Android), which these tests do not run (the welcome assistant is opened in the app build in a browser, not in the real shell).
 
 ## Running it locally
 

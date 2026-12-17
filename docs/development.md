@@ -27,11 +27,11 @@ It needs Docker (running) and Node 24, the same in Git Bash, PowerShell and on L
 |---|---|---|
 | `backend` | builds the `dev` image; `ruff check`, `ruff format --check`, `pytest` with coverage, [diff coverage](#diff-coverage) | 9 min / 14 min |
 | `frontend` | `npm ci`, `npm run lint`, `npm run format:check`, `npm run check`, the script tests and the version check, `npm test` with coverage, `npm run build`, [diff coverage](#diff-coverage) | under 1 min / under 1 min |
-| `quality` | the [quality gate](quality.md): a fresh synthetic library, the API checks, the build of web UI and website, audium, all Playwright checks, `node e2e/gate.mjs` | 14 min / 21 min |
+| `quality` | the [quality gate](quality.md): a fresh synthetic library, the API checks, the build of web UI, app (`dist-app`, for the welcome assistant's checks) and website, audium, all Playwright checks, `node e2e/gate.mjs` | 14 min / 21 min |
 
 A full run takes about 35 minutes on such a PC (8 cores), longer the first time (image, browser). On Linux, Playwright's browser may need system packages once: `cd frontend && sudo npx playwright install-deps chromium`.
 
-It does not collide with anything running: each run has its own containers, volume and image tag, and audium listens on a free port of `127.0.0.1`. They are removed at the end, also after a failure or Ctrl+C (Docker's build cache stays, so the next image build is quick). Left in the checkout is only what a build leaves anyway (`node_modules`, `dist`, `e2e/.results`). If the process was killed, look with `docker ps -a --filter label=audium.check` and `docker volume ls --filter label=audium.check`.
+It does not collide with anything running: each run has its own containers, volume and image tag, and audium listens on a free port of `127.0.0.1`. They are removed at the end, also after a failure or Ctrl+C (Docker's build cache stays, so the next image build is quick). Left in the checkout is only what a build leaves anyway (`node_modules`, `dist`, `dist-app`, `e2e/.results`). If the process was killed, look with `docker ps -a --filter label=audium.check` and `docker volume ls --filter label=audium.check`.
 
 **Flaky browser tests:** after writing or changing a browser test, run it several times. Retries stay off, so one failed run fails the command:
 
