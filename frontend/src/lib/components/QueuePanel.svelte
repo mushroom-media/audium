@@ -8,8 +8,7 @@
   import { navigate } from "../router.svelte";
   import { t } from "../i18n.svelte";
   import { openMenu, toast } from "../ui.svelte";
-  import { tick } from "svelte";
-  import { reorderActions } from "../reorder";
+  import { focusMoved, queueMove, queueRowMenu } from "../reorder";
 
   const upcoming = $derived(Q.upcoming(player.queue));
   const current = $derived(player.current);
@@ -21,39 +20,18 @@
     if (at !== null) player.remove(at);
   }
 
-  /** "Move up" and the like in the menu: the queue may have changed while the menu was open, so the
-   * entry is looked up again, and the move goes by where it is now. */
+  /** The menu's "Move up" and the like. The menu gave the focus back to the button of the old row. */
   async function moveLater(orderPos: number, trackId: number, to: number) {
-    const at = Q.findUpcoming(player.queue, orderPos, trackId);
-    if (at === null) return;
-    const first = player.queue.pos + 1;
-    const target = Math.min(Math.max(to, first), player.queue.order.length - 1);
-    // The title comes from the entry itself: another device's queue changes only once it reports back.
-    const title = Q.upcoming(player.queue).find((u) => u.orderPos === at)?.track.title ?? "";
-    player.move(at, target);
-    toast(t("„{title}“ auf Platz {n} verschoben", { title, n: target - first + 1 }));
-    // The menu gave the focus back to the button of the old row; it follows the track (on another
-    // device's queue once the new order has arrived).
-    await tick();
-    await new Promise((r) => setTimeout(r, 300));
-    document.querySelector<HTMLElement>(`.panel [data-more="${target - first}"]`)?.focus();
+    const m = queueMove(player.queue, orderPos, trackId, to);
+    if (!m) return;
+    player.move(m.at, m.target);
+    toast(m.said);
+    await focusMoved(`.panel [data-more="${m.target - player.queue.pos - 1}"]`, 300);
   }
 
   /** The row's menu (right-click, menu key or the "…" button). */
   function openRowMenu(e: MouseEvent, i: number) {
-    const u = upcoming[i];
-    // Positions are counted from the first upcoming entry; `to` is relative to it as well.
-    const first = player.queue.pos + 1;
-    openMenu(
-      e,
-      {
-        kind: "tracks",
-        tracks: [u.track],
-        remove: () => removeLater(u.orderPos, u.track.id),
-        actions: reorderActions(i, upcoming.length, (to) => moveLater(u.orderPos, u.track.id, first + to)),
-      },
-      u.track.title,
-    );
+    openMenu(e, queueRowMenu(player.queue, i, { remove: removeLater, move: moveLater }), upcoming[i].track.title);
   }
 
   /** To the page the queue was started from; on phones the queue covers it, so it closes. */

@@ -2,7 +2,10 @@
 // the keyboard and screen reader way to reorder (WCAG 2.5.7).
 
 import { t } from "./i18n.svelte";
-import type { MenuAction } from "./ui.svelte";
+import type { PlaylistItem } from "./api";
+import * as Q from "./queue";
+import type { Queue } from "./queue";
+import type { MenuAction, MenuSubject } from "./ui.svelte";
 
 /** Entries for the item at `index` of `total`; only those that change something. `run(to)` moves
  * it so that it ends up at index `to`. */
@@ -21,4 +24,68 @@ export function reorderActions(index: number, total: number, run: (to: number) =
     actions.push({ icon: "chevron-down", label: t("Ans Ende"), run: () => run(total - 1) });
   }
   return actions;
+}
+
+/** Where a queue entry goes and what is said about it. Positions count from the first upcoming one. */
+export interface QueueMove {
+  at: number;
+  target: number;
+  said: string;
+}
+
+/** "Move up" and the like in the queue's menu: the queue may have changed while the menu was open,
+ * so the entry is looked up again, and `to` (an order position) is kept inside the upcoming ones.
+ * The title comes from the entry itself: another device's queue changes only once it reports back. */
+export function queueMove(q: Queue, orderPos: number, trackId: number, to: number): QueueMove | null {
+  const at = Q.findUpcoming(q, orderPos, trackId);
+  if (at === null) return null;
+  const first = q.pos + 1;
+  const target = Math.min(Math.max(to, first), q.order.length - 1);
+  const title = Q.upcoming(q).find((u) => u.orderPos === at)?.track.title ?? "";
+  return { at, target, said: t("„{title}“ auf Platz {n} verschoben", { title, n: target - first + 1 }) };
+}
+
+/** The menu of the queue's row `i` (0 = the first upcoming entry). */
+export function queueRowMenu(
+  q: Queue,
+  i: number,
+  run: { remove: (orderPos: number, trackId: number) => void; move: (orderPos: number, trackId: number, to: number) => void },
+): MenuSubject {
+  const u = Q.upcoming(q)[i];
+  const first = q.pos + 1;
+  return {
+    kind: "tracks",
+    tracks: [u.track],
+    remove: () => run.remove(u.orderPos, u.track.id),
+    actions: reorderActions(i, q.order.length - first, (to) => run.move(u.orderPos, u.track.id, first + to)),
+  };
+}
+
+/** What moving a playlist item needs: its list, and how to tell the server. */
+export interface PlaylistMove {
+  from: number;
+  to: number;
+  get: (index: number) => PlaylistItem | undefined;
+  /** Items [start, start+count), fetching what is not loaded. */
+  slice: (start: number, count: number) => Promise<PlaylistItem[]>;
+  send: (itemId: number, afterItemId: number | null, said: string) => Promise<unknown>;
+}
+
+/** Move the item at `from` so that it ends up at `to`. The server wants the item it goes behind,
+ * counted without the moving one; that neighbour may be on a page that is not loaded yet. */
+export async function moveInPlaylist({ from, to, get, slice, send }: PlaylistMove): Promise<boolean> {
+  const moving = get(from);
+  if (!moving || from === to) return false;
+  const afterIndex = to < from ? to - 1 : to;
+  const after = afterIndex >= 0 ? (await slice(afterIndex, 1))[0] : null;
+  const said = t("„{title}“ auf Platz {n} verschoben", { title: moving.track.title, n: to + 1 });
+  await send(moving.item_id, after?.item_id ?? null, said);
+  return true;
+}
+
+/** Put the focus on `selector` once the list has been drawn again (`wait`: ms, for a queue that
+ * another device has to report back). The menu gave it back to the button of the old row. */
+export async function focusMoved(selector: string, wait = 0): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, wait));
+  document.querySelector<HTMLElement>(selector)?.focus();
 }
