@@ -4,6 +4,7 @@
   import { APP_DOWNLOADS, appUpdate, checkForAppUpdate, restartForUpdate } from "../../lib/appUpdate.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
   import { toast } from "../../lib/ui.svelte";
+  import { reopenWelcome } from "../../lib/welcome.svelte";
 
   const mb = (bytes: number) => (bytes / 1_000_000).toFixed(1);
   const pct = $derived(appUpdate.progress?.total ? Math.min(100, Math.round((appUpdate.progress.downloaded / appUpdate.progress.total) * 100)) : null);
@@ -124,6 +125,22 @@
           </div>
         </div>
       {/if}
+    </div>
+  </section>
+{/if}
+
+{#if import.meta.env.VITE_AUDIUM_APP === "1"}
+  <!-- The assistant of the first start (routes/Welcome.svelte): only the apps have it. -->
+  <section class="set-group">
+    <h2>{t("Einführung")}</h2>
+    <div class="set-card">
+      <div class="set-row">
+        <div class="set-label">
+          <strong>{t("Willkommens-Assistent")}</strong>
+          <small>{t("Zeigt noch einmal, wie du audium startest: mit der Musik auf diesem Gerät oder mit deinem Server.")}</small>
+        </div>
+        <button class="btn small" onclick={reopenWelcome}>{t("Assistent öffnen")}</button>
+      </div>
     </div>
   </section>
 {/if}
