@@ -5,7 +5,7 @@
   import { rowPlaying } from "../playingRow";
   import { href } from "../router.svelte";
   import { swipe } from "../swipe";
-  import { openTrackMenu, toast } from "../ui.svelte";
+  import { openTrackMenu, toast, type MenuAction } from "../ui.svelte";
   import ArtistLinks from "./ArtistLinks.svelte";
   import Cover from "./Cover.svelte";
   import Heart from "./Heart.svelte";
@@ -22,6 +22,7 @@
     onremove,
     removeLabel,
     ondislike,
+    menuActions,
     dislikeSpace = false,
     unavailable = false,
     note,
@@ -40,6 +41,8 @@
     removeLabel?: string;
     /** Radio stations: the track doesn't fit, take it out. */
     ondislike?: () => void;
+    /** More menu entries, asked for when the menu opens (a playlist's move up/down). */
+    menuActions?: () => MenuAction[];
     /** Without ondislike: keep its button's space empty, so the columns line up with rows that have one. */
     dislikeSpace?: boolean;
     unavailable?: boolean;
@@ -128,7 +131,7 @@
       class:active
       class:elsewhere={playing === "elsewhere"}
       class:unavailable
-      oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike)}
+      oncontextmenu={(e) => openTrackMenu(e, [track], "", ondislike, undefined, menuActions?.())}
       class:no-album={!showAlbum}
       class:has-count={count != null}
       role="presentation"
@@ -206,7 +209,7 @@
           aria-label={t("Mehr zu {title}", { title: track.title })}
           aria-haspopup="menu"
           aria-expanded="false"
-          onclick={(e) => openTrackMenu(e, [track], "", ondislike)}
+          onclick={(e) => openTrackMenu(e, [track], "", ondislike, undefined, menuActions?.())}
         >
           <Icon name="more" size={18} />
         </button>

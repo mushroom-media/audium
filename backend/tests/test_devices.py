@@ -99,6 +99,8 @@ def test_state_commands_and_control(app, people):
         ).status_code
         == 202
     )
+    move = {"action": "move", "args": {"pos": 3, "to": 1}}  # a track of the queue to another place
+    assert alice.post(f"/api/v1/devices/{DESK}/commands", json=move).status_code == 202
     assert alice.post(f"/api/v1/devices/{DESK}/commands", json={"action": "explode"}).status_code == 422
     # Bob cannot see or steer Alice's devices.
     assert bob.get("/api/v1/devices").json() == []

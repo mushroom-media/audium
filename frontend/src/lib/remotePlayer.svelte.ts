@@ -139,6 +139,9 @@ export class RemotePlayer implements Controls {
   remove(orderPos: number) {
     this.send("remove", { pos: this.offset() + orderPos });
   }
+  move(from: number, to: number) {
+    this.send("move", { pos: this.offset() + from, to: this.offset() + to });
+  }
   toggle() {
     if (!this.current) return;
     this.#want({ playing: !this.playing });

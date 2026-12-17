@@ -16,6 +16,7 @@
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
+  import { focusMoved, moveInPlaylist, reorderActions } from "../lib/reorder";
   import { hasFixedTracks, loadPlaylists, mine } from "../lib/mine.svelte";
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
@@ -198,6 +199,19 @@
       },
     );
 
+  // --- reordering from the menu (editors), the alternative to dragging ---------------------------
+
+  const moveTo = async (from: number, to: number) => {
+    const moved = await moveInPlaylist({
+      from,
+      to,
+      get: (i) => list.get(i),
+      slice: (start, count) => list.slice(start, count),
+      send: (id, after, said) => act(() => post(`/playlists/${pid}/items/${id}/move`, { after_item_id: after }), said),
+    });
+    if (moved) await focusMoved(`[data-row="${to}"] [aria-haspopup="menu"]`);
+  };
+
   // --- drag & drop reordering (editors) -------------------------------------------------------
 
   function onDragStart(e: DragEvent, index: number) {
@@ -284,6 +298,7 @@
       {@const item = list.get(i)}
       <div
         class="pad"
+        data-row={i}
         class:drop-above={dropAt?.index === i && !dropAt.below}
         class:drop-below={dropAt?.index === i && dropAt.below}
         class:dragging={dragFrom === i}
@@ -306,6 +321,7 @@
             auto={!isFixed && !!item?.auto}
             onplay={() => play(i)}
             onremove={canEdit && item ? () => removeItem(item) : undefined}
+            menuActions={canEdit && item && (list.total ?? 0) > 1 ? () => reorderActions(i, list.total ?? 0, (to) => moveTo(i, to)) : undefined}
           />
         </div>
       </div>

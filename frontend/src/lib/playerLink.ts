@@ -115,6 +115,8 @@ export function runCommand({ action, args }: { action: string; args: Args }) {
       return p.jump(num(args.pos));
     case "remove":
       return p.remove(num(args.pos));
+    case "move":
+      return p.move(num(args.pos), num(args.to));
     case "play_tracks": {
       const start = args.start === null ? null : num(args.start);
       return p.playTracks(tracksOf(args.tracks), start, shuffleOf(args.shuffle), sourceOf(args.source));
