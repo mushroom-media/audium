@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { can } from "../lib/source.svelte";
   import { untrack } from "svelte";
   import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
@@ -10,10 +9,10 @@
   import VirtualGrid from "../lib/components/VirtualGrid.svelte";
   import { plural } from "../lib/format";
   import { player } from "../lib/player.svelte";
-  import { radioPath } from "../lib/radio";
+  import { openMenu } from "../lib/ui.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { pageTitle } from "../lib/headerTitle.svelte";
-  import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
+  import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { msg, t } from "../lib/i18n.svelte";
 
   type View = "covers" | "tracks";
@@ -147,10 +146,17 @@
           <div class="actions">
             <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
             <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
-            {#if can("radio")}<button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}>
-                <Icon name="radio" size={18} />
-                {t("Radio")}
-              </button>{/if}
+            <!-- Radio and the rest are in the menu, which is always the last button (HeaderActions.svelte). -->
+            <button
+              class="icon-btn"
+              title={t("Mehr")}
+              aria-label={t("Mehr zu {title}", { title: artist.name })}
+              aria-haspopup="menu"
+              aria-expanded="false"
+              onclick={(e) => artist && openMenu(e, { kind: "artist", artist }, artist.name)}
+            >
+              <Icon name="more" size={20} />
+            </button>
           </div>
         {/if}
       </div>

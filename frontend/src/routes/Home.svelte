@@ -116,6 +116,7 @@
     <div class="section-head">
       <h2>{t("Playlists")}</h2>
       <span class="head-actions">
+        <a href={href("/playlists")}>{t("Alle anzeigen")}</a>
         {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
       </span>
     </div>
@@ -191,7 +192,8 @@
   }
   .head-actions {
     display: flex;
-    gap: 8px;
+    gap: 14px;
+    align-items: center;
   }
   .small {
     height: 32px;

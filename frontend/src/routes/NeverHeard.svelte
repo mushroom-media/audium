@@ -5,8 +5,8 @@
   import { get, type NeverHeard } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
-  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
+  import { openMenu } from "../lib/ui.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { longDuration, plural } from "../lib/format";
@@ -58,8 +58,15 @@
           <p class="by">{plural(list.tracks.length, "Titel", "Titel")}, {longDuration(total)}</p>
         {/if}
         <div class="actions">
-          <PlayToggle ref={REF} disabled={!list.tracks.length} start={() => play()} />
-          <ShuffleToggle ref={REF} disabled={!list.tracks.length} start={() => play(null, true)} />
+          <HeaderActions
+            ref={REF}
+            title={list.name}
+            disabled={!list.tracks.length}
+            play={() => play()}
+            shuffle={() => play(null, true)}
+            menuDisabled={!list.tracks.length}
+            openMenu={(e) => list && openMenu(e, { kind: "tracks", tracks: list.tracks }, list.name)}
+          />
         </div>
       </div>
     </header>

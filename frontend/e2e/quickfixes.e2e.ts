@@ -33,7 +33,7 @@ test("the keyboard reaches the play button after the playlist's link", async ({ 
   expect(await axeFindings(page, "nav.side")).toEqual([]);
 });
 
-test("a check in the head saves audium's playlist and takes it out again", async ({ page }) => {
+test("the heart in the head saves audium's playlist and takes it out again", async ({ page }) => {
   const autos = await apiJson<{ id: number; name: string; track_count: number }[]>(page, "/autoplaylists");
   const auto = autos.find((a) => a.track_count > 0)!;
   await ready(page, `discover/${auto.id}`, "main .row .title");

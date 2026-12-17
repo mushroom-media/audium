@@ -113,6 +113,12 @@
   "violations": {},
   "impact": {}
  },
+ "a11y-desktop-dark-playlists": {
+  "name": "a11y-desktop-dark-playlists",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
  "a11y-desktop-dark-profile": {
   "name": "a11y-desktop-dark-profile",
   "kind": "a11y",
@@ -223,6 +229,12 @@
  },
  "a11y-desktop-playlist": {
   "name": "a11y-desktop-playlist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-desktop-playlists": {
+  "name": "a11y-desktop-playlists",
   "kind": "a11y",
   "violations": {},
   "impact": {}
@@ -343,6 +355,12 @@
  },
  "a11y-phone-playlist": {
   "name": "a11y-phone-playlist",
+  "kind": "a11y",
+  "violations": {},
+  "impact": {}
+ },
+ "a11y-phone-playlists": {
+  "name": "a11y-phone-playlists",
   "kind": "a11y",
   "violations": {},
   "impact": {}

@@ -43,6 +43,7 @@ export const PAGES: AppPage[] = [
   { name: "album", path: (ids) => `albums/${ids.album}`, ready: "h1" },
   { name: "artist", path: (ids) => `artists/${ids.artist}`, ready: "h1" },
   { name: "playlist", path: (ids) => `playlists/${ids.playlist}`, ready: "[role=listitem] .title" },
+  { name: "playlists", path: () => "playlists", ready: "h1" },
   { name: "search", path: () => "search?q=Heavy", ready: "a[href*='albums/']" },
   { name: "discover", path: () => "discover", ready: "h1" },
   { name: "genres", path: () => "genres", ready: "h1" },

@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- A page with all your playlists (Lieblingssongs, your own, shared ones and saved mixes): "Show all" on the start page, or the heading "Playlists" in the sidebar.
+
+### Changed
+- Every playlist, mix, radio and album page has the same buttons under its title: play, shuffle, the heart (to save an audium playlist, or as an album favourite), download in the app, and the "…" menu always last. Radio, "New shuffle" and the like moved into that menu. The check button for saving an audium playlist is a heart now, like the one on albums.
+
 ## [0.2.11] - 2026-12-17
 
 ### Updating from 0.2.10
