@@ -183,6 +183,9 @@ object Widgets {
                     val title = now?.title ?: context.getString(R.string.widget_nothing_played)
                     setTextViewText(R.id.title, title)
                     setTextViewText(R.id.subtitle, now?.artist ?: "")
+                    // Nothing played yet: the one line of text sits in the middle, not above an empty one.
+                    setViewVisibility(R.id.subtitle, if (PlayerTaps.showSubtitle(now)) View.VISIBLE else View.GONE)
+                    setViewVisibility(R.id.prev, if (PlayerTaps.showPrevious(now)) View.VISIBLE else View.GONE)
                     if (cover != null) setImageViewBitmap(R.id.cover, cover) else setImageViewResource(R.id.cover, R.drawable.widget_no_cover)
                     val (label, track) = PlayerTaps.label(now)
                     setContentDescription(R.id.root, if (track == null) context.getString(label) else context.getString(label, track))
@@ -480,6 +483,12 @@ object PlayerTaps {
         R.id.play to Tap.Key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE),
         R.id.next to Tap.Key(KeyEvent.KEYCODE_MEDIA_NEXT),
     )
+
+    /** "Previous" only where there is a track to go back from. */
+    fun showPrevious(now: Widgets.NowPlaying?): Boolean = now != null
+
+    /** The artist line only when there is an artist; else the title alone is centered. */
+    fun showSubtitle(now: Widgets.NowPlaying?): Boolean = !now?.artist.isNullOrEmpty()
 
     /** The string that names what a tap opens, and the track's title it takes (if any). */
     fun label(now: Widgets.NowPlaying?): Pair<Int, String?> =

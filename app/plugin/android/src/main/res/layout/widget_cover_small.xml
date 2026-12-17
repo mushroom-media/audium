@@ -6,13 +6,20 @@
     android:background="@drawable/widget_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:paddingStart="0dp"
+    android:paddingTop="0dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="0dp">
 
     <ImageView
         android:id="@+id/cover"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
         android:importantForAccessibility="no"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:background="@drawable/widget_cover_clip_start"
+        android:clipToOutline="true"
+        android:outlineProvider="background"
         android:scaleType="centerCrop"
         android:src="@drawable/widget_no_cover" />
 

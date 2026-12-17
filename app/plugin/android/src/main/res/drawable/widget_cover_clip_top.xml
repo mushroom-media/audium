@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Like widget_cover_clip_start, for a cover flush with the top, left and right edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/widget_placeholder" />
+    <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+</shape>
