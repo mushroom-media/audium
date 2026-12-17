@@ -7,21 +7,27 @@
   import { t } from "../i18n.svelte";
   import PlaylistCover from "./PlaylistCover.svelte";
   import PlayToggle from "./PlayToggle.svelte";
+  import { featuredRewind, isNewRewind } from "../rewindFeature";
 
-  let { playlist }: { playlist: Playlist } = $props();
+  let { playlists }: { playlists: Playlist[] } = $props();
+  // Only in the first week; longer it is up in Discover.
+  const found = $derived(featuredRewind(playlists));
+  const playlist = $derived(found && isNewRewind(found) ? found : null);
 </script>
 
-<section class="feature" aria-label={t("Dein Rückblick")}>
-  <a href={href(`/playlists/${playlist.id}`)}>
-    <span class="art"><PlaylistCover {playlist} size={256} /></span>
-    <span class="text">
-      <span class="kicker">{t("Dein Rückblick")}</span>
-      <span class="name">{playlist.name}</span>
-      <span class="sub">{t("Deine meistgehörten Titel des Jahres")} · {plural(playlist.item_count, "Titel", "Titel")}</span>
-    </span>
-  </a>
-  <PlayToggle ref="playlist:{playlist.id}" start={() => playPlaylist(playlist)} />
-</section>
+{#if playlist}
+  <section class="feature" aria-label={t("Dein Rückblick")}>
+    <a href={href(`/playlists/${playlist.id}`)}>
+      <span class="art"><PlaylistCover {playlist} size={256} /></span>
+      <span class="text">
+        <span class="kicker">{t("Dein Rückblick")}</span>
+        <span class="name">{playlist.name}</span>
+        <span class="sub">{t("Deine meistgehörten Titel des Jahres")} · {plural(playlist.item_count, "Titel", "Titel")}</span>
+      </span>
+    </a>
+    <PlayToggle ref="playlist:{playlist.id}" start={() => playPlaylist(playlist)} />
+  </section>
+{/if}
 
 <style>
   .feature {

@@ -37,12 +37,11 @@
   import { startSwipeNav } from "./lib/swipeNav.svelte";
   import { startExternalLinks } from "./lib/externalLinks";
   import SwipeHint from "./lib/components/SwipeHint.svelte";
-  // The start page and the login are what a visit opens with: in the main bundle. Every other page
-  // loads when it is needed (see lazyRoute).
-  import Auth from "./routes/Auth.svelte";
+  // The start page is what a visit opens with: in the main bundle. Every other page, the login
+  // too (most visits are signed in), loads when it is needed (see lazyRoute).
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
-  import { newPlaylistDialog, trackInfoDialog } from "./lib/dialogs.svelte";
+  import { confirmModal, newPlaylistDialog, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
@@ -70,6 +69,7 @@
     setup: lazyRoute(() => import("./routes/Setup.svelte")),
     similar: lazyRoute(() => import("./routes/Similar.svelte")),
   };
+  const authPage = lazyRoute(() => import("./routes/Auth.svelte"));
   // The current route's lazy page, for the message when it cannot load (settingsPage is settings).
   const lazyPage = $derived(
     (pages as Record<string, { failed: boolean; retry(): void }>)[router.route.name === "settingsPage" ? "settings" : router.route.name],
@@ -178,7 +178,7 @@
         save: () => localPlayer.saveNow(),
       });
     }
-    preloadRoutes([...Object.values(pages), trackInfoDialog, newPlaylistDialog]);
+    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock]);
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
       // The Android app: a widget opened it at an album, the start page or the player.
       followWidgets((path) => {
@@ -430,11 +430,14 @@
   {@const Setup = pages.setup.component}
   {#if Setup}<Setup />{:else if pages.setup.failed}{@render loadFailed(pages.setup)}{/if}
 {:else if !session.user || PUBLIC.has(router.route.name)}
-  {#if router.route.name === "invite"}
-    <Auth mode="invite" token={router.route.params.token} />
-  {:else}
-    <Auth mode={session.needsSetup ? "setup" : "login"} />
-  {/if}
+  {@const Auth = authPage.component}
+  {#if Auth}
+    {#if router.route.name === "invite"}
+      <Auth mode="invite" token={router.route.params.token} />
+    {:else}
+      <Auth mode={session.needsSetup ? "setup" : "login"} />
+    {/if}
+  {:else if authPage.failed}{@render loadFailed(authPage)}{/if}
 {:else}
   <!-- WCAG 2.4.1: past the navigation to the page with the keyboard. Seen only while focused; the
        look is inline, the CSS bundle is at its quality-gate limit. -->

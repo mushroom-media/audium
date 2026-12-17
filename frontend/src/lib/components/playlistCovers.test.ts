@@ -24,7 +24,7 @@ describe("CardPlay", () => {
 
 describe("the Rewind put forward", () => {
   it("has a block on the start page with play", () => {
-    const html = render(RewindFeature, { props: { playlist: rewind as never } }).body;
+    const html = render(RewindFeature, { props: { playlists: [{ ...rewind, created_at: Date.now() }] as never } }).body;
     expect(html).toContain("Rewind 2026");
     expect(html).toContain("Dein Rückblick");
     expect(html).toContain("50 Titel");

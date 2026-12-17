@@ -241,7 +241,7 @@
               class:saved
               aria-pressed={saved}
               aria-label={t("In deiner Bibliothek speichern")}
-              title={saved ? t("Gespeichert – aus deiner Bibliothek entfernen") : t("In deiner Bibliothek speichern")}
+              title={saved ? t("Gespeichert") : t("In deiner Bibliothek speichern")}
               onclick={toggleSaved}
             >
               <span><Icon name={saved ? "check" : "plus"} size={16} /></span>

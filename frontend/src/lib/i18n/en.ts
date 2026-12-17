@@ -1228,7 +1228,7 @@ export const en: Record<string, string> = {
   "Gerät entfernen": "Remove device",
   "Downloads löschen": "Delete downloads",
   "In deiner Bibliothek speichern": "Save to your library",
-  "Gespeichert – aus deiner Bibliothek entfernen": "Saved – remove from your library",
+  Gespeichert: "Saved",
   "Dein Rückblick": "Your year in review",
   "Deine meistgehörten Titel des Jahres": "Your most played tracks of the year",
 };

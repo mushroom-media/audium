@@ -8,7 +8,6 @@
   import { rewindBlock } from "../lib/dialogs.svelte";
   import { peek } from "../lib/peek";
   import { playFavorites, playPlaylist } from "../lib/playPlaylist";
-  import { featuredRewind, isNewRewind } from "../lib/rewindFeature";
   import RecentCard from "../lib/components/RecentCard.svelte";
   import CardSkeleton from "../lib/components/CardSkeleton.svelte";
   import EagerCovers from "../lib/components/EagerCovers.svelte";
@@ -62,11 +61,9 @@
     return () => ctrl.abort();
   });
 
-  // The year's Rewind gets a block of its own in its first week (longer it is up in Discover).
-  const rewind = $derived.by(() => {
-    const found = featuredRewind(mine.playlists);
-    return found && isNewRewind(found) ? found : null;
-  });
+  // The year's Rewind gets a block of its own in its first week (longer it is up in Discover); the
+  // block decides that itself, so the start page only looks for a Rewind at all.
+  const hasRewind = $derived(mine.playlists.some((p) => p.kind === "rewind"));
   /** The playlist under the pointer or with the focus: only it has the play button (peek.ts). */
   // Each on its own: the focus can be on one and the pointer on another.
   let pointed = $state<Record<string, boolean>>({});
@@ -87,7 +84,7 @@
   <!-- No name without an account (the device's own music): "Good evening", not "Good evening, This device". -->
   <div class="toolbar"><h1>{greeting}{session.user?.id ? `, ${session.user.display_name}` : ""}</h1></div>
 
-  {#if rewind}{@const RewindFeature = rewindBlock.component}{#if RewindFeature}<RewindFeature playlist={rewind} />{/if}{/if}
+  {#if hasRewind}{@const RewindFeature = rewindBlock.component}{#if RewindFeature}<RewindFeature playlists={mine.playlists} />{/if}{/if}
 
   {#if show.played}
     <div class="section-head"><h2>{t("Zuletzt gehört")}</h2></div>

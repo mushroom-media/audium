@@ -17,7 +17,7 @@ const { default: Home } = await import("../routes/Home.svelte");
 const { default: Discover } = await import("../routes/Discover.svelte");
 const { default: AutoPlaylist } = await import("../routes/AutoPlaylist.svelte");
 const { default: Overlays } = await import("./components/Overlays.svelte");
-const { rewindBlock } = await import("./dialogs.svelte");
+const { rewindBlock, confirmModal } = await import("./dialogs.svelte");
 const { mine } = await import("./mine.svelte");
 const { session } = await import("./session.svelte");
 const { confirmDialog, ui } = await import("./ui.svelte");
@@ -50,6 +50,10 @@ describe("the year's Rewind", () => {
     expect(html).toContain("Dein Rückblick");
     mine.playlists = [playlist(1)] as typeof mine.playlists;
     expect(render(Home).body).not.toContain("Dein Rückblick");
+    // Older than a week: it stays on Discover only.
+    mine.playlists = [playlist(2, { name: "Rewind 2026", kind: "rewind", created_at: Date.now() - 8 * 24 * 3_600_000 })] as typeof mine.playlists;
+    expect(render(Home).body).not.toContain("Dein Rückblick");
+    mine.playlists = [playlist(1), playlist(2, { name: "Rewind 2026", kind: "rewind", created_at: Date.now() })] as typeof mine.playlists;
   });
 
   it("is among what fits now on Discover", () => {
@@ -77,6 +81,7 @@ describe("audium's playlist", () => {
 describe("audium's question", () => {
   it("asks with its own dialog and answers the caller", async () => {
     const answer = confirmDialog("Playlist löschen", "„Die 80er“ wirklich löschen?", "Löschen");
+    await confirmModal.load();
     const html = render(Overlays).body;
     expect(html).toContain("Die 80er");
     expect(html).toContain("Abbrechen");

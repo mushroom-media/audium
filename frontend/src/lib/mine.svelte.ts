@@ -126,8 +126,7 @@ let wanted = false;
 const SILENT_MS = 50_000;
 const WATCH_MS = 20_000;
 const MIN_RESTART_MS = 30_000;
-const RETRY_MS = 5000;
-const MAX_RETRY_MS = 60_000;
+const RETRY_MS = 15_000;
 let heard = 0;
 let pinged = false;
 let opened = 0;
@@ -156,18 +155,15 @@ function restartEvents() {
 /** Closed for good (e.g. the media token of an app expired): start over with a fresh URL. Tries
  * until it works: in the background the network is often away at just this moment, and without a
  * connection the other devices no longer see this one. */
-function reconnectLater(delay = RETRY_MS) {
+function reconnectLater() {
   clearTimeout(retryTimer);
   retryTimer = setTimeout(() => {
     if (!wanted || source) return;
-    refreshMediaToken().then(
-      () => {
-        connectEvents();
-        catchUp();
-      },
-      () => reconnectLater(Math.min(delay * 2, MAX_RETRY_MS)),
-    );
-  }, delay);
+    refreshMediaToken().then(() => {
+      connectEvents();
+      catchUp();
+    }, reconnectLater);
+  }, RETRY_MS);
 }
 
 export function connectEvents() {

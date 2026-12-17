@@ -61,9 +61,9 @@ describe("a connection that was closed for good", () => {
     refreshMediaToken.mockImplementationOnce(() => Promise.reject(new Error("no network")));
     latest().readyState = FakeSource.CLOSED;
     latest().fire("error");
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(15_000);
     expect(FakeSource.all).toHaveLength(1); // failed this time
-    await vi.advanceTimersByTimeAsync(10_000);
+    await vi.advanceTimersByTimeAsync(15_000);
     expect(FakeSource.all).toHaveLength(2);
   });
 
