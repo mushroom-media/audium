@@ -85,6 +85,10 @@ export class RemotePlayer implements Controls {
   get source() {
     return this.#s?.source ?? null;
   }
+  /** The other device does not report what was put in by hand: its source is named as before. */
+  get playsFromSource() {
+    return true;
+  }
   get current() {
     return this.#s?.track ?? null;
   }

@@ -262,7 +262,7 @@
   <div class="top">
     <button class="icon-btn" onclick={close} aria-label={t("Schließen")} title={t("Schließen (Esc)")}><Icon name="down" size={24} /></button>
     <div class="source">
-      {#if player.source}
+      {#if player.source && player.playsFromSource}
         <span class="label">{player.source.kind}</span>
         {#if player.source.path}<a class="name" href={href(player.source.path)}>{player.source.name}</a>
         {:else}<span class="name">{player.source.name}</span>{/if}

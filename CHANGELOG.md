@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Now Playing no longer names the album or playlist while a song plays that you put into the queue yourself ("Play next", "Add to queue", a swipe in a list): the header shows "Now playing" for it, and the album or playlist is named again when its own tracks go on.
+
 ## [0.2.11] - 2026-12-17
 
 ### Updating from 0.2.10
