@@ -12,7 +12,7 @@ from sqlalchemy import Connection, func, select
 
 from audium.api.library_models import LibraryStats
 from audium.db.engine import Database
-from audium.db.schema import albums, artists, tracks
+from audium.db.schema import albums, app_state, artists, tracks
 from audium.db.state import LIBRARY_GENERATION, get_state, set_state
 
 _KEY = "admin.stats"
@@ -41,8 +41,17 @@ def count(conn: Connection) -> LibraryStats:
     )
 
 
-def _stored(conn: Connection, generation: str) -> LibraryStats | None:
-    raw = get_state(conn, _KEY)
+def _generation_and_raw(conn: Connection) -> tuple[str, str | None]:
+    """The library generation and the stored entry in one query (a statement saved on every visit)."""
+    rows = dict(
+        conn.execute(
+            select(app_state.c.key, app_state.c.value).where(app_state.c.key.in_([LIBRARY_GENERATION, _KEY]))
+        ).all()
+    )
+    return rows.get(LIBRARY_GENERATION) or "0", rows.get(_KEY)
+
+
+def _stored(raw: str | None, generation: str) -> LibraryStats | None:
     if not raw:
         return None
     try:
@@ -57,8 +66,8 @@ def _stored(conn: Connection, generation: str) -> LibraryStats | None:
 def current(db: Database) -> LibraryStats:
     """The totals as of now: the stored ones while the library is unchanged, else counted and stored."""
     with db.read() as conn:
-        generation = get_state(conn, LIBRARY_GENERATION) or "0"
-        stored = _stored(conn, generation)
+        generation, raw = _generation_and_raw(conn)
+        stored = _stored(raw, generation)
         if stored is not None:
             return stored
         fresh = count(conn)
