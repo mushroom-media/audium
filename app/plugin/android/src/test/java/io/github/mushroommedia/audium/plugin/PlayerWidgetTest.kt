@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -16,6 +17,20 @@ class PlayerWidgetTest {
     fun withATrackLoadedTheWholeWidgetOpensNowPlayingPlayingOrPaused() {
         assertEquals(Tap.Open("nowPlaying"), PlayerTaps.of(playing)[R.id.root])
         assertEquals(Tap.Open("nowPlaying"), PlayerTaps.of(paused)[R.id.root])
+    }
+
+    @Test
+    fun previousIsOnlyShownWithATrackLoaded() {
+        assertTrue(PlayerTaps.showPrevious(playing))
+        assertTrue(PlayerTaps.showPrevious(paused))
+        assertFalse(PlayerTaps.showPrevious(null))
+    }
+
+    @Test
+    fun theArtistLineIsOnlyShownWithAnArtist() {
+        assertTrue(PlayerTaps.showSubtitle(playing))
+        assertFalse(PlayerTaps.showSubtitle(null))
+        assertFalse(PlayerTaps.showSubtitle(Widgets.NowPlaying("Song", "", null)))
     }
 
     @Test

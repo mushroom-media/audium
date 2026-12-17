@@ -14,8 +14,8 @@ from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
 from audium.services import auth as auth_service
+from audium.services import library_stats, rewind, similar_artists
 from audium.services import playlists as playlist_service
-from audium.services import rewind, similar_artists
 from audium.services import roots as root_service
 from audium.util import now_ms
 
@@ -44,6 +44,7 @@ def make_handlers(db: Database, settings: Settings):
     def scan(ctx: JobContext, payload: dict) -> dict:
         stats = Scanner(db, settings, cover_store, ctx).run(payload.get("root_ids"), bool(payload.get("force")))
         ctx.check()  # report a cancelled / interrupted scan as such
+        library_stats.refresh(db)  # the admin page finds the totals ready
         if stats.added or stats.updated or stats.moved or stats.missing or stats.purged or stats.restored:
             # New or changed files: analyse them, then refresh the auto-playlists.
             from audium.analysis.tasks import enqueue_analysis, enqueue_autoplaylists

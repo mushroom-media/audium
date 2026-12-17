@@ -7,6 +7,7 @@
   // genres belong to a broad one from /discover/genres; there is no endpoint of its own.
   import { get, type AutoPlaylist, type GenreOverview } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
+  import DiscoverSkeleton from "../lib/components/DiscoverSkeleton.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
   import { SECTIONS, facetLists, facetTitle, suggested } from "../lib/discoverGroups";
   import { pageTitle } from "../lib/headerTitle.svelte";
@@ -64,8 +65,10 @@
         {#if lists}<p class="count">{tn(found.length, "{n} Playlist", "{n} Playlists")}</p>{/if}
       </div>
     </div>
-    {#if lists === null}
-      <p class="empty">{failed ? t("Diese Seite konnte nicht geladen werden.") : t("Lädt …")}</p>
+    {#if lists === null && !failed}
+      <DiscoverSkeleton />
+    {:else if lists === null}
+      <p class="empty">{t("Diese Seite konnte nicht geladen werden.")}</p>
     {:else if !found.length}
       <p class="empty">{t("Hier gibt es gerade keine Playlists.")} <a href={href("/discover")}>{t("Zu Entdecken")}</a></p>
     {:else}

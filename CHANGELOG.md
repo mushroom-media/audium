@@ -18,6 +18,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Your Rewind of the year stands under "Fits now" on Discover until 15 January, and in its first week also as a block of its own on the start page.
 
 ### Changed
+- Android widgets: the album, playlist and player widgets show the cover flush with the edge (no margin above, below and beside it). The player widget centers "Nothing played yet" and hides the "Previous" button while nothing has been played.
+- Einstellungen > Musikordner opens at once: the totals are stored on the server (counted again when a scan ends) and the page shows what it showed last time while it loads. The same for the device's folders in the apps. "Scan now" switches to a running scan at the click, even if the server needs a moment.
+- Discover shows placeholders while it loads, so nothing jumps as the sections arrive.
 - audium's playlists no longer play tracks of one artist back to back. Charts and award lists keep their order.
 - The playlist "Calm" ("Zur Ruhe kommen") is now "At Home" ("Zuhause").
 

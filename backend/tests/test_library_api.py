@@ -420,3 +420,48 @@ def test_admin_stats_follow_scans_folders_and_purges(small, library, db):
     library.scan()
     purged = _stats(small)
     assert (purged["tracks"], purged["missing_tracks"], purged["albums"]) == (3, 0, 2)
+
+
+def test_admin_stats_are_stored_and_survive_a_restart_of_the_cache(small, db):
+    """The totals sit in the database with the generation they were counted at."""
+    from audium.db.state import get_state
+    from audium.services import library_stats
+
+    assert _stats(small)["tracks"] == 3
+    with db.read() as conn:
+        assert get_state(conn, "admin.stats")
+    # A stored entry is used as it is: no counting, also in a new process.
+    calls = []
+    original = library_stats.count
+    library_stats.count = lambda conn: calls.append(1) or original(conn)
+    try:
+        assert library_stats.current(db).tracks == 3
+        assert calls == []
+    finally:
+        library_stats.count = original
+
+
+def test_admin_stats_are_counted_again_for_a_broken_or_old_entry(small, db):
+    from audium.db.state import bump_library_generation, set_state
+    from audium.services import library_stats
+
+    with db.write() as conn:
+        set_state(conn, "admin.stats", "not json")
+    assert library_stats.current(db).tracks == 3
+    with db.write() as conn:
+        bump_library_generation(conn)
+    assert library_stats.current(db).albums == 2
+
+
+def test_a_scan_counts_the_totals_for_the_next_visit(library, db):
+    from audium.db.state import LIBRARY_GENERATION, get_state
+    from audium.services import library_stats
+
+    library.add("A/01.mp3", tags("One"))
+    library.scan()
+    library_stats.refresh(db)
+    with db.read() as conn:
+        generation = get_state(conn, LIBRARY_GENERATION)
+        raw = get_state(conn, "admin.stats")
+    assert raw and f'"generation": "{generation}"' in raw
+    assert library_stats.current(db).tracks == 1
