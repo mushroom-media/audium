@@ -299,8 +299,27 @@ export async function tabWalk(
  * overlap (only for the whole page, `root` body). Scroll areas may hide what is scrolled away; areas made to scroll sideways
  * (`overflow-x: auto`, not vertically) may be wider than the window. */
 export function layout(page: Page, root = "body"): Promise<string[]> {
-  return page.evaluate((rootSel) => {
+  return page.evaluate(async (rootSel) => {
     const out: string[] = [];
+    // Measured at rest only. A page that sizes one part by what it measures of another (a spacer as
+    // high as the floating head, which a ResizeObserver reports) is one rendering step behind for a
+    // moment after its data arrives; a script that happens to run in that moment sees rows under the
+    // head that no one ever sees painted. So wait until nothing has moved for a few frames.
+    const geometry = () =>
+      [
+        document.documentElement.scrollHeight,
+        ...[...document.querySelectorAll("main *, nav *, header *, aside *, [role=dialog] *")].map((e) => {
+          const r = e.getBoundingClientRect();
+          return `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
+        }),
+      ].join(";");
+    let last = "";
+    for (let still = 0, frames = 0; still < 3 && frames < 300; frames++) {
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      const now = geometry();
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
     const scope = document.querySelector(rootSel);
     if (!scope) return [`${rootSel} not found`];
     const root = document.scrollingElement ?? document.documentElement;

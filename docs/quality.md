@@ -171,3 +171,8 @@ Windows run it in Git Bash. Remove a library with `docker volume rm audium-perf-
   header above the rows holds headings and buttons.
 - Text colours meet 4.5:1 in both themes. `--text-faint` is for text too, not only decoration.
 - Links in lists have a hit area of at least 24 px in height (WCAG 2.5.8).
+- The layout check (`layout` in `e2e/ui.ts`) measures at rest: it waits until the geometry of the page
+  has not changed for three frames. A page that sizes one part by what it measures of another (the
+  spacer under the floating head of the library on phones, which a ResizeObserver reports) is one
+  rendering step behind right after its data arrives; a script running in that moment saw rows under
+  the head that nobody sees painted, and failed the check now and then on slow CI machines.
