@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.11] - 2026-12-17
+
+### Updating from 0.2.10
+- `docker compose pull && docker compose up -d` as usual (the image tag `0.2` gets it by itself). There is no database migration.
+- Desktop apps update themselves once the app release is out.
+
 ### Added
 - Playlists show a play button on their cover when you point at them (sidebar, start page, audium's playlists on Discover). A double click on a saved playlist or your favourite songs in the sidebar plays it, as for your own.
 - audium's playlists have a check button in their head: save them to your library or take them out again.
