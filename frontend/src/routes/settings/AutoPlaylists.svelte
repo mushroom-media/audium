@@ -6,7 +6,7 @@
   import Icon from "../../lib/components/Icon.svelte";
   import RuleEditor from "../../lib/components/RuleEditor.svelte";
   import { navigate } from "../../lib/router.svelte";
-  import { toast } from "../../lib/ui.svelte";
+  import { confirmDialog, toast } from "../../lib/ui.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
 
   type Status = "published" | "suggested" | "dismissed";
@@ -97,7 +97,9 @@
   }
 
   async function publishAll() {
-    if (!lists || !confirm(t("Alle {n} Vorschläge veröffentlichen?", { n: lists.length }))) return;
+    if (!lists) return;
+    const question = t("Alle {n} Vorschläge veröffentlichen?", { n: lists.length });
+    if (!(await confirmDialog(t("Vorschläge veröffentlichen"), question, t("Veröffentlichen")))) return;
     try {
       for (const a of lists) await patch(`/admin/autoplaylists/${a.id}`, { status: "published" });
       toast(t("Alle veröffentlicht"));

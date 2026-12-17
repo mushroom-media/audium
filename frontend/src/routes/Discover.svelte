@@ -11,6 +11,9 @@
   import CategoryTile from "../lib/components/CategoryTile.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
+  import RewindCard from "../lib/components/RewindCard.svelte";
+  import { mine } from "../lib/mine.svelte";
+  import { featuredRewind } from "../lib/rewindFeature";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
   import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, familySlug, inSeason, isGenre, suggested } from "../lib/discoverGroups";
@@ -68,6 +71,8 @@
   const offered = $derived(lists ? suggested(lists) : null);
   // In their season up top, and not once more in their section below.
   const now = $derived(offered?.filter(inSeason) ?? []);
+  // The year's Rewind is in season too, until 15 January.
+  const rewind = $derived(featuredRewind(mine.playlists));
   const shown = $derived(offered?.filter((a) => !isGenre(a) && !inSeason(a)) ?? null);
   const ways = $derived(offered ? facets(offered, locale()) : null);
   // Countries with their flag, decades with their own playlist's cover.
@@ -131,10 +136,11 @@
     </section>
   {/if}
 
-  {#if now.length}
+  {#if now.length || rewind}
     <section>
       <div class="section-head"><h2>{t("Gerade passend")}</h2></div>
       <div class="grid">
+        {#if rewind}<RewindCard playlist={rewind} />{/if}
         {#each now as a (a.id)}<AutoCard playlist={a} />{/each}
       </div>
     </section>

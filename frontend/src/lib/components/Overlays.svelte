@@ -5,7 +5,7 @@
   import { toast, ui } from "../ui.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import { albumCoverDialog, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
+  import { albumCoverDialog, confirmModal, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
   // Their styles now, their code when opened (see dialogs.css).
   import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
@@ -151,6 +151,8 @@
     </form>
   </Modal>
 {/if}
+
+{#if ui.confirm}{@const ConfirmDialog = confirmModal.component}{#if ConfirmDialog}<ConfirmDialog />{/if}{/if}
 
 {#if ui.share && playlist}
   <Modal title={t("„{name}“ teilen", { name: playlist.name })} width={520} onclose={() => (ui.share = null)}>

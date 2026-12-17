@@ -6,7 +6,7 @@
   import Icon from "../../lib/components/Icon.svelte";
   import Modal from "../../lib/components/Modal.svelte";
   import { session } from "../../lib/session.svelte";
-  import { toast } from "../../lib/ui.svelte";
+  import { confirmDialog, toast } from "../../lib/ui.svelte";
   import { fmtDate } from "./common";
   import { t } from "../../lib/i18n.svelte";
 
@@ -54,7 +54,8 @@
   }
 
   async function revoke(e: AppPassword) {
-    if (!confirm(t("„{name}“ widerrufen? Die App kann sich danach nicht mehr anmelden.", { name: e.name }))) return;
+    const question = t("„{name}“ widerrufen? Die App kann sich danach nicht mehr anmelden.", { name: e.name });
+    if (!(await confirmDialog(t("App widerrufen"), question, t("Widerrufen")))) return;
     try {
       await del(`/auth/app-passwords/${e.id}`);
       toast(t("Widerrufen"));

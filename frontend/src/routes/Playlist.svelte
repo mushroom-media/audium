@@ -21,7 +21,7 @@
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { openMenu, promptText, toast, ui } from "../lib/ui.svelte";
+  import { confirmDialog, openMenu, promptText, toast, ui } from "../lib/ui.svelte";
   import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
   // The app's only: the constant leaves it out of the web build.
   const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
@@ -158,9 +158,11 @@
   }
 
   async function remove() {
-    if (!confirm(t("„{name}“ wirklich löschen? Das kann nicht rückgängig gemacht werden.", { name: meta?.name ?? "" }))) return;
+    const target = pid; // the page can change while the question is open
+    const question = t("„{name}“ wirklich löschen? Das kann nicht rückgängig gemacht werden.", { name: meta?.name ?? "" });
+    if (!(await confirmDialog(t("Playlist löschen"), question, t("Löschen")))) return;
     try {
-      await del(`/playlists/${pid}`);
+      await del(`/playlists/${target}`);
       await loadPlaylists();
       navigate("/", { replace: true });
       toast(t("Playlist gelöscht"));

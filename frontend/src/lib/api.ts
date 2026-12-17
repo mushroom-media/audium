@@ -141,7 +141,13 @@ export async function refreshMediaToken() {
   const mt = await get<{ token: string; expires_at: number }>("/auth/media-token");
   mediaToken = mt.token;
   const delay = Math.max(60_000, mt.expires_at - Date.now() - MEDIA_REFRESH_BEFORE_MS);
-  mediaTimer = setTimeout(() => refreshMediaToken().catch(() => {}), delay);
+  mediaTimer = setTimeout(renewMediaToken, delay);
+}
+
+/** Tried again while it fails (no network just now): an expired token would end the live
+ * connection and the covers. */
+function renewMediaToken() {
+  refreshMediaToken().catch(() => (mediaTimer = setTimeout(renewMediaToken, 60_000)));
 }
 
 /** A URL of a media endpoint, with the media token when the app uses one. */

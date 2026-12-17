@@ -404,7 +404,7 @@ def _read_sse(client, last_event_id=None, max_events=20):
         assert r.headers["content-type"].startswith("text/event-stream")
         block: dict = {}
         for line in r.iter_lines():
-            if line.startswith(": keepalive"):
+            if line.startswith("event: ping"):
                 break
             if not line:
                 if block:
