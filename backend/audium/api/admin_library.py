@@ -27,6 +27,7 @@ from audium.db.state import bump_library_generation
 from audium.errors import NotFound
 from audium.jobs import queue as jobq
 from audium.scanner.tasks import enqueue_scan
+from audium.services import artist_musicbrainz
 from audium.services import roots as root_service
 from audium.services import server_settings as server_settings_service
 from audium.services.users import User
@@ -186,12 +187,22 @@ def update_server_settings(
             enqueue_scan(conn)  # picks the artist pictures anew (unchanged tracks are skipped)
         if any(k.startswith("analysis_") for k in changed) and analysis_blocked(conn) is None:
             enqueue_analysis(conn)  # resumes at once (a running analysis picks up the new settings itself)
+        if "musicbrainz_artists" in changed and artist_musicbrainz.enabled(conn):
+            artist_musicbrainz.enqueue(conn)  # starts at once, also for the artists asked before the switch was off
     return merged
 
 
 @router.get("/interfaces", response_model=Interfaces, summary="What the environment allows of the interfaces")
-def interfaces(_admin: User = Depends(require_admin), settings: Settings = Depends(get_settings)):
+def interfaces(
+    _admin: User = Depends(require_admin), settings: Settings = Depends(get_settings), db: Database = Depends(get_db)
+):
+    with db.read() as conn:
+        known = artist_musicbrainz.counts(conn)
+        pending = artist_musicbrainz.count_pending(conn) if artist_musicbrainz.enabled(conn) else 0
     return Interfaces(
+        musicbrainz_artists_known=known["asked"],
+        musicbrainz_artists_with_genres=known["with_genres"],
+        musicbrainz_artists_pending=pending,
         subsonic_available=settings.subsonic_enabled,
         model_download_available=settings.analysis_download_models,
         app_origins=settings.app_origin_list,

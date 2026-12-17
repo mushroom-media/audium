@@ -648,6 +648,35 @@ artist_similar_status = Table(
     Column("fetched_at", BigInteger, nullable=False),
 )
 
+# What MusicBrainz knows about an artist, asked for once per artist (services/artist_musicbrainz.py,
+# off by default): when, with which MusicBrainz id (from the tags or looked up by name) and for
+# which fields the answer was read. A new field (country, ...) raises FIELDS_VERSION there, so the
+# artists asked before are asked again; their old answers stay until the new ones are in.
+artist_musicbrainz = Table(
+    "artist_musicbrainz",
+    metadata,
+    Column("artist_id", Integer, ForeignKey("artists.id", ondelete="CASCADE"), primary_key=True),
+    Column("mbid", Text),
+    Column("status", Text, nullable=False),  # ok | no_mbid | error
+    Column("version", Integer, nullable=False),
+    Column("fetched_at", BigInteger, nullable=False),
+)
+
+# The artist's genres with their votes at MusicBrainz ("Indie Rock" 12): one more source next to the
+# genres of the tags and the detected ones, which they never replace. `name` is for showing, `slug`
+# the genre of audium it belongs to (artist_musicbrainz.link_slug).
+artist_genres = Table(
+    "artist_genres",
+    metadata,
+    Column("artist_id", Integer, ForeignKey("artists.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("slug", Text, nullable=False),
+    Column("votes", Integer, nullable=False),
+    Column("source", Text, nullable=False, default="musicbrainz", server_default="musicbrainz"),
+    PrimaryKeyConstraint("artist_id", "name"),
+    Index(None, "slug"),
+)
+
 # Tracks a user skipped early in a radio station (analysis/taste.py): they rank lower in later
 # stations like that one. `station`: "track:3", "album:5" or "artist:2". Kept 180 days.
 # `disliked`: marked "Mag ich nicht", which also keeps it out of that station altogether.

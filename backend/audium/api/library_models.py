@@ -90,6 +90,18 @@ class ArtistOut(BaseModel):
     )
 
 
+class ArtistGenreOut(BaseModel):
+    name: str = Field(description="As MusicBrainz names it, in capitals")
+    votes: int = Field(description="Votes at MusicBrainz")
+    auto_id: int | None = Field(None, description="The genre's page (auto-playlist), if audium has one")
+
+
+class ArtistDetailOut(ArtistOut):
+    genres: list[ArtistGenreOut] = Field(
+        default_factory=list, description="The most voted genres at MusicBrainz (only if asked for, see Schnittstellen)"
+    )
+
+
 class SearchOut(BaseModel):
     tracks: list[TrackOut]
     albums: list[AlbumOut]

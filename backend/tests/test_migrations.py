@@ -296,3 +296,35 @@ def test_upgrade_from_0024_adds_the_custom_cover_of_albums(tmp_path):
     engine.dispose()
     command.downgrade(alembic_config(url), "0024")
     assert "custom_cover_id" not in {c["name"] for c in inspect(create_engine(url)).get_columns("albums")}
+
+
+def test_upgrade_from_0026_adds_the_musicbrainz_tables_for_artists(tmp_path):
+    """0027: existing artists are kept; none has been asked at MusicBrainz yet, so the new tables are empty."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0026")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at) VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        assert conn.execute(text("SELECT name FROM artists")).scalar() == "A"
+        assert conn.execute(text("SELECT count(*) FROM artist_musicbrainz")).scalar() == 0
+        assert conn.execute(text("SELECT count(*) FROM artist_genres")).scalar() == 0
+        conn.execute(
+            text("INSERT INTO artist_genres (artist_id, name, slug, votes) VALUES (1, 'Indie Rock', 'indie', 3)")
+        )
+        assert conn.execute(text("SELECT source FROM artist_genres")).scalar() == "musicbrainz"
+        assert "ix_artist_genres_slug" in {i["name"] for i in inspect(conn).get_indexes("artist_genres")}
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0026")
+    names = set(inspect(create_engine(url)).get_table_names())
+    assert "artist_genres" not in names and "artist_musicbrainz" not in names and "artists" in names

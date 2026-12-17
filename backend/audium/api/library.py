@@ -9,6 +9,7 @@ from audium.api.deps import current_user, get_db, get_settings, media_user, view
 from audium.api.library_models import (
     AlbumDetail,
     AlbumOut,
+    ArtistDetailOut,
     ArtistOut,
     LetterOut,
     SearchOut,
@@ -234,7 +235,7 @@ def artist_letters(
         return request.app.state.counts.remember(conn, key, lambda: lib.artist_letters(conn, role, q))
 
 
-@router.get("/artists/{artist_id}", response_model=ArtistOut)
+@router.get("/artists/{artist_id}", response_model=ArtistDetailOut)
 def get_artist(artist_id: int, _user: User = Depends(viewer), db: Database = Depends(get_db)):
     with db.read() as conn:
         return lib.get_artist(conn, artist_id)

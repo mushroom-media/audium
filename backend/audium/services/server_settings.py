@@ -44,6 +44,9 @@ OPTIONS: dict[str, tuple[str, ...]] = {
     "subsonic_api": ("on", "off"),
     "app_access": ("on", "off"),
     "model_download": ("on", "off"),
+    # Outgoing: what MusicBrainz knows about each artist, starting with its genres (services/artist_musicbrainz.py).
+    # Off by default: it sends MusicBrainz ids (for artists without one: their name) to musicbrainz.org.
+    "musicbrainz_artists": ("off", "on"),
 }
 
 _PREFIX = "settings."

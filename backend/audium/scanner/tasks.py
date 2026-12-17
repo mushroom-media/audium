@@ -13,9 +13,9 @@ from audium.jobs.worker import JobContext
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
+from audium.services import artist_musicbrainz, rewind, similar_artists
 from audium.services import auth as auth_service
 from audium.services import playlists as playlist_service
-from audium.services import rewind, similar_artists
 from audium.services import roots as root_service
 from audium.util import now_ms
 
@@ -68,7 +68,20 @@ def make_handlers(db: Database, settings: Settings):
                     similar_artists.enqueue(conn, delay_ms=1000)
         return stats
 
-    return {"scan": scan, similar_artists.JOB_TYPE: similar}
+    def musicbrainz(ctx: JobContext, payload: dict) -> dict:
+        with db.read() as conn:
+            if not artist_musicbrainz.enabled(conn):
+                return {"artists": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Künstlerdaten werden von MusicBrainz geholt"))
+        stats = artist_musicbrainz.run_batch(db)
+        if stats["left"]:
+            with db.write() as conn:
+                if artist_musicbrainz.enabled(conn):
+                    artist_musicbrainz.enqueue(conn, delay_ms=1000, follow_up=True)
+        return stats
+
+    return {"scan": scan, similar_artists.JOB_TYPE: similar, artist_musicbrainz.JOB_TYPE: musicbrainz}
 
 
 class ScanScheduler:
@@ -129,6 +142,12 @@ class ScanScheduler:
                 and similar_artists.pending(conn, 1)
             ):
                 similar_artists.enqueue(conn)  # new artists, or answers due for a refresh
+            if (
+                artist_musicbrainz.enabled(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, artist_musicbrainz.JOB_TYPE)
+                and artist_musicbrainz.pending(conn, 1)
+            ):
+                artist_musicbrainz.enqueue(conn)  # new artists, answers due for a refresh, new fields
             last_maintenance = int(get_state(conn, _LAST_MAINTENANCE) or 0)
             if now - last_maintenance >= _DAY_MS:
                 auth_service.prune_sessions(conn)
