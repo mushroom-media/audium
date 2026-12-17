@@ -315,6 +315,8 @@ async function atRest(page: Page) {
     still = now === last ? still + 1 : 0;
     last = now;
     if (still < 3) await new Promise((resolve) => setTimeout(resolve, 30));
+    // A page that never comes to rest is a finding of its own, not a measurement to take anyway.
+    if (still < 3 && polls === 99) throw new Error("layout: the geometry of the page keeps changing, it never came to rest");
   }
 }
 

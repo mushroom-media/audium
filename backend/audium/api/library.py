@@ -256,6 +256,8 @@ def get_artist_info(artist_id: int, _user: User = Depends(viewer), db: Database 
 def set_artist_country(
     artist_id: int, body: ArtistCountryIn, _admin: User = Depends(require_admin), db: Database = Depends(get_db)
 ):
+    if body.country is not None and artist_musicbrainz.valid_country(body.country) is None:
+        raise BadRequest("country must be the ISO 3166-1 code of a country, e.g. SE")
     with db.write() as conn:
         if not artist_musicbrainz.set_country(conn, artist_id, body.country):
             raise NotFound("artist not found")

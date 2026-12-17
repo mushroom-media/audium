@@ -489,17 +489,21 @@
         {t("Zum Radio")}
       </button>
     {/if}
-    <button
-      role="menuitem"
-      onclick={async () => {
-        const { id, name } = artist;
-        await done();
-        ui.artistInfo = { id, name };
-      }}
-    >
-      <Icon name="info" {size} />
-      {t("Info")}
-    </button>
+    <!-- The country and genres come from the server's MusicBrainz data: the device's own music and
+         the downloads have none, and the dialog would only fail. -->
+    {#if can("discover")}
+      <button
+        role="menuitem"
+        onclick={async () => {
+          const { id, name } = artist;
+          await done();
+          ui.artistInfo = { id, name };
+        }}
+      >
+        <Icon name="info" {size} />
+        {t("Info")}
+      </button>
+    {/if}
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}

@@ -481,7 +481,7 @@ def test_only_an_admin_sets_the_country_and_taking_it_back_asks_again(lib, db, n
         assert admin_client.put(url, json={"country": bad}).status_code == 422
     assert admin_client.put(url, json={}).status_code == 422
     assert admin_client.put("/api/v1/artists/9999/country", json={"country": "DE"}).status_code == 404
-    assert admin_client.put(f"/api/v1/artists/{a['Alpha']}/country", json={"country": "XW"}).status_code == 404
+    assert admin_client.put(f"/api/v1/artists/{a['Alpha']}/country", json={"country": "XW"}).status_code == 400
     create_user(db, "bob", USER_PW)
     bob = make_client()
     login(bob, "bob", USER_PW)
