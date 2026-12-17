@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Accessibility
+- Playlists (for owners and editors) and the queue can be reordered without dragging: the track menu has "Move up", "Move down", "Move to the start" and "Move to the end", and the queue rows got a "…" button. The result is announced.
+
 ## [0.2.10] - 2026-12-16
 
 ### Updating from 0.2.9

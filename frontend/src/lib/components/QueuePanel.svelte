@@ -7,7 +7,9 @@
   import VirtualList from "./VirtualList.svelte";
   import { navigate } from "../router.svelte";
   import { t } from "../i18n.svelte";
-  import { openTrackMenu } from "../ui.svelte";
+  import { openMenu, toast } from "../ui.svelte";
+  import { tick } from "svelte";
+  import { reorderActions } from "../reorder";
 
   const upcoming = $derived(Q.upcoming(player.queue));
   const current = $derived(player.current);
@@ -17,6 +19,38 @@
   function removeLater(orderPos: number, trackId: number) {
     const at = Q.findUpcoming(player.queue, orderPos, trackId);
     if (at !== null) player.remove(at);
+  }
+
+  /** "Move up" and the like in the menu: the queue may have changed while the menu was open, so the
+   * entry is looked up again, and the move goes by where it is now. */
+  async function moveLater(orderPos: number, trackId: number, to: number) {
+    const at = Q.findUpcoming(player.queue, orderPos, trackId);
+    if (at === null) return;
+    const first = player.queue.pos + 1;
+    const target = Math.min(Math.max(to, first), player.queue.order.length - 1);
+    player.move(at, target);
+    const title = Q.upcoming(player.queue).find((u) => u.orderPos === target)?.track.title ?? "";
+    toast(t("„{title}“ auf Platz {n} verschoben", { title, n: target - first + 1 }));
+    // The menu gave the focus back to the button of the old row; it follows the track.
+    await tick();
+    document.querySelector<HTMLElement>(`.panel [data-more="${target - first}"]`)?.focus();
+  }
+
+  /** The row's menu (right-click, menu key or the "…" button). */
+  function openRowMenu(e: MouseEvent, i: number) {
+    const u = upcoming[i];
+    // Positions are counted from the first upcoming entry; `to` is relative to it as well.
+    const first = player.queue.pos + 1;
+    openMenu(
+      e,
+      {
+        kind: "tracks",
+        tracks: [u.track],
+        remove: () => removeLater(u.orderPos, u.track.id),
+        actions: reorderActions(i, upcoming.length, (to) => moveLater(u.orderPos, u.track.id, first + to)),
+      },
+      u.track.title,
+    );
   }
 
   /** To the page the queue was started from; on phones the queue covers it, so it closes. */
@@ -64,7 +98,7 @@
             <button
               class="hit"
               onclick={() => player.jump(u.orderPos)}
-              oncontextmenu={(e) => openTrackMenu(e, [u.track], "", undefined, () => removeLater(u.orderPos, u.track.id))}
+              oncontextmenu={(e) => openRowMenu(e, i)}
               aria-label={t("{title} abspielen", { title: u.track.title })}
             >
               <div class="thumb"><Cover hash={u.track.cover} size={64} /></div>
@@ -72,6 +106,17 @@
                 <div class="t">{u.track.title}</div>
                 <div class="a">{u.track.artist}</div>
               </div>
+            </button>
+            <button
+              class="icon-btn rm"
+              title={t("Mehr")}
+              aria-label={t("Mehr zu {title}", { title: u.track.title })}
+              aria-haspopup="menu"
+              aria-expanded="false"
+              data-more={i}
+              onclick={(e) => openRowMenu(e, i)}
+            >
+              <Icon name="more" size={16} />
             </button>
             <button class="icon-btn rm" aria-label={t("Entfernen")} onclick={() => player.remove(u.orderPos)}><Icon name="close" size={16} /></button>
           </div>

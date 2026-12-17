@@ -88,6 +88,44 @@ describe("queue", () => {
     expect(Q.upcoming(q).map((u) => u.track.id)).toEqual([8]);
   });
 
+  it("moves an upcoming track up, down, to the start and to the end", () => {
+    const q = Q.create(tracks, 0);
+    expect(ids(Q.move(q, 2, 1))).toEqual([1, 3, 2, 4, 5]);
+    expect(ids(Q.move(q, 1, 2))).toEqual([1, 3, 2, 4, 5]);
+    expect(ids(Q.move(q, 4, 1))).toEqual([1, 5, 2, 3, 4]);
+    expect(ids(Q.move(q, 1, 4))).toEqual([1, 3, 4, 5, 2]);
+    expect(Q.current(Q.move(q, 4, 1))!.id).toBe(1); // what plays stays
+  });
+
+  it("does not move the current or a played track, nor out of range", () => {
+    let q = Q.create(tracks, 2);
+    expect(Q.move(q, q.pos, 4)).toBe(q);
+    expect(Q.move(q, 0, 4)).toBe(q);
+    expect(Q.move(q, 3, 2)).toBe(q); // onto or before the playing track
+    expect(Q.move(q, 3, 3)).toBe(q);
+    expect(Q.move(q, 3, 9)).toBe(q);
+    expect(Q.move(q, 9, 3)).toBe(q);
+    q = Q.move(q, 3, 4);
+    expect(ids(q)).toEqual([1, 2, 3, 5, 4]);
+    expect(Q.current(q)!.id).toBe(3);
+  });
+
+  it("keeps the block of hand-queued tracks right after the current one", () => {
+    let q = Q.create(tracks, 0);
+    q = Q.enqueue(q, [t(8), t(9)]); // 1 | 8 9 | 2 3 4 5
+    expect(q.queuedUntil).toBe(3);
+    expect(ids(Q.move(q, 1, 2))).toEqual([1, 9, 8, 2, 3, 4, 5]);
+    expect(Q.move(q, 1, 2).queuedUntil).toBe(3);
+    const out = Q.move(q, 1, 5); // leaves the block
+    expect(ids(out)).toEqual([1, 9, 2, 3, 4, 8, 5]);
+    expect(out.queuedUntil).toBe(2);
+    const inside = Q.move(q, 4, 1); // joins the block
+    expect(ids(inside)).toEqual([1, 3, 8, 9, 2, 4, 5]);
+    expect(inside.queuedUntil).toBe(4);
+    // Later queued tracks go behind the whole block.
+    expect(ids(Q.enqueue(inside, [t(7)]))).toEqual([1, 3, 8, 9, 7, 2, 4, 5]);
+  });
+
   it("queued tracks wait right after the current one, first in, first out", () => {
     let q = Q.create(tracks, 0);
     q = Q.enqueue(q, [t(8)]);

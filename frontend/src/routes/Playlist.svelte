@@ -1,7 +1,7 @@
 <script lang="ts">
   import { can } from "../lib/source.svelte";
   import { byLine } from "../lib/owner";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { ApiError, del, get, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import NewPlaylist from "../lib/components/NewPlaylist.svelte";
@@ -16,6 +16,7 @@
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
+  import { reorderActions } from "../lib/reorder";
   import { hasFixedTracks, loadPlaylists, mine } from "../lib/mine.svelte";
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
@@ -198,6 +199,22 @@
       },
     );
 
+  // --- reordering from the menu (editors), the alternative to dragging ---------------------------
+
+  /** Move the item at `from` so that it ends up at `to`. The neighbour it goes behind may be on a
+   * page that is not loaded yet, so it is fetched. */
+  async function moveTo(from: number, to: number) {
+    const moving = list.get(from);
+    if (!moving || from === to) return;
+    // Behind the item before the target slot, counted without the moving one.
+    const afterIndex = to < from ? to - 1 : to;
+    const after = afterIndex >= 0 ? (await list.slice(afterIndex, 1))[0] : null;
+    const said = t("„{title}“ auf Platz {n} verschoben", { title: moving.track.title, n: to + 1 });
+    await act(() => post(`/playlists/${pid}/items/${moving.item_id}/move`, { after_item_id: after?.item_id ?? null }), said);
+    await tick();
+    document.querySelector<HTMLElement>(`[data-row="${to}"] [aria-haspopup="menu"]`)?.focus();
+  }
+
   // --- drag & drop reordering (editors) -------------------------------------------------------
 
   function onDragStart(e: DragEvent, index: number) {
@@ -284,6 +301,7 @@
       {@const item = list.get(i)}
       <div
         class="pad"
+        data-row={i}
         class:drop-above={dropAt?.index === i && !dropAt.below}
         class:drop-below={dropAt?.index === i && dropAt.below}
         class:dragging={dragFrom === i}
@@ -306,6 +324,7 @@
             auto={!isFixed && !!item?.auto}
             onplay={() => play(i)}
             onremove={canEdit && item ? () => removeItem(item) : undefined}
+            menuActions={canEdit && item && (list.total ?? 0) > 1 ? () => reorderActions(i, list.total ?? 0, (to) => moveTo(i, to)) : undefined}
           />
         </div>
       </div>

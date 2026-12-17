@@ -114,6 +114,31 @@ test.describe("dialogs and menus with the keyboard", () => {
     await expect(newList).toBeFocused();
   });
 
+  test("a queued track moves down by keyboard, is announced and keeps the focus", async ({ page }) => {
+    await ready(page, "library?tab=tracks", "[role=listitem] .title");
+    for (const row of [0, 1, 2]) {
+      await page.locator("[role=listitem] .row").nth(row).click({ button: "right" });
+      await page
+        .getByRole("menuitem", { name: /Zur Warteschlange|Add to queue|Als Nächstes|Play next/ })
+        .first()
+        .click();
+    }
+    await page.keyboard.press("q");
+    const panel = page.getByRole("complementary", { name: "Warteschlange" });
+    await expect(panel).toBeVisible();
+    const more = panel.getByRole("button", { name: /^Mehr zu / });
+    await expect(more.nth(1)).toBeVisible();
+    await more.first().focus();
+    await page.keyboard.press("Enter");
+    const down = page.getByRole("menuitem", { name: /Nach unten|Move down/ });
+    await expect(down).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: /Nach oben|Move up/ })).toHaveCount(0); // already first
+    await down.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("div[role=status].sr-only")).toContainText(/Platz 2|position 2/);
+    await expect(more.nth(1)).toBeFocused();
+  });
+
   test("a notice is said in the live region", async ({ page }) => {
     await ready(page, "library?tab=tracks", "[role=listitem] .title");
     await page.locator("[role=listitem] .row").first().click({ button: "right" });
