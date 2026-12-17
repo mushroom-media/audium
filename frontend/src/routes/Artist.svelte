@@ -3,6 +3,7 @@
   import { untrack } from "svelte";
   import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
+  import ArtistGenres from "../lib/components/ArtistGenres.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
@@ -14,7 +15,9 @@
   import { keepScroll } from "../lib/keepScroll";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { msg, t } from "../lib/i18n.svelte";
+  import { countryName } from "../lib/discoverGroups";
+  import { locale, msg, t } from "../lib/i18n.svelte";
+  import { openMenu, ui } from "../lib/ui.svelte";
 
   type View = "covers" | "tracks";
   const VIEW_KEY = "audium.artist.view";
@@ -70,6 +73,17 @@
       })
       .catch((e) => e.name !== "AbortError" && (error = e.message));
     return () => ctrl.abort();
+  });
+
+  // A country set or taken back in the info dialog: load the artist again.
+  $effect(() => {
+    if (!ui.artistChanged) return;
+    untrack(() =>
+      get<Artist>(`/artists/${id}`).then((a) => {
+        artist = a;
+        rememberEntry(`artist:${id}`, { artist: a, albums, appears });
+      }),
+    );
   });
 
   // Track view: an artist can have hundreds of albums, so only the track lists near the screen
@@ -142,17 +156,31 @@
       <div>
         <p class="kind">{t("Künstler|einzeln")}</p>
         <h1 use:pageTitle={artist.name}>{artist.name}</h1>
-        <p class="stats">{plural(artist.album_count, "Album", "Alben")} · {plural(artist.track_count, "Titel", "Titel")}</p>
-        {#if artist.track_count > 0}
-          <div class="actions">
+        <p class="stats">
+          {plural(artist.album_count, "Album", "Alben")} · {plural(artist.track_count, "Titel", "Titel")}{#if artist.country}
+            · {t("aus {land}", { land: countryName(artist.country, locale()) })}{/if}
+        </p>
+        <ArtistGenres genres={artist.genres ?? []} />
+        <div class="actions">
+          {#if artist.track_count > 0}
             <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
             <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
             {#if can("radio")}<button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}>
                 <Icon name="radio" size={18} />
                 {t("Radio")}
               </button>{/if}
-          </div>
-        {/if}
+          {/if}
+          <button
+            class="icon-btn"
+            title={t("Mehr")}
+            aria-label={t("Mehr zu {title}", { title: artist.name })}
+            aria-haspopup="menu"
+            aria-expanded="false"
+            onclick={(e) => artist && openMenu(e, { kind: "artist", artist }, artist.name)}
+          >
+            <Icon name="more" size={20} />
+          </button>
+        </div>
       </div>
     </header>
     {#if albums.length}

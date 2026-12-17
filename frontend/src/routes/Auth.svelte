@@ -2,9 +2,8 @@
   import { ApiError, currentConnection, get, isApp, patch, post } from "../lib/api";
   import { navigate } from "../lib/router.svelte";
   import { loadSession, login, session } from "../lib/session.svelte";
-  import { LANGUAGES, i18n, msg, setLanguage, t, type Lang } from "../lib/i18n.svelte";
-  import { folderError, local, mayReadMusic, setUsesDevice } from "../lib/localSource";
-  import { player } from "../lib/player.svelte";
+  import { LANGUAGES, i18n, setLanguage, t, type Lang } from "../lib/i18n.svelte";
+  import { startDevice } from "../lib/deviceStart";
 
   let { mode, token = "" }: { mode: "login" | "setup" | "invite"; token?: string } = $props();
 
@@ -39,35 +38,13 @@
   }
 
   /** The app without a server: the user picks a music folder, the scan starts, the library fills
-   * while it runs (lib/localSource.ts). */
+   * while it runs (lib/deviceStart.ts). */
   async function useDevice() {
-    // The constant: the web build leaves the local source out (it never plays from a device).
-    if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
     deviceError = "";
     busy = true;
-    try {
-      if (!(await mayReadMusic())) {
-        deviceError = msg("Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.");
-        return;
-      }
-      // Folders chosen before (the app was on the device's music, then on a server): straight back
-      // to them, the library is there. A scan brings it up to date.
-      if (!(await local<unknown[]>("roots")).length) {
-        const folder = await local<string | null>("pick_folder");
-        if (!folder) return;
-        await local("add_root", { path: folder });
-      }
-      await local("scan");
-      player.forgetQueue(); // a server's queue: its ids mean other songs here
-      setUsesDevice(true);
-      await loadSession();
-      navigate("/", { replace: true });
-    } catch (err) {
-      setUsesDevice(false);
-      deviceError = folderError(err);
-    } finally {
-      busy = false;
-    }
+    const result = await startDevice();
+    if (!result.started) deviceError = result.problem;
+    busy = false;
   }
 
   async function submit(e: SubmitEvent) {

@@ -10,4 +10,5 @@ export const confirmModal = lazyRoute(() => import("./components/ConfirmDialog.s
 /** The new Rewind on the start page: one week a year, so its styles are not loaded at every start. */
 export const rewindBlock = lazyRoute(() => import("./components/RewindFeature.svelte"));
 /** Admins only, rarely: not preloaded, loaded when it opens. */
+export const artistInfoDialog = lazyRoute(() => import("./components/ArtistInfo.svelte"));
 export const albumCoverDialog = lazyRoute(() => import("./components/AlbumCover.svelte"));
