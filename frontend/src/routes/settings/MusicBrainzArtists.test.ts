@@ -9,13 +9,14 @@ vi.stubGlobal("document", { documentElement: {} });
 const { default: MusicBrainzArtists } = await import("./MusicBrainzArtists.svelte");
 const { setLanguage } = await import("../../lib/i18n.svelte");
 
-const html = (props: { on?: boolean; known?: number; withGenres?: number; pending?: number }) =>
-  render(MusicBrainzArtists, { props: { on: false, known: 0, withGenres: 0, pending: 0, onchange: () => {}, ...props } }).body;
+const html = (props: { on?: boolean; known?: number; withGenres?: number; withCountry?: number; pending?: number }) =>
+  render(MusicBrainzArtists, { props: { on: false, known: 0, withGenres: 0, withCountry: 0, pending: 0, onchange: () => {}, ...props } }).body;
 
 afterEach(() => setLanguage("de"));
 
 describe("MusicBrainz switch", () => {
-  it("says what is sent, and is off or on as given", () => {
+  it("says what is sent and that it fetches the country, and is off or on as given", () => {
+    expect(html({})).toContain("Herkunftsland");
     expect(html({})).toContain("Gesendet wird die MusicBrainz-ID des Künstlers");
     expect(html({})).not.toContain("checked");
     expect(html({ on: true })).toContain("checked");
@@ -24,14 +25,18 @@ describe("MusicBrainz switch", () => {
   it("shows the progress only when there is some", () => {
     expect(html({})).not.toContain("Bisher");
     expect(html({})).not.toContain("offen");
-    const body = html({ known: 40, withGenres: 31, pending: 12 });
+    expect(html({})).not.toContain("Herkunftsland.");
+    const body = html({ known: 40, withGenres: 31, withCountry: 25, pending: 12 });
+    expect(body).toContain("25 Künstler haben ein Herkunftsland.");
     expect(body).toContain("Bisher für 40 Künstler abgefragt, 31 davon mit Genres.");
     expect(body).toContain("Noch 12 Künstler offen.");
   });
 
   it("says it in English too", () => {
     setLanguage("en");
-    const body = html({ known: 2, withGenres: 1, pending: 3 });
+    const body = html({ known: 2, withGenres: 1, withCountry: 2, pending: 3 });
+    expect(body).toContain("country of origin");
+    expect(body).toContain("2 artists have a country of origin.");
     expect(body).toContain("MusicBrainz: genres of the artists");
     expect(body).toContain("Asked for 2 artists so far, 1 of them with genres.");
     expect(body).toContain("3 artists still to go.");

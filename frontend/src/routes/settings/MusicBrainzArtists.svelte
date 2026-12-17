@@ -3,8 +3,21 @@
   // services/artist_musicbrainz.py): what it sends, and how far it is.
   import { t } from "../../lib/i18n.svelte";
 
-  let { on, known, withGenres, pending, onchange }: { on: boolean; known: number; withGenres: number; pending: number; onchange: (on: boolean) => void } =
-    $props();
+  let {
+    on,
+    known,
+    withGenres,
+    withCountry,
+    pending,
+    onchange,
+  }: {
+    on: boolean;
+    known: number;
+    withGenres: number;
+    withCountry: number;
+    pending: number;
+    onchange: (on: boolean) => void;
+  } = $props();
 </script>
 
 <label class="set-row">
@@ -12,9 +25,10 @@
     <strong>{t("MusicBrainz: Genres der Künstler")}</strong>
     <small>
       {t(
-        "Holt die Genres jedes Künstlers von musicbrainz.org und zeigt die wichtigsten auf der Künstlerseite. Gesendet wird die MusicBrainz-ID des Künstlers, bei Künstlern ohne ID in den Tags der Name, nichts über die Nutzer. Etwa eine Anfrage pro Sekunde im Hintergrund. Die Genres aus den Tags der Titel bleiben unverändert.",
+        "Holt die Genres und das Herkunftsland jedes Künstlers von musicbrainz.org und zeigt sie auf der Künstlerseite. Gesendet wird die MusicBrainz-ID des Künstlers, bei Künstlern ohne ID in den Tags der Name, nichts über die Nutzer. Etwa eine Anfrage pro Sekunde im Hintergrund. Die Genres aus den Tags der Titel bleiben unverändert, ein von Hand gesetztes Land auch.",
       )}
       {#if known}<br />{t("Bisher für {n} Künstler abgefragt, {m} davon mit Genres.", { n: known, m: withGenres })}{/if}
+      {#if withCountry}<br />{t("{n} Künstler haben ein Herkunftsland.", { n: withCountry })}{/if}
       {#if pending}<br />{t("Noch {n} Künstler offen.", { n: pending })}{/if}
     </small>
   </span>

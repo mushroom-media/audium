@@ -16,6 +16,7 @@
     app_origins: string[];
     musicbrainz_artists_known: number;
     musicbrainz_artists_with_genres: number;
+    musicbrainz_artists_with_country: number;
     musicbrainz_artists_pending: number;
   }
   interface Sources {
@@ -113,6 +114,7 @@
         on={server.musicbrainz_artists === "on"}
         known={env.musicbrainz_artists_known}
         withGenres={env.musicbrainz_artists_with_genres}
+        withCountry={env.musicbrainz_artists_with_country}
         pending={env.musicbrainz_artists_pending}
         onchange={(on) => saveServer("musicbrainz_artists", on)}
       />

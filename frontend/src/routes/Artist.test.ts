@@ -1,4 +1,4 @@
-// The artist page shows the artist's genres under its numbers, as it was kept for the history entry.
+// The artist page shows the artist's genres and country under its numbers, as it was kept for the history entry.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "svelte/server";
 
@@ -36,6 +36,20 @@ describe("artist page", () => {
     });
     expect(body).toContain('href="/discover/4"');
     expect(body).toContain("Post-Punk");
+  });
+
+  it("tells where the artist comes from, in the language", () => {
+    expect(page({ country: "DE", country_source: "musicbrainz" })).toContain("aus Deutschland");
+    expect(page({ country: null })).not.toContain("aus ");
+    expect(page({})).not.toContain("aus ");
+  });
+
+  it("has a button for the menu with the artist's info, also for an artist without tracks", () => {
+    const body = page({});
+    expect(body).toContain('aria-label="Mehr zu Band"');
+    expect(body).toContain('aria-haspopup="menu"');
+    expect(page({ track_count: 0 })).toContain('aria-label="Mehr zu Band"');
+    expect(page({ track_count: 0 })).not.toContain("Alle abspielen");
   });
 
   it("has no genre list for an artist without genres or from a source that gives none", () => {

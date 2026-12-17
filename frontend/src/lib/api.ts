@@ -314,6 +314,19 @@ export interface Artist {
   fallback_cover?: string | null;
   /** The most voted genres at MusicBrainz, only on the artist page and only once asked for. */
   genres?: ArtistGenre[];
+  /** Where the artist comes from ("DE"), only on the artist page; null when not known. */
+  country?: string | null;
+  country_source?: "musicbrainz" | "manual" | null;
+}
+
+/** What the info dialog of an artist shows (GET /artists/{id}/info). */
+export interface ArtistInfo {
+  country: string | null;
+  country_source: "musicbrainz" | "manual" | null;
+  genres: ArtistGenre[];
+  /** Why the country may be missing: the switch is off, not asked yet, MusicBrainz names none, no sure match, request failed. */
+  lookup: "off" | "waiting" | "ok" | "no_mbid" | "error";
+  has_mbid: boolean;
 }
 
 /** A-Z index entry: where entries with this initial start in an alphabetical list. */

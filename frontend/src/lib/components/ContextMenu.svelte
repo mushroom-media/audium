@@ -489,6 +489,17 @@
         {t("Zum Radio")}
       </button>
     {/if}
+    <button
+      role="menuitem"
+      onclick={async () => {
+        const { id, name } = artist;
+        await done();
+        ui.artistInfo = { id, name };
+      }}
+    >
+      <Icon name="info" {size} />
+      {t("Info")}
+    </button>
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}

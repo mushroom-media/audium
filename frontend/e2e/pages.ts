@@ -34,7 +34,7 @@ export interface AppPage {
   fixed?: (page: Page) => Promise<unknown>;
 }
 
-/** The artist answered with genres from MusicBrainz, as after Einstellungen > Schnittstellen: one with a genre page, two without. */
+/** The artist answered with genres and a country from MusicBrainz, as after Einstellungen > Schnittstellen: one genre with a genre page, two without. */
 async function withGenres(page: Page) {
   await page.route(/\/api\/v1\/artists\/\d+$/, async (route) => {
     const response = await route.fetch();
@@ -43,7 +43,7 @@ async function withGenres(page: Page) {
       { name: "Post-Punk", votes: 5, auto_id: null },
       { name: "Shoegaze", votes: 3, auto_id: null },
     ];
-    await route.fulfill({ response, json: { ...(await response.json()), genres } });
+    await route.fulfill({ response, json: { ...(await response.json()), genres, country: "SE", country_source: "musicbrainz" } });
   });
 }
 
@@ -55,7 +55,7 @@ export const PAGES: AppPage[] = [
   { name: "library-artists", path: () => "library?tab=artists", ready: "a[href*='artists/']" },
   { name: "album", path: (ids) => `albums/${ids.album}`, ready: "h1" },
   { name: "artist", path: (ids) => `artists/${ids.artist}`, ready: "h1" },
-  // The synthetic library has no MusicBrainz genres: this one is shown with three (one links to a genre page).
+  // The synthetic library has no MusicBrainz data: this one is shown with three genres (one links to a genre page) and a country.
   { name: "artist-genres", path: (ids) => `artists/${ids.artist}`, ready: ".genres a", fixed: withGenres },
   { name: "playlist", path: (ids) => `playlists/${ids.playlist}`, ready: "[role=listitem] .title" },
   { name: "search", path: () => "search?q=Heavy", ready: "a[href*='albums/']" },

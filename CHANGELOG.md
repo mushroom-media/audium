@@ -7,6 +7,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Added
+- Artists have a country of origin. It comes from MusicBrainz with the genres below (the same request, so the switch "MusicBrainz: Genres der Künstler" now covers both; the artists already asked are asked once more), or an admin sets or corrects it by hand in the new "Info" entry of the artist's "…" menu; a country set by hand is never overwritten. The artist page shows it ("aus Schweden") with the country's name in the language of the user, and "Info" says where it comes from or, when it is missing, why and what to do. The artist page got its "…" button for that menu. Nothing is fetched while the switch is off.
 - Artist pages show an artist's most voted genres from MusicBrainz (the top three, a link to the genre page where audium has one). It is a new connection to the outside, off by default: Einstellungen > Schnittstellen > "MusicBrainz: Genres der Künstler". When on, audium asks musicbrainz.org in the background, about one artist per second, with the artist's MusicBrainz id (for artists without one in their tags the name is looked up once). Nothing about the users is sent; artists without genres simply have none. The genres of your tags are unchanged.
 
 ### Updating from 0.2.10
