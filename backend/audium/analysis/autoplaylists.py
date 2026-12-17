@@ -794,18 +794,50 @@ def include_again(conn: Connection, auto_id: int, track_id: int) -> bool:
 # --- writing -------------------------------------------------------------------------------
 
 
+def _spread_artists(items: list[tuple], artist_of: dict[int, int]) -> list[tuple]:
+    """The same (track, reason) items, reordered so one artist's tracks do not follow each other:
+    the next one is the first whose artist was not among the last three (else two, one). An artist
+    with more than half of what is left has to come now, or their tracks would pile up at the end."""
+    left = list(items)
+    counts = Counter(artist_of[t] for t, _ in left)
+    recent: list[int] = []
+    out: list[tuple] = []
+    while left:
+        top, n = counts.most_common(1)[0]
+        if 2 * n > len(left) and recent[-1:] != [top]:
+            pick = next(i for i, (t, _) in enumerate(left) if artist_of[t] == top)
+        else:
+            pick = 0
+            for gap in (3, 2, 1):
+                block = recent[-gap:]
+                free = next((i for i, (t, _) in enumerate(left) if artist_of[t] not in block), None)
+                if free is not None:
+                    pick = free
+                    break
+        item = left.pop(pick)
+        artist = artist_of[item[0]]
+        counts[artist] -= 1
+        recent.append(artist)
+        out.append(item)
+    return out
+
+
 def _store(conn: Connection, spec: dict, ts: int) -> str:
     existing = conn.execute(select(auto_playlists).where(auto_playlists.c.key == spec["key"])).first()
     if existing is not None and existing.status == "dismissed":
         return "skipped"
     status = spec.get("status", "suggested")
     items = spec["items"][: spec.get("size", MAX_ITEMS)]
-    durations = {
-        r.id: r.duration_ms
-        for r in conn.execute(select(tracks.c.id, tracks.c.duration_ms).where(tracks.c.id.in_([t for t, _ in items])))
-    }
+    found = conn.execute(
+        select(tracks.c.id, tracks.c.duration_ms, tracks.c.artist_id).where(tracks.c.id.in_([t for t, _ in items]))
+    ).all()
+    durations = {r.id: r.duration_ms for r in found}
     # generate_in computes the specs before it writes: a track may have been deleted meanwhile.
     items = [(t, reason) for t, reason in items if t in durations]
+    # Not where the order says something: a ranked list (charts keep their places) or the admin's
+    # own rule with its sort order.
+    if not spec.get("positions") and not spec.get("missing") and spec["generator"] != "custom":
+        items = _spread_artists(items, {r.id: r.artist_id for r in found})
     track_ids = [t for t, _ in items]
     stats = (len(track_ids), sum(durations[t] or 0 for t in track_ids))
     # Every auto-playlist keeps the cover made for it (chart_covers for the charts, auto_covers for

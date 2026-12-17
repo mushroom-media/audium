@@ -2106,3 +2106,35 @@ def test_radio_avoids_tempo_jumps(analysed, db, users):
     assert r.json()["options"]["smooth_tempo"] is False
     with db.read() as conn:
         assert sources.options(conn)["smooth_tempo"] is False
+
+
+def test_only_unranked_lists_spread_their_artists(analysed, db, tmp_path, monkeypatch):
+    with db.read() as conn:
+        rows = conn.execute(
+            select(tracks.c.title, tracks.c.artist_name, tracks.c.artist_id).order_by(tracks.c.artist_id, tracks.c.id)
+        ).all()
+    per_artist: dict[int, list] = {}
+    for r in rows:
+        per_artist.setdefault(r.artist_id, []).append(r)
+    blocks = [group[:3] for group in per_artist.values() if len(group) >= 3][:4]
+    assert len(blocks) == 4
+    entries = [{"artist": r.artist_name, "title": r.title} for block in blocks for r in block]
+    _write_lists(
+        tmp_path,
+        monkeypatch,
+        {"id": "mix-a", "name": "Mix", "show_missing": False, "entries": entries},
+        {"id": "ranked", "name": "Ranked", "entries": entries},
+    )
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+
+    def artists(key: str) -> list[int]:
+        with db.read() as conn:
+            auto_id = conn.execute(select(auto_playlists.c.id).where(auto_playlists.c.key == key)).scalar_one()
+            by_id = dict(conn.execute(select(tracks.c.id, tracks.c.artist_id)).all())
+        return [by_id[t] for t in _auto_items(db, auto_id)]
+
+    spread, ranked = artists("chart:mix-a"), artists("chart:ranked")
+    assert sorted(spread) == sorted(ranked) and len(spread) == 12
+    assert all(a != b for a, b in zip(spread, spread[1:], strict=False))
+    assert sum(a == b for a, b in zip(ranked, ranked[1:], strict=False)) == 8  # the list's own order

@@ -88,3 +88,20 @@ describe("reporting this device's state", () => {
     expect(stateReports()).toBe(1);
   });
 });
+
+describe("a device the server no longer knows", () => {
+  it("connects anew when a report is answered with 404", async () => {
+    vi.useFakeTimers();
+    const again = vi.fn();
+    const source = new FakeSource();
+    D.wireDevices(source as unknown as EventSource, again);
+    put.mockImplementationOnce(() => Promise.reject({ status: 500 }));
+    source.fire("open");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(again).not.toHaveBeenCalled();
+    put.mockImplementationOnce(() => Promise.reject({ status: 404 }));
+    D.reportState();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(again).toHaveBeenCalledOnce();
+  });
+});

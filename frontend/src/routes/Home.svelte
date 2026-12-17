@@ -4,6 +4,10 @@
   import { get, type Album, type Page, type RecentItem } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
+  import CardPlay from "../lib/components/CardPlay.svelte";
+  import { rewindBlock } from "../lib/dialogs.svelte";
+  import { peek } from "../lib/peek";
+  import { playFavorites, playPlaylist } from "../lib/playPlaylist";
   import RecentCard from "../lib/components/RecentCard.svelte";
   import CardSkeleton from "../lib/components/CardSkeleton.svelte";
   import EagerCovers from "../lib/components/EagerCovers.svelte";
@@ -57,6 +61,14 @@
     return () => ctrl.abort();
   });
 
+  // The year's Rewind gets a block of its own in its first week (longer it is up in Discover); the
+  // block decides that itself, so the start page only looks for a Rewind at all.
+  const hasRewind = $derived(mine.playlists.some((p) => p.kind === "rewind"));
+  /** The playlist under the pointer or with the focus: only it has the play button (peek.ts). */
+  // Each on its own: the focus can be on one and the pointer on another.
+  let pointed = $state<Record<string, boolean>>({});
+  const point = (key: number | "favorites", on: boolean) => (pointed[key] = on);
+
   async function newPlaylist() {
     const pl = await newPlaylistFlow();
     if (pl) navigate(`/playlists/${pl.id}`);
@@ -71,6 +83,8 @@
 <div class="page" use:keepScroll>
   <!-- No name without an account (the device's own music): "Good evening", not "Good evening, This device". -->
   <div class="toolbar"><h1>{greeting}{session.user?.id ? `, ${session.user.display_name}` : ""}</h1></div>
+
+  {#if hasRewind}{@const RewindFeature = rewindBlock.component}{#if RewindFeature}<RewindFeature playlists={mine.playlists} />{/if}{/if}
 
   {#if show.played}
     <div class="section-head"><h2>{t("Zuletzt gehört")}</h2></div>
@@ -106,13 +120,24 @@
       </span>
     </div>
     <div class="lists">
-      <a class="list" href={href("/favorites")}>
-        <span class="art fav" aria-hidden="true"><Icon name="heart" size={22} filled /></span>
+      <a class="list" href={href("/favorites")} use:peek={(on) => point("favorites", on)}>
+        <span class="art fav" style="position:relative">
+          <Icon name="heart" size={22} filled />
+          {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
+        </span>
         <span class="meta"><strong>{t("Lieblingssongs")}</strong><small>{plural(mine.favoriteTracks.size, "Titel", "Titel")}</small></span>
       </a>
       {#each mine.playlists.slice(0, 11) as p (p.id)}
-        <a class="list" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
-          <span class="art"><PlaylistCover playlist={p} size={64} /></span>
+        <a
+          class="list"
+          href={href(`/playlists/${p.id}`)}
+          oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
+          use:peek={(on) => point(p.id, on)}
+        >
+          <span class="art" style="position:relative">
+            <PlaylistCover playlist={p} size={64} />
+            {#if pointed[p.id]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
+          </span>
           <span class="meta">
             <strong>{p.name}</strong>
             <small>{subLine(byLine(p), p.item_count)}</small>

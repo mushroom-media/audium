@@ -43,6 +43,8 @@ export interface Menu {
 export const ui = $state({
   menu: null as null | Menu,
   prompt: null as null | { title: string; value: string; confirm: string; resolve: (v: string | null) => void },
+  /** A question before something is removed (confirmDialog); audium's own, not the browser's. */
+  confirm: null as null | { title: string; message: string; confirm: string; resolve: (ok: boolean) => void },
   toast: null as null | { text: string; id: number },
   share: null as null | { playlistId: number },
   /** The "Info" dialog of a track is open. */
@@ -94,5 +96,12 @@ export function openTrackMenu(e: MouseEvent, tracks: Track[], label = "", dislik
 export function promptText(title: string, value = "", confirm = "OK"): Promise<string | null> {
   return new Promise((resolve) => {
     ui.prompt = { title, value, confirm, resolve };
+  });
+}
+
+/** Asks before doing it; false when cancelled or closed. `confirm`: the button that goes ahead. */
+export function confirmDialog(title: string, message: string, confirm: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    ui.confirm = { title, message, confirm, resolve };
   });
 }

@@ -1248,4 +1248,15 @@ export const en: Record<string, string> = {
   "Die Abfrage bei MusicBrainz ist fehlgeschlagen und wird später wiederholt.": "The request to MusicBrainz failed and will be repeated later.",
   "Du kannst das Land von Hand setzen.": "You can set the country by hand.",
   "Ein Admin kann das Land von Hand setzen.": "An admin can set the country by hand.",
+  // questions before something is removed, saving audium playlists, the Rewind
+  "Playlist löschen": "Delete playlist",
+  "Playlist ausblenden": "Hide playlist",
+  "App widerrufen": "Revoke app",
+  "Vorschläge veröffentlichen": "Publish suggestions",
+  "Gerät entfernen": "Remove device",
+  "Downloads löschen": "Delete downloads",
+  "In deiner Bibliothek speichern": "Save to your library",
+  Gespeichert: "Saved",
+  "Dein Rückblick": "Your year in review",
+  "Deine meistgehörten Titel des Jahres": "Your most played tracks of the year",
 };
