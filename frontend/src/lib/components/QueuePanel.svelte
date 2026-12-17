@@ -28,11 +28,14 @@
     if (at === null) return;
     const first = player.queue.pos + 1;
     const target = Math.min(Math.max(to, first), player.queue.order.length - 1);
+    // The title comes from the entry itself: another device's queue changes only once it reports back.
+    const title = Q.upcoming(player.queue).find((u) => u.orderPos === at)?.track.title ?? "";
     player.move(at, target);
-    const title = Q.upcoming(player.queue).find((u) => u.orderPos === target)?.track.title ?? "";
     toast(t("„{title}“ auf Platz {n} verschoben", { title, n: target - first + 1 }));
-    // The menu gave the focus back to the button of the old row; it follows the track.
+    // The menu gave the focus back to the button of the old row; it follows the track (on another
+    // device's queue once the new order has arrived).
     await tick();
+    await new Promise((r) => setTimeout(r, 300));
     document.querySelector<HTMLElement>(`.panel [data-more="${target - first}"]`)?.focus();
   }
 
