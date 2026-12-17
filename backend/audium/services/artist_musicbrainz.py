@@ -1,4 +1,4 @@
-"""What MusicBrainz knows about each artist of the library, starting with its genres.
+"""What MusicBrainz knows about each artist of the library: its genres and its country.
 
 Only while the switch "musicbrainz_artists" is on (server setting, Einstellungen > Schnittstellen,
 off by default). One request per artist, `artist/<mbid>?inc=genres+url-rels`, about one per second,
@@ -7,7 +7,8 @@ are looked up by name first, exact matches only: the one case where a name is se
 the users leaves the server.
 
 This is the one place that asks MusicBrainz about an artist. Another field of the same answer
-(the country, the Wikidata link for a picture) is added in three steps, without touching the rest:
+(the Wikidata link for a picture, say) is added in three steps, without touching the rest, as the
+country was (version 2):
 1. a field on ArtistInfo and its reading in `parse_artist`,
 2. its storing in `store` (a new column or table by a new migration),
 3. FIELDS_VERSION + 1: artists asked before are asked again, one request each as always, and
@@ -19,6 +20,7 @@ MusicBrainz get an answer "ok" without any: audium guesses nothing.
 """
 
 import json
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -39,7 +41,7 @@ log = get_logger(__name__)
 SETTING = "musicbrainz_artists"
 JOB_QUEUE = "scan"
 JOB_TYPE = "artist_musicbrainz"
-FIELDS_VERSION = 1  # 1: genres
+FIELDS_VERSION = 2  # 1: genres, 2: country
 BATCH = 20
 REFRESH_MS = 90 * 86_400_000
 RETRY_MS = 86_400_000
@@ -53,6 +55,39 @@ class ArtistInfo:
     """The answer of MusicBrainz for one artist, reduced to what audium keeps."""
 
     genres: list[tuple[str, int]] = field(default_factory=list)  # (name as written there, votes)
+    country: str | None = None  # "DE": ISO 3166-1, None when MusicBrainz names none (or only a city)
+
+
+# MusicBrainz' "countries" that are no country: worldwide, Europe, unknown, Kosovo (XK stays, it is used)
+_NOT_A_COUNTRY = {"XW", "XE", "XU"}
+_CODE = re.compile(r"[A-Z]{2}")
+MANUAL = "manual"
+FROM_MUSICBRAINZ = "musicbrainz"
+
+
+def valid_country(code: object) -> str | None:
+    """The code as two capital letters, or None for anything else (and for "worldwide" and the like)."""
+    if isinstance(code, str) and _CODE.fullmatch(code.strip().upper()):
+        code = code.strip().upper()
+        return None if code in _NOT_A_COUNTRY else code
+    return None
+
+
+def _country_of(data: dict) -> str | None:
+    """The artist's `country`; else the country of its `area`: its own code, or, for a region
+    (Bavaria: "DE-BY", England: "GB-ENG"), the country part of the region's code. A city has no code
+    in this answer, and no further request is made to find its country: then there is none."""
+    found = valid_country(data.get("country"))
+    area = data.get("area")
+    if found is None and isinstance(area, dict):
+        for key in ("iso-3166-1-codes", "iso-3166-2-codes"):
+            codes = area.get(key)
+            if isinstance(codes, list):
+                for code in codes:
+                    found = valid_country(code.split("-")[0] if isinstance(code, str) else None)
+                    if found:
+                        return found
+    return found
 
 
 Fetch = Callable[[str], ArtistInfo]
@@ -64,7 +99,7 @@ def parse_artist(data: object) -> ArtistInfo:
     odd stays empty, only an answer that is no artist at all is an error."""
     if not isinstance(data, dict) or not isinstance(data.get("id"), str):
         raise ValueError("not a MusicBrainz artist")
-    info = ArtistInfo()
+    info = ArtistInfo(country=_country_of(data))
     for g in data.get("genres") or []:
         if isinstance(g, dict) and isinstance(g.get("name"), str) and g["name"].strip():
             votes = g.get("count")
@@ -129,18 +164,21 @@ def count_pending(conn: Connection) -> int:
 
 
 def counts(conn: Connection) -> dict[str, int]:
-    """For the settings page: artists asked for, and how many of them have genres."""
+    """For the settings page: artists asked for, and how many of them have genres or a country."""
     return {
         "asked": conn.execute(
             select(func.count()).select_from(artist_musicbrainz).where(artist_musicbrainz.c.status == "ok")
         ).scalar_one(),
         "with_genres": conn.execute(select(func.count(func.distinct(artist_genres.c.artist_id)))).scalar_one(),
+        "with_country": conn.execute(
+            select(func.count()).select_from(artists).where(artists.c.country.is_not(None))
+        ).scalar_one(),
     }
 
 
 def store(conn: Connection, artist_id: int, mbid: str | None, status: str, info: ArtistInfo | None) -> int:
     """Remember the answer. After an error the last good one stays (only the time of trying changes).
-    Returns the number of genres stored."""
+    A country set by hand is never touched. Returns the number of genres stored."""
     conn.execute(delete(artist_musicbrainz).where(artist_musicbrainz.c.artist_id == artist_id))
     conn.execute(
         insert(artist_musicbrainz).values(
@@ -149,6 +187,11 @@ def store(conn: Connection, artist_id: int, mbid: str | None, status: str, info:
     )
     if status == "error" or info is None:
         return 0
+    conn.execute(
+        update(artists)
+        .where(artists.c.id == artist_id, artists.c.country_source.is_distinct_from(MANUAL))
+        .values(country=info.country, country_source=FROM_MUSICBRAINZ if info.country else None)
+    )
     conn.execute(delete(artist_genres).where(artist_genres.c.artist_id == artist_id))
     chosen: dict[str, tuple[str, int]] = {}
     for name, votes in sorted(info.genres, key=lambda g: -g[1])[:MAX_GENRES]:
@@ -251,3 +294,45 @@ def top_genres(raw: str | None, limit: int = TOP_GENRES) -> list[dict]:
     items = json.loads(raw) if raw else []
     items.sort(key=lambda g: (-g["votes"], g["name"]))
     return items[:limit]
+
+
+# --- the country: set by hand, and what the info dialog of an artist shows -----------------------
+
+
+def set_country(conn: Connection, artist_id: int, code: str | None) -> bool:
+    """An admin sets the country (it stays, the job never overwrites it) or, with None, takes the
+    manual one back: the artist is asked at MusicBrainz again (when the switch is on) and keeps
+    nothing until the answer is in. False when there is no such artist or the code is no country."""
+    if code is not None and valid_country(code) is None:
+        return False
+    row = conn.execute(select(artists.c.id).where(artists.c.id == artist_id)).first()
+    if row is None:
+        return False
+    if code is None:
+        conn.execute(update(artists).where(artists.c.id == artist_id).values(country=None, country_source=None))
+        conn.execute(update(artist_musicbrainz).where(artist_musicbrainz.c.artist_id == artist_id).values(version=0))
+        if enabled(conn):
+            enqueue(conn)
+    else:
+        conn.execute(
+            update(artists).where(artists.c.id == artist_id).values(country=valid_country(code), country_source=MANUAL)
+        )
+    return True
+
+
+def lookup_state(conn: Connection, artist_id: int) -> tuple[str, bool]:
+    """("off" | "waiting" | "ok" | "no_mbid" | "error", the artist has a MusicBrainz id): why an
+    artist has no country, for the hint of the info dialog."""
+    r = conn.execute(
+        select(
+            artists.c.mb_artist_id, artist_musicbrainz.c.status, artist_musicbrainz.c.mbid, artist_musicbrainz.c.version
+        )
+        .select_from(_with_status())
+        .where(artists.c.id == artist_id)
+    ).first()
+    has_mbid = r is not None and bool(mbid_of(r.mb_artist_id) or r.mbid)
+    if not enabled(conn):
+        return "off", has_mbid
+    if r is None or r.status is None or r.version < FIELDS_VERSION:
+        return "waiting", has_mbid
+    return r.status, has_mbid

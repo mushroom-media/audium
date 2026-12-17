@@ -202,6 +202,7 @@ def interfaces(
     return Interfaces(
         musicbrainz_artists_known=known["asked"],
         musicbrainz_artists_with_genres=known["with_genres"],
+        musicbrainz_artists_with_country=known["with_country"],
         musicbrainz_artists_pending=pending,
         subsonic_available=settings.subsonic_enabled,
         model_download_available=settings.analysis_download_models,

@@ -1,8 +1,8 @@
-"""Artist genres from MusicBrainz (services/artist_musicbrainz.py). HTTP is never real here: the
+"""Artist genres and countries from MusicBrainz (services/artist_musicbrainz.py). HTTP is never real here: the
 requests are replaced by functions that answer from a dict."""
 
 import pytest
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import delete, func, insert, select, update
 
 from audium.db.schema import (
     artist_genres,
@@ -28,16 +28,22 @@ MBID = {
 DAY = 86_400_000
 
 
-def artist_answer(mbid, genres):
-    return {"id": mbid, "name": "x", "genres": [{"name": n, "count": c, "id": "g"} for n, c in genres]}
+def artist_answer(mbid, genres, **more):
+    return {"id": mbid, "name": "x", "genres": [{"name": n, "count": c, "id": "g"} for n, c in genres], **more}
 
 
 ANSWERS = {
     MBID["Alpha"]: artist_answer(
-        MBID["Alpha"], [("indie rock", 12), ("post-punk", 5), ("shoegaze", 3), ("noise pop", 1), ("dream pop", 0)]
+        MBID["Alpha"],
+        [("indie rock", 12), ("post-punk", 5), ("shoegaze", 3), ("noise pop", 1), ("dream pop", 0)],
+        country="DE",
     ),
-    MBID["Beta"]: artist_answer(MBID["Beta"], []),  # a niche artist: no genres, no error
-    MBID["Delta"]: artist_answer(MBID["Delta"], [("jazz", 2)]),
+    # a niche artist: no genres and only a city as area (no code), no error
+    MBID["Beta"]: artist_answer(MBID["Beta"], [], country=None, area={"name": "Leipzig", "iso-3166-1-codes": None}),
+    # no country, but an area that is a region of one
+    MBID["Delta"]: artist_answer(
+        MBID["Delta"], [("jazz", 2)], area={"name": "England", "iso-3166-2-codes": ["GB-ENG"]}
+    ),
 }
 
 
@@ -328,3 +334,187 @@ def test_settings_page_counts(lib, db, net, admin_client):
     assert after["musicbrainz_artists_pending"] == 0
     admin_client.patch("/api/v1/admin/settings", json={"musicbrainz_artists": "off"})
     assert admin_client.get("/api/v1/admin/interfaces").json()["musicbrainz_artists_pending"] == 0
+
+
+# --- the country ---------------------------------------------------------------------------------
+
+
+def country_of(db, artist_id):
+    with db.read() as conn:
+        return tuple(
+            conn.execute(select(artists.c.country, artists.c.country_source).where(artists.c.id == artist_id)).one()
+        )
+
+
+def test_parse_artist_reads_the_country_or_the_country_of_the_area():
+    def parse(**fields):
+        return mb.parse_artist({"id": "x", **fields}).country
+
+    assert parse(country="DE") == "DE"
+    assert parse(country="de") == "DE"
+    assert parse(country=" se ", area={"iso-3166-1-codes": ["DE"]}) == "SE"  # the artist's own country comes first
+    assert parse(area={"iso-3166-1-codes": ["FR"]}) == "FR"
+    assert parse(country=None, area={"iso-3166-1-codes": ["FR"]}) == "FR"
+    # a region of a country: the country part of its code
+    assert parse(area={"iso-3166-2-codes": ["GB-ENG"]}) == "GB"
+    assert parse(area={"iso-3166-1-codes": [], "iso-3166-2-codes": ["DE-BY", "DE-BE"]}) == "DE"
+    # nothing to go on: a city, a missing or odd answer, "worldwide", "Europe", "unknown"
+    for odd in (
+        {},
+        {"area": {"name": "Leipzig"}},
+        {"area": {"iso-3166-1-codes": None}},
+        {"area": "Leipzig"},
+        {"area": {"iso-3166-1-codes": [3, None], "iso-3166-2-codes": ["x"]}},
+        {"country": 7},
+        {"country": "DEU"},
+        {"country": "XW"},
+        {"country": "XE"},
+        {"country": "XU"},
+    ):
+        assert parse(**odd) is None
+    assert parse(country="XK") == "XK"  # Kosovo is no ISO country but MusicBrainz uses it as one
+
+
+def test_the_job_stores_the_country_and_a_refresh_corrects_it(lib, db, net):
+    mb.run_batch(db)
+    a = ids(db)
+    assert country_of(db, a["Alpha"]) == ("DE", "musicbrainz")
+    assert country_of(db, a["Delta"]) == ("GB", "musicbrainz")  # from the region
+    assert country_of(db, a["Beta"]) == (None, None)  # only a city: nothing guessed
+    assert country_of(db, a["Gamma"]) == (None, None)  # no id, no sure match
+    # MusicBrainz changes its mind (or the city gets a country): the next refresh takes it
+    ANSWERS[MBID["Alpha"]] = {**ANSWERS[MBID["Alpha"]], "country": "AT"}
+    ANSWERS[MBID["Delta"]] = artist_answer(MBID["Delta"], [("jazz", 2)])
+    try:
+        with db.write() as conn:
+            mb.refresh_all(conn)
+        mb.run_batch(db)
+    finally:
+        ANSWERS[MBID["Alpha"]] = {**ANSWERS[MBID["Alpha"]], "country": "DE"}
+        ANSWERS[MBID["Delta"]] = artist_answer(MBID["Delta"], [("jazz", 2)], area={"iso-3166-2-codes": ["GB-ENG"]})
+    assert country_of(db, a["Alpha"]) == ("AT", "musicbrainz")
+    assert country_of(db, a["Delta"]) == (None, None)
+
+
+def test_an_error_keeps_the_last_country(lib, db, net):
+    mb.run_batch(db)
+    a = ids(db)
+    with db.write() as conn:
+        mb.refresh_all(conn)
+    net.failing = {MBID["Alpha"]}
+    mb.run_batch(db)
+    assert country_of(db, a["Alpha"]) == ("DE", "musicbrainz")
+
+
+def test_a_country_set_by_hand_is_never_overwritten(lib, db, net):
+    a = ids(db)
+    with db.write() as conn:
+        assert mb.set_country(conn, a["Alpha"], "fr")
+        assert mb.set_country(conn, a["Gamma"], "SE")  # no MusicBrainz id at all: by hand only
+    assert country_of(db, a["Alpha"]) == ("FR", "manual")
+    mb.run_batch(db)
+    assert country_of(db, a["Alpha"]) == ("FR", "manual")
+    assert country_of(db, a["Gamma"]) == ("SE", "manual")  # "no sure match" does not clear it either
+    assert country_of(db, a["Delta"]) == ("GB", "musicbrainz")
+    with db.write() as conn:
+        mb.refresh_all(conn)
+    mb.run_batch(db)
+    assert country_of(db, a["Alpha"]) == ("FR", "manual")
+
+
+def test_the_version_two_answers_are_asked_for_again_and_fill_the_country(lib, db, net):
+    a = ids(db)
+    with db.write() as conn:  # as after the update: answered with version 1, no country yet
+        for name in ("Alpha", "Beta"):
+            conn.execute(
+                insert(artist_musicbrainz).values(
+                    artist_id=a[name], mbid=MBID[name], status="ok", version=1, fetched_at=now_ms()
+                )
+            )
+    with db.read() as conn:
+        assert {r[1] for r in mb.pending(conn, 10)} == {"Alpha", "Beta", "Gamma", "Delta"}
+    mb.run_batch(db)
+    assert status_of(db, a["Alpha"])[2] == 2 and country_of(db, a["Alpha"]) == ("DE", "musicbrainz")
+
+
+def test_set_country_refuses_what_is_no_country_and_nobody(db, lib):
+    a = ids(db)
+    with db.write() as conn:
+        assert not mb.set_country(conn, a["Alpha"], "Germany")
+        assert not mb.set_country(conn, a["Alpha"], "XW")
+        assert not mb.set_country(conn, 9999, "DE")
+        assert not mb.set_country(conn, 9999, None)
+    assert country_of(db, a["Alpha"]) == (None, None)
+
+
+def test_the_artist_page_and_the_info_dialog_tell_the_country_and_why_there_is_none(lib, db, net, admin_client):
+    a = ids(db)
+    info = lambda name: admin_client.get(f"/api/v1/artists/{a[name]}/info").json()  # noqa: E731
+    with db.write() as conn:
+        update_server_settings(conn, {"musicbrainz_artists": "off"})
+    assert info("Gamma") == {"country": None, "country_source": None, "genres": [], "lookup": "off", "has_mbid": False}
+    assert info("Alpha")["has_mbid"] is True and info("Alpha")["lookup"] == "off"
+    with db.write() as conn:
+        update_server_settings(conn, {"musicbrainz_artists": "on"})
+    assert info("Alpha")["lookup"] == "waiting"
+    net.failing = {MBID["Beta"]}
+    mb.run_batch(db)
+    assert info("Alpha")["lookup"] == "ok" and info("Gamma")["lookup"] == "no_mbid"
+    assert info("Beta")["lookup"] == "error"
+    assert info("Alpha")["country"] == "DE" and info("Alpha")["country_source"] == "musicbrainz"
+    assert info("Alpha")["genres"][0] == {"name": "Indie Rock", "votes": 12, "auto_id": None}
+    assert info("Delta")["has_mbid"] is True  # found by name
+    artist = admin_client.get(f"/api/v1/artists/{a['Alpha']}").json()
+    assert (artist["country"], artist["country_source"]) == ("DE", "musicbrainz")
+    assert admin_client.get(f"/api/v1/artists/{a['Gamma']}").json()["country"] is None
+    assert admin_client.get("/api/v1/artists/9999/info").status_code == 404
+    assert "country" not in admin_client.get("/api/v1/artists").json()["items"][0]  # lists stay as they were
+
+
+def test_only_an_admin_sets_the_country_and_taking_it_back_asks_again(lib, db, net, admin_client, make_client):
+    a = ids(db)
+    url = f"/api/v1/artists/{a['Alpha']}/country"
+    mb.run_batch(db)
+    r = admin_client.put(url, json={"country": "fr"})
+    assert r.status_code == 200 and (r.json()["country"], r.json()["country_source"]) == ("FR", "manual")
+    for bad in ("Germany", "1", "D", 5):
+        assert admin_client.put(url, json={"country": bad}).status_code == 422
+    assert admin_client.put(url, json={}).status_code == 422
+    assert admin_client.put("/api/v1/artists/9999/country", json={"country": "DE"}).status_code == 404
+    assert admin_client.put(f"/api/v1/artists/{a['Alpha']}/country", json={"country": "XW"}).status_code == 404
+    create_user(db, "bob", USER_PW)
+    bob = make_client()
+    login(bob, "bob", USER_PW)
+    assert bob.put(url, json={"country": "IT"}).status_code == 403
+    assert bob.get(f"/api/v1/artists/{a['Alpha']}/info").json()["country"] == "FR"  # everybody sees it
+    # taking it back: nothing stays, the artist is asked again (the switch is on) and gets MusicBrainz' answer
+    with db.write() as conn:
+        conn.execute(delete(jobs))
+    r = admin_client.put(url, json={"country": None})
+    assert r.status_code == 200 and (r.json()["country"], r.json()["country_source"]) == (None, None)
+    with db.read() as conn:
+        assert conn.execute(select(func.count()).select_from(jobs).where(jobs.c.type == mb.JOB_TYPE)).scalar_one() == 1
+        assert [r[0] for r in mb.pending(conn, 10)] == [a["Alpha"]]
+    mb.run_batch(db)
+    assert country_of(db, a["Alpha"]) == ("DE", "musicbrainz")
+
+
+def test_taking_the_country_back_with_the_switch_off_queues_nothing(lib, db, net, admin_client):
+    a = ids(db)
+    with db.write() as conn:
+        update_server_settings(conn, {"musicbrainz_artists": "off"})
+    assert admin_client.put(f"/api/v1/artists/{a['Gamma']}/country", json={"country": "SE"}).status_code == 200
+    assert admin_client.put(f"/api/v1/artists/{a['Gamma']}/country", json={"country": None}).status_code == 200
+    with db.read() as conn:
+        assert conn.execute(select(func.count()).select_from(jobs).where(jobs.c.type == mb.JOB_TYPE)).scalar_one() == 0
+    assert country_of(db, a["Gamma"]) == (None, None)
+
+
+def test_settings_page_counts_the_countries(lib, db, net, admin_client):
+    a = ids(db)
+    assert admin_client.get("/api/v1/admin/interfaces").json()["musicbrainz_artists_with_country"] == 0
+    mb.run_batch(db)
+    assert admin_client.get("/api/v1/admin/interfaces").json()["musicbrainz_artists_with_country"] == 2  # Alpha, Delta
+    with db.write() as conn:
+        mb.set_country(conn, a["Gamma"], "SE")
+    assert admin_client.get("/api/v1/admin/interfaces").json()["musicbrainz_artists_with_country"] == 3

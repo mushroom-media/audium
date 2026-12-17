@@ -255,4 +255,5 @@ class Interfaces(BaseModel):
     app_origins: list[str] = Field(description="AUDIUM_APP_ORIGINS: where the apps may connect from")
     musicbrainz_artists_known: int = Field(description="Artists MusicBrainz was asked about")
     musicbrainz_artists_with_genres: int = Field(description="Of them, those with genres")
+    musicbrainz_artists_with_country: int = Field(description="Artists with a country, from MusicBrainz or by hand")
     musicbrainz_artists_pending: int = Field(description="Artists still to ask about (while the switch is on)")

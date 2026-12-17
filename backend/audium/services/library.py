@@ -468,12 +468,36 @@ def get_artist(conn: Connection, artist_id: int) -> dict:
     # The genres come in the same statement: the artist page has no room for another one.
     row = conn.execute(
         artist_select()
-        .add_columns(artist_musicbrainz.genres_column().label("genres"))
+        .add_columns(artist_musicbrainz.genres_column().label("genres"), artists.c.country, artists.c.country_source)
         .where(artists.c.id == artist_id, (artists.c.track_count > 0) | (artists.c.album_count > 0))
     ).first()
     if row is None:
         raise NotFound("artist not found")
-    return {**artist_item(row), "genres": artist_musicbrainz.top_genres(row.genres)}
+    return {
+        **artist_item(row),
+        "genres": artist_musicbrainz.top_genres(row.genres),
+        "country": row.country,
+        "country_source": row.country_source,
+    }
+
+
+def get_artist_info(conn: Connection, artist_id: int) -> dict:
+    """The info dialog: country (and why there may be none) and the genres, up to ten."""
+    row = conn.execute(
+        select(artists.c.country, artists.c.country_source, artist_musicbrainz.genres_column().label("genres")).where(
+            artists.c.id == artist_id
+        )
+    ).first()
+    if row is None:
+        raise NotFound("artist not found")
+    lookup, has_mbid = artist_musicbrainz.lookup_state(conn, artist_id)
+    return {
+        "country": row.country,
+        "country_source": row.country_source,
+        "genres": artist_musicbrainz.top_genres(row.genres, 10),
+        "lookup": lookup,
+        "has_mbid": has_mbid,
+    }
 
 
 # --- A-Z index -----------------------------------------------------------------------------

@@ -328,3 +328,44 @@ def test_upgrade_from_0026_adds_the_musicbrainz_tables_for_artists(tmp_path):
     command.downgrade(alembic_config(url), "0026")
     names = set(inspect(create_engine(url)).get_table_names())
     assert "artist_genres" not in names and "artist_musicbrainz" not in names and "artists" in names
+
+
+def test_upgrade_from_0027_adds_the_country_of_artists(tmp_path):
+    """0028: existing artists are kept and have no country; the MusicBrainz answers of version 1 stay."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0027")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at) VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO artist_musicbrainz (artist_id, mbid, status, version, fetched_at) VALUES (1, 'x', 'ok', 1, 5)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        assert tuple(conn.execute(text("SELECT name, country, country_source FROM artists")).one()) == ("A", None, None)
+        assert conn.execute(text("SELECT version FROM artist_musicbrainz")).scalar() == 1
+        conn.execute(text("UPDATE artists SET country = 'DE', country_source = 'manual'"))
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0027")
+    columns = {c["name"] for c in inspect(create_engine(url)).get_columns("artists")}
+    assert "country" not in columns and "country_source" not in columns and "name" in columns
+
+
+def test_a_new_database_has_the_country_columns(tmp_path):
+    from sqlalchemy import create_engine
+
+    url = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(url, tmp_path / "backups")
+    columns = {c["name"] for c in inspect(create_engine(url)).get_columns("artists")}
+    assert {"country", "country_source"} <= columns

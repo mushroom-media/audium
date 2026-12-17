@@ -5,11 +5,13 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
 
 from audium.analysis import chart_covers
-from audium.api.deps import current_user, get_db, get_settings, media_user, viewer
+from audium.api.deps import current_user, get_db, get_settings, media_user, require_admin, viewer
 from audium.api.library_models import (
     AlbumDetail,
     AlbumOut,
+    ArtistCountryIn,
     ArtistDetailOut,
+    ArtistInfoOut,
     ArtistOut,
     LetterOut,
     SearchOut,
@@ -22,6 +24,7 @@ from audium.config import Settings
 from audium.db.engine import Database
 from audium.errors import BadRequest, NotFound
 from audium.scanner.covers import SIZES, CoverStore
+from audium.services import artist_musicbrainz
 from audium.services import library as lib
 from audium.services.track_info import track_info
 from audium.services.users import User
@@ -239,6 +242,24 @@ def artist_letters(
 def get_artist(artist_id: int, _user: User = Depends(viewer), db: Database = Depends(get_db)):
     with db.read() as conn:
         return lib.get_artist(conn, artist_id)
+
+
+@router.get("/artists/{artist_id}/info", response_model=ArtistInfoOut, summary="Country and genres of an artist")
+def get_artist_info(artist_id: int, _user: User = Depends(viewer), db: Database = Depends(get_db)):
+    with db.read() as conn:
+        return lib.get_artist_info(conn, artist_id)
+
+
+@router.put(
+    "/artists/{artist_id}/country", response_model=ArtistInfoOut, summary="Set or take back the country (admin)"
+)
+def set_artist_country(
+    artist_id: int, body: ArtistCountryIn, _admin: User = Depends(require_admin), db: Database = Depends(get_db)
+):
+    with db.write() as conn:
+        if not artist_musicbrainz.set_country(conn, artist_id, body.country):
+            raise NotFound("artist not found")
+        return lib.get_artist_info(conn, artist_id)
 
 
 @router.get("/search", response_model=SearchOut, summary="Prefix search over titles, artists and albums")
