@@ -12,7 +12,7 @@ from audium.db.pagination import Sort, fetch_ordered, page_ids
 from audium.db.schema import albums, artists, covers, favorites, library_roots, track_artists, tracks
 from audium.errors import BadRequest, NotFound
 from audium.scanner.fallback import disc_title, split_disc
-from audium.services import view_prefs
+from audium.services import artist_musicbrainz, view_prefs
 
 TRACK_SORTS = {
     "title": Sort("title", (tracks.c.title_sort, tracks.c.id)),
@@ -465,12 +465,39 @@ def _artist_role(role: str):
 
 
 def get_artist(conn: Connection, artist_id: int) -> dict:
+    # The genres come in the same statement: the artist page has no room for another one.
     row = conn.execute(
-        artist_select().where(artists.c.id == artist_id, (artists.c.track_count > 0) | (artists.c.album_count > 0))
+        artist_select()
+        .add_columns(artist_musicbrainz.genres_column().label("genres"), artists.c.country, artists.c.country_source)
+        .where(artists.c.id == artist_id, (artists.c.track_count > 0) | (artists.c.album_count > 0))
     ).first()
     if row is None:
         raise NotFound("artist not found")
-    return artist_item(row)
+    return {
+        **artist_item(row),
+        "genres": artist_musicbrainz.top_genres(row.genres),
+        "country": row.country,
+        "country_source": row.country_source,
+    }
+
+
+def get_artist_info(conn: Connection, artist_id: int) -> dict:
+    """The info dialog: country (and why there may be none) and the genres, up to ten."""
+    row = conn.execute(
+        select(artists.c.country, artists.c.country_source, artist_musicbrainz.genres_column().label("genres")).where(
+            artists.c.id == artist_id
+        )
+    ).first()
+    if row is None:
+        raise NotFound("artist not found")
+    lookup, has_mbid = artist_musicbrainz.lookup_state(conn, artist_id)
+    return {
+        "country": row.country,
+        "country_source": row.country_source,
+        "genres": artist_musicbrainz.top_genres(row.genres, 10),
+        "lookup": lookup,
+        "has_mbid": has_mbid,
+    }
 
 
 # --- A-Z index -----------------------------------------------------------------------------

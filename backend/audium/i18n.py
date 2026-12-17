@@ -141,6 +141,7 @@ EN: dict[str, str] = {
     "Genres werden vereinheitlicht": "Unifying genres",
     "Auto-Playlists werden erzeugt": "Generating auto playlists",
     "Ähnliche Künstler werden abgefragt": "Fetching similar artists",
+    "Künstlerdaten werden von MusicBrainz geholt": "Fetching artist data from MusicBrainz",
     # demo mode (services/demo.py), for Subsonic apps
     "In der Demo ist das nicht möglich.": "Not possible in the demo.",
     # devices (api/devices.py)

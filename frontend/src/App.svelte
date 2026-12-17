@@ -41,6 +41,7 @@
   // too (most visits are signed in), loads when it is needed (see lazyRoute).
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
+  import { initWelcome, welcome } from "./lib/welcome.svelte";
   import { confirmModal, newPlaylistDialog, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
@@ -69,6 +70,10 @@
     setup: lazyRoute(() => import("./routes/Setup.svelte")),
     similar: lazyRoute(() => import("./routes/Similar.svelte")),
   };
+  // The apps' welcome assistant (first start, and again from the settings): only the apps have it, so
+  // the web build leaves it out (the constant), and it loads when it is needed.
+  const welcomePage = import.meta.env.VITE_AUDIUM_APP === "1" ? lazyRoute(() => import("./routes/Welcome.svelte")) : null;
+  if (import.meta.env.VITE_AUDIUM_APP === "1") initWelcome();
   const authPage = lazyRoute(() => import("./routes/Auth.svelte"));
   // The current route's lazy page, for the message when it cannot load (settingsPage is settings).
   const lazyPage = $derived(
@@ -426,6 +431,9 @@
       </p>
     {/if}
   </div>
+{:else if import.meta.env.VITE_AUDIUM_APP === "1" && welcome.open}
+  {@const Welcome = welcomePage?.component}
+  {#if Welcome}<Welcome />{:else if welcomePage?.failed}{@render loadFailed(welcomePage)}{:else}<div class="boot" aria-busy="true"></div>{/if}
 {:else if session.user && router.route.name === "setup"}
   {@const Setup = pages.setup.component}
   {#if Setup}<Setup />{:else if pages.setup.failed}{@render loadFailed(pages.setup)}{/if}
