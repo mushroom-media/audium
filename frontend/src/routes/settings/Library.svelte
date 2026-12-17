@@ -7,6 +7,7 @@
   import { promptText, toast } from "../../lib/ui.svelte";
   import { fmtDate, type Job } from "./common";
   import { locale, t, tn } from "../../lib/i18n.svelte";
+  import { readLast, writeLast } from "../../lib/lastKnown";
 
   interface Root {
     id: number;
@@ -35,19 +36,25 @@
     missing_tracks: number;
   }
 
-  // null until the first answer: the page shows placeholders of the same height instead of jumping.
-  let roots = $state<Root[] | null>(null);
-  let excludes = $state<Record<number, Exclude[]>>({});
-  let stats = $state<Stats | null>(null);
-  let job = $state<Job | null>(null);
-  let jobLoaded = $state(false);
+  // What the page showed last time is there at once and replaced by the fresh answers; only
+  // the very first visit shows placeholders of the same height (instead of jumping).
+  let roots = $state<Root[] | null>(readLast<Root[]>("library.roots"));
+  let excludes = $state<Record<number, Exclude[]>>(readLast<Record<number, Exclude[]>>("library.excludes") ?? {});
+  let stats = $state<Stats | null>(readLast<Stats>("library.stats"));
+  const lastJob = readLast<{ job: Job | null }>("library.job");
+  let job = $state<Job | null>(lastJob?.job ?? null);
+  let jobLoaded = $state(lastJob !== null);
+  // A scan was asked for and the server has not answered yet: the page already shows it as started.
+  let starting = $state(false);
   // For the further options: pending analysis, and whether similar artists are on at all.
   let analysis = $state<AnalysisStatus | null>(null);
   let similarOn = $state(false);
   let browsing = $state<Browse | null>(null);
   let reload = $state(0);
 
-  const running = $derived(!!job && (job.status === "running" || job.status === "queued"));
+  const jobActive = $derived(!!job && (job.status === "running" || job.status === "queued"));
+  const scanTitle = $derived(!jobActive ? t("Scan wird gestartet …") : job?.status === "queued" ? t("Scan wartet …") : t("Scan läuft"));
+  const running = $derived(starting || (!!job && (job.status === "running" || job.status === "queued")));
   const percent = $derived(job && job.total ? Math.min(100, Math.round((job.progress / job.total) * 100)) : null);
 
   async function guard<T>(fn: () => Promise<T>, done?: string): Promise<T | undefined> {
@@ -68,6 +75,8 @@
       const lists = await Promise.all(withEx.map((root) => get<Exclude[]>(`/admin/roots/${root.id}/excludes`)));
       excludes = Object.fromEntries(withEx.map((root, i) => [root.id, lists[i]]));
       roots = r; // together with the excludes, so the rows don't grow afterwards
+      writeLast("library.roots", r);
+      writeLast("library.excludes", excludes);
     });
   });
 
@@ -83,6 +92,7 @@
         if (stopped) return;
         job = j.items[0] ?? null;
         jobLoaded = true;
+        writeLast("library.job", { job });
         if (wasRunning && !running) reload++; // track counts per folder and the totals changed
         wasRunning = running;
       } finally {
@@ -107,7 +117,10 @@
     const tick = async () => {
       try {
         const s = await get<Stats>("/admin/stats");
-        if (!stopped) stats = s;
+        if (!stopped) {
+          stats = s;
+          writeLast("library.stats", s);
+        }
       } catch {
         // keeps the last counts; the next round tries again
       } finally {
@@ -134,8 +147,14 @@
   });
 
   async function scan(body: object, done: string) {
-    const j = await guard(() => post<Job>("/admin/scan", body), done);
-    if (j) job = j;
+    // At once, not when the server answers: that can take a moment, and the button would look dead.
+    starting = true;
+    try {
+      const j = await guard(() => post<Job>("/admin/scan", body), done);
+      if (j) job = j;
+    } finally {
+      starting = false;
+    }
   }
 
   async function browse(path?: string) {
@@ -173,24 +192,28 @@
   <h2>{t("Scan")}</h2>
   <div class="set-card">
     <div class="set-row scan">
-      {#if running && job}
+      {#if running}
         <div class="set-label">
-          <strong>{job.status === "queued" ? t("Scan wartet …") : t("Scan läuft")}</strong>
+          <strong>{scanTitle}</strong>
           <small>
-            {t("{n} Dateien geprüft", { n: job.progress })}{#if job.message}<br /><span class="set-mono">{job.message}</span>{/if}
+            {#if jobActive && job}{t("{n} Dateien geprüft", { n: job.progress })}{#if job.message}<br /><span class="set-mono">
+                  {job.message}
+                </span>{/if}{:else}&nbsp;{/if}
           </small>
           <div
             class="set-progress"
             role="progressbar"
-            aria-label={job.status === "queued" ? t("Scan wartet …") : t("Scan läuft")}
+            aria-label={scanTitle}
             aria-valuemin="0"
             aria-valuemax="100"
-            aria-valuenow={percent ?? undefined}
+            aria-valuenow={jobActive ? (percent ?? undefined) : undefined}
           >
-            <div style:width="{percent ?? 100}%" class:indeterminate={percent === null}></div>
+            <div style:width="{jobActive ? (percent ?? 100) : 100}%" class:indeterminate={!jobActive || percent === null}></div>
           </div>
         </div>
-        <button class="btn" onclick={() => job && guard(() => post(`/admin/jobs/${job!.id}/cancel`), t("Wird abgebrochen"))}>{t("Abbrechen")}</button>
+        <button class="btn" disabled={!jobActive} onclick={() => job && guard(() => post(`/admin/jobs/${job!.id}/cancel`), t("Wird abgebrochen"))}>
+          {t("Abbrechen")}
+        </button>
       {:else}
         <div class="set-label">
           <strong>{t("Bibliothek scannen")}</strong>

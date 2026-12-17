@@ -15,6 +15,8 @@ vi.mock("./router.svelte", async (original) => ({
 
 const { default: Home } = await import("../routes/Home.svelte");
 const { default: Discover } = await import("../routes/Discover.svelte");
+const { default: DiscoverBrowse } = await import("../routes/DiscoverBrowse.svelte");
+const { default: Genres } = await import("../routes/Genres.svelte");
 const { default: AutoPlaylist } = await import("../routes/AutoPlaylist.svelte");
 const { default: Overlays } = await import("./components/Overlays.svelte");
 const { rewindBlock, confirmModal } = await import("./dialogs.svelte");
@@ -57,9 +59,62 @@ describe("the year's Rewind", () => {
   });
 
   it("is among what fits now on Discover", () => {
+    // The sections show once everything is in (until then: placeholders), here from what the page remembers.
+    entry.values = {
+      "discover:never-heard": { theme: null, tracks: [] },
+      "discover:rediscover": [],
+      "discover:genres": { families: [], others: [] },
+      "discover:lists": [],
+    };
     const html = render(Discover).body;
     expect(html).toContain("Gerade passend");
     expect(html).toContain("Rewind 2026");
+  });
+
+  it("shows all sections of Discover together once the answers are in", () => {
+    const auto = (id: number, key: string, name: string, more: object = {}) => ({
+      id,
+      key,
+      name,
+      origin: "tags",
+      generator: "tag",
+      status: "published",
+      track_count: 40,
+      duration_ms: 1,
+      cover: null,
+      ...more,
+    });
+    const rock = auto(3, "genre:rock", "Rock");
+    entry.values = {
+      "discover:never-heard": { theme: { key: "genre:rock", kind: "genre", name: "Rock" }, name: "Diese Woche Rock", cover: null, tracks: [{}, {}] },
+      "discover:rediscover": [{ type: "album", id: 1, name: "Altes Album", subtitle: "Band", cover: null, last_played: 0 }],
+      "discover:genres": { families: [{ name: "Rock", playlist: rock, genres: [rock, auto(4, "genre:punk", "Punk")] }], others: [] },
+      "discover:lists": [
+        auto(5, "chart:hits", "Hits", { origin: "lists", generator: "chart" }),
+        auto(6, "mix:calm", "Ruhig", { origin: "features", generator: "cluster" }),
+      ],
+    };
+    const html = render(Discover).body;
+    expect(html).not.toContain('aria-busy="true"');
+    expect(html).toContain("Diese Woche Rock");
+    expect(html).toContain("Altes Album");
+    expect(html).toContain("Genres");
+    expect(html).toContain("Alle Genres");
+    expect(html).toContain("Hits");
+  });
+
+  it("shows placeholders on the overview pages and Alle Genres until their lists are in", () => {
+    entry.values = {};
+    const browse = render(DiscoverBrowse, { props: { kind: "group", value: "charts" } }).body;
+    expect(browse).toContain('aria-busy="true"');
+    expect(browse).not.toContain("Lädt");
+    expect(render(Genres).body).toContain('aria-busy="true"');
+  });
+
+  it("shows placeholders on Discover until the answers are in", () => {
+    const html = render(Discover).body;
+    expect(html).toContain('aria-busy="true"');
+    expect(html).not.toContain("Gerade passend");
   });
 });
 

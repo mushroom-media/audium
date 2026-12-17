@@ -6,6 +6,7 @@
   import { folderError, local, mayReadMusic, setUsesDevice, usesDevice } from "../../lib/localSource";
   import { findSources, sources, switchTo } from "../../lib/sourceSwitch.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
+  import { readLast, writeLast } from "../../lib/lastKnown";
   import { player } from "../../lib/player.svelte";
 
   interface Root {
@@ -13,8 +14,9 @@
     path: string;
   }
 
-  let roots = $state<Root[]>([]);
-  let tracks = $state(0);
+  // The last known state is there at once, the device's answer replaces it.
+  let roots = $state<Root[]>(readLast<Root[]>("device.roots") ?? []);
+  let tracks = $state(readLast<number>("device.tracks") ?? 0);
   let scanning = $state(false);
   let busy = $state(false);
   /** A text to translate (kept untranslated, so it follows a change of the language). */
@@ -25,9 +27,11 @@
 
   async function refresh() {
     roots = await local<Root[]>("roots");
+    writeLast("device.roots", roots);
     void findSources();
     const s = await local<{ tracks: number; scanning: boolean }>("status");
     tracks = s.tracks;
+    writeLast("device.tracks", tracks);
     scanning = s.scanning;
     // While a scan runs, look again now and then: the numbers grow.
     if (scanning && !timer) timer = setInterval(() => void refresh(), 1500);
@@ -49,6 +53,12 @@
       busy = false;
       await refresh();
     }
+  }
+
+  /** The scan shows as running at once; the device's own answer follows (refresh in act). */
+  function startScan() {
+    scanning = true;
+    void act(() => local("scan"), SCAN_STARTED);
   }
 
   async function add() {
@@ -83,9 +93,9 @@
     <div class="set-row">
       <span class="set-label">
         <strong>{t("{n} Titel", { n: tracks })}</strong>
-        <small>{scanning ? t("Scan läuft …") : t("audium liest die Ordner nur und ändert nichts an deinen Dateien.")}</small>
+        <small>{scanning || busy ? t("Scan läuft …") : t("audium liest die Ordner nur und ändert nichts an deinen Dateien.")}</small>
       </span>
-      <button class="btn" disabled={busy || scanning} onclick={() => act(() => local("scan"), SCAN_STARTED)}>{t("Jetzt scannen")}</button>
+      <button class="btn" disabled={busy || scanning} onclick={startScan}>{scanning || busy ? t("Scan läuft …") : t("Jetzt scannen")}</button>
     </div>
   </div>
 </section>
