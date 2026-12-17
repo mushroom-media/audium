@@ -13,9 +13,8 @@ from audium.jobs.worker import JobContext
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
-from audium.services import artist_musicbrainz, rewind, similar_artists
+from audium.services import artist_musicbrainz, library_stats, rewind, similar_artists
 from audium.services import auth as auth_service
-from audium.services import library_stats, rewind, similar_artists
 from audium.services import playlists as playlist_service
 from audium.services import roots as root_service
 from audium.util import now_ms
