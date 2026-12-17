@@ -89,3 +89,20 @@ export async function focusMoved(selector: string, wait = 0): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, wait));
   document.querySelector<HTMLElement>(selector)?.focus();
 }
+
+/** The menu's move in the queue: the player moves it, the notice says where it went, and the focus
+ * follows (on another device's queue after it has reported back; the menu gave the focus back to
+ * the button of the old row). */
+export async function moveQueueEntry(
+  player: { queue: Queue; move: (from: number, to: number) => void },
+  orderPos: number,
+  trackId: number,
+  to: number,
+  notify: (text: string) => void,
+): Promise<void> {
+  const m = queueMove(player.queue, orderPos, trackId, to);
+  if (!m) return;
+  player.move(m.at, m.target);
+  notify(m.said);
+  await focusMoved(`.panel [data-more="${m.target - player.queue.pos - 1}"]`, 300);
+}

@@ -8,7 +8,7 @@
   import { navigate } from "../router.svelte";
   import { t } from "../i18n.svelte";
   import { openMenu, toast } from "../ui.svelte";
-  import { focusMoved, queueMove, queueRowMenu } from "../reorder";
+  import { moveQueueEntry, queueRowMenu } from "../reorder";
 
   const upcoming = $derived(Q.upcoming(player.queue));
   const current = $derived(player.current);
@@ -20,14 +20,8 @@
     if (at !== null) player.remove(at);
   }
 
-  /** The menu's "Move up" and the like. The menu gave the focus back to the button of the old row. */
-  async function moveLater(orderPos: number, trackId: number, to: number) {
-    const m = queueMove(player.queue, orderPos, trackId, to);
-    if (!m) return;
-    player.move(m.at, m.target);
-    toast(m.said);
-    await focusMoved(`.panel [data-more="${m.target - player.queue.pos - 1}"]`, 300);
-  }
+  /** The menu's "Move up" and the like. */
+  const moveLater = (orderPos: number, trackId: number, to: number) => moveQueueEntry(player, orderPos, trackId, to, toast);
 
   /** The row's menu (right-click, menu key or the "…" button). */
   function openRowMenu(e: MouseEvent, i: number) {

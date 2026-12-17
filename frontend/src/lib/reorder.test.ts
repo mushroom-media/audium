@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PlaylistItem, Track } from "./api";
 import * as Q from "./queue";
-import { focusMoved, moveInPlaylist, queueMove, queueRowMenu, reorderActions } from "./reorder";
+import { focusMoved, moveInPlaylist, moveQueueEntry, queueMove, queueRowMenu, reorderActions } from "./reorder";
 
 const track = (id: number) => ({ id, title: `T${id}` }) as Track;
 const labels = (index: number, total: number) => reorderActions(index, total, () => {}).map((a) => a.label);
@@ -100,5 +100,31 @@ describe("focusMoved", () => {
     await focusMoved(".here");
     await focusMoved(".gone", 5);
     expect(focus).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("moveQueueEntry", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("moves, says where, and focuses the entry's new row", async () => {
+    vi.useFakeTimers();
+    const focus = vi.fn();
+    const querySelector = vi.fn((s: string) => (s.includes('"1"') ? { focus } : null));
+    vi.stubGlobal("document", { querySelector });
+    const player = { queue: Q.create([1, 2, 3, 4].map(track), 0), move: vi.fn() };
+    const notify = vi.fn();
+    const done = moveQueueEntry(player, 1, 2, 2, notify);
+    await vi.advanceTimersByTimeAsync(300);
+    await done;
+    vi.useRealTimers();
+    expect(player.move).toHaveBeenCalledWith(1, 2);
+    expect(notify).toHaveBeenCalledWith("„T2“ auf Platz 2 verschoben");
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it("does nothing when the entry is gone", async () => {
+    const player = { queue: Q.create([1, 2].map(track), 0), move: vi.fn() };
+    await moveQueueEntry(player, 1, 99, 1, vi.fn());
+    expect(player.move).not.toHaveBeenCalled();
   });
 });
