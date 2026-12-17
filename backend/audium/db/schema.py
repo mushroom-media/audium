@@ -85,6 +85,11 @@ artists = Table(
     Column("name_sort", Text, nullable=False),
     Column("name_norm", Text, nullable=False, unique=True),
     Column("mb_artist_id", Text),
+    # Where the artist comes from: two capital letters (ISO 3166-1). `country_source` says who knows
+    # it: "musicbrainz" (the job asks again at its refresh) or "manual" (an admin set it; the job
+    # never overwrites that). Both NULL: not known.
+    Column("country", Text),
+    Column("country_source", Text),
     # The image shown for the artist: `image_id` if set, else the cover of the newest album.
     Column("cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     # artist.jpg/.png from the artist folder (migration 0008); `image_key` = where it was found
@@ -646,6 +651,35 @@ artist_similar_status = Table(
     Column("mbid", Text),
     Column("status", Text, nullable=False),  # ok | no_mbid | error
     Column("fetched_at", BigInteger, nullable=False),
+)
+
+# What MusicBrainz knows about an artist, asked for once per artist (services/artist_musicbrainz.py,
+# off by default): when, with which MusicBrainz id (from the tags or looked up by name) and for
+# which fields the answer was read. A new field (country, ...) raises FIELDS_VERSION there, so the
+# artists asked before are asked again; their old answers stay until the new ones are in.
+artist_musicbrainz = Table(
+    "artist_musicbrainz",
+    metadata,
+    Column("artist_id", Integer, ForeignKey("artists.id", ondelete="CASCADE"), primary_key=True),
+    Column("mbid", Text),
+    Column("status", Text, nullable=False),  # ok | no_mbid | error
+    Column("version", Integer, nullable=False),
+    Column("fetched_at", BigInteger, nullable=False),
+)
+
+# The artist's genres with their votes at MusicBrainz ("Indie Rock" 12): one more source next to the
+# genres of the tags and the detected ones, which they never replace. `name` is for showing, `slug`
+# the genre of audium it belongs to (artist_musicbrainz.link_slug).
+artist_genres = Table(
+    "artist_genres",
+    metadata,
+    Column("artist_id", Integer, ForeignKey("artists.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("slug", Text, nullable=False),
+    Column("votes", Integer, nullable=False),
+    Column("source", Text, nullable=False, default="musicbrainz", server_default="musicbrainz"),
+    PrimaryKeyConstraint("artist_id", "name"),
+    Index(None, "slug"),
 )
 
 # Tracks a user skipped early in a radio station (analysis/taste.py): they rank lower in later

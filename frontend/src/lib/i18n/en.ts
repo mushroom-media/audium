@@ -747,6 +747,12 @@ export const en: Record<string, string> = {
   "Holt ähnliche Künstler für Radios und Mixe. Gesendet wird nur die MusicBrainz-ID oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.":
     "Fetches similar artists for radios and mixes. Only the MusicBrainz ID or the name of an artist is sent, nothing about the users. The same as the source “Similar artists” under “Radio & mixes”.",
   "Bisher für {n} Künstler geholt.": "Fetched for {n} artists so far.",
+  "MusicBrainz: Genres der Künstler": "MusicBrainz: genres of the artists",
+  "Holt die Genres und das Herkunftsland jedes Künstlers von musicbrainz.org und zeigt sie auf der Künstlerseite. Gesendet wird die MusicBrainz-ID des Künstlers, bei Künstlern ohne ID in den Tags der Name, nichts über die Nutzer. Etwa eine Anfrage pro Sekunde im Hintergrund. Die Genres aus den Tags der Titel bleiben unverändert, ein von Hand gesetztes Land auch.":
+    "Fetches the genres and the country of origin of each artist from musicbrainz.org and shows them on the artist page. What is sent is the artist's MusicBrainz ID, or the name for artists without an ID in their tags, nothing about the users. About one request per second in the background. The genres from the tags of the tracks stay as they are, and so does a country set by hand.",
+  "Bisher für {n} Künstler abgefragt, {m} davon mit Genres.": "Asked for {n} artists so far, {m} of them with genres.",
+  "Noch {n} Künstler offen.": "{n} artists still to go.",
+  "Genres laut MusicBrainz": "Genres according to MusicBrainz",
   "Modelle für die Audioanalyse laden": "Download the audio analysis models",
   "Lädt einmalig rund 20 MB von essentia.upf.edu für Stilrichtungen und Klang-Fingerabdruck. Aus: Ohne die Modelle erkennt die Analyse Tempo, Tonart und Energie, aber keine Stile und keinen Klang.":
     "Downloads about 20 MB once from essentia.upf.edu for styles and the sound fingerprint. Off: without the models the analysis detects tempo, key and energy, but no styles and no sound.",
@@ -766,6 +772,8 @@ export const en: Record<string, string> = {
   "analysiert": "analyzed",
   "Künstler|Anzahl": "artists",
   "Treffer": "matches",
+  "Genres|Anzahl": "genres",
+  "Künstlerdaten (MusicBrainz)": "Artist data (MusicBrainz)",
   "{n} Treffer|eins": "{n} match",
   "{n} Treffer": "{n} matches",
   "ohne MusicBrainz-ID": "without MusicBrainz ID",
@@ -1221,6 +1229,26 @@ export const en: Record<string, string> = {
   "Das Bild lässt sich nicht lesen. Bitte ein JPG, PNG oder WebP wählen.": "The image cannot be read. Please choose a JPG, PNG or WebP.",
   "Die Cover-Suche ist nicht erreichbar. Ist der Server mit dem Internet verbunden?":
     "The cover search cannot be reached. Is the server connected to the internet?",
+  "{n} Künstler haben ein Herkunftsland.": "{n} artists have a country of origin.",
+  "aus {land}": "from {land}",
+  "Info: {name}": "Info: {name}",
+  "Herkunftsland": "Country of origin",
+  "von Hand gesetzt": "set by hand",
+  "laut MusicBrainz": "according to MusicBrainz",
+  "Land von Hand setzen": "Set the country by hand",
+  "Land wählen …": "Choose a country …",
+  "Land gespeichert": "Country saved",
+  "Von Hand gesetztes Land entfernen": "Remove the country set by hand",
+  "Von Hand gesetztes Land entfernt": "Country set by hand removed",
+  "Der Abruf bei MusicBrainz ist ausgeschaltet (Einstellungen > Schnittstellen).": "The lookup at MusicBrainz is switched off (Settings > Interfaces).",
+  "Dieser Künstler wurde noch nicht bei MusicBrainz abgefragt, das geschieht im Hintergrund.":
+    "This artist has not been looked up at MusicBrainz yet; that happens in the background.",
+  "Es gibt keine MusicBrainz-ID in den Tags und keinen sicheren Treffer bei MusicBrainz.":
+    "There is no MusicBrainz ID in the tags and no sure match at MusicBrainz.",
+  "MusicBrainz kennt für diesen Künstler kein Land.": "MusicBrainz knows no country for this artist.",
+  "Die Abfrage bei MusicBrainz ist fehlgeschlagen und wird später wiederholt.": "The request to MusicBrainz failed and will be repeated later.",
+  "Du kannst das Land von Hand setzen.": "You can set the country by hand.",
+  "Ein Admin kann das Land von Hand setzen.": "An admin can set the country by hand.",
   // questions before something is removed, saving audium playlists, the Rewind
   "Playlist löschen": "Delete playlist",
   "Playlist ausblenden": "Hide playlist",

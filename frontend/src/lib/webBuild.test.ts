@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import app from "../App.svelte?raw";
 import native from "./native.ts?raw";
+import about from "../routes/settings/About.svelte?raw";
 
 const GUARD = 'import.meta.env.VITE_AUDIUM_APP === "1"';
 
@@ -17,5 +18,14 @@ describe("the web build", () => {
   it("leaves out the Tauri API the Android player talks to", () => {
     expect(native).toMatch(/export const nativePlayback =\s*import\.meta\.env\.VITE_AUDIUM_APP === "1" &&/);
     expect(native).toContain(`if (${GUARD}) quiet(call("connect"`);
+  });
+
+  it("leaves out the welcome assistant (only the apps have it, and it loads when needed)", () => {
+    expect(app).toMatch(/const welcomePage =\s*import\.meta\.env\.VITE_AUDIUM_APP === "1" \? lazyRoute\(\(\) => import\("\.\/routes\/Welcome\.svelte"\)\)/);
+    expect(app).toContain(`if (${GUARD}) initWelcome();`);
+    expect(app).toContain(`{:else if ${GUARD} && welcome.open}`);
+    expect(about).toContain(`{#if ${GUARD}}\n  <!-- The assistant of the first start`);
+    // the page is not imported by anything else, so it stays in a chunk of its own
+    expect(app.match(/Welcome\.svelte/g)).toHaveLength(1);
   });
 });

@@ -229,6 +229,7 @@ class ServerSettings(BaseModel):
     subsonic_api: Literal["on", "off"] = Field(description="The Subsonic API under /rest")
     app_access: Literal["on", "off"] = Field(description="The audium apps (bearer tokens on /api)")
     model_download: Literal["on", "off"] = Field(description="Download the analysis models")
+    musicbrainz_artists: Literal["off", "on"] = Field(description="Ask MusicBrainz for the genres of each artist")
 
 
 class ServerSettingsUpdate(BaseModel):
@@ -243,6 +244,7 @@ class ServerSettingsUpdate(BaseModel):
     subsonic_api: Literal["on", "off"] | None = None
     app_access: Literal["on", "off"] | None = None
     model_download: Literal["on", "off"] | None = None
+    musicbrainz_artists: Literal["off", "on"] | None = None
 
 
 class Interfaces(BaseModel):
@@ -251,3 +253,7 @@ class Interfaces(BaseModel):
     subsonic_available: bool = Field(description="AUDIUM_SUBSONIC_ENABLED is on")
     model_download_available: bool = Field(description="AUDIUM_ANALYSIS_DOWNLOAD_MODELS is on")
     app_origins: list[str] = Field(description="AUDIUM_APP_ORIGINS: where the apps may connect from")
+    musicbrainz_artists_known: int = Field(description="Artists MusicBrainz was asked about")
+    musicbrainz_artists_with_genres: int = Field(description="Of them, those with genres")
+    musicbrainz_artists_with_country: int = Field(description="Artists with a country, from MusicBrainz or by hand")
+    musicbrainz_artists_pending: int = Field(description="Artists still to ask about (while the switch is on)")

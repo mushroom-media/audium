@@ -10,6 +10,7 @@
     autoplaylists: msg("Auto-Playlists"),
     genres: msg("Genres vereinheitlichen"),
     similar_artists: msg("Ähnliche Künstler (ListenBrainz)"),
+    artist_musicbrainz: msg("Künstlerdaten (MusicBrainz)"),
   };
   const RESULT_LABELS: Record<string, string> = {
     files_seen: msg("Dateien"),
@@ -21,6 +22,7 @@
     analyzed: msg("analysiert"),
     artists: msg("Künstler|Anzahl"),
     matched: msg("Treffer"),
+    genres: msg("Genres|Anzahl"),
     no_mbid: msg("ohne MusicBrainz-ID"),
     left: msg("offen"),
     failed: msg("fehlgeschlagen"),

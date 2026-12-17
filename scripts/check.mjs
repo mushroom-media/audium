@@ -292,6 +292,9 @@ function checks(options, cleanup) {
         await container(["-v", `${n.volume}:/perf`], ["pytest", "perf", "-q"]);
 
         await build();
+        // The welcome assistant is only in the apps: its checks (e2e/welcome.e2e.ts) open the app build.
+        step("Quality gate: app build (for the welcome assistant)");
+        await npm(["run", "build:app"]);
         step("Quality gate: website and browser");
         await exec(process.execPath, ["website/build.mjs"], { env: { ...process.env, SKIP_DOWNLOADS: "1" } });
         // --with-deps installs system packages (sudo): only on CI's fresh Linux machine.

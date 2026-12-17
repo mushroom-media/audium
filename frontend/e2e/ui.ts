@@ -293,12 +293,40 @@ export async function tabWalk(
   return { findings, reached, left };
 }
 
+/** Waits until the geometry of the page has not changed for three polls. A page that sizes one part by
+ * what it measures of another (the spacer under the floating head of the library on phones, which a
+ * ResizeObserver reports) is one rendering step behind for a moment after its data arrives; a script
+ * running in that moment sees rows under the head that no one sees painted. Polled from here with
+ * real time, not with requestAnimationFrame in the page: a test with a paused fake clock has none. */
+async function atRest(page: Page) {
+  const geometry = () =>
+    page.evaluate(() =>
+      [
+        document.documentElement.scrollHeight,
+        ...[...document.querySelectorAll("main *, nav *, header *, aside *, [role=dialog] *")].map((e) => {
+          const r = e.getBoundingClientRect();
+          return `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
+        }),
+      ].join(";"),
+    );
+  let last = "";
+  for (let still = 0, polls = 0; still < 3 && polls < 100; polls++) {
+    const now = await geometry();
+    still = now === last ? still + 1 : 0;
+    last = now;
+    if (still < 3) await new Promise((resolve) => setTimeout(resolve, 30));
+    // A page that never comes to rest is a finding of its own, not a measurement to take anyway.
+    if (still < 3 && polls === 99) throw new Error("layout: the geometry of the page keeps changing, it never came to rest");
+  }
+}
+
 /** Layout (WCAG 1.4.10, 2.5.8 is axe's target-size): the page does not scroll sideways, no control
  * or heading is cut off by its container or sticks out of the window, and none lies under other
  * content (its middle can be clicked). The landmarks (navigation, page, player, queue) do not
  * overlap (only for the whole page, `root` body). Scroll areas may hide what is scrolled away; areas made to scroll sideways
  * (`overflow-x: auto`, not vertically) may be wider than the window. */
-export function layout(page: Page, root = "body"): Promise<string[]> {
+export async function layout(page: Page, root = "body"): Promise<string[]> {
+  await atRest(page);
   return page.evaluate((rootSel) => {
     const out: string[] = [];
     const scope = document.querySelector(rootSel);

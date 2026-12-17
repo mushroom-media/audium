@@ -55,6 +55,10 @@ export const ui = $state({
   albumCover: null as null | { id: number; title: string; artist: string },
   /** Counts album covers set or removed by hand; the album page loads again when it changes. */
   coverChanged: 0,
+  /** The "Info" dialog of an artist is open. */
+  artistInfo: null as null | { id: number; name: string },
+  /** Counts countries set or taken back by hand; the artist page loads again when it changes. */
+  artistChanged: 0,
 });
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;

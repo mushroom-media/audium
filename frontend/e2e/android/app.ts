@@ -151,9 +151,11 @@ export function consoleLines(device: AndroidDevice, level: "E" | "W"): string[] 
 
 export const consoleErrors = (device: AndroidDevice) => consoleLines(device, "E");
 
-/** Logs in to the test server as a user would, in German (the language the tests read). */
+/** Logs in to the test server as a user would, in German (the language the tests read). The first
+ * start opens the welcome assistant (welcome.android.ts); the tests that are not about it skip it. */
 export async function login(page: Page) {
   await page.getByLabel("Sprache / Language").selectOption("de");
+  await page.getByRole("button", { name: "Überspringen" }).click();
   await page.getByLabel("Server").fill(SERVER);
   await page.getByLabel("Benutzername").fill(USER);
   await page.getByLabel("Passwort").fill(PASSWORD);

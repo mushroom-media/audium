@@ -109,6 +109,11 @@ def slug(name: str) -> str:
     return fold(name)
 
 
+def display(name: str) -> str:
+    """A genre name for showing, in capitals: "melodic death metal" -> "Melodic Death Metal"."""
+    return _title(" ".join(name.split()))
+
+
 # --- families: the broad genres on the Discover page -------------------------------------------
 #
 # A second level above the genres: "Rock" there covers Rock, Alternative, Indie, Punk, ... Genres

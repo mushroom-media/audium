@@ -47,7 +47,7 @@ Fetch = Callable[[str], list[tuple[str, str, float]]]
 Lookup = Callable[[str], str | None]
 
 
-def _get_json(url: str, params: dict) -> object:
+def get_json(url: str, params: dict) -> object:
     req = urllib.request.Request(
         f"{url}?{urllib.parse.urlencode(params)}", headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
     )
@@ -57,7 +57,7 @@ def _get_json(url: str, params: dict) -> object:
 
 def fetch_similar(mbid: str) -> list[tuple[str, str, float]]:
     """[(mbid, name, score)] of the artists ListenBrainz listeners play together with `mbid`."""
-    data = _get_json(LB_URL, {"artist_mbids": mbid, "algorithm": LB_ALGORITHM})
+    data = get_json(LB_URL, {"artist_mbids": mbid, "algorithm": LB_ALGORITHM})
     if not isinstance(data, list):
         return []
     return [
@@ -69,7 +69,7 @@ def fetch_similar(mbid: str) -> list[tuple[str, str, float]]:
 
 def lookup_mbid(name: str) -> str | None:
     """The MusicBrainz id of an artist name, only for an exact (case/accent-insensitive) match."""
-    data = _get_json(MB_URL, {"query": f'artist:"{name}"', "fmt": "json", "limit": 3})
+    data = get_json(MB_URL, {"query": f'artist:"{name}"', "fmt": "json", "limit": 3})
     for a in data.get("artists", []) if isinstance(data, dict) else []:
         if a.get("score") == 100 and norm(a.get("name") or "") == norm(name) and _UUID.fullmatch(a.get("id") or ""):
             return a["id"]

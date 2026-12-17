@@ -66,4 +66,38 @@ export const enApp: Record<string, string> = {
   "nur {n} Titel": "only {n} tracks",
   "Noch kein Album ist ganz heruntergeladen. Filtere, um auch teilweise heruntergeladene Alben zu sehen.":
     "No album is fully downloaded yet. Filter to see partly downloaded albums too.",
+  // The welcome assistant (routes/Welcome.svelte, lib/welcome.ts)
+  "Wie möchtest du starten?": "How do you want to start?",
+  "Ordner mit Musik wählen": "Choose a folder with music",
+  "Mit deinem Server verbinden": "Connect to your server",
+  "Schritt {n} von {total}": "Step {n} of {total}",
+  "audium spielt deine eigene Musik: privat, ohne Konto bei anderen und ohne Telemetrie.":
+    "audium plays your own music: private, with no account anywhere else and no telemetry.",
+  "Du hörst sie direkt von diesem Gerät oder von deinem eigenen audium-Server.": "You listen to it right from this device or from your own audium server.",
+  "Nur auf diesem Gerät": "Only on this device",
+  "Du wählst einen Ordner mit Musik. Keine Anmeldung, keine Server-Adresse.": "You choose a folder with music. No sign-in, no server address.",
+  "Mit meinem Server verbinden": "Connect to my server",
+  "Du hörst die Musik deines audium-Servers, mit allen Funktionen. Dafür brauchst du einen audium-Server.":
+    "You listen to the music of your audium server, with all features. For this you need an audium server.",
+  "Einen Server kannst du auch später dazu verbinden, ohne die Musik auf diesem Gerät zu verlieren.":
+    "You can connect a server later too, without losing the music on this device.",
+  "So richtest du einen Server ein": "How to set up a server",
+  "audium liest den Ordner nur und ändert nichts an deinen Dateien.": "audium only reads the folder and changes nothing in your files.",
+  "Gleich fragt dich dein Gerät, ob audium Musik und Audio lesen darf. Ohne das kann audium deine Dateien nicht sehen.":
+    "Your device will ask next whether audium may read music and audio. Without it, audium cannot see your files.",
+  "audium prüft den Zugriff und startet den Scan …": "audium is checking access and starting the scan …",
+  "Die Adresse, unter der du audium im Browser öffnest, mit Port, z. B. 192.168.1.5:8091 oder https://musik.example.org.":
+    "The address where you open audium in the browser, with the port, e.g. 192.168.1.5:8091 or https://music.example.org.",
+  "Verbinden": "Connect",
+  "Es wurde kein Ordner gewählt. Wähle einen Ordner mit Musik, um zu beginnen.": "No folder was chosen. Choose a folder with music to begin.",
+  "Benutzername oder Passwort falsch. Prüfe beides und versuch es noch einmal.": "Wrong username or password. Check both and try again.",
+  "Der Server antwortet nicht. Prüfe die Adresse (mit Port, z. B. 192.168.1.5:8091) und ob dieses Gerät im selben Netz wie der Server ist. Von unterwegs braucht es HTTPS oder ein VPN.":
+    "The server does not answer. Check the address (with the port, e.g. 192.168.1.5:8091) and whether this device is on the same network as the server. From outside it needs HTTPS or a VPN.",
+  "Unter dieser Adresse läuft kein audium. Prüfe Adresse und Port (audium nutzt meist 8091).":
+    "No audium runs at this address. Check the address and port (audium mostly uses 8091).",
+  "Einführung": "Introduction",
+  "Willkommens-Assistent": "Welcome assistant",
+  "Zeigt noch einmal, wie du audium startest: mit der Musik auf diesem Gerät oder mit deinem Server.":
+    "Shows again how to start audium: with the music on this device or with your server.",
+  "Assistent öffnen": "Open the assistant",
 };

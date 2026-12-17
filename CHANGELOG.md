@@ -22,6 +22,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Playlists show a play button on their cover when you point at them (sidebar, start page, audium's playlists on Discover). A double click on a saved playlist or your favourite songs in the sidebar plays it, as for your own.
 - audium's playlists have a check button in their head: save them to your library or take them out again.
 - Your Rewind of the year stands under "Fits now" on Discover until 15 January, and in its first week also as a block of its own on the start page.
+- Desktop and Android apps: a short welcome assistant opens at the very first start, before the sign-in page. In at most three screens it says what audium is (your own music, private, no account elsewhere, no telemetry) and lets you choose between "Only on this device" (no sign-in, no server address: you pick a music folder) and "Connect to my server" (server address and account, with an example and a note on where to get a server). Every screen has "Back" (except the first), "Skip" leads to the sign-in page as before, and a failed connection says what to check (the address with its port, the same network, HTTPS or a VPN from outside). It works with keyboard and screen reader (the heading of each new screen is read), in light and dark, on phones and desktop windows, in German and English. It is shown only once per device; apps that are set up already never see it by themselves. Settings > About > "Welcome assistant" opens it again. The web version has no such assistant.
+- Artists have a country of origin. It comes from MusicBrainz with the genres below (the same request, so the switch "MusicBrainz: Genres der Künstler" now covers both; the artists already asked are asked once more), or an admin sets or corrects it by hand in the new "Info" entry of the artist's "…" menu; a country set by hand is never overwritten. The artist page shows it ("aus Schweden") with the country's name in the language of the user, and "Info" says where it comes from or, when it is missing, why and what to do. The artist page got its "…" button for that menu. Nothing is fetched while the switch is off.
+- Artist pages show an artist's most voted genres from MusicBrainz (the top three, a link to the genre page where audium has one). It is a new connection to the outside, off by default: Einstellungen > Schnittstellen > "MusicBrainz: Genres der Künstler". When on, audium asks musicbrainz.org in the background, about one artist per second, with the artist's MusicBrainz id (for artists without one in their tags the name is looked up once). Nothing about the users is sent; artists without genres simply have none. The genres of your tags are unchanged.
 
 ### Changed
 - audium's playlists no longer play tracks of one artist back to back. Charts and award lists keep their order.
@@ -30,6 +33,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Fixed
 - Android app: a phone that had played in the background for a long time could disappear from your other devices. The live connection now comes back by itself.
 - Questions before something is deleted or removed are audium's own dialog, no longer a browser window ("tauri.localhost says ...").
+
+### Updating from 0.2.10
+- This version has a database migration (a copy of the database is saved to `data/backups/` first).
 
 ### Accessibility
 - Playlists (for owners and editors) and the queue can be reordered without dragging: the track menu has "Move up", "Move down", "Move to the start" and "Move to the end", and the queue rows got a "…" button. The result is announced.
