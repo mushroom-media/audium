@@ -12,9 +12,9 @@
   }
 
   // A page change while the question is open: the answer would be for the page before.
+  const opened = untrack(() => router.route.path);
   $effect(() => {
-    void router.route.path;
-    untrack(() => decide(false));
+    if (router.route.path !== opened) untrack(() => decide(false));
   });
 </script>
 
