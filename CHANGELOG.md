@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Artist pages show an artist's most voted genres from MusicBrainz (the top three, a link to the genre page where audium has one). It is a new connection to the outside, off by default: Einstellungen > Schnittstellen > "MusicBrainz: Genres der Künstler". When on, audium asks musicbrainz.org in the background, about one artist per second, with the artist's MusicBrainz id (for artists without one in their tags the name is looked up once). Nothing about the users is sent; artists without genres simply have none. The genres of your tags are unchanged.
+
+### Updating from 0.2.10
+- This version has a database migration (a copy of the database is saved to `data/backups/` first).
+
 ### Accessibility
 - Playlists (for owners and editors) and the queue can be reordered without dragging: the track menu has "Move up", "Move down", "Move to the start" and "Move to the end", and the queue rows got a "…" button. The result is announced.
 

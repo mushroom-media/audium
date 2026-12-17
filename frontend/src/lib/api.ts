@@ -296,6 +296,13 @@ export interface RecentItem {
   cover_preset: number | null;
 }
 
+/** `auto_id`: the genre's page (an auto-playlist), if audium has one. */
+export interface ArtistGenre {
+  name: string;
+  votes: number;
+  auto_id: number | null;
+}
+
 export interface Artist {
   id: number;
   name: string;
@@ -305,6 +312,8 @@ export interface Artist {
   cover: string | null;
   /** Own picture, else the newest album cover, whatever the setting: for radios. */
   fallback_cover?: string | null;
+  /** The most voted genres at MusicBrainz, only on the artist page and only once asked for. */
+  genres?: ArtistGenre[];
 }
 
 /** A-Z index entry: where entries with this initial start in an alphabetical list. */

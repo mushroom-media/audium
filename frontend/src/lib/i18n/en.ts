@@ -746,6 +746,12 @@ export const en: Record<string, string> = {
   "Holt ähnliche Künstler für Radios und Mixe. Gesendet wird nur die MusicBrainz-ID oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.":
     "Fetches similar artists for radios and mixes. Only the MusicBrainz ID or the name of an artist is sent, nothing about the users. The same as the source “Similar artists” under “Radio & mixes”.",
   "Bisher für {n} Künstler geholt.": "Fetched for {n} artists so far.",
+  "MusicBrainz: Genres der Künstler": "MusicBrainz: genres of the artists",
+  "Holt die Genres jedes Künstlers von musicbrainz.org und zeigt die wichtigsten auf der Künstlerseite. Gesendet wird die MusicBrainz-ID des Künstlers, bei Künstlern ohne ID in den Tags der Name, nichts über die Nutzer. Etwa eine Anfrage pro Sekunde im Hintergrund. Die Genres aus den Tags der Titel bleiben unverändert.":
+    "Fetches the genres of each artist from musicbrainz.org and shows the most important ones on the artist page. What is sent is the artist's MusicBrainz ID, or the name for artists without an ID in their tags, nothing about the users. About one request per second in the background. The genres from the tags of the tracks stay as they are.",
+  "Bisher für {n} Künstler abgefragt, {m} davon mit Genres.": "Asked for {n} artists so far, {m} of them with genres.",
+  "Noch {n} Künstler offen.": "{n} artists still to go.",
+  "Genres laut MusicBrainz": "Genres according to MusicBrainz",
   "Modelle für die Audioanalyse laden": "Download the audio analysis models",
   "Lädt einmalig rund 20 MB von essentia.upf.edu für Stilrichtungen und Klang-Fingerabdruck. Aus: Ohne die Modelle erkennt die Analyse Tempo, Tonart und Energie, aber keine Stile und keinen Klang.":
     "Downloads about 20 MB once from essentia.upf.edu for styles and the sound fingerprint. Off: without the models the analysis detects tempo, key and energy, but no styles and no sound.",
@@ -765,6 +771,8 @@ export const en: Record<string, string> = {
   "analysiert": "analyzed",
   "Künstler|Anzahl": "artists",
   "Treffer": "matches",
+  "Genres|Anzahl": "genres",
+  "Künstlerdaten (MusicBrainz)": "Artist data (MusicBrainz)",
   "{n} Treffer|eins": "{n} match",
   "{n} Treffer": "{n} matches",
   "ohne MusicBrainz-ID": "without MusicBrainz ID",

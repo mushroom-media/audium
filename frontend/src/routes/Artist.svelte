@@ -3,6 +3,7 @@
   import { untrack } from "svelte";
   import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
+  import ArtistGenres from "../lib/components/ArtistGenres.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
@@ -143,6 +144,7 @@
         <p class="kind">{t("Künstler|einzeln")}</p>
         <h1 use:pageTitle={artist.name}>{artist.name}</h1>
         <p class="stats">{plural(artist.album_count, "Album", "Alben")} · {plural(artist.track_count, "Titel", "Titel")}</p>
+        <ArtistGenres genres={artist.genres ?? []} />
         {#if artist.track_count > 0}
           <div class="actions">
             <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>

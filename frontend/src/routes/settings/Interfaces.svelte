@@ -6,13 +6,17 @@
   import { session } from "../../lib/session.svelte";
   import { toast } from "../../lib/ui.svelte";
   import { t } from "../../lib/i18n.svelte";
+  import MusicBrainzArtists from "./MusicBrainzArtists.svelte";
 
-  type Key = "subsonic_api" | "app_access" | "model_download";
+  type Key = "subsonic_api" | "app_access" | "model_download" | "musicbrainz_artists";
   type ServerSettings = Record<Key, "on" | "off">;
   interface Env {
     subsonic_available: boolean;
     model_download_available: boolean;
     app_origins: string[];
+    musicbrainz_artists_known: number;
+    musicbrainz_artists_with_genres: number;
+    musicbrainz_artists_pending: number;
   }
   interface Sources {
     sources: { artists: { on: boolean } };
@@ -35,6 +39,7 @@
     try {
       server = await patch<ServerSettings>("/admin/settings", { [key]: on ? "on" : "off" });
       if (key === "subsonic_api") session.settings = { ...session.settings, subsonic_api: server.subsonic_api };
+      if (key === "musicbrainz_artists") get<Env>("/admin/interfaces").then((e) => (env = e));
     } catch (e) {
       server = before;
       toast(e instanceof ApiError ? e.message : t("Speichern fehlgeschlagen"));
@@ -104,6 +109,13 @@
         </span>
         <input type="checkbox" class="toggle" checked={radio.sources.artists.on} onchange={(e) => saveListenBrainz(e.currentTarget.checked)} />
       </label>
+      <MusicBrainzArtists
+        on={server.musicbrainz_artists === "on"}
+        known={env.musicbrainz_artists_known}
+        withGenres={env.musicbrainz_artists_with_genres}
+        pending={env.musicbrainz_artists_pending}
+        onchange={(on) => saveServer("musicbrainz_artists", on)}
+      />
       <label class="set-row">
         <span class="set-label">
           <strong>{t("Modelle für die Audioanalyse laden")}</strong>
