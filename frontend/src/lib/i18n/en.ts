@@ -792,6 +792,7 @@ export const en: Record<string, string> = {
   "Ausgeschlossen – wird beim Scan entfernt": "Excluded – removed by the scan",
   "Scan": "Scan",
   "Scan wartet …": "Scan waiting …",
+  "Scan wird gestartet …": "Starting scan …",
   "Scan läuft": "Scan running",
   "{n} Dateien geprüft": "{n} files checked",
   "Bibliothek scannen": "Scan the library",

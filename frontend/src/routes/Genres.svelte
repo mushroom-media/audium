@@ -2,6 +2,7 @@
   // "Alle Genres": every broad genre with all of its genres, then genres that belong to none.
   import { get, type GenreOverview } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
+  import DiscoverSkeleton from "../lib/components/DiscoverSkeleton.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { pageTitle } from "../lib/headerTitle.svelte";
@@ -25,7 +26,7 @@
   <div class="toolbar"><h1 use:pageTitle={t("Alle Genres")}>{t("Alle Genres")}</h1></div>
 
   {#if overview === null}
-    <p class="empty">{t("Lädt …")}</p>
+    <DiscoverSkeleton tiles />
   {:else if !overview.families.length && !overview.others.length}
     <p class="empty">{t("Noch keine Genres. Sie erscheinen nach dem ersten Scan, sobald ein Genre mindestens 30 Titel hat.")}</p>
   {:else}

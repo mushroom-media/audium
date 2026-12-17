@@ -27,6 +27,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Artist pages show an artist's most voted genres from MusicBrainz (the top three, a link to the genre page where audium has one). It is a new connection to the outside, off by default: Einstellungen > Schnittstellen > "MusicBrainz: Genres der Künstler". When on, audium asks musicbrainz.org in the background, about one artist per second, with the artist's MusicBrainz id (for artists without one in their tags the name is looked up once). Nothing about the users is sent; artists without genres simply have none. The genres of your tags are unchanged.
 
 ### Changed
+- Android widgets: the album, playlist and player widgets show the cover flush with the edge (no margin above, below and beside it). The player widget centers "Nothing played yet" and hides the "Previous" button while nothing has been played.
+- Einstellungen > Musikordner opens at once: the totals are stored on the server (counted again when a scan ends) and the page shows what it showed last time while it loads. The same for the device's folders in the apps. "Scan now" switches to a running scan at the click, even if the server needs a moment.
+- Discover shows placeholders while it loads, so nothing jumps as the sections arrive.
 - audium's playlists no longer play tracks of one artist back to back. Charts and award lists keep their order.
 - The playlist "Calm" ("Zur Ruhe kommen") is now "At Home" ("Zuhause").
 
