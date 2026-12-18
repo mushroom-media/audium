@@ -63,6 +63,7 @@
     genres: lazyRoute(() => import("./routes/Genres.svelte")),
     library: lazyRoute(() => import("./routes/Library.svelte")),
     playlist: lazyRoute(() => import("./routes/Playlist.svelte")),
+    playlists: lazyRoute(() => import("./routes/Playlists.svelte")),
     profile: lazyRoute(() => import("./routes/Profile.svelte")),
     radio: lazyRoute(() => import("./routes/Radio.svelte")),
     search: lazyRoute(() => import("./routes/Search.svelte")),
@@ -88,6 +89,7 @@
     artists: "/artists",
     artist: "/artists/:id",
     tracks: "/tracks",
+    playlists: "/playlists",
     playlist: "/playlists/:id",
     discover: "/discover",
     genres: "/genres",
@@ -498,7 +500,9 @@
       <!-- Own playlists and favorites: with a server, or once the device keeps them. -->
       {#if can("playlists")}
         <div class="side-head">
-          <span>{t("Playlists")}</span>
+          <a class="side-title" href={href("/playlists")} class:active={active("playlists")} aria-current={active("playlists") ? "page" : undefined}>
+            {t("Playlists")}
+          </a>
           <span class="side-btns">
             {#if !isDemo()}<button class="icon-btn" title={t("Neue Playlist")} aria-label={t("Neue Playlist")} onclick={newPlaylist}>
                 <Icon name="plus" size={18} />
@@ -696,6 +700,7 @@
               section={router.route.params.section}
             />{/if}
         {:else if router.route.name === "playlist"}{@const Playlist = pages.playlist.component}{#if Playlist}<Playlist id={router.route.params.id} />{/if}
+        {:else if router.route.name === "playlists"}{@const Playlists = pages.playlists.component}{#if Playlists}<Playlists />{/if}
         {:else if router.route.name === "favorites"}{@const Favorites = pages.favorites.component}{#if Favorites}<Favorites />{/if}
         {:else if router.route.name === "favoriteAlbums"}{@const FavoriteAlbums = pages.favoriteAlbums.component}{#if FavoriteAlbums}<FavoriteAlbums />{/if}
         {:else if router.route.name === "profile"}{@const Profile = pages.profile.component}{#if Profile}<Profile />{/if}
@@ -833,6 +838,13 @@
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
+  }
+  /* The heading is the link to all playlists: no row look, like the text it was. */
+  .side .side-head a.side-title {
+    display: inline;
+    padding: 4px 0;
+    background: none;
+    font-weight: inherit;
   }
   .side-lists {
     flex: 1;

@@ -524,6 +524,7 @@ export const en: Record<string, string> = {
   "Meistgehörte Künstler": "Most played artists",
   "Favoriten": "Favorites",
   "Alle ansehen": "See all",
+  "Alle anzeigen": "Show all",
   "Deine Playlists": "Your playlists",
   "Noch keine eigenen Playlists.": "No playlists of your own yet.",
   "Mit dir geteilt": "Shared with you",

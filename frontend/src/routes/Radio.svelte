@@ -7,7 +7,7 @@
   import { ApiError, get, post, type AlbumDetail, type Artist, type Track } from "../lib/api";
   import RadioCover from "../lib/components/RadioCover.svelte";
   import Icon from "../lib/components/Icon.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { pageTitle } from "../lib/headerTitle.svelte";
@@ -16,7 +16,7 @@
   import { player, RADIO_BATCH } from "../lib/player.svelte";
   import { radioPath, type RadioKind } from "../lib/radio";
   import { recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { toast } from "../lib/ui.svelte";
+  import { openMenu, toast } from "../lib/ui.svelte";
   import { msg, t } from "../lib/i18n.svelte";
 
   // Only part of the station is shown, its last two rows fading out, so the list seems to go on.
@@ -163,8 +163,16 @@
           <!-- No count or length: a station has no end, it keeps adding tracks while it plays. -->
           <p class="by">{live ? t("Läuft gerade") : tracks ? t("Endlos, mischt beim Hören weiter") : t("Wird gemischt …")}</p>
           <div class="actions">
-            <PlayToggle ref="radio:{kind}:{id}" disabled={!tracks?.length} start={() => play(0)} />
-            <button class="btn" disabled={!live && !tracks} onclick={remix}><Icon name="shuffle" size={18} /> {t("Neu mischen")}</button>
+            <!-- No shuffle button: a station is random anyway. "Neu mischen" is in the menu. -->
+            <HeaderActions
+              ref="radio:{kind}:{id}"
+              title={seed?.name ?? ""}
+              disabled={!tracks?.length}
+              play={() => play(0)}
+              menuDisabled={!live && !tracks}
+              openMenu={(e) =>
+                openMenu(e, { kind: "tracks", tracks: shown ?? [], actions: [{ icon: "shuffle", label: t("Neu mischen"), run: remix }] }, seed?.name ?? "")}
+            />
           </div>
         </div>
       </header>
