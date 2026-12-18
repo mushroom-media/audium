@@ -3,7 +3,7 @@ export default {
   meta: {
     title: "audium – your own music collection, anywhere you listen",
     description:
-      "audium lets you listen to your own music collection on your phone, in the browser and on your computer. No subscription, no account, nothing sent to anyone. Free and open source.",
+      "audium lets you listen to your own music collection on your phone, in the browser and on your computer. No subscription, no account with any company, nothing sent to anyone. Free and open source.",
   },
   nav: {
     skip: "Skip to content",
@@ -17,9 +17,9 @@ export default {
     start: "Get started",
   },
   hero: {
-    badge: "Free · no subscription · no account",
+    badge: "Free · no subscription · no account with any company",
     title: 'Your music.<br>Your server.<br><span class="accent">Every note.</span>',
-    lead: "Your own music collection, wherever you are: on your phone, in the browser, on your computer. No subscription, no account. It is for people who already own music files and want to listen to them anywhere.",
+    lead: "Your own music collection, wherever you are: on your phone, in the browser, on your computer. No subscription, no account with any company. It is for people who already own music files and want to listen to them anywhere.",
     install: "Install the server",
     github: "View on GitHub",
     factsLabel: "Good to know",
@@ -49,7 +49,7 @@ export default {
     cards: [
       { title: "Who it is for", text: "For everyone who owns music as files (MP3, FLAC and similar) and wants to listen to it on all their devices, without a streaming subscription." },
       { title: "What you need", text: "Your music files and a computer that stays switched on: a PC, a NAS, a mini PC or a Raspberry Pi. It runs at home and stores your music." },
-      { title: "What it costs", text: "Nothing. audium is free and open source. There is no account, no subscription and no advertising." },
+      { title: "What it costs", text: "Nothing. audium is free and open source. There is no subscription, no advertising and no account with any company." },
     ],
   },
   how: {

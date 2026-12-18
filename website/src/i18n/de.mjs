@@ -3,7 +3,7 @@ export default {
   meta: {
     title: "audium – deine eigene Musiksammlung, überall hören",
     description:
-      "Mit audium hörst du deine eigene Musiksammlung auf dem Handy, im Browser und am Computer. Ohne Abo, ohne Konto, ohne dass etwas an irgendwen gesendet wird. Kostenlos und Open Source.",
+      "Mit audium hörst du deine eigene Musiksammlung auf dem Handy, im Browser und am Computer. Ohne Abo, ohne Konto bei einem Anbieter, ohne dass etwas an irgendwen gesendet wird. Kostenlos und Open Source.",
   },
   nav: {
     skip: "Zum Inhalt springen",
@@ -17,9 +17,9 @@ export default {
     start: "Loslegen",
   },
   hero: {
-    badge: "Kostenlos · ohne Abo · ohne Konto",
+    badge: "Kostenlos · ohne Abo · kein Konto bei einem Anbieter",
     title: 'Deine Musik.<br>Dein Server.<br><span class="accent">Jeder Ton.</span>',
-    lead: "Deine eigene Musiksammlung, überall dabei: auf dem Handy, im Browser, am Computer. Ohne Abo, ohne Konto. Für alle, die Musik als Dateien besitzen und sie unterwegs und zu Hause hören wollen.",
+    lead: "Deine eigene Musiksammlung, überall dabei: auf dem Handy, im Browser, am Computer. Ohne Abo, ohne Konto bei einem Anbieter. Für alle, die Musik als Dateien besitzen und sie unterwegs und zu Hause hören wollen.",
     install: "Server installieren",
     github: "Auf GitHub ansehen",
     factsLabel: "Gut zu wissen",
@@ -49,7 +49,7 @@ export default {
     cards: [
       { title: "Für wen", text: "Für alle, die Musik als Dateien besitzen (MP3, FLAC und ähnliche) und sie auf allen Geräten hören wollen, ohne Streaming-Abo." },
       { title: "Was du brauchst", text: "Deine Musikdateien und einen Rechner, der durchläuft: PC, NAS, Mini-PC oder Raspberry Pi. Er steht bei dir zu Hause und speichert deine Musik." },
-      { title: "Was es kostet", text: "Nichts. audium ist kostenlos und Open Source. Es gibt kein Konto, kein Abo und keine Werbung." },
+      { title: "Was es kostet", text: "Nichts. audium ist kostenlos und Open Source. Es gibt kein Abo, keine Werbung und kein Konto bei einem Anbieter." },
     ],
   },
   how: {

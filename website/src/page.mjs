@@ -311,7 +311,7 @@ AUDIUM_MUSIC_PATH=/srv/music
       <h2 id="tech-title">${t.tech.title}</h2>
       <p class="muted">${t.tech.lead}</p>
     </div>
-    <div class="stats" aria-label="${t.stats.label}">
+    <div class="stats" role="group" aria-label="${t.stats.label}">
       ${t.stats.items.map((s) => `<div><b>${s.v}</b><span>${s.l}</span></div>`).join("")}
     </div>
     <div class="speed" id="speed">

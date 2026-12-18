@@ -62,3 +62,12 @@ for (const p of PAGES) {
     assert.ok(out.indexOf('class="stats"') > out.indexOf('id="install"'));
   });
 }
+
+for (const p of PAGES) {
+  test(`${p.lang}: "who is it for" has three cards without technical terms`, () => {
+    const out = html(p);
+    const who = out.slice(out.indexOf('id="who"'), out.indexOf('id="how"'));
+    assert.equal((who.match(/<article class="card">/g) || []).length, 3);
+    assert.doesNotMatch(plain(who), /docker|subsonic|x86_64|arm64|flac/i);
+  });
+}
