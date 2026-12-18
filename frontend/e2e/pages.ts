@@ -58,6 +58,7 @@ export const PAGES: AppPage[] = [
   // The synthetic library has no MusicBrainz data: this one is shown with three genres (one links to a genre page) and a country.
   { name: "artist-genres", path: (ids) => `artists/${ids.artist}`, ready: ".genres a", fixed: withGenres },
   { name: "playlist", path: (ids) => `playlists/${ids.playlist}`, ready: "[role=listitem] .title" },
+  { name: "playlists", path: () => "playlists", ready: "h1" },
   { name: "search", path: () => "search?q=Heavy", ready: "a[href*='albums/']" },
   { name: "discover", path: () => "discover", ready: "h1" },
   { name: "genres", path: () => "genres", ready: "h1" },

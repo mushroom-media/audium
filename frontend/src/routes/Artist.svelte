@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { can } from "../lib/source.svelte";
   import { untrack } from "svelte";
   import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
@@ -11,10 +10,9 @@
   import VirtualGrid from "../lib/components/VirtualGrid.svelte";
   import { plural } from "../lib/format";
   import { player } from "../lib/player.svelte";
-  import { radioPath } from "../lib/radio";
   import { keepScroll } from "../lib/keepScroll";
   import { pageTitle } from "../lib/headerTitle.svelte";
-  import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
+  import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { countryName } from "../lib/discoverGroups";
   import { locale, msg, t } from "../lib/i18n.svelte";
   import { openMenu, ui } from "../lib/ui.svelte";
@@ -165,10 +163,7 @@
           {#if artist.track_count > 0}
             <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
             <ShuffleToggle path="/artists/{id}" start={() => playAll(true)} />
-            {#if can("radio")}<button class="btn" onclick={() => artist && navigate(radioPath("artist", artist.id))}>
-                <Icon name="radio" size={18} />
-                {t("Radio")}
-              </button>{/if}
+            <!-- Radio and the rest are in the menu, which is always the last button (HeaderActions.svelte). -->
           {/if}
           <button
             class="icon-btn"

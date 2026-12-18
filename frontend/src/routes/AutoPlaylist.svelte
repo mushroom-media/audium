@@ -8,8 +8,8 @@
   import CoverPicker from "../lib/components/CoverPicker.svelte";
   import { presetImage } from "../lib/presetImage";
   import Icon from "../lib/components/Icon.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
-  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
+  import SaveHeart from "../lib/components/SaveHeart.svelte";
   import MissingRow from "../lib/components/MissingRow.svelte";
   import Modal from "../lib/components/Modal.svelte";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
@@ -23,9 +23,6 @@
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
   import { confirmDialog, openMenu, promptText, toast } from "../lib/ui.svelte";
-  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
-  // The app's only: the constant leaves it out of the web build.
-  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { msg, t } from "../lib/i18n.svelte";
 
   let { id }: { id: string } = $props();
@@ -233,35 +230,23 @@
             · {originNote(auto!)}{/if}
         {/snippet}
         {#snippet actions()}
-          <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play()} />
-          <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
-          {#if !isDemo() && (saved || playable.length)}
-            <button
-              class="icon-btn save"
-              class:saved
-              aria-pressed={saved}
-              aria-label={t("In deiner Bibliothek speichern")}
-              title={saved ? t("Gespeichert") : t("In deiner Bibliothek speichern")}
-              onclick={toggleSaved}
-            >
-              <span><Icon name={saved ? "check" : "plus"} size={16} /></span>
-            </button>
-          {/if}
-          <button
-            class="icon-btn"
-            title={t("Mehr")}
-            aria-label={t("Mehr zu {title}", { title: auto!.name })}
-            aria-haspopup="menu"
-            aria-expanded="false"
-            disabled={!playable.length && !menuActions.length}
-            onclick={more}
+          <HeaderActions
+            ref="auto:{id}"
+            title={auto!.name}
+            disabled={!playable.length}
+            play={() => play()}
+            shuffle={() => play(null, true)}
+            download={{
+              subject: { kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } },
+              key: `auto:${id}`,
+            }}
+            menuDisabled={!playable.length && !menuActions.length}
+            openMenu={more}
           >
-            <Icon name="more" size={20} />
-          </button>
-          {#if DownloadStatus}<DownloadStatus
-              subject={{ kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }}
-              key="auto:{id}"
-            />{/if}
+            {#snippet heart()}
+              {#if !isDemo() && (saved || playable.length)}<SaveHeart {saved} toggle={toggleSaved} />{/if}
+            {/snippet}
+          </HeaderActions>
         {/snippet}
       </PlaylistHeader>
       {#if !items.length}<p class="empty">{t("Gerade passt kein Titel.")}</p>{/if}
@@ -354,19 +339,6 @@
 {/if}
 
 <style>
-  .save span {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-  }
-  .save.saved span {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-contrast);
-  }
   .pad {
     height: 100%;
     padding: 0 16px;
