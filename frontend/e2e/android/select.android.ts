@@ -28,18 +28,7 @@ async function pressForMenu(device: AndroidDevice, page: Page, target: Locator) 
       const counts = all.reduce<Record<string, number>>((n, x) => ((n[x] = (n[x] ?? 0) + 1), n), {});
       return `events: ${JSON.stringify(counts)}; cards: ${[...document.querySelectorAll("main a.card")].map((c) => c.getAttribute("title")).join(" | ")}`;
     });
-    // Where else does it work? (a probe for the cause, not part of the test)
-    const probes: string[] = [];
-    for (const [name, spot] of [
-      ["title", target.locator(".title")],
-      ["edge", target],
-    ] as const) {
-      if (!(await spot.count())) continue;
-      await longPress(device, spot.first(), name === "edge" ? { x: 3, y: 3 } : undefined);
-      probes.push(`${name}: ${(await page.getByRole("menu").isVisible()) ? "menu" : "none"}`);
-      await page.keyboard.press("Escape");
-    }
-    throw new Error(`no menu after the long press (${seen}; probes ${probes.join(", ")})`, { cause: e });
+    throw new Error(`no menu after the long press (${seen})`, { cause: e });
   }
 }
 
