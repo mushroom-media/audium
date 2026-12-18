@@ -203,6 +203,24 @@ export async function downloadAlbum(page: Page): Promise<string> {
  * device pixel ratio. */
 async function screenPoint(locator: Locator, position?: { x: number; y: number }) {
   await expect(locator).toBeVisible();
+  // At rest first: a page lays itself out once more after it is shown (the library's floating
+  // head sizes a spacer one frame late), and a point taken before that lands on the wrong spot.
+  await locator.evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        let last = "";
+        let still = 0;
+        const frame = () => {
+          const r = el.getBoundingClientRect();
+          const now = `${r.x},${r.y},${r.width},${r.height}`;
+          still = now === last ? still + 1 : 0;
+          last = now;
+          if (still >= 5) resolve();
+          else requestAnimationFrame(frame);
+        };
+        frame();
+      }),
+  );
   const box = (await locator.boundingBox())!;
   const ratio = await locator.page().evaluate(() => devicePixelRatio);
   const at = position ?? { x: box.width / 2, y: box.height / 2 };
