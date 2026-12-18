@@ -16,6 +16,7 @@
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry, router } from "../lib/router.svelte";
   import { openMenu } from "../lib/ui.svelte";
+  import { longPressMenu } from "../lib/longPress";
   import { t } from "../lib/i18n.svelte";
   import { plural } from "../lib/format";
 
@@ -132,6 +133,7 @@
             class="artist"
             href={href(`/artists/${a.id}`)}
             onclick={() => openedArtist(a)}
+            use:longPressMenu
             oncontextmenu={(e) => openMenu(e, { kind: "artist", artist: a }, a.name)}
           >
             <Cover hash={a.cover} size={256} round />
@@ -144,7 +146,7 @@
       <h2 class="section">{t("Playlists")}</h2>
       <div class="grid">
         {#each ownLists as p (`p:${p.id}`)}
-          <a class="pl" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
+          <a class="pl" href={href(`/playlists/${p.id}`)} use:longPressMenu oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
             <PlaylistCover playlist={p} />
             <span class="name">{p.name}</span>
             <span class="sub">{subLine(byLine(p), p.item_count)}</span>

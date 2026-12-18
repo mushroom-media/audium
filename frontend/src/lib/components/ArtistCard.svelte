@@ -4,6 +4,7 @@
   import { plural } from "../format";
   import { href } from "../router.svelte";
   import { openMenu } from "../ui.svelte";
+  import { longPressMenu } from "../longPress";
   import Cover from "./Cover.svelte";
 
   let { artist }: { artist: Artist | undefined } = $props();
@@ -14,6 +15,7 @@
     class="card"
     href={href(`/artists/${artist.id}`)}
     title={artist.name}
+    use:longPressMenu
     oncontextmenu={(e) => artist && openMenu(e, { kind: "artist", artist }, artist.name)}
   >
     <Cover hash={artist.cover} alt="" round />
