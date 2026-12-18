@@ -145,6 +145,9 @@ class Player {
   /** The queue is a radio station (see playRadio). */
   radio = $state(false);
   source = $state<QueueSource | null>(null);
+  /** Songs put into the queue by hand (play next, add to queue). They are not part of the source
+   * (album, playlist), so Now Playing does not name it while one of them plays. */
+  #byHand = $state<number[]>([]);
   quality: StreamQuality = "auto";
   /** Crossfade length in seconds; 0: off (a user setting). */
   crossfade = 0;
@@ -347,6 +350,7 @@ class Player {
     shuffle ??= this.shufflePref;
     this.radio = false;
     this.source = source;
+    this.#byHand = [];
     this.#station++;
     this.#pool = null;
     this.#endless = null;
@@ -386,6 +390,7 @@ class Player {
       // is, now as part of the station, instead of starting over.
       this.radio = true;
       this.source = source;
+      this.#byHand = [];
       this.#station++;
       this.#pool = null;
       this.#endless = null;
@@ -403,8 +408,15 @@ class Player {
     this.#refillRadio();
   }
 
+  /** The current track belongs to the source shown in Now Playing (false: put in by hand). */
+  get playsFromSource(): boolean {
+    const id = this.current?.id;
+    return id === undefined || !this.#byHand.includes(id);
+  }
+
   playNext(tracks: Track[]) {
     const wasEmpty = !this.current;
+    this.#byHand.push(...tracks.map((t) => t.id));
     this.queue = Q.playNext(this.queue, tracks);
     if (wasEmpty) this.#load(true);
     this.#scheduleSave();
@@ -412,6 +424,7 @@ class Player {
 
   append(tracks: Track[]) {
     const wasEmpty = !this.current;
+    this.#byHand.push(...tracks.map((t) => t.id));
     this.queue = Q.append(this.queue, tracks);
     if (wasEmpty) this.#load(true);
     this.#scheduleSave();
@@ -420,6 +433,7 @@ class Player {
   /** Next after the current track and what was queued before it (swiping a track in a list). */
   enqueue(tracks: Track[]) {
     const wasEmpty = !this.current;
+    this.#byHand.push(...tracks.map((t) => t.id));
     this.#clearSpare(); // what comes next may have changed
     this.queue = Q.enqueue(this.queue, tracks);
     if (wasEmpty) this.#load(true);
@@ -1423,6 +1437,7 @@ const REMOTE_KEYS = [
   "error",
   "radio",
   "source",
+  "playsFromSource",
   "current",
   "playTracks",
   "playPool",
