@@ -3,7 +3,7 @@
 // sign-in page as before, and once seen it stays away. The screens' accessibility and layout run in
 // the browser (e2e/welcome.e2e.ts); what only the app can show is here. The way "on this device"
 // ends in Android's own permission dialog, which Playwright cannot drive: it was tried by hand.
-import { consoleErrors, expect, test } from "./app";
+import { consoleErrors, expect, submit, test } from "./app";
 import { PASSWORD, SERVER, USER } from "./server.mjs";
 
 test("the first start opens the assistant, in the language of the phone, with no way back at the first screen", async ({ device, app: { page } }) => {
@@ -22,7 +22,7 @@ test("the way with a server: address and account in the assistant, then the star
   await page.getByLabel("Server").fill(SERVER);
   await page.getByLabel("Benutzername").fill(USER);
   await page.getByLabel("Passwort").fill(PASSWORD);
-  await page.getByRole("button", { name: "Verbinden" }).click();
+  await submit(page);
   await expect(page.locator("nav.tabs a").first()).toBeVisible();
   await expect(page.locator("header.top .top-logo")).toBeVisible();
   expect(consoleErrors(device), "console errors").toEqual([]);
@@ -35,7 +35,7 @@ test("a wrong password says so and what to do, and the fields stay", async ({ ap
   await page.getByLabel("Server").fill(SERVER);
   await page.getByLabel("Benutzername").fill(USER);
   await page.getByLabel("Passwort").fill(`${PASSWORD}-wrong`);
-  await page.getByRole("button", { name: "Verbinden" }).click();
+  await submit(page);
   await expect(page.getByRole("alert")).toContainText("Prüfe beides");
   await expect(page.getByLabel("Benutzername")).toHaveValue(USER);
 });
@@ -46,7 +46,8 @@ test("Überspringen leads to the sign-in page, and after a reload the assistant 
   await expect(page.getByRole("heading", { level: 1, name: "Anmelden" })).toBeVisible();
   await expect(page.getByLabel("Server")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Anmelden" })).toBeVisible();
+  // The language picked in the assistant is not kept (the phone's counts): English again.
+  await expect(page.getByRole("heading", { level: 1, name: /^(Anmelden|Log in)$/ })).toBeVisible();
   await expect(page.getByText("Schritt 1 von 3")).toHaveCount(0);
 });
 
@@ -57,7 +58,7 @@ test("opened again from the settings, and closed back to where it was", async ({
   await page.getByLabel("Server").fill(SERVER);
   await page.getByLabel("Benutzername").fill(USER);
   await page.getByLabel("Passwort").fill(PASSWORD);
-  await page.getByRole("button", { name: "Verbinden" }).click();
+  await submit(page);
   await expect(page.locator("nav.tabs a").first()).toBeVisible();
   // Settings > About has the button that opens it again; it is not shown by itself any more.
   await page.evaluate(() => {

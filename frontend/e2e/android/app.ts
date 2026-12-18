@@ -151,6 +151,14 @@ export function consoleLines(device: AndroidDevice, level: "E" | "W"): string[] 
 
 export const consoleErrors = (device: AndroidDevice) => consoleLines(device, "E");
 
+/** Sends the form the way the keyboard's action key does. A tap on the button is not an option
+ * here: with the keyboard open, Android scrolls the page, and Playwright's tap then lands on
+ * whatever lies at the button's old place (the sign-in page is taller than the screen since the
+ * device's music got its button, so it scrolls). The focus stays on the last field. */
+export async function submit(page: Page) {
+  await page.keyboard.press("Enter");
+}
+
 /** Logs in to the test server as a user would, in German (the language the tests read). The first
  * start opens the welcome assistant (welcome.android.ts); the tests that are not about it skip it. */
 export async function login(page: Page) {
@@ -159,7 +167,7 @@ export async function login(page: Page) {
   await page.getByLabel("Server").fill(SERVER);
   await page.getByLabel("Benutzername").fill(USER);
   await page.getByLabel("Passwort").fill(PASSWORD);
-  await page.getByRole("button", { name: "Anmelden" }).click();
+  await submit(page);
   await expect(page.locator("nav.tabs a").first()).toBeVisible();
 }
 
