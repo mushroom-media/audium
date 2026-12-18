@@ -47,7 +47,7 @@ export default {
     kicker: "IST DAS ETWAS FÜR MICH?",
     title: "Für wen es ist und was du brauchst.",
     cards: [
-      { title: "Für wen", text: "Für alle, die Musik als Dateien besitzen (MP3, FLAC und ähnliche) und sie auf allen Geräten hören wollen, ohne Streaming-Abo." },
+      { title: "Für wen", text: "Für alle, die Musik als Dateien besitzen (zum Beispiel MP3) und sie auf allen Geräten hören wollen, ohne Streaming-Abo." },
       { title: "Was du brauchst", text: "Deine Musikdateien und einen Rechner, der durchläuft: PC, NAS, Mini-PC oder Raspberry Pi. Er steht bei dir zu Hause und speichert deine Musik." },
       { title: "Was es kostet", text: "Nichts. audium ist kostenlos und Open Source. Es gibt kein Abo, keine Werbung und kein Konto bei einem Anbieter." },
     ],
