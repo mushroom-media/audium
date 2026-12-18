@@ -22,6 +22,7 @@
   import { widgetStep } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
+  import { longPressMenu } from "./lib/longPress";
   import { playAuto, playFavorites, playPlaylist } from "./lib/playPlaylist";
   import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
@@ -525,6 +526,7 @@
           {#each mine.playlists as p (p.id)}
             <a
               href={href(`/playlists/${p.id}`)}
+              use:longPressMenu
               oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
               ondblclick={() => startPlaying(playPlaylist(p))}
               use:peek={(on) => point(`playlist:${p.id}`, on)}

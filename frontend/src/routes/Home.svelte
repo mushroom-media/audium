@@ -18,6 +18,7 @@
   import { keepScroll } from "../lib/keepScroll";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { openMenu } from "../lib/ui.svelte";
+  import { longPressMenu } from "../lib/longPress";
   import { isDemo, session } from "../lib/session.svelte";
   import { msg, t } from "../lib/i18n.svelte";
 
@@ -132,6 +133,7 @@
         <a
           class="list"
           href={href(`/playlists/${p.id}`)}
+          use:longPressMenu
           oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
           use:peek={(on) => point(p.id, on)}
         >

@@ -118,14 +118,22 @@ export { expect };
  * the DevTools socket exists; connected before the page is there, it waited forever (about one
  * start in three on the emulator), and it has no timeout of its own. */
 async function pageTarget(device: AndroidDevice, pid: number) {
-  const port = adb(device, "forward", "tcp:0", `localabstract:webview_devtools_remote_${pid}`);
+  const forward = () => adb(device, "forward", "tcp:0", `localabstract:webview_devtools_remote_${pid}`);
+  let port = forward();
   let seen = "nothing";
   try {
     await expect
       .poll(
         async () => {
           const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) }).catch((e) => String(e));
-          if (typeof res === "string" || !res.ok) return ((seen = typeof res === "string" ? res : `HTTP ${res.status}`), false);
+          if (typeof res === "string" || !res.ok) {
+            seen = typeof res === "string" ? res : `HTTP ${res.status}`;
+            // A forward made before the socket was there can stay dead ("fetch failed" for the
+            // whole wait, once on an offline test's start): make it again.
+            adb(device, "forward", "--remove", `tcp:${port}`);
+            port = forward();
+            return false;
+          }
           const targets: { type: string; url: string }[] = await res.json();
           seen = JSON.stringify(targets.map((t) => `${t.type} ${t.url}`));
           return targets.some((t) => t.type === "page" && t.url.startsWith("http://tauri.localhost/"));
@@ -247,7 +255,15 @@ export async function swipe(device: AndroidDevice, locator: Locator, dx: number)
 /** A finger held on `locator` (its centre, or `position`) until Android takes it for a long
  * press. */
 export async function longPress(device: AndroidDevice, locator: Locator, position?: { x: number; y: number }) {
-  const { x, y } = await screenPoint(locator, position);
+  const { x, y, ratio } = await screenPoint(locator, position);
+  // The finger must land on the element: a list that reorders or a page that moves between the
+  // measuring and the press would hand the press to another element, and then nothing opens.
+  const target = await locator.elementHandle();
+  await expect
+    .poll(() => target!.evaluate((el, [px, py]) => el.contains(document.elementFromPoint(px, py)), [x / ratio, y / ratio]), {
+      message: "the element lies under the point where the finger will be held",
+    })
+    .toBe(true);
   await device.shell(`cmd input motionevent DOWN ${x} ${y}; sleep 1; cmd input motionevent UP ${x} ${y}`);
 }
 

@@ -16,6 +16,7 @@
   import { href, navigate } from "../lib/router.svelte";
   import { isDemo } from "../lib/session.svelte";
   import { openMenu, toast } from "../lib/ui.svelte";
+  import { longPressMenu } from "../lib/longPress";
   import { t } from "../lib/i18n.svelte";
 
   // The card under the pointer or with the focus: only it has the play button (peek.ts).
@@ -50,6 +51,7 @@
         <a
           class="list"
           href={href(`/playlists/${p.id}`)}
+          use:longPressMenu
           oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
           use:peek={(on) => point(`playlist:${p.id}`, on)}
         >
