@@ -51,6 +51,8 @@ test("the UI checks find planted faults", async ({ page }) => {
 
 test("layout is measured at rest, not in the step before a page has caught up with itself", async ({ page }) => {
   await ready(page, "./", ".page h1");
+  // the heading comes before the buttons; plant the head only once a button is there to measure
+  await expect(page.locator(".page button").first()).toBeVisible();
   await page.evaluate(() => {
     const button = document.querySelector<HTMLElement>(".page button")!;
     const box = button.getBoundingClientRect();
