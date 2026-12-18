@@ -1,9 +1,9 @@
 // English texts of the landing page. Keep the keys in step with de.mjs.
 export default {
   meta: {
-    title: "audium – self-hosted music streaming for your own collection",
+    title: "audium – your own music collection, anywhere you listen",
     description:
-      "audium streams your own MP3 and FLAC collection from one Docker container: web player, Subsonic apps, built for 100,000+ tracks. Open source, no telemetry.",
+      "audium lets you listen to your own music collection on your phone, in the browser and on your computer. No subscription, no account, nothing sent to anyone. Free and open source.",
   },
   nav: {
     skip: "Skip to content",
@@ -17,12 +17,13 @@ export default {
     start: "Get started",
   },
   hero: {
-    badge: "Self-hosted music streaming · open source",
+    badge: "Free · no subscription · no account",
     title: 'Your music.<br>Your server.<br><span class="accent">Every note.</span>',
-    lead: "audium streams your own MP3 and FLAC collection from a single Docker container: a beautiful web player in the browser, Subsonic apps on your phone, built for libraries of 100,000+ tracks.",
+    lead: "Your own music collection, wherever you are: on your phone, in the browser, on your computer. No subscription, no account. It is for people who already own music files and want to listen to them anywhere.",
     install: "Install the server",
     github: "View on GitHub",
-    facts: ["AGPL-3.0", "No telemetry", "Works offline", "x86_64 &amp; arm64"],
+    factsLabel: "Good to know",
+    facts: ["Free and open source", "Works without internet", "Nothing is sent to anyone", "Your files stay untouched"],
     playerLabel: "The audium player playing a FLAC track",
     track: "Track title",
     artist: "Artist · Album",
@@ -31,9 +32,24 @@ export default {
     label: "At a glance",
     items: [
       { v: "100,000+", l: "tracks, and still fast" },
-      { v: "1", l: "Docker container" },
-      { v: "0", l: "bytes sent home" },
-      { v: "2", l: "architectures: x86_64 &amp; arm64" },
+      { v: "1", l: "Docker container: one ready-made package, so the installation stays simple" },
+      { v: "0", l: "bytes sent home: no tracking, no statistics" },
+      { v: "2", l: "processor types (x86_64 and arm64): runs on normal PCs and on a Raspberry Pi" },
+      { v: "AGPL-3.0", l: "open source licence: anyone may read, check and share the code" },
+    ],
+  },
+  tech: {
+    kicker: "FOR THE TECHNICALLY CURIOUS",
+    title: "Under the hood",
+    lead: "You do not need any of this to use audium. It is here for those who want to know what runs where and how fast it is.",
+  },
+  who: {
+    kicker: "IS IT FOR ME?",
+    title: "Who it is for, and what you need.",
+    cards: [
+      { title: "Who it is for", text: "For everyone who owns music as files (MP3, FLAC and similar) and wants to listen to it on all their devices, without a streaming subscription." },
+      { title: "What you need", text: "Your music files and a computer that stays switched on: a PC, a NAS, a mini PC or a Raspberry Pi. It runs at home and stores your music." },
+      { title: "What it costs", text: "Nothing. audium is free and open source. There is no account, no subscription and no advertising." },
     ],
   },
   how: {
@@ -58,7 +74,7 @@ export default {
   },
   why: {
     kicker: "WHY AUDIUM",
-    title: "A record shop that lives on your own server.",
+    title: "Your music, under your own control.",
     cards: [
       {
         title: "Your files stay untouched",
@@ -75,7 +91,6 @@ export default {
     ],
   },
   speed: {
-    kicker: "MEASURED, NOT PROMISED",
     title: "200,000 tracks, and pages still open in a blink.",
     lead: "A big artist page or a long playlist loads about as fast as one with a single track. Every release is checked for it: a gate in the build fails if a page goes over its time limit or loads more than before.",
     items: [
@@ -86,17 +101,17 @@ export default {
     note: "Time in the browser until the content is on screen, with a library of 200,000 tracks, on a 2017 laptop (Intel Core i7-8550U) with Docker Desktop. A Raspberry Pi or a small NAS takes longer.",
   },
   tracks: {
-    kicker: "THE TRACKLIST",
+    kicker: "FEATURES",
     title: "Everything you'd expect. Nothing you didn't ask for.",
-    lead: "One container, a web interface in English and German, and the features that make a big collection fun again.",
+    lead: "A web interface in English and German, and the features that make a big collection fun again.",
     nowPlaying: "Now playing",
     items: [
-      { title: "Web player &amp; PWA", text: "Listen in any browser, install it on your phone’s home screen.", len: "web" },
-      { title: "Smart &amp; auto playlists", text: "Rules-based playlists that keep themselves up to date.", len: "mix" },
-      { title: "Radio &amp; mood mixes", text: "Audio analysis finds tempo and mood for endless mixes (x86_64).", len: "auto" },
-      { title: "Share with your people", text: "Multiple users, invite links, shared playlists, each in their own language.", len: "multi" },
-      { title: "Similar artists", text: "Optional ListenBrainz lookups, off until you switch them on.", len: "opt-in" },
-      { title: "Several music folders", text: "Local disks and network shares side by side, all read-only.", len: "ro" },
+      { title: "Web player", text: "Listen in any browser, or put it on your phone’s home screen like an app." },
+      { title: "Playlists that update themselves", text: "Set a rule once, for example “everything from the 90s”, and the playlist stays up to date." },
+      { title: "Radio and mood mixes", text: "audium listens to your music and finds the tempo and mood for endless mixes. Only on normal PCs, not on a Raspberry Pi." },
+      { title: "Share with your people", text: "Several users, invitation links, shared playlists, each person in their own language." },
+      { title: "Similar artists", text: "Suggestions from the free ListenBrainz service. Switched off until you turn them on." },
+      { title: "Several music folders", text: "Disks in the computer and folders on the network side by side. audium only reads them and never changes a file." },
     ],
   },
   apps: {
@@ -144,16 +159,17 @@ export default {
     kinds: { exe: "Installer", dmg: "Download .dmg", appimage: "AppImage", deb: ".deb" },
   },
   install: {
-    kicker: "SERVER · INSTALL",
-    title: "Up and running before the first side ends.",
-    points: ["Synology, Unraid, TrueNAS, Portainer", "Raspberry Pi and mini PCs (arm64)", "Update with one command"],
-    guide: "Full install guide →",
+    kicker: "GET THE SERVER",
+    title: "Set up in a few minutes.",
+    points: ["Works on NAS devices, mini PCs and a Raspberry Pi", "Needs Docker, a free program that runs it in a ready-made package", "Update with one command"],
+    easy: "No terminal needed: on a NAS (Synology, Unraid, TrueNAS) and with Docker Desktop on Windows or Mac you set it up with a few clicks. The step-by-step guide shows how. The commands on the right are the quick way for people who use a terminal.",
+    guide: "Step-by-step install guide →",
     copy: "Copy",
     codeLabel: "Commands for the installation",
     copied: "Copied",
     step1: "grab two files",
     step2: "point it at your music (.env)",
-    step3: "press play",
+    step3: "start it",
     done: "audium is listening on",
   },
   cta: {

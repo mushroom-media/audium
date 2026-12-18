@@ -177,7 +177,7 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
       <a class="btn btn-primary" href="#install">${t.hero.install}</a>
       <a class="btn btn-ghost" href="${REPO}">${t.hero.github}</a>
     </div>
-    <ul class="facts">${t.hero.facts.map((f) => `<li>${f}</li>`).join("")}</ul>
+    <ul class="facts" aria-label="${t.hero.factsLabel}">${t.hero.facts.map((f) => `<li>${f}</li>`).join("")}</ul>
   </div>
   <div class="hero-art">
     <div class="vinyl spin" aria-hidden="true">
@@ -200,9 +200,13 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
 
 <div class="spectrum" aria-hidden="true">${spectrum()}</div>
 
-<section class="band" aria-label="${t.stats.label}">
-  <div class="wrap stats">
-    ${t.stats.items.map((s) => `<div><b>${s.v}</b><span>${s.l}</span></div>`).join("")}
+<section class="wrap section" id="who">
+  <div class="head">
+    <span class="kicker">${t.who.kicker}</span>
+    <h2>${t.who.title}</h2>
+  </div>
+  <div class="cards">
+    ${t.who.cards.map((c, i) => `<article class="card">${eqIcon([[16, 30, 22], [24, 14, 30], [20, 32, 18]][i], "big")}<h3>${c.title}</h3><p>${c.text}</p></article>`).join("\n    ")}
   </div>
 </section>
 
@@ -231,18 +235,6 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
   </div>
 </section>
 
-<section class="wrap section" id="speed">
-  <div class="head wide">
-    <span class="kicker">${t.speed.kicker}</span>
-    <h2>${t.speed.title}</h2>
-    <p class="muted">${t.speed.lead}</p>
-  </div>
-  <div class="stats">
-    ${t.speed.items.map((s) => `<div><b>${s.v}</b><span>${s.l}</span></div>`).join("")}
-  </div>
-  <p class="note">${t.speed.note}</p>
-</section>
-
 <section class="wrap section split">
   <div class="head">
     <span class="kicker">${t.tracks.kicker}</span>
@@ -253,9 +245,8 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
     ${t.tracks.items
       .map(
         (it, i) => `<li${i === playing ? ' class="playing"' : ""}>
-      <span class="num">${i === playing ? `<span role="img" aria-label="${t.tracks.nowPlaying}">${eqIcon([12, 16, 9], "tiny")}</span>` : String(i + 1).padStart(2, "0")}</span>
-      <div><h3>${it.title}</h3><p>${it.text}</p></div>
-      <span class="len">${it.len}</span>
+      <span class="num">${String(i + 1).padStart(2, "0")}</span>
+      <div><h3>${i === playing ? `<span role="img" aria-label="${t.tracks.nowPlaying}">${eqIcon([12, 16, 9], "tiny")}</span> ` : ""}${it.title}</h3><p>${it.text}</p></div>
     </li>`,
       )
       .join("\n    ")}
@@ -267,6 +258,7 @@ ${siteUrl ? `<meta property="og:url" content="${abs(path)}">` : ""}
     <span class="kicker">${t.install.kicker}</span>
     <h2>${t.install.title}</h2>
     <ul class="checks">${t.install.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+    <p class="muted">${t.install.easy}</p>
     <a class="strong" href="${REPO}#readme">${t.install.guide}</a>
   </div>
   <div class="terminal">
@@ -308,6 +300,27 @@ AUDIUM_MUSIC_PATH=/srv/music
         ${t.apps.items.map((a) => `<li><b>${a.name}</b><span>${a.os}</span></li>`).join("")}
       </ul>
       <p><a href="${REPO}/blob/main/docs/apps.md">${t.apps.more}</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tech" aria-labelledby="tech-title">
+  <div class="wrap section">
+    <div class="head wide">
+      <span class="kicker">${t.tech.kicker}</span>
+      <h2 id="tech-title">${t.tech.title}</h2>
+      <p class="muted">${t.tech.lead}</p>
+    </div>
+    <div class="stats" aria-label="${t.stats.label}">
+      ${t.stats.items.map((s) => `<div><b>${s.v}</b><span>${s.l}</span></div>`).join("")}
+    </div>
+    <div class="speed" id="speed">
+      <h3>${t.speed.title}</h3>
+      <p class="muted">${t.speed.lead}</p>
+      <div class="stats">
+        ${t.speed.items.map((s) => `<div><b>${s.v}</b><span>${s.l}</span></div>`).join("")}
+      </div>
+      <p class="note">${t.speed.note}</p>
     </div>
   </div>
 </section>

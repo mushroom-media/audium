@@ -123,7 +123,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .stats div { display: flex; flex-direction: column; gap: 6px; }
 .stats b { font: 700 44px var(--display); letter-spacing: -0.03em; }
 .stats span { font-size: 15px; color: var(--muted); }
+.speed { margin-top: 56px; }
+.speed h3 { font: 700 24px var(--display); margin: 0 0 12px; }
 #speed .stats { padding: 0; }
+.stats b { overflow-wrap: anywhere; }
 #speed .stats b { color: var(--accent); }
 .note { font-size: 14px; color: var(--muted); max-width: 720px; }
 
