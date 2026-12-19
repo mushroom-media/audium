@@ -86,7 +86,12 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: quality-results
-          path: frontend/e2e/.results
+          # The folder is hidden, which the action skips unless told otherwise. state.json holds the
+          # session cookie of the test login: it stays out of the (public) artifact.
+          path: |
+            frontend/e2e/.results
+            !frontend/e2e/.results/state.json
+          include-hidden-files: true
           retention-days: 7
 
   image:
