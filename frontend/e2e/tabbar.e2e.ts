@@ -53,3 +53,27 @@ test("at 320 px the five tabs still fit and keep 48 px", async ({ page }) => {
   await ready(page, "", "nav.tabs a");
   await spread(page, 5);
 });
+
+test("in landscape no tab lies under a side system bar or a notch", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 360 });
+  await ready(page, "", "nav.tabs a");
+  // A browser cannot fake env(safe-area-inset-*): the page reads it through these variables.
+  const left = 48;
+  const right = 32;
+  await page.evaluate(
+    ([l, r]) => {
+      document.documentElement.style.setProperty("--safe-left", `${l}px`);
+      document.documentElement.style.setProperty("--safe-right", `${r}px`);
+    },
+    [left, right],
+  );
+  const boxes = await tabs(page).evaluateAll((links) =>
+    links.map((a) => {
+      const r = a.getBoundingClientRect();
+      return { x: r.x, right: r.right, width: r.width };
+    }),
+  );
+  expect(boxes[0].x, "the first tab starts after the left bar").toBeGreaterThanOrEqual(left);
+  expect(boxes[boxes.length - 1].right, "the last tab ends before the right bar").toBeLessThanOrEqual(800 - right);
+  for (const box of boxes) expect(box.width).toBeGreaterThanOrEqual(48);
+});
