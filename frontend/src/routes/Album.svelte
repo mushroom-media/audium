@@ -61,6 +61,7 @@
           title={album.title}
           play={() => play(0, false)}
           shuffle={() => play(null, true)}
+          shuffleFollowsPref={false}
           download={{ subject: { kind: "album", album }, key: `album:${album.id}` }}
           openMenu={(e) => album && openMenu(e, { kind: "album", album }, album.title)}
         >

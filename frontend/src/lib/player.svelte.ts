@@ -536,6 +536,14 @@ class Player {
     this.#save();
   }
 
+  /** Changes only what is remembered (shufflePref), not the queue that plays: the shuffle button of
+   * a list that is not playing uses it, and the next "play" follows it. Saved at once like toggleShuffle. */
+  setShufflePref(on: boolean) {
+    if (this.shufflePref === on) return;
+    this.shufflePref = on;
+    this.#save();
+  }
+
   cycleRepeat() {
     this.queue = Q.cycleRepeat(this.queue);
     this.#scheduleSave();

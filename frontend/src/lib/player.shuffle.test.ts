@@ -118,6 +118,21 @@ describe("the remembered shuffle setting", () => {
     expect(player.shufflePref).toBe(true);
   });
 
+  it("is switched by a list page that does not play: the next play follows it, a reload keeps it", () => {
+    player.setShufflePref(true);
+    expect(player.shufflePref).toBe(true);
+    player.setShufflePref(true); // no change, nothing to do
+    player.reloadSaved(); // saved at once
+    expect(player.shufflePref).toBe(true);
+    playPlaylist();
+    expect(player.queue.shuffle).toBe(true);
+
+    player.setShufflePref(false);
+    playPlaylist();
+    expect(player.queue.shuffle).toBe(false);
+    expect(inOrder(player.queue.order)).toBe(true);
+  });
+
   it("survives a reload", async () => {
     playAlbum();
     player.toggleShuffle();

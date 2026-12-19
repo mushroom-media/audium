@@ -9,6 +9,7 @@ vi.stubGlobal("document", { documentElement: {}, createElement: () => ({ canPlay
 
 const { default: HeaderActions } = await import("./HeaderActions.svelte");
 const { default: SaveHeart } = await import("./SaveHeart.svelte");
+const { player } = await import("../player.svelte");
 const { setLanguage } = await import("../i18n.svelte");
 
 const heart = createRawSnippet(() => ({ render: () => '<button class="the-heart">♥</button>' }));
@@ -16,7 +17,12 @@ const noop = () => {};
 const html = (props: Record<string, unknown> = {}) =>
   render(HeaderActions, { props: { ref: "playlist:1", title: "Mix", play: noop, openMenu: noop, ...props } }).body;
 
-afterEach(() => setLanguage("de"));
+afterEach(() => {
+  setLanguage("de");
+  player.shufflePref = false;
+});
+
+const shuffleButton = (body: string) => body.match(/<button[^>]*aria-label="Zufällig abspielen"[^>]*>/)?.[0] ?? "";
 
 describe("HeaderActions", () => {
   it("puts play, shuffle, heart and the menu in this order, the menu last", () => {
@@ -64,6 +70,21 @@ describe("SaveHeart", () => {
   it("is filled when saved", () => {
     expect(heartHtml(true)).toContain('fill="currentColor"');
     expect(heartHtml(false)).toContain('fill="none"');
+  });
+});
+
+describe("shuffle button of a list that does not play", () => {
+  it("shows the remembered setting", () => {
+    expect(shuffleButton(html({ shuffle: noop }))).toContain('aria-pressed="false"');
+    player.shufflePref = true;
+    const button = shuffleButton(html({ shuffle: noop }));
+    expect(button).toContain('aria-pressed="true"');
+    expect(button).toContain("on");
+  });
+
+  it("stays off on an album, which always starts in order", () => {
+    player.shufflePref = true;
+    expect(shuffleButton(html({ shuffle: noop, shuffleFollowsPref: false }))).toContain('aria-pressed="false"');
   });
 });
 

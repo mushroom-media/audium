@@ -19,6 +19,7 @@
     disabled = false,
     play,
     shuffle,
+    shuffleFollowsPref = true,
     heart,
     download,
     title,
@@ -32,6 +33,8 @@
     play: () => void;
     /** Starts the list in random order; without it there is no shuffle button (radio: endless anyway). */
     shuffle?: () => void;
+    /** The shuffle button shows the remembered setting (false: an album, which always starts in order). */
+    shuffleFollowsPref?: boolean;
     /** The page's heart (SaveHeart, or an album's Heart). */
     heart?: Snippet;
     /** What "download" fetches, and the key its progress is kept under. */
@@ -45,7 +48,7 @@
 
 <div class="header-actions">
   <PlayToggle {ref} {disabled} start={play} />
-  {#if shuffle}<ShuffleToggle {ref} {disabled} start={shuffle} />{/if}
+  {#if shuffle}<ShuffleToggle {ref} {disabled} start={shuffle} followsPref={shuffleFollowsPref} />{/if}
   {#if heart}{@render heart()}{/if}
   {#if DownloadStatus && download}<DownloadStatus subject={download.subject} key={download.key} />{/if}
   <button
