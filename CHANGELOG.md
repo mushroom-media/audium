@@ -6,8 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Updating from 0.2.11
+- `docker compose pull && docker compose up -d` as usual. A small database migration adds the column for the release type; audium saves a copy of the database in `data/backups/` first.
+
 ### Added
 - A page with all your playlists (Lieblingssongs, your own, shared ones and saved mixes): "Show all" on the start page, or the heading "Playlists" in the sidebar.
+- The scan reads the MusicBrainz release type of an album (`RELEASETYPE` or "MusicBrainz Album Type": album, live, compilation, remix, ...) and keeps it with the album. Lists such as the charts use it to pick the original recording rather than a live, remix or best-of version, besides the album name as before. Libraries get it by themselves: the next scan reads the tags of every album once more, which takes about as long as a first scan of the tags.
 
 ### Changed
 - Every playlist, mix, radio and album page has the same buttons under its title: play, shuffle, the heart (to save an audium playlist, or as an album favourite), download in the app, and the "…" menu always last. Radio, "New shuffle" and the like moved into that menu. The check button for saving an audium playlist is a heart now, like the one on albums.

@@ -118,6 +118,9 @@ albums = Table(
     # set by an admin (upload or online); comes before what the scanner finds (services/album_covers.py)
     Column("custom_cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     Column("mb_release_id", Text),
+    # MusicBrainz release type from the tags, lower case and sorted ("album; live"); "" = read, none
+    # in the tags; NULL = not read yet (the scan reads such albums again, once)
+    Column("release_type", Text),
     Column("track_count", Integer, nullable=False, default=0),
     Column("duration_ms", BigInteger, nullable=False, default=0),
     Column("added_at", BigInteger, nullable=False),

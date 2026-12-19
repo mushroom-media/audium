@@ -101,6 +101,8 @@ def _id3_frames(tags: ID3, t: dict, picture: bytes | None) -> None:
             tags.add(frame(encoding=3, text=[t[key]]))
     if "mb_release_id" in t:
         tags.add(TXXX(encoding=3, desc="MusicBrainz Album Id", text=[t["mb_release_id"]]))
+    if "release_type" in t:
+        tags.add(TXXX(encoding=3, desc="MusicBrainz Album Type", text=[t["release_type"]]))
     if picture:
         tags.add(APIC(encoding=3, mime="image/jpeg", type=3, desc="Cover", data=picture))
 
@@ -133,6 +135,7 @@ _VORBIS_KEYS = {
     "genre": "GENRE",
     "compilation": "COMPILATION",
     "mb_release_id": "MUSICBRAINZ_ALBUMID",
+    "release_type": "RELEASETYPE",
 }
 
 
@@ -186,6 +189,8 @@ def _write_mp4(path: Path, t: dict, picture):
         f["cpil"] = True
     if "mb_release_id" in t:
         f["----:com.apple.iTunes:MusicBrainz Album Id"] = [t["mb_release_id"].encode()]
+    if "release_type" in t:
+        f["----:com.apple.iTunes:MusicBrainz Album Type"] = [t["release_type"].encode()]
     if picture:
         f["covr"] = [MP4Cover(picture, imageformat=MP4Cover.FORMAT_JPEG)]
     f.save()
@@ -204,6 +209,7 @@ def _write_wma(path: Path, t: dict, picture):
         "genre": "WM/Genre",
         "compilation": "WM/IsCompilation",
         "mb_release_id": "MusicBrainz/Album Id",
+        "release_type": "MusicBrainz/Album Type",
     }
     for key, value in t.items():
         f[keys[key]] = [value]

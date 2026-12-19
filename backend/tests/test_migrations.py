@@ -369,3 +369,43 @@ def test_a_new_database_has_the_country_columns(tmp_path):
     migrate(url, tmp_path / "backups")
     columns = {c["name"] for c in inspect(create_engine(url)).get_columns("artists")}
     assert {"country", "country_source"} <= columns
+
+
+def test_upgrade_from_0028_adds_the_release_type_of_albums(tmp_path):
+    """0029: existing albums are kept; none has a release type yet (NULL = the scan reads it once)."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0028")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at) VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO albums (id, group_key, title, title_sort, album_artist_id, artist_sort, year, compilation,"
+                " track_count, duration_ms, added_at, created_at) VALUES (1, 'aa:a', 'Live', 'live', 1, 'a', 2000, 0, 1, 1, 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        assert tuple(conn.execute(text("SELECT title, release_type FROM albums")).one()) == ("Live", None)
+        conn.execute(text("UPDATE albums SET release_type = 'album; live'"))
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0028")
+    columns = {c["name"] for c in inspect(create_engine(url)).get_columns("albums")}
+    assert "release_type" not in columns and "title" in columns
+
+
+def test_a_new_database_has_the_release_type_column(tmp_path):
+    from sqlalchemy import create_engine
+
+    url = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(url, tmp_path / "backups")
+    assert "release_type" in {c["name"] for c in inspect(create_engine(url)).get_columns("albums")}

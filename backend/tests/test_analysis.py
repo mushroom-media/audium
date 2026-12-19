@@ -2138,3 +2138,52 @@ def test_only_unranked_lists_spread_their_artists(analysed, db, tmp_path, monkey
     assert sorted(spread) == sorted(ranked) and len(spread) == 12
     assert all(a != b for a, b in zip(spread, spread[1:], strict=False))
     assert sum(a == b for a, b in zip(ranked, ranked[1:], strict=False)) == 8  # the list's own order
+
+
+def _typed_library(*versions: tuple) -> charts.Library:
+    """A library of (id, title, album, year, release_type) tracks, all by the same artist."""
+    rows = [
+        SimpleNamespace(
+            id=i,
+            title=title,
+            artist_name="Queen",
+            mb_recording_id=None,
+            year=year,
+            album=album,
+            compilation=False,
+            release_type=release_type,
+        )
+        for i, title, album, year, release_type in versions
+    ]
+    return charts.Library.of(rows)
+
+
+@pytest.mark.parametrize("release_type", ["album; live", "album; remix", "album; demo"])
+def test_charts_skip_albums_the_tags_call_live_remix_or_demo(release_type):
+    # the names say nothing; the closer year and the first id would win without the release type
+    lib = _typed_library(
+        (1, "Bohemian Rhapsody", "Odeon", 1975, release_type),
+        (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, "album"),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody", year=1975) == 2
+
+
+def test_charts_skip_albums_the_tags_call_a_compilation():
+    lib = _typed_library(
+        (1, "Bohemian Rhapsody", "Odeon", 1975, "album; compilation"),
+        (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, ""),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody", year=1975) == 2
+
+
+def test_charts_still_take_a_tagged_live_album_when_it_is_the_only_one():
+    lib = _typed_library((1, "Bohemian Rhapsody", "Odeon", 1975, "album; live"))
+    assert lib.find("Queen", "Bohemian Rhapsody") == 1
+
+
+def test_charts_keep_a_live_version_the_list_names_itself():
+    lib = _typed_library(
+        (1, "Bohemian Rhapsody (Live)", "Odeon", 1975, "album; live"),
+        (2, "Bohemian Rhapsody", "A Night at the Opera", 1975, "album"),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody (Live)", year=1975) == 1
