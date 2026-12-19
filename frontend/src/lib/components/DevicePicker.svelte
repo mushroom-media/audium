@@ -39,7 +39,7 @@
           </span>
           {#if d.status?.playing && d.online}
             <!-- The cover is decorative (alt ""): "spielt" is announced once, by the wrapper. -->
-            <span class="eq" class:art={!!d.status.track?.cover} aria-label={t("spielt")}>
+            <span class="eq" class:art={!!d.status.track?.cover} role="img" aria-label={t("spielt")}>
               {#if d.status.track?.cover}<Cover hash={d.status.track.cover} size={64} round />{:else}<Icon name="wave" size={18} />{/if}
             </span>
           {/if}

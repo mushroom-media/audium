@@ -8,6 +8,7 @@ vi.stubGlobal("document", { documentElement: {}, createElement: () => ({ canPlay
 
 const { default: DevicePicker } = await import("./DevicePicker.svelte");
 const { devices } = await import("../devices.svelte");
+const { coverUrl } = await import("../api");
 
 const device = (id: string, playing: boolean, cover: string | null, online = true) => ({
   id,
@@ -26,7 +27,8 @@ const html = (...list: ReturnType<typeof device>[]) => {
 describe("DevicePicker", () => {
   it("shows the cover of the playing track, round and without a second announcement", () => {
     const body = html(device("a", true, "abc123"));
-    expect(body).toContain("abc123");
+    expect(body).toContain(coverUrl("abc123", 64));
+    expect(body).toContain('role="img"');
     expect(body).toContain("round");
     expect(body).toContain('alt=""');
     expect(body.split('aria-label="spielt"').length - 1).toBe(1);
