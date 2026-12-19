@@ -269,7 +269,9 @@ test.describe("shuffle is remembered", () => {
     const [album] = await twoAlbums(page);
     const playlist = await playlistId(page);
     await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
+    // The page's button only switches the setting: nothing starts, "Abspielen" then follows it.
     await page.locator("main").getByRole("button", { name: "Zufällig abspielen", exact: true }).click();
+    await playButton(page).click();
     await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "true");
     await barShuffle(page).click(); // off and on again in the player: remembered as on
     await barShuffle(page).click();
@@ -285,6 +287,25 @@ test.describe("shuffle is remembered", () => {
     await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
     await playButton(page).click();
     await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the shuffle button of a playlist shows the setting without playing; a click switches it", async ({ page }) => {
+    const playlist = await playlistId(page);
+    const pageShuffle = page.locator("main").getByRole("button", { name: "Zufällig abspielen", exact: true });
+    await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
+    await expect(pageShuffle).toHaveAttribute("aria-pressed", "false");
+    await pageShuffle.click();
+    await expect(pageShuffle).toHaveAttribute("aria-pressed", "true");
+
+    await page.reload();
+    await ready(page, `playlists/${playlist}`, "[role=listitem] .title");
+    await expect(pageShuffle).toHaveAttribute("aria-pressed", "true");
+    await pageShuffle.click(); // off
+    await expect(pageShuffle).toHaveAttribute("aria-pressed", "false");
+    await playButton(page).click();
+    const first = (await page.locator("[role=listitem] .title").first().textContent())!.trim();
+    await expect(barTitle(page)).toHaveText(first); // in order
+    await expect(barShuffle(page)).toHaveAttribute("aria-pressed", "false");
   });
 
   test("switched on in the player during an album, off again: the playlist follows", async ({ page }) => {
