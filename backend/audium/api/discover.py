@@ -26,8 +26,8 @@ from audium.errors import BadRequest, Conflict, NotFound
 from audium.i18n import tr, user_language
 from audium.scanner.covers import CoverStore
 from audium.services import auto as auto_service
+from audium.services import auto_downloads, never_heard, similar_artists
 from audium.services import discover as discover_service
-from audium.services import never_heard, similar_artists
 from audium.services import subscriptions as subscription_service
 from audium.services.library import track_item, track_select
 from audium.services.users import User
@@ -428,6 +428,47 @@ class NeverHeardOut(BaseModel):
 def discover_never_heard(user: User = Depends(current_user), db: Database = Depends(get_db)):
     with db.read() as conn:
         return never_heard.weekly(conn, user)
+
+
+class AutoDownloadsIn(BaseModel):
+    limit_mb: int = Field(ge=1, le=1_000_000, description="The space for the list, in MB (1 MB = 1,000,000 bytes)")
+    exclude: list[int] = Field(
+        [],
+        max_length=50_000,
+        description="Track ids the app has downloaded already (own downloads, playlists, favorites): never in the list",
+    )
+
+
+class AutoDownloadTrack(TrackOut):
+    size: int = Field(description="File size in bytes")
+    source: Literal["known", "discover", "fallback"] = Field(
+        description="known: mixes and radios to what you play | discover: never played"
+        " | fallback: charts, newest and random tracks, where the other two have too little"
+    )
+
+
+class AutoDownloadsOut(BaseModel):
+    limit_bytes: int
+    total_bytes: int = Field(description="Size of all tracks in the list, never over limit_bytes")
+    little_taste: bool = Field(description="Too little played to follow: the list is charts, new and random tracks")
+    tracks: list[AutoDownloadTrack] = Field(description="The three sources mixed (about 70 / 30), best to load first")
+
+
+@router.post(
+    "/discover/auto-downloads",
+    response_model=AutoDownloadsOut,
+    summary="Tracks an app downloads by itself for a given space, by your taste",
+)
+def discover_auto_downloads(
+    body: AutoDownloadsIn,
+    request: Request,
+    user: User = Depends(current_user),
+    db: Database = Depends(get_db),
+):
+    with db.read() as conn:
+        return auto_downloads.suggest(
+            conn, user, body.limit_mb * 1_000_000, set(body.exclude), request.app.state.vectors
+        )
 
 
 @router.get("/autoplaylists", response_model=list[AutoPlaylistOut], summary="Auto-playlists you can see")
