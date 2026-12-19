@@ -135,6 +135,17 @@ def _kinds(folded: str) -> set[str]:
     return {kind for kind, pattern in _KINDS.items() if pattern.search(folded)}
 
 
+def _types(row) -> set[str]:
+    """The MusicBrainz release types of a row's album ("album; live" -> {"album", "live"})."""
+    return {t.strip() for t in (getattr(row, "release_type", None) or "").split(";") if t.strip()}
+
+
+def _tagged_kinds(types: set[str]) -> frozenset[str]:
+    """What the album's own tags say about it, in the words of _KINDS (live, remix; a compilation
+    counts through the compilation flag)."""
+    return frozenset(types & {"live", "remix", "demo"})
+
+
 def _rank(kinds: set[str], compilation: bool) -> int:
     """0 for the original, more the further a version is from it."""
     if compilation:
@@ -242,6 +253,7 @@ class Library:
                     tracks.c.year,
                     albums.c.title.label("album"),
                     albums.c.compilation,
+                    albums.c.release_type,
                 )
                 .join(albums, albums.c.id == tracks.c.album_id)
                 .where(tracks.c.missing_since.is_(None))
@@ -251,14 +263,15 @@ class Library:
 
     @classmethod
     def of(cls, rows: Iterable) -> "Library":
-        """A library of the given rows (id, title, artist_name, mb_recording_id, year, album, compilation)."""
+        """A library of the given rows (id, title, artist_name, mb_recording_id, year, album, compilation
+        and optionally release_type)."""
         library = cls.__new__(cls)
         library._index(rows)
         return library
 
     def _index(self, rows: Iterable) -> None:
         self.by_mbid: dict[str, int] = {}
-        self.by_title: dict[str, list[tuple[int, str, str, str, int, str, bool]]] = {}
+        self.by_title: dict[str, list[tuple[int, str, str, str, int, str, bool, frozenset[str]]]] = {}
         self.by_artist: dict[str, list[int]] = {}  # first artist of the credit -> tracks
         for r in rows:
             if r.mb_recording_id:
@@ -274,7 +287,8 @@ class Library:
                     (r.title or "").strip().lower(),
                     r.year or 0,
                     _fold(f"{r.title or ''} / {r.album or ''}"),
-                    bool(r.compilation),
+                    bool(r.compilation) or "compilation" in _types(r),
+                    _tagged_kinds(_types(r)),
                 )
             )
 
@@ -293,7 +307,7 @@ class Library:
         # then the oldest. A live take still beats a gap.
         def score(c):
             return (
-                _rank(_kinds(c[5]) - named, c[6] and "compilation" not in named),
+                _rank((_kinds(c[5]) | c[7]) - named, c[6] and "compilation" not in named),
                 c[3] != exact,
                 abs(c[4] - year) if year and c[4] else 9999,
                 c[4] or 9999,
