@@ -10,6 +10,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - `docker compose pull && docker compose up -d` as usual. A small database migration adds the column for the release type; audium saves a copy of the database in `data/backups/` first.
 
 ### Added
+- Server side of automatic downloads for the apps: `POST /api/v1/discover/auto-downloads` (`limit_mb`, `exclude`: what the app has downloaded) answers with a list of tracks that fits the space, never twice and never what the app has already. About 70 % are familiar (mixes and radios to what you play most), 30 % to discover (tracks you never played); with little listening so far it is filled with charts, the newest and random tracks. The apps use it in a later release.
 - A page with all your playlists (Lieblingssongs, your own, shared ones and saved mixes): "Show all" on the start page, or the heading "Playlists" in the sidebar.
 - The scan reads the MusicBrainz release type of an album (`RELEASETYPE` or "MusicBrainz Album Type": album, live, compilation, remix, ...) and keeps it with the album. Lists such as the charts use it to pick the original recording rather than a live, remix or best-of version, besides the album name as before. Libraries get it by themselves: the next scan reads the tags of every album once more, which takes about as long as a first scan of the tags.
 
