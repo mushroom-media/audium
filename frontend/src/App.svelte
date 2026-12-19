@@ -1176,7 +1176,7 @@
       grid-auto-columns: minmax(0, 1fr);
       background: var(--surface-0);
       border-top: 1px solid var(--line);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding: 0 var(--safe-right, 0px) env(safe-area-inset-bottom) var(--safe-left, 0px);
     }
     .tabs a {
       display: flex;
