@@ -1,7 +1,7 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Everything the audium frontend needs: drive the playback service and its equalizer, hear from it, where a widget opened the app, the cover designs for the widgets, and the system's folder dialog for the device's music."
+description = "Everything the audium frontend needs: drive the playback service and its equalizer, hear from it, where a widget opened the app, the cover designs for the widgets, a change of the device's library for them, and the system's folder dialog for the device's music."
 permissions = [
     "allow-connect",
     "allow-load",
@@ -17,6 +17,7 @@ permissions = [
     "allow-set-equalizer",
     "allow-preset-covers-version",
     "allow-set-preset-covers",
+    "allow-local-changed",
     "allow-check-permissions",
     "allow-request-permissions",
     "allow-pick-folder",

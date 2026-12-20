@@ -5,7 +5,7 @@
 
 import { ApiError, isApp, type Params } from "./api";
 import { msg } from "./i18n.svelte";
-import { nativePlayback } from "./native";
+import { native, nativePlayback } from "./native";
 import type { Source } from "./source.svelte";
 
 declare global {
@@ -42,7 +42,20 @@ const tauri = () => {
 
 /** A command of the local library (app/src-tauri/src/local/mod.rs). */
 export function local<T>(command: string, args?: Record<string, unknown>): Promise<T> {
-  return tauri().invoke(`local_${command}`, args) as Promise<T>;
+  const answer = tauri().invoke(`local_${command}`, args) as Promise<T>;
+  // A folder taken away: the widgets of the device show what is left (the app kept a new extract).
+  return command === "remove_root" ? answer.then((v) => (widgetsChanged(), v)) : answer;
+}
+
+/** Whether a request changes what the widgets of the device show: playlists (their tracks, names,
+ * covers) and pictures set by hand. Rust's `widgets::affects` is the same rule. */
+export function affectsWidgets(method: string, path: string): boolean {
+  return method !== "GET" && (path.startsWith("/playlists") || path.includes("/cover"));
+}
+
+/** Tells the Android widgets that the library changed; they read the app's extract again. */
+function widgetsChanged() {
+  if (nativePlayback) native.localChanged();
 }
 
 export interface LocalStatus {
@@ -115,6 +128,7 @@ export const localSource: Source = {
       if (body instanceof Blob) body = await pictureBody(body);
       const answer = await local<unknown>("request", { method, path, params: (params ?? {}) as Params, body: body ?? null });
       notePaths(answer);
+      if (affectsWidgets(method, path)) widgetsChanged();
       return answer;
     } catch (e) {
       const err = e as { status?: number; code?: string; message?: string };
@@ -123,6 +137,7 @@ export const localSource: Source = {
     }
   },
   mediaUrl: (path) => localMediaUrl(path),
+  coverFile: (hash) => (coversDir ? "file://" + `${coversDir}/${hash}_600.jpg`.split("/").map(encodeURIComponent).join("/") : undefined),
 };
 
 /** Android: may the app read the device's music? Asks once (the system's dialog). Elsewhere true.
@@ -200,7 +215,10 @@ export function onLibraryChanged(changed: () => void) {
   listening = true;
   const t = tauri() as ReturnType<typeof tauri> & { transformCallback(cb: (e: { payload: ScanEvent }) => void): number };
   const handler = t.transformCallback(({ payload: p }) => {
-    if (p.done && p.summary && p.summary.added + p.summary.updated + p.summary.removed > 0) changed();
+    if (p.done && p.summary && p.summary.added + p.summary.updated + p.summary.removed > 0) {
+      widgetsChanged();
+      changed();
+    }
   });
   void t.invoke("plugin:event|listen", { event: "local-scan", target: { kind: "Any" }, handler }).catch(() => (listening = false));
 }
