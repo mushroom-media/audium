@@ -5,8 +5,9 @@
   import { ApiError, del, get, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import NewPlaylist from "../lib/components/NewPlaylist.svelte";
-  import CoverPicker from "../lib/components/CoverPicker.svelte";
+  import CoverPicker, { drawDesign } from "../lib/components/CoverPicker.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
+  import { backfillDesign, chooseDesign } from "../lib/designCover";
   import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
   import { playlistActions } from "../lib/playlistActions";
   import Icon from "../lib/components/Icon.svelte";
@@ -55,6 +56,8 @@
       rememberEntry(`playlist:${id}`, meta);
       loadedVersion = meta.version;
       error = null;
+      // A design chosen before the server kept its image: send it now, so Subsonic apps show it too.
+      void backfillDesign(meta, ownCovers(), isDemo(), drawDesign, (done) => done.id === pid && (meta = done));
     } catch (e) {
       meta = null;
       error = e instanceof ApiError && e.status === 404 ? t("Diese Playlist gibt es nicht (mehr) oder sie ist nicht für dich freigegeben.") : String(e);
@@ -91,6 +94,8 @@
   let editingRule = $state(false);
   let editing = $state(false);
   let pickingCover = $state(false);
+
+  const onDesign = (n: number, image: Blob | null) => changeCover(chooseDesign(pid, n, image));
 
   async function changeCover(request: Promise<Playlist>) {
     const p = await request;
@@ -335,7 +340,8 @@
     custom={meta.cover_source !== "auto"}
     resetLabel={t("Cover des ersten Titels")}
     note={ownCovers() ? t("Das Bild bleibt auf diesem Gerät.") : undefined}
-    choosePreset={(n) => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: n }))}
+    drawn={!ownCovers()}
+    choosePreset={onDesign}
     upload={(image) => changeCover(post<Playlist>(`/playlists/${pid}/cover`, image))}
     reset={() => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: null }))}
     onclose={() => (pickingCover = false)}

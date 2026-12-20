@@ -6,7 +6,6 @@
   import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
   import { autoPlaylistActions } from "../lib/playlistActions";
   import CoverPicker from "../lib/components/CoverPicker.svelte";
-  import { presetImage } from "../lib/presetImage";
   import Icon from "../lib/components/Icon.svelte";
   import HeaderActions from "../lib/components/HeaderActions.svelte";
   import SaveHeart from "../lib/components/SaveHeart.svelte";
@@ -161,6 +160,9 @@
   // The admin's cover is for everybody and every language. It is an image on the server, also when
   // it is a built-in design: Subsonic apps cannot draw those (presetImage.ts).
   let pickingCover = $state(false);
+  // The picker draws the design (CoverPicker.svelte); the server keeps the image, so that Subsonic apps show it too.
+  const chooseDesign = (n: number, image: Blob | null) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover?preset=${n}`, image!));
+
   async function changeCover(request: Promise<AutoPlaylist>) {
     auto = await request;
     reload++;
@@ -327,7 +329,7 @@
     custom={!!auto.custom_cover}
     resetLabel={t("Cover von audium")}
     note={t("Das Cover gilt für alle Nutzer dieses Servers, in jeder Sprache und in den Apps.")}
-    choosePreset={async (n) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover?preset=${n}`, await presetImage(n)))}
+    choosePreset={chooseDesign}
     upload={(image) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover`, image))}
     reset={() => changeCover(del<AutoPlaylist>(`/admin/autoplaylists/${id}/cover`))}
     onclose={() => (pickingCover = false)}
