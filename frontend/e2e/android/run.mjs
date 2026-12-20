@@ -105,7 +105,7 @@ function startEmulator() {
     const cmdline = join(SDK, "cmdline-tools", "latest", "bin", "avdmanager" + (windows ? ".bat" : ""));
     if (!existsSync(cmdline)) fail('avdmanager missing: install "Android SDK Command-line Tools" in Android Studio\'s SDK Manager');
     console.log(`creating the emulator ${AVD} (${SYSTEM_IMAGE}, ${PROFILE})`);
-    run(cmdline, ["create", "avd", "--force", "-n", AVD, "-k", SYSTEM_IMAGE, "-d", PROFILE], {
+    run(cmdline, ["create", "avd", "--force", "-n", AVD, "-k", SYSTEM_IMAGE, "-d", PROFILE, "--sdcard", "256M"], {
       input: "no\n",
       stdio: ["pipe", "inherit", "inherit"],
       env: { ...process.env, JAVA_HOME: javaHome() },
