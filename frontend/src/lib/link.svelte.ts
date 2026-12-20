@@ -104,10 +104,52 @@ export function onReturn(fn: () => void): () => void {
   };
 }
 
-/** The system's own view: no network at all (cable out, Wi-Fi off). Not reliable for "online". */
+/** How often the server is looked for while the app is in front and nothing else asks. */
+export const WATCH_MS = 3000;
+
+let unwatch: (() => void) | undefined;
+
+/** One look at the server, outside of any request: an answer ends a gap, none starts one. */
+function check() {
+  void ping().then((ok) => (ok ? linkUp() : linkFailed()));
+}
+
+/**
+ * Notices on its own that the server is gone or back. The system's own view ("offline" event) only
+ * knows "no network at all": a change from Wi-Fi to mobile data stays "online" and raises nothing,
+ * so with no request running the app would not notice. Hence a regular ping while the app is in
+ * front (none in the background, to spare the battery), one at once on return to the app and one
+ * when the kind of connection changes. Offline means "server not reachable", not "other network".
+ */
 export function watchLink() {
+  unwatchLink();
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const sync = () => {
+    clearInterval(timer);
+    timer = undefined;
+    if (document.visibilityState === "hidden") return;
+    check();
+    timer = setInterval(check, WATCH_MS);
+  };
+  const connection = (navigator as { connection?: EventTarget }).connection;
   window.addEventListener("offline", linkFailed);
-  window.addEventListener("online", () => ping().then((ok) => ok && linkUp()));
+  window.addEventListener("online", check);
+  document.addEventListener("visibilitychange", sync);
+  connection?.addEventListener("change", check);
+  sync();
+  unwatch = () => {
+    clearInterval(timer);
+    window.removeEventListener("offline", linkFailed);
+    window.removeEventListener("online", check);
+    document.removeEventListener("visibilitychange", sync);
+    connection?.removeEventListener("change", check);
+  };
+}
+
+/** Tests only: stops watching. */
+export function unwatchLink() {
+  unwatch?.();
+  unwatch = undefined;
 }
 
 /** Tests only: back to the start. */
