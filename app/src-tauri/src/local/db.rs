@@ -165,6 +165,11 @@ const MIGRATIONS: &[&str] = &[
         added_at INTEGER NOT NULL,
         PRIMARY KEY (kind, key)
     );",
+    // 6: covers set by hand (usercover.rs): an album's own picture, which wins over the one the
+    // scan finds (the scan never touches this column), and a playlist's picture or built-in design.
+    "ALTER TABLE albums ADD COLUMN custom_cover TEXT;
+    ALTER TABLE playlists ADD COLUMN cover TEXT;
+    ALTER TABLE playlists ADD COLUMN cover_preset INTEGER;",
 ];
 
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {
@@ -264,5 +269,34 @@ mod tests {
         )
         .unwrap();
         assert!(dir.path().join("library.db.v1.bak").exists());
+    }
+
+    #[test]
+    fn covers_by_hand_arrive_on_a_database_with_data_without_touching_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        {
+            let conn = Connection::open(&path).unwrap();
+            for sql in &MIGRATIONS[..5] {
+                conn.execute_batch(sql).unwrap();
+            }
+            conn.pragma_update(None, "user_version", 5).unwrap();
+            conn.execute_batch(
+                "INSERT INTO artists (id, name, key) VALUES (1, 'Anna', 'anna');
+                 INSERT INTO albums (id, title, artist_id, key, cover, added_at) VALUES (1, 'Erstes', 1, 'k', 'abc', 1);
+                 INSERT INTO playlists (id, name, created_at, updated_at) VALUES (1, 'Mix', 1, 1);",
+            )
+            .unwrap();
+        }
+        let conn = open(&path).unwrap();
+        let row: (Option<String>, Option<String>, Option<String>, Option<i64>) = conn
+            .query_row(
+                "SELECT a.cover, a.custom_cover, p.cover, p.cover_preset FROM albums a, playlists p",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .unwrap();
+        assert_eq!(row, (Some("abc".into()), None, None, None));
+        assert!(dir.path().join("library.db.v5.bak").exists());
     }
 }

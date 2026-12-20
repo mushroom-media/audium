@@ -24,16 +24,27 @@ fn ids_of(body: &Value, key: &str) -> Vec<i64> {
 
 const OWNER: fn() -> Value = || json!({ "id": 0, "username": "device", "display_name": "" });
 
-fn playlist(conn: &Connection, id: i64) -> Result<Value, ApiError> {
+pub(super) fn playlist(conn: &Connection, id: i64) -> Result<Value, ApiError> {
     conn.query_row(
         "SELECT p.id, p.name, p.description, p.version, p.created_at, p.updated_at,
             (SELECT count(*) FROM playlist_items i WHERE i.playlist_id = p.id),
             (SELECT coalesce(sum(t.duration_ms), 0) FROM playlist_items i JOIN tracks t ON t.id = i.track_id WHERE i.playlist_id = p.id),
-            (SELECT coalesce(t.cover, al.cover) FROM playlist_items i JOIN tracks t ON t.id = i.track_id JOIN albums al ON al.id = t.album_id
-                WHERE i.playlist_id = p.id ORDER BY i.position, i.id LIMIT 1)
+            (SELECT coalesce(al.custom_cover, t.cover, al.cover) FROM playlist_items i JOIN tracks t ON t.id = i.track_id JOIN albums al ON al.id = t.album_id
+                WHERE i.playlist_id = p.id ORDER BY i.position, i.id LIMIT 1),
+            p.cover, p.cover_preset
          FROM playlists p WHERE p.id = ?1",
         [id],
         |r| {
+            // Its own picture, else the first track's (the same on the server).
+            let own: Option<String> = r.get(9)?;
+            let preset: Option<i64> = r.get(10)?;
+            let source = if own.is_some() {
+                "upload"
+            } else if preset.is_some() {
+                "preset"
+            } else {
+                "auto"
+            };
             Ok(json!({
                 "id": r.get::<_, i64>(0)?,
                 "name": r.get::<_, String>(1)?,
@@ -49,9 +60,9 @@ fn playlist(conn: &Connection, id: i64) -> Result<Value, ApiError> {
                 "updated_at": r.get::<_, i64>(5)?,
                 "item_count": r.get::<_, i64>(6)?,
                 "duration_ms": r.get::<_, i64>(7)?,
-                "cover": r.get::<_, Option<String>>(8)?,
-                "cover_preset": Value::Null,
-                "cover_source": "auto",
+                "cover": own.or(r.get::<_, Option<String>>(8)?),
+                "cover_preset": preset,
+                "cover_source": source,
             }))
         },
     )
@@ -60,7 +71,7 @@ fn playlist(conn: &Connection, id: i64) -> Result<Value, ApiError> {
     .ok_or_else(|| not_found("playlist"))
 }
 
-fn bump(conn: &Connection, id: i64) -> Result<i64, ApiError> {
+pub(super) fn bump(conn: &Connection, id: i64) -> Result<i64, ApiError> {
     conn.execute(
         "UPDATE playlists SET version = version + 1, updated_at = ?2 WHERE id = ?1",
         params![id, now_ms()],
@@ -323,12 +334,12 @@ fn recent(conn: &Connection) -> Result<Value, ApiError> {
         let id: Option<i64> = id.parse().ok();
         let entry = match (kind, id) {
             ("album", Some(id)) => conn
-                .query_row("SELECT al.title, ar.name, al.cover FROM albums al JOIN artists ar ON ar.id = al.artist_id WHERE al.id = ?1", [id], |r| {
+                .query_row("SELECT al.title, ar.name, coalesce(al.custom_cover, al.cover) FROM albums al JOIN artists ar ON ar.id = al.artist_id WHERE al.id = ?1", [id], |r| {
                     Ok(json!({ "type": "album", "id": id, "radio_of": Value::Null, "name": r.get::<_, String>(0)?, "subtitle": r.get::<_, String>(1)?, "cover": r.get::<_, Option<String>>(2)?, "cover_preset": Value::Null }))
                 })
                 .optional()
                 .map_err(db)?,
-            ("playlist", Some(id)) => playlist(conn, id).ok().map(|p| json!({ "type": "playlist", "id": id, "radio_of": Value::Null, "name": p["name"], "subtitle": "Playlist", "cover": p["cover"], "cover_preset": Value::Null })),
+            ("playlist", Some(id)) => playlist(conn, id).ok().map(|p| json!({ "type": "playlist", "id": id, "radio_of": Value::Null, "name": p["name"], "subtitle": "Playlist", "cover": p["cover"], "cover_preset": p["cover_preset"] })),
             ("favorites", _) => Some(json!({ "type": "favorites", "id": Value::Null, "radio_of": Value::Null, "name": "Lieblingssongs", "subtitle": "Playlist", "cover": Value::Null, "cover_preset": Value::Null })),
             _ => None,
         };

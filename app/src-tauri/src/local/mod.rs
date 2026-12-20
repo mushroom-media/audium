@@ -11,6 +11,7 @@ mod own;
 mod scan;
 #[cfg(test)]
 mod tests;
+mod usercover;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -187,13 +188,12 @@ pub async fn local_request(
     body: Option<serde_json::Value>,
 ) -> Result<serde_json::Value, api::ApiError> {
     let conn = lib.conn.lock().unwrap();
-    api::handle(
-        &conn,
-        &method,
-        &path,
-        &params.unwrap_or_default(),
-        &body.unwrap_or_default(),
-    )
+    let body = body.unwrap_or_default();
+    // Setting or removing a cover by hand needs the folder of the covers (usercover.rs).
+    if let Some(answer) = usercover::request(&conn, &lib.covers, &method, &path, &body) {
+        return answer;
+    }
+    api::handle(&conn, &method, &path, &params.unwrap_or_default(), &body)
 }
 
 /// Scans in the background (only what changed); the event "local-scan" says how far it is

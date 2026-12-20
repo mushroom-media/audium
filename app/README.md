@@ -148,6 +148,7 @@ The apps are to play music on the device itself, without a server (ticket "lokal
 - **Database** (`db.rs`): SQLite in the app's data folder. Its migrations only append.
 - **Scan** (`scan.rs`): reads tags (`lofty`), length and covers (embedded, or `cover.jpg`/`folder.jpg` in the folder). It reads only new or changed files and drops the ones that are gone. It never writes into the music folders.
 - **Covers** (`cover.rs`): made small once, in 64, 256 and 600 px.
+- **Covers by hand** (`usercover.rs`): an album's own picture (`albums.custom_cover`, migration 6; it wins over the scanned one and no scan touches it) and a playlist's picture or built-in design (`playlists.cover`, `cover_preset`), in the shapes of the server's cover endpoints (`POST/DELETE /albums/{id}/cover`, `POST/PUT /playlists/{id}/cover`). The page sends a chosen picture as base64 in the request's JSON (`localSource.ts`); it is made small like the scanned covers, at most 10 MB and 50 megapixels, and nothing is written to the music folders. There is no online search on the device: that source makes no connection to the internet.
 - **Tests:** `cargo test` in `src-tauri`, on generated WAV files.
 
 The frontend reaches it through `frontend/src/lib/source.svelte.ts` and `localSource.ts`:
