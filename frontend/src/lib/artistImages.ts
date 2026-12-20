@@ -2,6 +2,7 @@
 // (ArtistImages.svelte, backend services/artist_images.py): its progress, the buttons that start it,
 // and the watching of a run until it is done.
 import { ApiError, get, post, type ArtistImagesProgress } from "./api";
+import "./i18n/en.artistImages";
 import { t } from "./i18n.svelte";
 import { toast } from "./ui.svelte";
 

@@ -27,6 +27,8 @@
   const phone = typeof matchMedia === "function" ? matchMedia("(max-width: 860px)") : null;
   const reducedMotion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   // A sheet pulled down this far, or flicked down this fast (px/ms), closes.
+  // Admins only (the server checks it again): the others do not even see the entries for it.
+  const isAdmin = () => can("admin") && session.user?.role === "admin" && !isDemo();
   const CLOSE_DRAG_PX = 90;
   const CLOSE_VELOCITY = 0.5;
 
@@ -467,7 +469,7 @@
         {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
       </button>
     {/if}
-    {#if (can("admin") && session.user?.role === "admin" && !isDemo()) || ownCovers()}
+    {#if isAdmin() || ownCovers()}
       <button
         role="menuitem"
         onclick={async () => {
@@ -503,14 +505,13 @@
         <Icon name="info" {size} />
         {t("Info")}
       </button>
-      <!-- Admins only (the server checks it again): not even shown to the others. -->
-      {#if can("admin") && session.user?.role === "admin" && !isDemo()}
+      {#if isAdmin()}
         <button
           role="menuitem"
           onclick={async () => {
             const { id, name } = artist;
             await done();
-            ui.artistImage = { id, name };
+            ui.artistInfo = { id, name, image: true };
           }}
         >
           <Icon name="image" {size} />

@@ -2,6 +2,7 @@
 // from, why there is none, and the three things an admin can do. The server (services/artist_images.py)
 // checks the rights again and keeps the music folder untouched.
 import { ApiError, del, post, type ArtistImageState } from "./api";
+import "./i18n/en.artistImages";
 import { t } from "./i18n.svelte";
 import { toast, ui } from "./ui.svelte";
 

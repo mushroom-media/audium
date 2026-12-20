@@ -2,6 +2,7 @@
 // carries out what the admin chooses, one thing at a time.
 import { get, type ArtistImageState } from "./api";
 import { removeArtistImage, searchArtistImageAgain, uploadArtistImage } from "./artistImage";
+import "./i18n/en.artistImages";
 import { t } from "./i18n.svelte";
 import { shrinkImage } from "./shrinkImage";
 import { confirmDialog } from "./ui.svelte";

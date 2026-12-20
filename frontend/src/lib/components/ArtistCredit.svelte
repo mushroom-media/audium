@@ -2,6 +2,7 @@
   // Who made the artist's picture and under which licence: a picture from Wikimedia Commons is shown
   // with it (the licences ask for it). The links open the licence and the file's page.
   import type { ImageCredit } from "../api";
+  import "../i18n/en.artistImages";
   import { t } from "../i18n.svelte";
 
   let { credit }: { credit: ImageCredit } = $props();
