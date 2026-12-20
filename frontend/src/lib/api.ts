@@ -118,23 +118,12 @@ async function findServer(base: string): Promise<{ server?: string } | null> {
 }
 
 /** Whether the server answers and is ready (see link.svelte.ts). */
-const PING_TIMEOUT_MS = 2000;
-
 export async function ping(): Promise<boolean> {
-  // After a change of network a request can hang for minutes instead of failing: cut it off.
-  const ctl = new AbortController();
-  const cut = setTimeout(() => ctl.abort(), PING_TIMEOUT_MS);
   try {
-    const res = await fetch(`${connection?.server ?? basePath}/api/health`, {
-      credentials: "omit",
-      cache: "no-store",
-      signal: ctl.signal,
-    });
+    const res = await fetch(`${connection?.server ?? basePath}/api/health`, { credentials: "omit", cache: "no-store" });
     return res.ok; // not yet while it starts (503): the pages would load too early
   } catch {
     return false;
-  } finally {
-    clearTimeout(cut);
   }
 }
 

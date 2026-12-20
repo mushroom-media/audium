@@ -3,21 +3,15 @@
 // running, leaving the home network (Wi-Fi to mobile data) must show the notice within about 10 s.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const win = new EventTarget();
-const doc = Object.assign(new EventTarget(), { visibilityState: "visible" });
-const connection = new EventTarget();
-vi.stubGlobal("window", win);
-vi.stubGlobal("document", doc);
-vi.stubGlobal("navigator", { connection });
+let win: EventTarget;
+let connection: EventTarget;
+let doc: EventTarget & { hidden: boolean };
 
-const { link, resetLink, watchLink, unwatchLink } = await import("./link.svelte");
+const { link, resetLink } = await import("./link.svelte");
+const { watchServer } = await import("./linkWatch");
 
 let serverUp = true;
-let hang = false; // the request neither fails nor answers (the old network is gone)
-const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
-  if (hang) {
-    return new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError"))));
-  }
+const fetchMock = vi.fn(() => {
   if (!serverUp) return Promise.reject(new TypeError("Failed to fetch"));
   return Promise.resolve(new Response("{}", { status: 200 }));
 });
@@ -26,15 +20,18 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", fetchMock);
   serverUp = true;
-  hang = false;
-  doc.visibilityState = "visible";
+  win = new EventTarget();
+  doc = Object.assign(new EventTarget(), { hidden: false });
+  vi.stubGlobal("window", win);
+  vi.stubGlobal("document", doc);
+  connection = new EventTarget();
+  vi.stubGlobal("navigator", { connection });
   fetchMock.mockClear();
   resetLink();
-  watchLink();
+  watchServer();
 });
 
 afterEach(() => {
-  unwatchLink();
   vi.useRealTimers();
 });
 
@@ -44,12 +41,6 @@ describe("leaving the home network with nothing running", () => {
     expect(link.offline).toBe(false);
     serverUp = false;
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(link.offline).toBe(true);
-  });
-
-  it("also when the request just hangs", async () => {
-    hang = true;
-    await vi.advanceTimersByTimeAsync(10_100);
     expect(link.offline).toBe(true);
   });
 
@@ -63,7 +54,6 @@ describe("leaving the home network with nothing running", () => {
   });
 
   it("stays online when the server is still reachable (VPN)", async () => {
-    connection.dispatchEvent(new Event("change"));
     await vi.advanceTimersByTimeAsync(20_000);
     expect(link.offline).toBe(false);
   });
@@ -81,13 +71,13 @@ describe("leaving the home network with nothing running", () => {
 
 describe("in the background", () => {
   it("does not ping while hidden, and checks at once on return", async () => {
-    doc.visibilityState = "hidden";
+    doc.hidden = true;
     doc.dispatchEvent(new Event("visibilitychange"));
     fetchMock.mockClear();
     serverUp = false;
     await vi.advanceTimersByTimeAsync(30_000);
     expect(fetchMock).not.toHaveBeenCalled();
-    doc.visibilityState = "visible";
+    doc.hidden = false;
     doc.dispatchEvent(new Event("visibilitychange"));
     await vi.advanceTimersByTimeAsync(0);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -100,6 +90,15 @@ describe("a change of the connection", () => {
   it("is checked at once", async () => {
     fetchMock.mockClear();
     connection.dispatchEvent(new Event("change"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the system says it is back online", () => {
+  it("is checked at once", async () => {
+    fetchMock.mockClear();
+    win.dispatchEvent(new Event("online"));
     await vi.advanceTimersByTimeAsync(0);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

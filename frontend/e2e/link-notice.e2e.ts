@@ -172,12 +172,7 @@ test("a short gap says nothing", async ({ page }) => {
   const answered = page.waitForResponse("**/api/health");
   await restore(page);
   await answered;
-  // The app looks for the server by itself every few seconds. The clock is faked but the network
-  // is real: run it in small steps, so an answer on its way arrives before its timeout is due.
-  for (let i = 0; i < (GRACE_MS * 2) / 1000; i++) {
-    await page.clock.runFor(1000);
-    await page.waitForTimeout(150);
-  }
+  await page.clock.runFor(GRACE_MS * 2);
   expect(await page.evaluate(() => (window as unknown as { __said: boolean }).__said)).toBe(false);
   await expect(said(page)).toHaveText("");
 });
