@@ -153,7 +153,7 @@ def set_custom_cover(conn: Connection, album_id: int, rendered: tuple[str, int, 
         ).inserted_primary_key[0]
     conn.execute(update(albums).where(albums.c.id == album_id).values(custom_cover_id=cover_id))
     _refresh(conn, row)
-    return _drop_if_unused(conn, row.custom_cover_id) if row.custom_cover_id not in (None, cover_id) else None
+    return drop_if_unused(conn, row.custom_cover_id) if row.custom_cover_id not in (None, cover_id) else None
 
 
 def clear_custom_cover(conn: Connection, album_id: int) -> str | None:
@@ -163,7 +163,7 @@ def clear_custom_cover(conn: Connection, album_id: int) -> str | None:
         return None
     conn.execute(update(albums).where(albums.c.id == album_id).values(custom_cover_id=None))
     _refresh(conn, row)
-    return _drop_if_unused(conn, row.custom_cover_id)
+    return drop_if_unused(conn, row.custom_cover_id)
 
 
 def _refresh(conn: Connection, row) -> None:
@@ -172,12 +172,13 @@ def _refresh(conn: Connection, row) -> None:
     bump_library_generation(conn)
 
 
-def _drop_if_unused(conn: Connection, cover_id: int) -> str | None:
+def drop_if_unused(conn: Connection, cover_id: int) -> str | None:
     used = conn.execute(
         text(
             "SELECT 1 FROM tracks WHERE cover_id = :id OR folder_cover_id = :id"
             " UNION ALL SELECT 1 FROM albums WHERE cover_id = :id OR custom_cover_id = :id"
-            " UNION ALL SELECT 1 FROM artists WHERE cover_id = :id OR image_id = :id"
+            " UNION ALL SELECT 1 FROM artists WHERE cover_id = :id OR image_id = :id OR own_cover_id = :id"
+            " UNION ALL SELECT 1 FROM artist_images WHERE web_cover_id = :id OR upload_cover_id = :id"
             " UNION ALL SELECT 1 FROM playlists WHERE cover_id = :id"
             " UNION ALL SELECT 1 FROM auto_playlist_custom_covers WHERE cover_id = :id LIMIT 1"
         ),

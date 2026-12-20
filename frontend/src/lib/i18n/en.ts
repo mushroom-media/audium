@@ -757,8 +757,6 @@ export const en: Record<string, string> = {
   "Lädt einmalig rund 20 MB von essentia.upf.edu für Stilrichtungen und Klang-Fingerabdruck. Aus: Ohne die Modelle erkennt die Analyse Tempo, Tonart und Energie, aber keine Stile und keinen Klang.":
     "Downloads about 20 MB once from essentia.upf.edu for styles and the sound fingerprint. Off: without the models the analysis detects tempo, key and energy, but no styles and no sound.",
   "Abgeschaltet mit AUDIUM_ANALYSIS_DOWNLOAD_MODELS=false.": "Switched off with AUDIUM_ANALYSIS_DOWNLOAD_MODELS=false.",
-  "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover und Künstlerbilder kommen nur aus den Musikordnern.":
-    "Otherwise audium makes no outgoing connections: no telemetry, no update check. Covers and artist pictures come only from the music folders.",
   "Bibliotheks-Scan": "Library scan",
   "Auto-Playlists": "Auto playlists",
   "Genres vereinheitlichen": "Unify genres",
@@ -1261,4 +1259,5 @@ export const en: Record<string, string> = {
   Gespeichert: "Saved",
   "Dein Rückblick": "Your year in review",
   "Deine meistgehörten Titel des Jahres": "Your most played tracks of the year",
+  "Künstlerbild": "Artist picture",
 };

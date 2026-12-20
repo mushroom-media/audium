@@ -3,8 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { en as enWeb } from "./i18n/en";
 import { enApp } from "./i18n/en.app";
+import { enArtistImages } from "./i18n/en.artistImages";
 
-const en = { ...enWeb, ...enApp };
+const en = { ...enWeb, ...enApp, ...enArtistImages };
 
 // Every source file as text, keyed by its path below src/ (e.g. "routes/Setup.svelte").
 const SOURCES: Record<string, string> = Object.fromEntries(

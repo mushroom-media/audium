@@ -178,12 +178,22 @@ def refresh_genre_counts(conn: Connection) -> None:
     )
 
 
-_ARTIST_AGG = """
+# The artist's own picture: an admin's upload, else artist.jpg (image_id), else the one from
+# Wikimedia; none at all once an admin removed it (services/artist_images.py).
+_OWN_COVER = """CASE WHEN EXISTS (SELECT 1 FROM artist_images ai WHERE ai.artist_id = artists.id AND ai.locked)
+                  THEN NULL
+                  ELSE coalesce((SELECT ai.upload_cover_id FROM artist_images ai WHERE ai.artist_id = artists.id),
+                                artists.image_id,
+                                (SELECT ai.web_cover_id FROM artist_images ai WHERE ai.artist_id = artists.id))
+             END"""
+
+_ARTIST_AGG = f"""
     UPDATE artists SET
       track_count = (SELECT count(*) FROM track_artists ta JOIN tracks t ON t.id = ta.track_id
                      WHERE ta.artist_id = artists.id AND t.missing_since IS NULL),
       album_count = (SELECT count(*) FROM albums a WHERE a.album_artist_id = artists.id AND a.track_count > 0),
-      cover_id = coalesce(image_id, CASE WHEN :album_covers = 1 THEN (SELECT a.cover_id FROM albums a
+      own_cover_id = {_OWN_COVER},
+      cover_id = coalesce({_OWN_COVER}, CASE WHEN :album_covers = 1 THEN (SELECT a.cover_id FROM albums a
                   WHERE a.album_artist_id = artists.id AND a.cover_id IS NOT NULL AND a.track_count > 0
                   ORDER BY a.year DESC, a.id DESC LIMIT 1) END)
 """
@@ -1123,6 +1133,8 @@ class Scanner:
                     " UNION SELECT custom_cover_id FROM albums WHERE custom_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM artists WHERE cover_id IS NOT NULL"
                     " UNION SELECT image_id FROM artists WHERE image_id IS NOT NULL"
+                    " UNION SELECT web_cover_id FROM artist_images WHERE web_cover_id IS NOT NULL"
+                    " UNION SELECT upload_cover_id FROM artist_images WHERE upload_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM playlists WHERE cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM auto_playlist_custom_covers)"
                 )

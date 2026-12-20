@@ -32,6 +32,7 @@ from audium.db.engine import Database
 from audium.db.schema import artist_genres, artist_musicbrainz, artist_similar_status, artists, auto_playlists
 from audium.jobs import queue as jobq
 from audium.logging import get_logger
+from audium.services import wikimedia
 from audium.services.server_settings import server_setting
 from audium.services.similar_artists import MB_URL, get_json, lookup_mbid, mbid_of
 from audium.util import now_ms
@@ -41,7 +42,7 @@ log = get_logger(__name__)
 SETTING = "musicbrainz_artists"
 JOB_QUEUE = "scan"
 JOB_TYPE = "artist_musicbrainz"
-FIELDS_VERSION = 2  # 1: genres, 2: country
+FIELDS_VERSION = 3  # 1: genres, 2: country, 3: Wikidata item (the picture, services/artist_images.py)
 BATCH = 20
 REFRESH_MS = 90 * 86_400_000
 RETRY_MS = 86_400_000
@@ -56,6 +57,7 @@ class ArtistInfo:
 
     genres: list[tuple[str, int]] = field(default_factory=list)  # (name as written there, votes)
     country: str | None = None  # "DE": ISO 3166-1, None when MusicBrainz names none (or only a city)
+    wikidata: str | None = None  # "Q42": the artist's Wikidata item, None when MusicBrainz links none
 
 
 # MusicBrainz' "countries" that are no country: worldwide, Europe, unknown, Kosovo (XK stays, it is used)
@@ -90,6 +92,16 @@ def _country_of(data: dict) -> str | None:
     return found
 
 
+def _wikidata_of(data: dict) -> str | None:
+    """The Wikidata item the url relations name (type "wikidata"), the first if there are several."""
+    for rel in data.get("relations") or []:
+        if isinstance(rel, dict) and rel.get("type") == "wikidata":
+            resource = (rel.get("url") or {}).get("resource") if isinstance(rel.get("url"), dict) else None
+            if item := wikimedia.wikidata_item(resource) if isinstance(resource, str) else None:
+                return item
+    return None
+
+
 Fetch = Callable[[str], ArtistInfo]
 Lookup = Callable[[str], str | None]
 
@@ -99,7 +111,7 @@ def parse_artist(data: object) -> ArtistInfo:
     odd stays empty, only an answer that is no artist at all is an error."""
     if not isinstance(data, dict) or not isinstance(data.get("id"), str):
         raise ValueError("not a MusicBrainz artist")
-    info = ArtistInfo(country=_country_of(data))
+    info = ArtistInfo(country=_country_of(data), wikidata=_wikidata_of(data))
     for g in data.get("genres") or []:
         if isinstance(g, dict) and isinstance(g.get("name"), str) and g["name"].strip():
             votes = g.get("count")
@@ -182,7 +194,12 @@ def store(conn: Connection, artist_id: int, mbid: str | None, status: str, info:
     conn.execute(delete(artist_musicbrainz).where(artist_musicbrainz.c.artist_id == artist_id))
     conn.execute(
         insert(artist_musicbrainz).values(
-            artist_id=artist_id, mbid=mbid, status=status, version=FIELDS_VERSION, fetched_at=now_ms()
+            artist_id=artist_id,
+            mbid=mbid,
+            status=status,
+            version=FIELDS_VERSION,
+            fetched_at=now_ms(),
+            wikidata_id=info.wikidata if info is not None and status != "error" else None,
         )
     )
     if status == "error" or info is None:

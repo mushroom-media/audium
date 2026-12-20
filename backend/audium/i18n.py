@@ -142,6 +142,9 @@ EN: dict[str, str] = {
     "Auto-Playlists werden erzeugt": "Generating auto playlists",
     "Ähnliche Künstler werden abgefragt": "Fetching similar artists",
     "Künstlerdaten werden von MusicBrainz geholt": "Fetching artist data from MusicBrainz",
+    "Künstlerbilder werden gesucht": "Looking for artist pictures",
+    "Foto: {author}, {license}, Wikimedia Commons": "Photo: {author}, {license}, Wikimedia Commons",
+    "Foto: {license}, Wikimedia Commons": "Photo: {license}, Wikimedia Commons",
     # demo mode (services/demo.py), for Subsonic apps
     "In der Demo ist das nicht möglich.": "Not possible in the demo.",
     # devices (api/devices.py)

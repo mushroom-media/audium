@@ -409,3 +409,54 @@ def test_a_new_database_has_the_release_type_column(tmp_path):
     url = f"sqlite:///{tmp_path / 'new.db'}"
     migrate(url, tmp_path / "backups")
     assert "release_type" in {c["name"] for c in inspect(create_engine(url)).get_columns("albums")}
+
+
+def test_upgrade_from_0029_adds_artist_pictures_and_keeps_the_artist_images_in_use(tmp_path):
+    """0030: the artist folder's picture is the artist's own picture, the MusicBrainz answers stay (asked
+    again for the Wikidata item), and a table for the pictures from Wikimedia and by hand appears."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0029")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO covers (id, hash, source, created_at) VALUES (1, 'abc', 'artist', 1)"))
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, image_id, cover_id, album_count, track_count,"
+                " created_at) VALUES (1, 'A', 'a', 'a', 1, 1, 1, 1, 1), (2, 'B', 'b', 'b', NULL, NULL, 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO artist_musicbrainz (artist_id, mbid, status, version, fetched_at) VALUES (2, 'x', 'ok', 2, 5)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        rows = conn.execute(text("SELECT name, image_id, own_cover_id FROM artists ORDER BY id")).all()
+        assert [tuple(r) for r in rows] == [("A", 1, 1), ("B", None, None)]
+        assert tuple(conn.execute(text("SELECT version, wikidata_id FROM artist_musicbrainz")).one()) == (2, None)
+        assert conn.execute(text("SELECT count(*) FROM artist_images")).scalar() == 0
+        conn.execute(text("INSERT INTO artist_images (artist_id, status, locked) VALUES (2, 'none', 0)"))
+        assert conn.execute(text("SELECT fetched_at FROM artist_images")).scalar() == 0  # the default
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0029")
+    inspector = inspect(create_engine(url))
+    assert "artist_images" not in inspector.get_table_names()
+    assert "own_cover_id" not in {c["name"] for c in inspector.get_columns("artists")}
+    assert "wikidata_id" not in {c["name"] for c in inspector.get_columns("artist_musicbrainz")}
+
+
+def test_a_new_database_has_the_artist_picture_tables(tmp_path):
+    from sqlalchemy import create_engine
+
+    url = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(url, tmp_path / "backups")
+    inspector = inspect(create_engine(url))
+    assert {"artist_id", "status", "locked", "web_cover_id", "upload_cover_id"} <= {
+        c["name"] for c in inspector.get_columns("artist_images")
+    }

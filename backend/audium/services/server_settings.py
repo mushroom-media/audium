@@ -47,6 +47,11 @@ OPTIONS: dict[str, tuple[str, ...]] = {
     # Outgoing: what MusicBrainz knows about each artist, starting with its genres (services/artist_musicbrainz.py).
     # Off by default: it sends MusicBrainz ids (for artists without one: their name) to musicbrainz.org.
     "musicbrainz_artists": ("off", "on"),
+    # Outgoing: the picture of an artist from Wikidata and Wikimedia Commons (services/artist_images.py). Off by
+    # default; it works only together with "musicbrainz_artists" (who the artist is). Only ids and file names go out.
+    # The "auto" switch lets it run for new artists by itself; otherwise an admin starts it by hand.
+    "wikimedia_images": ("off", "on"),
+    "wikimedia_images_auto": ("off", "on"),
 }
 
 _PREFIX = "settings."

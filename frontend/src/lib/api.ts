@@ -323,6 +323,44 @@ export interface Artist {
   /** Where the artist comes from ("DE"), only on the artist page; null when not known. */
   country?: string | null;
   country_source?: "musicbrainz" | "manual" | null;
+  /** Set when the picture shown comes from Wikimedia Commons: who made it, and under which licence. */
+  image_credit?: ImageCredit | null;
+}
+
+/** The credit of a picture from Wikimedia Commons: it has to be shown with the picture. */
+export interface ImageCredit {
+  author: string | null;
+  license: string;
+  license_url: string | null;
+  page_url: string | null;
+}
+
+/** Where an artist's picture comes from, for the admin's dialog (GET /artists/{id}/image). */
+export interface ArtistImageState {
+  /** The artist's own picture (hash), null: none, the album cover shows. */
+  cover: string | null;
+  source: "upload" | "folder" | "wikimedia" | null;
+  /** An admin removed the picture: nothing is looked up for the artist. */
+  locked: boolean;
+  status: "found" | "none" | "error" | null;
+  reason: "no_mbid" | "no_wikidata" | "no_image" | "unusable" | null;
+  credit: ImageCredit | null;
+  /** The lookup is switched on (MusicBrainz and Wikimedia). */
+  search_on: boolean;
+}
+
+/** How far the lookup of artist pictures from Wikimedia Commons is (GET /admin/artist-images). */
+export interface ArtistImagesProgress {
+  musicbrainz_on: boolean;
+  wikimedia_on: boolean;
+  auto: boolean;
+  running: boolean;
+  found: number;
+  none: number;
+  error: number;
+  locked: number;
+  uploaded: number;
+  pending: number;
 }
 
 /** What the info dialog of an artist shows (GET /artists/{id}/info). */
