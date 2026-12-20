@@ -36,7 +36,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * The three home screen widgets: the player, a playlist that plays at a tap, and an album of the
  * day. They draw with RemoteViews (no WebView out there) in a layout for each size (WidgetSizes),
  * light or dark with the system. Nothing polls the server: the player widget is updated by the playback
- * service, the album once a day, the playlist when placed. Work that reaches the server runs off
+ * service, the album once a day, the playlist when placed, at every redraw and when the app opens (it asks
+ * the server for the playlist's name and cover then). Work that reaches the server runs off
  * the main thread while the broadcast that asked for it is kept alive (goAsync), and every
  * failure ends in a message on the widget, never in a crash.
  *
@@ -254,6 +255,9 @@ object Widgets {
         val server = Store.credentials(app)?.server
         val local = LocalLibrary.read(app)
         val drawn = all(widgetIds.size, done)
+        // One request for all server widgets of this redraw, off the main thread, and only if one needs it.
+        val withAutos = widgetIds.any { choice(app, it)?.kind == "auto" }
+        val served = lazy { servedChoices(app, withAutos) }
         for (id in widgetIds) {
             val kept = choice(app, id)
             if (kept == null) {
@@ -271,25 +275,43 @@ object Widgets {
                 continue
             }
             val choice = current?.let { kept.copy(name = it.name, cover = it.cover, preset = it.preset) } ?: kept
+            // Kept as it is now, so the next redraw starts from it (the server's changes follow below).
+            if (choice != kept) saveChoice(app, id, choice)
             val description = app.getString(R.string.widget_play_playlist, choice.name)
             drawCover(app, manager, id, choice.name, message, null, play(app, id), description)
-            val cover = Library.coverOf(server, choice, 256, local?.covers)
-            if (cover == CoverSource.None) {
+            // A line about a failed tap stays as it is; else the server says what the playlist looks like now.
+            val refresh = kept.source == MusicSource.SERVER && message == null && server != null
+            if (Library.coverOf(server, choice, 256, local?.covers) == CoverSource.None && !refresh) {
                 drawn()
                 continue
             }
             io.execute {
-                val bmp = when (cover) {
+                val shown = if (refresh) served.value?.let { Library.refreshed(choice, it) } ?: choice else choice
+                val bmp = when (val cover = Library.coverOf(server, shown, 256, local?.covers)) {
                     is CoverSource.Preset -> PresetCovers.bitmap(app, cover.number, 256)
                     is CoverSource.Image -> Api.bitmap(app, cover.url, 256)
                     CoverSource.None -> null
                 }
                 main.post {
-                    if (bmp != null) drawCover(app, manager, id, choice.name, message, bmp, play(app, id), description)
+                    if (shown != choice && choice(app, id) != null) saveChoice(app, id, shown)
+                    if (bmp != null || shown != choice) {
+                        drawCover(app, manager, id, shown.name, message, bmp, play(app, id), app.getString(R.string.widget_play_playlist, shown.name))
+                    }
                     drawn()
                 }
             }
         }
+    }
+
+    /** The server's playlists as the picker lists them (with the auto-playlists if `withAutos`);
+     * null when the server cannot be reached: the widget keeps what it knows. Off the main thread. */
+    private fun servedChoices(app: Context, withAutos: Boolean): List<Choice>? = try {
+        Library.choices(
+            Api.get(app, "/api/v1/playlists?include=subscriptions"),
+            if (withAutos) Api.get(app, "/api/v1/autoplaylists") else json.createArrayNode(),
+        )
+    } catch (e: ApiException) {
+        null
     }
 
     private fun play(context: Context, widgetId: Int): PendingIntent {

@@ -148,6 +148,13 @@ object Library {
     /** The line of a source in the picker: first the server, then the device. */
     fun sourceRows(available: List<MusicSource>): List<PickerRow> = available.map { PickerRow.Source(it) }
 
+    /** A kept playlist with the name, cover and design it has now (`now`: the server's choices), so
+     * a changed cover reaches the widget. Not in the list: as kept. */
+    fun refreshed(kept: Choice, now: List<Choice>): Choice {
+        val n = now.firstOrNull { it.kind == kept.kind && it.id == kept.id } ?: return kept
+        return kept.copy(name = n.name, cover = n.cover, preset = n.preset)
+    }
+
     /** The tracks of a playlist's or auto-playlist's items, without missing ones. */
     fun tracks(server: String, items: JsonNode): List<Track> = items.path("items").mapNotNull { item ->
         if (item.has("available") && !item.path("available").asBoolean(true)) return@mapNotNull null
