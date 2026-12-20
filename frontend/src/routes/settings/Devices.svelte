@@ -150,7 +150,7 @@
               <button class="btn small" onclick={() => controlDevice(r.id)}><Icon name="devices" size={16} /> {t("Steuern")}</button>
             {/if}
           {:else}
-            <button class="btn small ghost" onclick={() => forget(r)}>{t("Entfernen")}</button>
+            <button class="btn small ghost" aria-label={t("{name} entfernen", { name: r.name })} onclick={() => forget(r)}>{t("Entfernen")}</button>
           {/if}
         {/if}
       </div>
