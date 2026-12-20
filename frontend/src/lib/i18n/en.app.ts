@@ -89,8 +89,19 @@ export const enApp: Record<string, string> = {
     "You can connect a server later too, without losing the music on this device.",
   "So richtest du einen Server ein": "How to set up a server",
   "audium liest den Ordner nur und ändert nichts an deinen Dateien.": "audium only reads the folder and changes nothing in your files.",
-  "Gleich fragt dich dein Gerät, ob audium Musik und Audio lesen darf. Ohne das kann audium deine Dateien nicht sehen.":
-    "Your device will ask next whether audium may read music and audio. Without it, audium cannot see your files.",
+  "Gleich fragt dich dein Gerät, ob audium Musik und Audio lesen darf. Ohne das kann audium deine Dateien nicht sehen. Danach fragt es nach Bildern: die brauchst du nur für ein cover.jpg im Ordner.":
+    "Your device will ask next whether audium may read music and audio. Without it, audium cannot see your files. Then it asks about pictures: you only need them for a cover.jpg in the folder.",
+  "In diesem Ordner liegen die Downloads von audium. Wähle einen Ordner mit deiner eigenen Musik.":
+    "audium's downloads are kept in this folder. Choose a folder with your own music.",
+  "Diesen Ort kann audium nicht als Ordner lesen. Wähle einen Ordner im internen Speicher oder auf der Speicherkarte.":
+    "audium cannot read this place as a folder. Choose a folder in the internal storage or on the memory card.",
+  "Speicherkarte nicht verfügbar – einstecken und neu scannen": "Memory card not available – insert it and scan again",
+  "Ordner nicht erreichbar – wieder verbinden und neu scannen": "Folder not reachable – connect it again and scan again",
+  "Wenn du einen Ordner hinzufügst, fragt dein Gerät nach Zugriff auf Musik und Audio. Den braucht audium, um deine Dateien zu sehen. Auf Bilder fragt es noch einmal: Die brauchst du nur für ein cover.jpg im Ordner.":
+    "When you add a folder, your device asks for access to music and audio. audium needs it to see your files. It asks about pictures once more: you only need those for a cover.jpg in the folder.",
+  "Ohne Zugriff auf Bilder zeigt audium nur Cover, die in den Musikdateien stehen, kein cover.jpg oder folder.jpg aus den Ordnern.":
+    "Without access to pictures, audium shows only covers inside the music files, no cover.jpg or folder.jpg from the folders.",
+  "Zugriff auf Bilder erlauben": "Allow access to pictures",
   "audium prüft den Zugriff und startet den Scan …": "audium is checking access and starting the scan …",
   "Die Adresse, unter der du audium im Browser öffnest, mit Port, z. B. 192.168.1.5:8091 oder https://musik.example.org.":
     "The address where you open audium in the browser, with the port, e.g. 192.168.1.5:8091 or https://music.example.org.",

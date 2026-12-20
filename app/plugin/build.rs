@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "set_preset_covers",
     "check_permissions",
     "request_permissions",
+    "pick_folder",
 ];
 
 fn main() {

@@ -10,12 +10,14 @@ import android.util.Base64
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResult
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import android.Manifest
@@ -150,6 +152,25 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
         val path = opening
         opening = null
         invoke.resolve(JSObject().apply { put("path", path) })
+    }
+
+    /** The system's folder dialog: any folder of the internal storage or a memory card, as the path
+     * the scan reads (FolderPath). Answers {path} (absent when the dialog was closed), or fails
+     * with "unsupported:<reason>" for a place without a path (a cloud drive, say). No access is
+     * kept: the app reads the files by path, with READ_MEDIA_AUDIO. */
+    @Command
+    fun pickFolder(invoke: Invoke) {
+        startActivityForResult(invoke, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), "pickedFolder")
+    }
+
+    @ActivityCallback
+    fun pickedFolder(invoke: Invoke, result: ActivityResult) {
+        val uri = result.data?.data
+        if (result.resultCode != Activity.RESULT_OK || uri == null) return invoke.resolve(JSObject())
+        when (val folder = FolderPath.fromTreeUri(uri.toString())) {
+            is FolderPath.Result.Path -> invoke.resolve(JSObject().apply { put("path", folder.path) })
+            is FolderPath.Result.Unsupported -> invoke.reject("unsupported:${folder.reason}")
+        }
     }
 
     @Command
