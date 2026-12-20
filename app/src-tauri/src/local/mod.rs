@@ -71,8 +71,11 @@ impl Library {
 
 #[derive(serde::Serialize)]
 pub struct Root {
-    id: i64,
-    path: String,
+    pub id: i64,
+    pub path: String,
+    /// The folder is there now. A memory card taken out or a share not mounted is not: its tracks
+    /// stay in the library meanwhile (the scan skips it), and the page says why they do not play.
+    pub reachable: bool,
 }
 
 #[derive(serde::Serialize)]
@@ -90,15 +93,20 @@ fn err(e: impl ToString) -> String {
 /// The music folders.
 #[tauri::command]
 pub fn local_roots(lib: tauri::State<'_, Library>) -> Result<Vec<Root>, String> {
-    let conn = lib.conn.lock().unwrap();
+    list_roots(&lib.conn.lock().unwrap())
+}
+
+pub(crate) fn list_roots(conn: &rusqlite::Connection) -> Result<Vec<Root>, String> {
     let mut stmt = conn
         .prepare("SELECT id, path FROM roots ORDER BY path")
         .map_err(err)?;
     let rows = stmt
         .query_map([], |r| {
+            let path: String = r.get(1)?;
             Ok(Root {
                 id: r.get(0)?,
-                path: r.get(1)?,
+                reachable: std::path::Path::new(&path).is_dir(),
+                path,
             })
         })
         .map_err(err)?;
@@ -120,8 +128,10 @@ pub async fn local_add_root(
     }
     let id = {
         let conn = lib.conn.lock().unwrap();
-        scan::add_root(&conn, &path).map_err(|e| match e {
+        let downloads = lib.db.parent().map(|dir| dir.join("downloads"));
+        scan::add_root_apart_from(&conn, &path, downloads.as_deref()).map_err(|e| match e {
             scan::AddError::Overlaps(other) => format!("overlaps:{other}"),
+            scan::AddError::Downloads(dir) => format!("downloads:{dir}"),
             scan::AddError::Db(e) => e,
         })?
     };
@@ -154,9 +164,9 @@ pub fn local_status(lib: tauri::State<'_, Library>) -> Result<Status, String> {
     })
 }
 
-/// A music folder chosen by the user: the system's folder dialog on the desktop; on phones the
-/// device's music library (its Music folder, read with the permission for audio). None when the
-/// user cancelled.
+/// A music folder chosen by the user: the system's folder dialog on the desktop. On Android the
+/// frontend asks the audium plugin for its folder dialog instead (localSource.ts `pickFolder`,
+/// FolderPath.kt); here a phone gets None. None also when the user cancelled.
 #[tauri::command]
 pub async fn local_pick_folder(app: AppHandle) -> Result<Option<String>, String> {
     #[cfg(desktop)]
@@ -174,7 +184,7 @@ pub async fn local_pick_folder(app: AppHandle) -> Result<Option<String>, String>
     #[cfg(mobile)]
     {
         let _ = app;
-        Ok(Some("/storage/emulated/0/Music".into()))
+        Ok(None)
     }
 }
 

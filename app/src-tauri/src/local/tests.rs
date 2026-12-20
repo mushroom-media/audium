@@ -381,6 +381,59 @@ fn a_folder_inside_or_around_another_is_not_added() {
 }
 
 #[test]
+fn the_downloads_folder_is_no_music_folder() {
+    let l = lib();
+    let outer = l.music.parent().unwrap().to_path_buf();
+    let downloads = outer.join("downloads");
+    std::fs::create_dir_all(downloads.join("srv")).unwrap();
+    // Inside the downloads, or around them (a parent that holds them): refused.
+    for path in [downloads.join("srv"), downloads.clone(), outer.clone()] {
+        assert!(
+            matches!(
+                scan::add_root_apart_from(&l.conn, &path, Some(&downloads)),
+                Err(scan::AddError::Downloads(_))
+            ),
+            "{path:?}"
+        );
+    }
+    // A folder next to them is fine.
+    let other = outer.join("Sd");
+    std::fs::create_dir_all(&other).unwrap();
+    assert!(scan::add_root_apart_from(&l.conn, &other, Some(&downloads)).is_ok());
+    // Without a downloads folder (nothing to avoid) as before.
+    assert!(scan::add_root_apart_from(&l.conn, &l.music.join("."), None).is_ok());
+}
+
+#[test]
+fn a_folder_that_is_gone_is_listed_as_not_reachable_and_keeps_its_tracks() {
+    let l = lib();
+    song(
+        &l.music.join("A/a.wav"),
+        Song {
+            title: "a",
+            artist: "X",
+            album_artist: None,
+            album: "Y",
+            track: 1,
+            year: None,
+            cover: None,
+        },
+    );
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    let roots = super::list_roots(&l.conn).unwrap();
+    assert_eq!(roots.len(), 1);
+    assert!(roots[0].reachable);
+    // A card taken out: the folder is not there, the scan skips it and nothing is lost.
+    std::fs::remove_dir_all(&l.music).unwrap();
+    assert!(!super::list_roots(&l.conn).unwrap()[0].reachable);
+    let s = scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!((s.removed, scan::count(&l.conn).unwrap()), (0, 1));
+    // And back again: reachable, the tracks are still the same ones.
+    std::fs::create_dir_all(&l.music).unwrap();
+    assert!(super::list_roots(&l.conn).unwrap()[0].reachable);
+}
+
+#[test]
 fn a_big_folder_is_written_in_batches_and_all_of_it_arrives() {
     let l = lib();
     for i in 0..320 {
