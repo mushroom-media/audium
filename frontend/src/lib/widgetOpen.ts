@@ -33,3 +33,19 @@ export function widgetMove(raw: string, current: string, active: WidgetSource): 
   if (source && source !== active) return { switchTo: source, path };
   return widgetStep(path, current);
 }
+
+/** What the app does for a move: the places it can go to. */
+export interface WidgetDoors {
+  switchTo(source: WidgetSource, reload: () => void): void;
+  nowPlaying(): void;
+  navigate(path: string): void;
+  /** Loads the app again at `path` (after a switch of the source). */
+  reload(path: string): void;
+}
+
+export function followWidget(move: WidgetMove, doors: WidgetDoors) {
+  if (!move) return;
+  if ("switchTo" in move) doors.switchTo(move.switchTo, () => doors.reload(move.path));
+  else if ("nowPlaying" in move) doors.nowPlaying();
+  else doors.navigate(move.navigate);
+}

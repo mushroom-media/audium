@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { widgetMove, widgetSource, widgetStep } from "./widgetOpen";
+import { describe, expect, it, vi } from "vitest";
+import { followWidget, widgetMove, widgetSource, widgetStep } from "./widgetOpen";
 
 describe("widgetStep", () => {
   it("opens Now Playing over whatever page is in view", () => {
@@ -47,5 +47,27 @@ describe("widgetMove", () => {
     expect(widgetMove("/albums/5?source=server", "/albums/5", "server")).toBeNull();
     expect(widgetMove("nowPlaying", "/", "local")).toEqual({ nowPlaying: true });
     expect(widgetMove("/", "/artists/2", "server")).toEqual({ navigate: "/" });
+  });
+});
+
+describe("followWidget", () => {
+  const doors = () => ({ switchTo: vi.fn((_s: string, reload: () => void) => reload()), nowPlaying: vi.fn(), navigate: vi.fn(), reload: vi.fn() });
+
+  it("switches the source, then loads the app at the album", () => {
+    const d = doors();
+    followWidget({ switchTo: "local", path: "/albums/5" }, d);
+    expect(d.switchTo).toHaveBeenCalledWith("local", expect.any(Function));
+    expect(d.reload).toHaveBeenCalledWith("/albums/5");
+  });
+
+  it("opens Now Playing, goes to a page, or does nothing", () => {
+    const d = doors();
+    followWidget({ nowPlaying: true }, d);
+    followWidget({ navigate: "/albums/5" }, d);
+    followWidget(null, d);
+    expect(d.nowPlaying).toHaveBeenCalledOnce();
+    expect(d.navigate).toHaveBeenCalledOnce();
+    expect(d.navigate).toHaveBeenCalledWith("/albums/5");
+    expect(d.switchTo).not.toHaveBeenCalled();
   });
 });
