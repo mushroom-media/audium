@@ -162,10 +162,13 @@ def own_placeholders(conn: Connection, user_id: int, playlist_ids: list[int] | N
 
 def playlist_out(conn: Connection, row, role: str, placeholders: int = 0) -> dict:
     owner = conn.execute(select(users.c.username, users.c.display_name).where(users.c.id == row.owner_id)).first()
-    if row.cover_preset:
+    if row.cover_id is not None:
+        cover = conn.execute(select(covers.c.hash).where(covers.c.id == row.cover_id)).scalar()
+        # A design carries its drawn image too (the web UI uploads it with the number), so that
+        # Subsonic apps, which cannot draw the designs, show it; without it: None until the owner opens it.
+        source = "preset" if row.cover_preset else "upload"
+    elif row.cover_preset:
         cover, source = None, "preset"
-    elif row.cover_id is not None:
-        cover, source = conn.execute(select(covers.c.hash).where(covers.c.id == row.cover_id)).scalar(), "upload"
     else:
         cover, source = row.cover_hash, "auto"
     return {
@@ -530,7 +533,7 @@ def set_cover(
 ):
     """The owner's choice of cover: a built-in design (1..COVER_PRESETS), an uploaded image
     (already rendered by the cover store: hash, width, height), or neither = the cover of the
-    first track again."""
+    first track again. Both together: the design with its drawn image (for Subsonic apps)."""
     row, _ = require_playlist(conn, user, playlist_id, "manage")
     if preset is not None and not 1 <= preset <= COVER_PRESETS:
         raise BadRequest(f"preset must be between 1 and {COVER_PRESETS}")

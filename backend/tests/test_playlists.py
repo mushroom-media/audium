@@ -595,3 +595,42 @@ def test_playlist_cascade_when_owner_is_deleted(world, db):
     with db.write() as conn:
         conn.execute(users.delete().where(users.c.id == uid(world, "alice")))
         assert conn.execute(select(playlists)).all() == []
+
+
+def test_a_design_with_its_image_shows_in_subsonic_apps(world, app):
+    """The web UI draws the built-in designs; Subsonic apps get the image it sends along."""
+    from fastapi.testclient import TestClient
+
+    from audium.api.subsonic import ids
+    from tests.test_subsonic import Sub, error_code, new_app_password
+
+    alice = client_of(world, "alice")
+    url = f"/api/v1/playlists/{world['pl']}/cover"
+    upload = {"X-Requested-With": "audium", "Content-Type": "image/jpeg"}
+    sub = Sub(TestClient(app), "alice", new_app_password(alice)["password"])
+    raw_id = ids.make(ids.PLAYLIST, world["pl"])
+
+    def entry():
+        return next(p for p in sub.get("getPlaylists")["playlists"]["playlist"] if p["id"] == raw_id)
+
+    # Only the number (an older client): the web UI draws it, apps have no cover of their own
+    pl = alice.put(url, json={"preset": 3}).json()
+    assert (pl["cover_source"], pl["cover_preset"], pl["cover"]) == ("preset", 3, None)
+    assert error_code(sub.raw("getCoverArt", {"id": raw_id})) == 70
+
+    # With the image: still a design for the picker, and the image for the apps
+    r = alice.post(url, params={"preset": 3}, content=cover_bytes((9, 90, 200)), headers=upload)
+    assert r.status_code == 200, r.text
+    pl = r.json()
+    assert (pl["cover_source"], pl["cover_preset"]) == ("preset", 3) and pl["cover"]
+    assert alice.get(f"/api/v1/playlists/{world['pl']}").json()["cover"] == pl["cover"]
+    assert entry()["coverArt"] == ids.cover(pl["cover"])
+    image = sub.raw("getCoverArt", {"id": raw_id})
+    assert image.status_code == 200 and image.headers["content-type"].startswith("image/")
+
+    # An own image replaces the design; going back leaves none
+    pl = alice.post(url, content=cover_bytes(), headers=upload).json()
+    assert (pl["cover_source"], pl["cover_preset"]) == ("upload", None)
+    assert alice.post(url, params={"preset": 26}, content=cover_bytes(), headers=upload).status_code == 422
+    pl = alice.put(url, json={}).json()
+    assert (pl["cover_source"], pl["cover_preset"], pl["cover"]) == ("auto", None, None)

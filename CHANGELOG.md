@@ -28,6 +28,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ### Fixed
 - Now Playing no longer names the album or playlist while a song plays that you put into the queue yourself ("Play next", "Add to queue", a swipe in a list): the header shows "Now playing" for it, and the album or playlist is named again when its own tracks go on.
 - Android app: a long press on an album, artist or playlist now opens its menu. The WebView sent no event for a finger held on a link, so the menu stayed shut there.
+- Subsonic apps now show the built-in cover design of your own playlists (before: no cover). The web player sends the drawn design along when you choose it (`POST /api/v1/playlists/{id}/cover?preset=<1-25>`); a playlist that already had a design gets its image the next time you open it in the web player or the app. A playlist you never open again keeps showing no cover in Subsonic apps until you do. No database change.
 
 ## [0.2.11] - 2026-12-17
 

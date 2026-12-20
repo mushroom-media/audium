@@ -146,12 +146,15 @@ def choose_cover(
 async def upload_cover(
     playlist_id: int,
     request: Request,
+    preset: int | None = Query(
+        None, ge=1, le=25, description="The built-in design the image was drawn from (the web UI draws it)"
+    ),
     user: User = Depends(current_user),
     db: Database = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ):
     data = await read_cover_body(request)
-    return await run_in_threadpool(_store_upload, playlist_id, data, request, user, db, settings)
+    return await run_in_threadpool(_store_upload, playlist_id, data, preset, request, user, db, settings)
 
 
 async def read_cover_body(request: Request) -> bytes:
@@ -168,14 +171,16 @@ async def read_cover_body(request: Request) -> bytes:
     return bytes(data)
 
 
-def _store_upload(playlist_id: int, data: bytes, request: Request, user: User, db: Database, settings: Settings):
+def _store_upload(
+    playlist_id: int, data: bytes, preset: int | None, request: Request, user: User, db: Database, settings: Settings
+):
     with db.read() as conn:
         require_playlist(conn, user, playlist_id, "manage")  # before spending time on the image
     rendered = CoverStore(settings.covers_dir).ingest(data)
     if rendered is None:
         raise BadRequest("not a readable image")
     with db.write() as conn:
-        out, event = svc.set_cover(conn, user, playlist_id, upload=rendered)
+        out, event = svc.set_cover(conn, user, playlist_id, preset=preset, upload=rendered)
     _publish(request, event)
     return out
 

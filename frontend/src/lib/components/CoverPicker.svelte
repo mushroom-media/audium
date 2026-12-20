@@ -1,3 +1,9 @@
+<script module lang="ts">
+  // The designs' drawing code is imported here only: this file is what both pages that pick covers
+  // share, so it is no extra file for the start page to list (the bundle gate has no room for one).
+  export { presetImage as drawDesign } from "../presetImage";
+</script>
+
 <script lang="ts">
   // Choose a cover: a built-in design, an own image, or back to the cover it had before (the first
   // track's for a playlist, audium's for an auto-playlist). The caller stores the choice.
@@ -9,6 +15,7 @@
   import PlaylistCover from "./PlaylistCover.svelte";
   import { t } from "../i18n.svelte";
   import { shrinkImage } from "../shrinkImage";
+  import { presetImage } from "../presetImage";
 
   let {
     preset,
@@ -16,6 +23,7 @@
     resetLabel,
     note,
     choosePreset,
+    drawn = true,
     upload,
     reset,
     onclose,
@@ -27,7 +35,10 @@
     resetLabel: string;
     /** Shown below the buttons, e.g. who sees the cover. */
     note?: string;
-    choosePreset: (n: number) => Promise<unknown>;
+    /** Gets the design's number and, if `drawn`, its image (Subsonic apps cannot draw the designs). */
+    choosePreset: (n: number, image: Blob | null) => Promise<unknown>;
+    /** Draw the design into an image for `choosePreset` (not where the pictures stay on the device). */
+    drawn?: boolean;
     upload: (image: Blob) => Promise<unknown>;
     reset: () => Promise<unknown>;
     onclose: () => void;
@@ -69,7 +80,7 @@
         title={t(design.name)}
         aria-label={t("Cover „{name}“", { name: t(design.name) })}
         aria-pressed={preset === n}
-        onclick={() => save(() => choosePreset(n), t("Cover geändert"))}
+        onclick={() => save(async () => choosePreset(n, drawn ? await presetImage(n) : null), t("Cover geändert"))}
       >
         <PlaylistCover playlist={{ cover: null, cover_preset: n }} />
       </button>
