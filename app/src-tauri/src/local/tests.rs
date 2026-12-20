@@ -2429,3 +2429,115 @@ fn a_picture_that_is_too_big_or_broken_is_refused_and_changes_nothing() {
     assert!(super::usercover::request(&l.conn, &l.covers, "GET", "/albums", &serde_json::Value::Null).is_none());
     assert!(super::usercover::request(&l.conn, &l.covers, "GET", "/albums/1/cover", &serde_json::Value::Null).is_none());
 }
+
+// --- the extract for the Android widgets (widgets.rs) ---------------------------------------
+
+#[test]
+fn the_widgets_get_playlists_with_their_files_and_the_albums_that_have_a_cover() {
+    let l = sample();
+    let t = track_ids(&l.conn); // Abend, Beat, Morgen
+    let p = call(
+        &l.conn,
+        "POST",
+        "/playlists",
+        serde_json::json!({ "name": "Mein Mix", "track_ids": [t[2], t[1]] }),
+    );
+    let id = p["id"].as_i64().unwrap();
+    let extract = super::widgets::build(&l.conn, &l.cover_dir).unwrap();
+
+    assert_eq!(extract["ready"], true);
+    assert_eq!(extract["tracks"], 3);
+    assert_eq!(extract["covers"], l.cover_dir.to_string_lossy().as_ref());
+    let playlists = extract["playlists"].as_array().unwrap();
+    assert_eq!(playlists.len(), 1);
+    assert_eq!(playlists[0]["id"], id);
+    assert_eq!(playlists[0]["name"], "Mein Mix");
+    // Its tracks in the playlist's order, each with the file to play and what the notification shows.
+    let titles: Vec<&str> = playlists[0]["tracks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(titles, ["Morgen", "Beat"]);
+    let first = &playlists[0]["tracks"][0];
+    assert!(first["path"].as_str().unwrap().ends_with("1.wav"));
+    assert_eq!((first["artist"].as_str(), first["album"].as_str()), (Some("Anna"), Some("Erstes")));
+    assert!(first["ms"].as_i64().unwrap() > 0);
+    // No picture of its own: the first track's, as in the pages.
+    assert_eq!(playlists[0]["cover"], first["cover"]);
+    assert!(playlists[0]["cover"].is_string());
+    assert!(playlists[0]["preset"].is_null());
+    // Only "Erstes" has a cover.
+    let albums = extract["albums"].as_array().unwrap();
+    assert_eq!(albums.len(), 1);
+    assert_eq!((albums[0]["title"].as_str(), albums[0]["artist"].as_str()), (Some("Erstes"), Some("Anna")));
+    assert!(albums[0]["cover"].is_string());
+}
+
+#[test]
+fn a_playlists_own_design_goes_with_it_and_a_hand_set_album_cover_counts() {
+    let l = sample();
+    let p = call(&l.conn, "POST", "/playlists", serde_json::json!({ "name": "Leer" }));
+    let id = p["id"].as_i64().unwrap();
+    set_cover(&l, "PUT", &format!("/playlists/{id}/cover"), serde_json::json!({ "preset": 7 })).unwrap();
+    let zweites = album_id(&l, "Zweites");
+    l.conn
+        .execute("UPDATE albums SET custom_cover = 'abc' WHERE id = ?1", [zweites])
+        .unwrap();
+    let extract = super::widgets::build(&l.conn, &l.cover_dir).unwrap();
+    assert_eq!(extract["playlists"][0]["preset"], 7);
+    assert_eq!(extract["playlists"][0]["tracks"].as_array().unwrap().len(), 0);
+    let covers: Vec<(&str, &str)> = extract["albums"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| (a["title"].as_str().unwrap(), a["cover"].as_str().unwrap()))
+        .collect();
+    assert!(covers.contains(&("Zweites", "abc")), "{covers:?}");
+}
+
+#[test]
+fn a_library_without_a_music_folder_is_not_ready() {
+    let dir = tempfile::tempdir().unwrap();
+    let conn = db::open(&dir.path().join("library.db")).unwrap();
+    let extract = super::widgets::build(&conn, &dir.path().join("covers")).unwrap();
+    assert_eq!(extract["ready"], false);
+    assert_eq!(extract["tracks"], 0);
+    assert_eq!(extract["playlists"], serde_json::json!([]));
+    assert_eq!(extract["albums"], serde_json::json!([]));
+}
+
+#[test]
+fn the_extract_is_written_whole_or_not_at_all_and_replaced_by_the_next() {
+    let l = sample();
+    let file = l._dir.path().join(super::widgets::FILE);
+    super::widgets::export(&l.conn, &l.cover_dir, &file).unwrap();
+    let read = |f: &Path| -> serde_json::Value {
+        serde_json::from_slice(&std::fs::read(f).unwrap()).unwrap()
+    };
+    assert_eq!(read(&file)["playlists"].as_array().unwrap().len(), 0);
+    call(&l.conn, "POST", "/playlists", serde_json::json!({ "name": "Neu" }));
+    super::widgets::export(&l.conn, &l.cover_dir, &file).unwrap();
+    assert_eq!(read(&file)["playlists"][0]["name"], "Neu");
+    // Nothing of the half-written copy stays.
+    assert!(!file.with_extension("json.part").exists());
+    // A folder that cannot be written: an error to log, the old file stays.
+    let gone = l._dir.path().join("nowhere").join(super::widgets::FILE);
+    assert!(super::widgets::export(&l.conn, &l.cover_dir, &gone).is_err());
+    assert_eq!(read(&file)["playlists"][0]["name"], "Neu");
+}
+
+#[test]
+fn only_changes_to_playlists_and_covers_bring_the_extract_up_to_date() {
+    use super::widgets::affects;
+    assert!(affects("POST", "/playlists"));
+    assert!(affects("PATCH", "/playlists/3"));
+    assert!(affects("DELETE", "/playlists/3"));
+    assert!(affects("POST", "/playlists/3/items"));
+    assert!(affects("POST", "/albums/5/cover"));
+    assert!(affects("DELETE", "/albums/5/cover"));
+    assert!(!affects("GET", "/playlists"));
+    assert!(!affects("POST", "/favorites"));
+    assert!(!affects("POST", "/history"));
+}
