@@ -79,8 +79,10 @@
 
 <div class="page settings" class:has-section={!!section} use:keepScroll>
   <nav class="index" aria-label={t("Einstellungen")} use:keepScroll={"settings-index"}>
-    <!-- One h1 per page: the section's; the index is a level below (on phones it is the page). -->
-    <div class="toolbar"><h1 aria-level={indexIsPage ? 1 : 2}>{t("Einstellungen")}</h1></div>
+    <!-- One h1 per page: the section's; the index is an h2. On phones without a section the index is the page (h1) and the section's heading, hidden then, an h2. -->
+    <div class="toolbar">
+      {#if indexIsPage}<h1>{t("Einstellungen")}</h1>{:else}<h2>{t("Einstellungen")}</h2>{/if}
+    </div>
     {#each groups as g (g.title)}
       {#if g.pages.length}
         <section class="set-group">
@@ -100,7 +102,9 @@
   </nav>
 
   <div class="body" bind:this={body} use:keepScroll={"settings-body"}>
-    <div class="toolbar"><h1 use:pageTitle={indexIsPage ? t("Einstellungen") : t(page.title)}>{t(page.title)}</h1></div>
+    <div class="toolbar">
+      {#if indexIsPage}<h2 use:pageTitle={t("Einstellungen")}>{t(page.title)}</h2>{:else}<h1 use:pageTitle={t(page.title)}>{t(page.title)}</h1>{/if}
+    </div>
     <div class="content">
       {#key page.id}<page.component />{/key}
     </div>
@@ -127,6 +131,12 @@
   }
   .index .toolbar {
     padding-left: 4px;
+  }
+  /* The heading level changes (h1/h2), the look does not: same as .toolbar h1. */
+  .toolbar h2 {
+    margin: 0;
+    font-size: 1.7rem;
+    letter-spacing: -0.02em;
   }
   .index .set-card {
     background: transparent;
@@ -204,6 +214,9 @@
     }
     .index .toolbar {
       padding-left: 0;
+    }
+    .toolbar h2 {
+      font-size: 1.4rem;
     }
     /* On phones the list is a grouped card with chevrons, like system settings. */
     .index .set-card {
