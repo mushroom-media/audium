@@ -190,6 +190,8 @@ export interface Track {
   replaygain?: ReplayGain | null;
   /** Admins only, in radio stations and similar tracks: why the track is in there. */
   reason?: string | null;
+  /** The app's mixed library only (mixedSource.ts): the track lies on this device, not on the server. */
+  origin?: "device";
 }
 
 /** Everything known about one track (GET /tracks/{id}/info), for the "Info" dialog. */
@@ -530,11 +532,12 @@ export async function request<T>(
   method: string,
   path: string,
   // keepalive: the request outlives the page (sent while the tab closes).
-  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
+  // direct: to the server, whatever the source (the mixed library asks it for its part, mixedSource.ts).
+  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean; direct?: boolean } = {},
 ): Promise<T> {
   // A source of its own (the device's music) answers in the API's shapes; else the server.
   const source = activeSource();
-  if (source.handle && !source.passes?.(path)) {
+  if (source.handle && !source.passes?.(path) && !options.direct) {
     const answer = await source.handle(method, path, options.params, options.body, options.signal);
     // A page that went on meanwhile must not get a late answer (as fetch does on its own).
     options.signal?.throwIfAborted();

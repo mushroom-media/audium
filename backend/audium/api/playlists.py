@@ -56,11 +56,12 @@ def list_playlists(
     include: Literal["subscriptions"] | None = Query(
         None, description="subscriptions: also your saved auto-playlists (kind subscription), after your playlists"
     ),
+    placeholders: bool = Query(False, description="Count your own placeholders (own_placeholders); else 0."),
     user: User = Depends(current_user),
     db: Database = Depends(get_db),
 ):
     with db.read() as conn:
-        out = svc.list_playlists(conn, user, scope, limit, offset)
+        out = svc.list_playlists(conn, user, scope, limit, offset, placeholders)
         if include == "subscriptions" and offset == 0:
             out += subscription_service.list_subscriptions(conn, user)
     return out
@@ -72,16 +73,29 @@ def create_playlist(
 ):
     with db.write() as conn:
         out, event = svc.create_playlist(
-            conn, user, body.name, body.description, body.visibility, body.track_ids, body.rule, body.fill_rule
+            conn,
+            user,
+            body.name,
+            body.description,
+            body.visibility,
+            body.track_ids,
+            body.rule,
+            body.fill_rule,
+            local_refs=body.local_refs,
         )
     _publish(request, event)
     return out
 
 
 @router.get("/{playlist_id}", response_model=PlaylistOut)
-def get_playlist(playlist_id: int, user: User = Depends(current_user), db: Database = Depends(get_db)):
+def get_playlist(
+    playlist_id: int,
+    placeholders: bool = Query(False, description="Count your own placeholders (own_placeholders); else 0."),
+    user: User = Depends(current_user),
+    db: Database = Depends(get_db),
+):
     with db.read() as conn:
-        return svc.get_playlist(conn, user, playlist_id)
+        return svc.get_playlist(conn, user, playlist_id, placeholders)
 
 
 @router.patch("/{playlist_id}", response_model=PlaylistOut, summary="Rename, change rule, fill anew (owner)")
@@ -181,11 +195,18 @@ def list_items(
     playlist_id: int,
     limit: int = Query(200, ge=1, le=1000),
     offset: int = Query(0, ge=0),
+    placeholders: bool = Query(
+        False,
+        description=(
+            "Also your own placeholders (items without a track, with local_ref) for the app that can resolve them. "
+            "Never anybody else's; without it none are listed or counted."
+        ),
+    ),
     user: User = Depends(current_user),
     db: Database = Depends(get_db),
 ):
     with db.read() as conn:
-        items, total = svc.list_items(conn, user, playlist_id, limit, offset)
+        items, total = svc.list_items(conn, user, playlist_id, limit, offset, placeholders)
         version = svc.get_playlist(conn, user, playlist_id)["version"]
     return {"items": items, "total": total, "version": version}
 
@@ -201,6 +222,8 @@ def add_items(
 ):
     if body.position == "after" and body.after_item_id is None:
         raise BadRequest("after_item_id is required with position=after")
+    if not body.track_ids and not body.local_refs:
+        raise BadRequest("track_ids or local_refs must not be empty")
     with db.write() as conn:
         item_ids, version, event = svc.add_items(
             conn,
@@ -210,6 +233,7 @@ def add_items(
             after_item_id=body.after_item_id if body.position == "after" else None,
             at_end=body.position == "end",
             if_version=_version(if_match),
+            local_refs=body.local_refs,
         )
     _publish(request, event)
     return {"version": version, "item_ids": item_ids}

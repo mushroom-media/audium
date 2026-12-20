@@ -79,6 +79,26 @@
   "ms_measured": 25.6,
   "budget_ms": 200
  },
+ "playlist-placeholders": {
+  "statements": 6,
+  "ms_measured": 19.7,
+  "budget_ms": 150
+ },
+ "playlist-placeholders-end": {
+  "statements": 9,
+  "ms_measured": 39.3,
+  "budget_ms": 200
+ },
+ "playlist-placeholders-first": {
+  "statements": 9,
+  "ms_measured": 33.2,
+  "budget_ms": 200
+ },
+ "playlists-placeholders-sidebar": {
+  "statements": 8,
+  "ms_measured": 19.6,
+  "budget_ms": 150
+ },
  "playlists-sidebar": {
   "statements": 7,
   "ms_measured": 18.5,

@@ -10,6 +10,7 @@ Conventions:
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     Column,
     Float,
     ForeignKey,
@@ -348,13 +349,17 @@ playlist_items = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("playlist_id", Integer, ForeignKey("playlists.id", ondelete="CASCADE"), nullable=False),
-    Column("track_id", Integer, ForeignKey("tracks.id", ondelete="CASCADE"), nullable=False),
+    # Null for a placeholder (local_ref set): a track that lies on one device of the user only
+    # (migration 0031). The server knows nothing of it but its place and the opaque reference.
+    Column("track_id", Integer, ForeignKey("tracks.id", ondelete="CASCADE")),
+    Column("local_ref", Text),
     # Server-assigned, with gaps (see services/playlists.py). Ties are broken by id.
     Column("position", BigInteger, nullable=False),
     Column("added_by", Integer, ForeignKey("users.id", ondelete="SET NULL")),
     Column("added_at", BigInteger, nullable=False),
     # Picked automatically (smart playlist, "fill automatically", saved auto-playlist); migration 0019.
     Column("auto", Boolean, nullable=False, default=False, server_default=false()),
+    CheckConstraint("(track_id IS NULL) <> (local_ref IS NULL)", name="ck_playlist_items_track_or_ref"),
     Index(None, "playlist_id", "position", "id"),
     Index(None, "track_id"),
 )

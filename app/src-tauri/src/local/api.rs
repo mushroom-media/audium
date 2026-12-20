@@ -144,7 +144,7 @@ pub fn handle(
 macro_rules! track_cols {
     () => {
         "t.id, t.title, ar.name, t.artist_id, al.title, t.album_id, t.track_no, t.disc_no, t.year,
-        t.duration_ms, t.codec, t.bitrate, coalesce(al.custom_cover, t.cover, al.cover), t.path"
+        t.duration_ms, t.codec, t.bitrate, coalesce(al.custom_cover, t.cover, al.cover), t.path, t.added_at"
     };
 }
 macro_rules! track_from {
@@ -184,6 +184,8 @@ pub(super) fn track_at(r: &Row, base: usize) -> rusqlite::Result<Value> {
         "replaygain": Value::Null,
         // Only the device's own source has it: where to play the file from.
         "path": r.get::<_, String>(col(13))?,
+        // For the mixed library, which puts the device's tracks among the server's by this time.
+        "added_at": r.get::<_, i64>(col(14))?,
     }))
 }
 

@@ -163,6 +163,17 @@ The frontend reaches it through `frontend/src/lib/source.svelte.ts` and `localSo
 
 Still to come: local playlists and favorites, connecting a server later.
 
+### Device and server in one library (ticket "gemeinsame Bibliothek")
+
+With music on the device and a server, the app shows both as one library (`frontend/src/lib/mixedSource.ts`, switched on by `mixedLibrary.svelte.ts` from `findSources()`; off under Settings > Music on this device, and never in the web build). It is the server's source `kind` with both libraries behind it:
+
+- **Ids:** the device's ids are shifted by `DEVICE_BASE` (2^40) in `trackRef.ts`, so ids stay plain numbers that are unique over both, and every path that takes an id (`/albums/{id}`, `/tracks/by-ids`, `/history`) knows which library to ask. `sourceRef` writes one as `server:123` / `device:45`.
+- **Order and paging:** lists (tracks, albums, artists, A-Z, search) are merged in the server's order (`mixedOrder.ts`: the server's sort keys, articles ignored; on a tie the server comes first). The device's list is read once (pages of 500) and sorted in memory; for a page the server is asked for a window by proportion, then corrected by ranks (at most a few requests). `mixedGate.test.ts` counts them for 100,000 + 50,000 tracks.
+- **Duplicates:** an album of the device is the server's if `nameKey(artist)|sortKey(title)` are the same (`mixedDuplicates.ts`); its tracks are then hidden (the server's play), and an artist both have is one. Single tracks are not compared, because the device's tags would have to go to the server. "Nur dieses Gerät" shows everything of the device, twins included, and does not ask the server.
+- **Playlists:** playlists of the device stay on the device and are listed next to the server's; only tracks of the device fit into them. A track of the device in a playlist of the server becomes a placeholder: `POST .../items` with `local_refs` (`<device key>.<local id>`, the key is random and kept in `localStorage`). The server stores position and code only, and gives it back only to the user who added it and only with `placeholders=true`. The app resolves its own device's codes through the local library and hides the others; the playlist counts the ones it resolves. A playlist export or import (not built yet) must leave placeholders out.
+- **Favorites and plays** of device tracks stay on the device; the lists show both.
+- **Not done:** merging "Zuletzt gehört" and the statistics of both, single-track duplicates, an A-Z index that is exact (it probes by letter), and playing "all" in the merged order (server tracks first, then the device's). Not tried on a real device yet.
+
 ## Updates
 
 The installed app updates itself from the GitHub releases: it downloads a new version in the

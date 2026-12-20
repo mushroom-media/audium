@@ -584,6 +584,8 @@ fn albums_artists_and_tracks_come_as_the_server_gives_them() {
         "duration_ms",
         "artists",
         "path",
+        // The mixed library puts the tracks among the server's by the time they were added.
+        "added_at",
     ] {
         assert!(!t[key].is_null(), "{key}");
     }

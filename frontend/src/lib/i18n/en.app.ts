@@ -2,6 +2,16 @@
 // en.ts. Apart from en.ts so the web build, which never shows them, does not load them: i18n.svelte.ts
 // adds them only in the app build.
 export const enApp: Record<string, string> = {
+  // The mixed library of the device's music and the server's (mixedSource.ts, ticket "gemeinsame Bibliothek").
+  "Liegt auf diesem Gerät": "Lies on this device",
+  "Alles": "Everything",
+  "Nur dieses Gerät": "This device only",
+  "Lokale Titel liegen nur auf diesem Gerät. Auf anderen Geräten werden sie nicht angezeigt oder gespielt.":
+    "Local tracks lie on this device only. On other devices they are not shown or played.",
+  "In eine Playlist auf diesem Gerät passen nur Titel von diesem Gerät.": "Only tracks of this device fit into a playlist on this device.",
+  "Gerät und Server zusammen zeigen": "Show device and server together",
+  "Bibliothek und Suche zeigen die Musik dieses Geräts und des Servers in einer Liste. Titel vom Gerät gehen nie zum Server; in einer Playlist des Servers steht nur ein Platzhalter ohne Titel und Namen.":
+    "Library and search show this device's music and the server's in one list. Tracks of the device never go to the server; a playlist of the server holds only a placeholder, without title or names.",
   "Eigenes Bild wählen": "Choose your own picture",
   "Das Bild bleibt auf diesem Gerät. Deine Musikdateien werden nicht verändert.": "The picture stays on this device. Your music files are not changed.",
   "Das Bild bleibt auf diesem Gerät.": "The picture stays on this device.",

@@ -460,3 +460,124 @@ def test_a_new_database_has_the_artist_picture_tables(tmp_path):
     assert {"artist_id", "status", "locked", "web_cover_id", "upload_cover_id"} <= {
         c["name"] for c in inspector.get_columns("artist_images")
     }
+
+
+def _seed_playlist_with_items(url):
+    """A user, a track and a playlist with two items, at the state before 0031."""
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO users (id, username, display_name, password_hash, role, status, created_at, updated_at) "
+                "VALUES (1, 'keep', 'Keep', 'x', 'admin', 'active', 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO library_roots (id, path, enabled, status, track_count, created_at) VALUES (1, '/m', 1, 'online', 0, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at) VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO albums (id, group_key, title, title_sort, album_artist_id, artist_sort, year, compilation, "
+                "track_count, duration_ms, added_at, created_at) VALUES (1, 'k', 'T', 't', 1, 'a', 0, 0, 1, 0, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO tracks (id, root_id, rel_path, size, mtime_ns, quick_hash, duration_ms, title, title_sort, "
+                "artist_name, artist_id, album_id, year, tag_status, added_at, updated_at) "
+                "VALUES (1, 1, 'a.mp3', 1, 1, 'h', 0, 'T', 't', 'A', 1, 1, 0, 'ok', 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO playlists (id, owner_id, name, visibility, kind, version, item_count, duration_ms, created_at, updated_at) "
+                "VALUES (1, 1, 'P', 'private', 'manual', 1, 2, 0, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO playlist_items (id, playlist_id, track_id, position, added_by, added_at, auto) "
+                "VALUES (1, 1, 1, 1024, 1, 1, 0), (2, 1, 1, 2048, 1, 1, 1)"
+            )
+        )
+    engine.dispose()
+
+
+def test_placeholders_from_an_empty_database_and_from_one_with_playlists(tmp_path):
+    """0031: an empty database gets the column; a database with playlists keeps every item as it
+    was, and the table then also takes placeholders (a reference instead of a track)."""
+    import pytest
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.exc import IntegrityError
+
+    fresh = f"sqlite:///{tmp_path / 'fresh.db'}"
+    migrate(fresh)
+    engine = create_engine(fresh)
+    columns = {c["name"]: c for c in inspect(engine).get_columns("playlist_items")}
+    assert columns["track_id"]["nullable"] and "local_ref" in columns
+    engine.dispose()
+
+    live = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(live), "0030")
+    _seed_playlist_with_items(live)
+    migrate(live, tmp_path / "backups")
+    assert len(list((tmp_path / "backups").glob("audium-0030-*.db"))) == 1
+    engine = create_engine(live)
+    with engine.begin() as conn:
+        rows = conn.execute(
+            text("SELECT id, track_id, local_ref, position, auto FROM playlist_items ORDER BY id")
+        ).all()
+        assert rows == [(1, 1, None, 1024, 0), (2, 1, None, 2048, 1)]
+        conn.execute(
+            text(
+                "INSERT INTO playlist_items (playlist_id, local_ref, position, added_by, added_at) "
+                "VALUES (1, 'dev.1', 3072, 1, 1)"
+            )
+        )
+    # An item is a track or a placeholder, never both and never neither.
+    for values in ("1, 1, 'dev.2'", "1, NULL, NULL"):
+        with pytest.raises(IntegrityError), engine.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO playlist_items (playlist_id, track_id, local_ref, position, added_by, added_at) "
+                    f"VALUES ({values.split(',')[0]}, {values.split(',', 1)[1]}, 4096, 1, 1)"
+                )
+            )
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM playlist_items")).scalar() == 3
+        # The indexes and the cascade survived the table being rebuilt.
+        assert {i["name"] for i in inspect(engine).get_indexes("playlist_items")}
+    engine.dispose()
+
+
+def test_downgrading_0031_drops_the_placeholders_and_keeps_the_tracks(tmp_path):
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'm.db'}"
+    command.upgrade(alembic_config(url), "0030")
+    _seed_playlist_with_items(url)
+    command.upgrade(alembic_config(url), "0031")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO playlist_items (playlist_id, local_ref, position, added_by, added_at) "
+                "VALUES (1, 'dev.1', 3072, 1, 1)"
+            )
+        )
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0030")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert [r[0] for r in conn.execute(text("SELECT id FROM playlist_items ORDER BY id"))] == [1, 2]
+        assert "local_ref" not in {c["name"] for c in inspect(engine).get_columns("playlist_items")}
+    engine.dispose()
