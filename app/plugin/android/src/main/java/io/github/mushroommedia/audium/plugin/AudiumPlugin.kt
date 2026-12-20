@@ -203,6 +203,15 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
         }.start()
     }
 
+    /** The device's library changed (the app keeps an extract of it for the widgets, widgets.rs):
+     * the widgets of the device are drawn again from it. */
+    @Command
+    fun localChanged(invoke: Invoke) {
+        val app = activity.applicationContext
+        main.post { Widgets.localChanged(app) }
+        invoke.resolve()
+    }
+
     /** The equalizer (Equalizer.kt): heard at once in what plays, and kept for the next start. */
     @Command
     fun setEqualizer(invoke: Invoke) {
