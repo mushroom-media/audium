@@ -190,6 +190,8 @@ export interface Track {
   replaygain?: ReplayGain | null;
   /** Admins only, in radio stations and similar tracks: why the track is in there. */
   reason?: string | null;
+  /** The app's mixed library only (mixedSource.ts): the track lies on this device, not on the server. */
+  origin?: "device";
 }
 
 /** Everything known about one track (GET /tracks/{id}/info), for the "Info" dialog. */
@@ -540,6 +542,16 @@ export async function request<T>(
     options.signal?.throwIfAborted();
     return answer as T;
   }
+  return httpRequest<T>(method, path, options);
+}
+
+/** The request to the server over HTTP, whatever the active source is: for a source that answers
+ * some paths itself and asks the server for the rest (the mixed library, mixedSource.ts). */
+export async function httpRequest<T>(
+  method: string,
+  path: string,
+  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
+): Promise<T> {
   const q = query(options.params);
   const url = `${apiBase()}${path}${q}`;
   setCacheScope(apiBase());

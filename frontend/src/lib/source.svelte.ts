@@ -74,6 +74,19 @@ export function activeSource(): Source {
   return state.active;
 }
 
+/** The source of the server while it is reachable: the server itself, or the mixed library of the
+ * server and the device's music (mixedSource.ts). What the app returns to after the downloads
+ * were played offline. */
+let online: Source = serverSource;
+
+export function onlineSource(): Source {
+  return online;
+}
+
+export function setOnlineSource(source: Source) {
+  online = source;
+}
+
 /** Switches the source the app plays from (the app's source switch, later). */
 export function useSource(source: Source) {
   state.active = source;

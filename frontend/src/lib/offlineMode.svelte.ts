@@ -8,7 +8,7 @@ import { currentConnection } from "./api";
 import { dl } from "./downloads.svelte";
 import { link } from "./link.svelte";
 import { hasDownloads, offlineSource, useCatalog, type Catalog } from "./offlineSource";
-import { activeSource, serverSource, useSource } from "./source.svelte";
+import { activeSource, onlineSource, useSource } from "./source.svelte";
 import { loadFavorites, loadPlaylists } from "./mine.svelte";
 import { player } from "./player.svelte";
 import { forgetEntries } from "./router.svelte";
@@ -36,7 +36,7 @@ export async function goOffline() {
 /** The server answers again: everything is there again, without a restart. */
 export function goOnline() {
   if (activeSource().kind !== "offline") return;
-  useSource(serverSource);
+  useSource(onlineSource());
   switched();
   // What was played offline counts now (recently played, statistics, rewind), and playlists that
   // changed meanwhile follow.
