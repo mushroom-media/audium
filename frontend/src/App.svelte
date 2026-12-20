@@ -166,6 +166,8 @@
     player.init();
     startTabs(); // several tabs of this browser are one player
     watchLink();
+    // The app looks for the server by itself (the web build leaves it out: its pages ask all the time).
+    if (import.meta.env.VITE_AUDIUM_APP === "1") void import("./lib/linkWatch").then((m) => m.watchServer());
     startSession();
     watchAppUpdate();
     if (import.meta.env.VITE_AUDIUM_APP === "1" && desktopApp) {
