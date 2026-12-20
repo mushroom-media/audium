@@ -139,6 +139,52 @@ export async function mayReadMusic(): Promise<boolean> {
   return (await ask("request_permissions", { permissions: ["storage"] })).storage === "granted";
 }
 
+/** What the app may read of the device: the audio files (needed) and the pictures (only for a
+ * cover.jpg or folder.jpg in a folder; the covers inside the music files need nothing). Null
+ * outside the Android app, which asks for nothing. Before Android 13 one storage permission
+ * covers both. */
+export interface MusicAccess {
+  audio: boolean;
+  images: boolean;
+}
+
+export async function musicAccess(): Promise<MusicAccess | null> {
+  if (!nativePlayback) return null;
+  const status = (await tauri()
+    .invoke("plugin:audium|check_permissions")
+    .catch(() => ({}))) as Record<string, string>;
+  const storage = status.storage === "granted";
+  return { audio: status.audio === "granted" || storage, images: status.images === "granted" || storage };
+}
+
+/** Asks for the pictures (the system's dialog, once or twice). True when they may be read now. */
+export async function askForImages(): Promise<boolean> {
+  if (!nativePlayback) return true;
+  await tauri()
+    .invoke("plugin:audium|request_permissions", { permissions: ["images"] })
+    .catch(() => ({}));
+  return (await musicAccess())?.images ?? true;
+}
+
+/** A folder the user picks: Android's own folder dialog through the audium plugin (a path of the
+ * internal storage or a memory card, FolderPath.kt; rejects with "unsupported:…" for a place
+ * without one), the system's dialog of the desktop elsewhere. Null when it was closed. */
+export async function pickFolder(): Promise<string | null> {
+  if (nativePlayback) {
+    const answer = (await tauri().invoke("plugin:audium|pick_folder")) as { path?: string | null } | null;
+    return answer?.path ?? null;
+  }
+  return local<string | null>("pick_folder");
+}
+
+/** Why the tracks of a folder do not play now: a memory card (a storage other than the internal
+ * one, /storage/<id>) is out, or the folder is not there for another reason. Their tracks stay in
+ * the library, so the text says what to do. A text to translate (t()). */
+export function unreachableHint(path: string): string {
+  if (/^\/storage\/(?!emulated\/|self\/)[^/]+/.test(path)) return msg("Speicherkarte nicht verfügbar – einstecken und neu scannen");
+  return msg("Ordner nicht erreichbar – wieder verbinden und neu scannen");
+}
+
 interface ScanEvent {
   done?: boolean;
   summary?: { added: number; updated: number; removed: number };
@@ -164,6 +210,9 @@ export function onLibraryChanged(changed: () => void) {
 export function folderError(e: unknown): string {
   const text = String(e);
   if (text.startsWith("overlaps:")) return msg("Dieser Ordner liegt in einem anderen oder enthält einen, die du schon hast.");
+  if (text.startsWith("downloads:")) return msg("In diesem Ordner liegen die Downloads von audium. Wähle einen Ordner mit deiner eigenen Musik.");
+  if (text.includes("unsupported:"))
+    return msg("Diesen Ort kann audium nicht als Ordner lesen. Wähle einen Ordner im internen Speicher oder auf der Speicherkarte.");
   if (text === "scanning") return msg("Gerade läuft ein Scan. Versuch es danach noch einmal.");
   return msg("Dieser Ordner lässt sich nicht lesen.");
 }

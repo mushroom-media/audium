@@ -18,6 +18,11 @@ vi.mock("../../lib/localSource", () => ({
   usesDevice: () => false,
   setUsesDevice: () => {},
   mayReadMusic: async () => true,
+  pickFolder: async () => null,
+  musicAccess: async () => null,
+  askForImages: async () => true,
+  unreachableHint: (path: string) =>
+    path.startsWith("/storage/1234") ? "Speicherkarte nicht verfügbar – einstecken und neu scannen" : "Ordner nicht erreichbar",
   folderError: () => "",
 }));
 vi.mock("../../lib/sourceSwitch.svelte", () => ({ findSources: async () => {}, sources: { device: false, server: false }, switchTo: () => {} }));
@@ -31,6 +36,35 @@ describe("the device's music folders", () => {
     const body = render(DeviceMusic).body;
     expect(body).toContain("Noch kein Ordner.");
     expect(body).toContain("0 Titel");
+  });
+
+  it("says what to do for a folder that is not there, and keeps it listed", () => {
+    store.set(
+      "audium.last.device.roots",
+      JSON.stringify([
+        { id: 1, path: "/storage/1234-ABCD/Musik", reachable: false },
+        { id: 2, path: "/storage/emulated/0/Music", reachable: true },
+      ]),
+    );
+    const body = render(DeviceMusic).body;
+    expect(body).toContain("Speicherkarte nicht verfügbar – einstecken und neu scannen");
+    expect(body).toContain("/storage/emulated/0/Music");
+    expect(body.match(/nicht verfügbar/g)).toHaveLength(1);
+  });
+
+  it("explains what the device asks for before it asks, and what is missing without pictures", () => {
+    store.set("audium.last.device.access", JSON.stringify({ audio: false, images: false }));
+    let body = render(DeviceMusic).body;
+    expect(body).toContain("fragt dein Gerät nach Zugriff auf Musik und Audio");
+    expect(body).not.toContain("Zugriff auf Bilder erlauben");
+    store.set("audium.last.device.access", JSON.stringify({ audio: true, images: false }));
+    body = render(DeviceMusic).body;
+    expect(body).toContain("Ohne Zugriff auf Bilder");
+    expect(body).toContain("Zugriff auf Bilder erlauben");
+    store.set("audium.last.device.access", JSON.stringify({ audio: true, images: true }));
+    body = render(DeviceMusic).body;
+    expect(body).not.toContain("Zugriff auf Bilder");
+    expect(body).not.toContain("fragt dein Gerät");
   });
 
   it("starts with the last known folders and number of tracks", () => {

@@ -90,7 +90,24 @@ describe("the device's own music as a source", () => {
   it("names a folder's problem in words to translate", () => {
     expect(L.folderError("overlaps: C:/Music")).toContain("liegt in einem anderen");
     expect(L.folderError("scanning")).toContain("läuft ein Scan");
+    expect(L.folderError("downloads:/data/downloads")).toContain("Downloads von audium");
+    expect(L.folderError("unsupported:provider")).toContain("nicht als Ordner lesen");
+    expect(L.folderError(new Error("unsupported:volume"))).toContain("nicht als Ordner lesen");
     expect(L.folderError(new Error("os error 5"))).toBe("Dieser Ordner lässt sich nicht lesen.");
+  });
+
+  it("asks the desktop's folder dialog, and has nothing to ask the system for", async () => {
+    answer = "C:/Music";
+    expect(await L.pickFolder()).toBe("C:/Music");
+    expect(calls.at(-1)).toEqual(["local_pick_folder", undefined]);
+    expect(await L.musicAccess()).toBeNull();
+    expect(await L.askForImages()).toBe(true);
+  });
+
+  it("tells a memory card that is out from another folder that is not there", () => {
+    expect(L.unreachableHint("/storage/1234-ABCD/Musik")).toContain("Speicherkarte nicht verfügbar – einstecken und neu scannen");
+    expect(L.unreachableHint("/storage/emulated/0/Music")).toContain("Ordner nicht erreichbar");
+    expect(L.unreachableHint("C:/Music")).toContain("Ordner nicht erreichbar");
   });
 
   it("says when a scan ended with changes, not for its progress or a scan that found nothing", () => {

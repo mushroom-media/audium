@@ -3,6 +3,7 @@
 // both go the same way.
 import { navigate } from "./router.svelte";
 import { msg } from "./i18n.svelte";
+import { addFolder } from "./deviceFolders";
 import { folderError, local, mayReadMusic, setUsesDevice } from "./localSource";
 import { player } from "./player.svelte";
 import { loadSession } from "./session.svelte";
@@ -20,9 +21,8 @@ export async function startDevice(): Promise<DeviceStart> {
     // Folders chosen before (the app was on the device's music, then on a server): straight back
     // to them, the library is there. A scan brings it up to date.
     if (!(await local<unknown[]>("roots")).length) {
-      const folder = await local<string | null>("pick_folder");
-      if (!folder) return { started: false, problem: "" };
-      await local("add_root", { path: folder });
+      const added = await addFolder();
+      if (!added.added) return { started: false, problem: added.problem };
     }
     await local("scan");
     player.forgetQueue(); // a server's queue: its ids mean other songs here

@@ -11,12 +11,16 @@ let failWith: unknown = null;
 
 vi.mock("./localSource", () => ({
   mayReadMusic: async () => permitted,
+  pickFolder: async () => {
+    calls.push("pick_folder");
+    return folder;
+  },
   folderError: (e: unknown) => `folder:${String(e)}`,
   setUsesDevice: (on: boolean) => calls.push(`device:${on}`),
   local: async (command: string) => {
     calls.push(command);
     if (failWith && command === "scan") throw failWith;
-    return command === "roots" ? roots : command === "pick_folder" ? folder : null;
+    return command === "roots" ? roots : null;
   },
 }));
 vi.mock("./session.svelte", () => ({ loadSession: async () => void calls.push("loadSession") }));
