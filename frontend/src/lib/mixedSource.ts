@@ -35,6 +35,8 @@ export interface MixedDeps {
   now?: () => number;
   /** A cover of the device as a file the Android service can read (localSource.coverFile). */
   deviceCoverFile?: (hash: string) => string | undefined;
+  /** Tracks of the device went into a playlist of the server as placeholders (to tell the user once). */
+  onPlaceholders?: (playlist: number, tracks: number[]) => void;
 }
 
 type Kind = "tracks" | "albums" | "artists";
@@ -418,7 +420,9 @@ export function createMixedSource(deps: MixedDeps): Source & { invalidate(): voi
     const next: Record<string, unknown> = { ...body, track_ids: server };
     if (device.length) next.local_refs = device.map(refOf);
     resolved.clear();
-    return deps.server("POST", path, undefined, next);
+    const out = await deps.server("POST", path, undefined, next);
+    if (device.length) deps.onPlaceholders?.(pid, body.track_ids as number[]);
+    return out;
   }
 
   // --- the source ---------------------------------------------------------------------------------
@@ -479,13 +483,15 @@ export function createMixedSource(deps: MixedDeps): Source & { invalidate(): voi
       if (method === "POST" && !b) {
         const { server, device } = splitTrackIds(((body as Record<string, unknown>)?.track_ids as number[] | undefined) ?? []);
         resolved.clear();
-        return deps.server(
+        const made = await deps.server<Row>(
           "POST",
           path,
           params,
           { ...(body as object), track_ids: server, ...(device.length ? { local_refs: device.map(refOf) } : {}) },
           signal,
         );
+        if (device.length) deps.onPlaceholders?.(num(made.id), (body as Record<string, unknown>).track_ids as number[]);
+        return made;
       }
       if (pid !== undefined && method === "POST" && c === "items" && parts.length === 3) return addTo(pid, (body ?? {}) as Record<string, unknown>, path);
       if (pid !== undefined && method === "GET" && !c)

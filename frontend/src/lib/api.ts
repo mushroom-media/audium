@@ -532,26 +532,17 @@ export async function request<T>(
   method: string,
   path: string,
   // keepalive: the request outlives the page (sent while the tab closes).
-  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
+  // direct: to the server, whatever the source (the mixed library asks it for its part, mixedSource.ts).
+  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean; direct?: boolean } = {},
 ): Promise<T> {
   // A source of its own (the device's music) answers in the API's shapes; else the server.
   const source = activeSource();
-  if (source.handle && !source.passes?.(path)) {
+  if (source.handle && !source.passes?.(path) && !options.direct) {
     const answer = await source.handle(method, path, options.params, options.body, options.signal);
     // A page that went on meanwhile must not get a late answer (as fetch does on its own).
     options.signal?.throwIfAborted();
     return answer as T;
   }
-  return httpRequest<T>(method, path, options);
-}
-
-/** The request to the server over HTTP, whatever the active source is: for a source that answers
- * some paths itself and asks the server for the rest (the mixed library, mixedSource.ts). */
-export async function httpRequest<T>(
-  method: string,
-  path: string,
-  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
-): Promise<T> {
   const q = query(options.params);
   const url = `${apiBase()}${path}${q}`;
   setCacheScope(apiBase());

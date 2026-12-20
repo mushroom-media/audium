@@ -15,7 +15,7 @@
   import { libraryAlbumParams } from "../lib/offlineAlbums";
   import { keptList } from "../lib/paged.svelte";
   import { activeSource } from "../lib/source.svelte";
-  import { scope, setDeviceOnly } from "../lib/mixedLibrary.svelte";
+  import { scope, setDeviceOnly } from "../lib/mixedScope.svelte";
   import { player } from "../lib/player.svelte";
   import { href, navigate, router } from "../lib/router.svelte";
   import { saveSettings, session } from "../lib/session.svelte";

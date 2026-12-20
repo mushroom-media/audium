@@ -47,14 +47,14 @@ describe("the mixed library on and off", () => {
   it("becomes the server's source, and the one to come back to after being offline", async () => {
     await M.enableMixed();
     expect(M.scope.mixed).toBe(true);
-    expect(S.activeSource()).toBe(S.onlineSource());
+    expect(S.activeSource()).toBe(S.online.source);
     expect(S.activeSource().kind).toBe("server");
     expect(S.activeSource()).not.toBe(S.serverSource);
     await M.enableMixed(); // twice is once
     M.disableMixed();
     expect(M.scope.mixed).toBe(false);
     expect(S.activeSource()).toBe(S.serverSource);
-    expect(S.onlineSource()).toBe(S.serverSource);
+    expect(S.online.source).toBe(S.serverSource);
   });
 
   it("does not take over while the downloads answer offline", async () => {
@@ -62,7 +62,7 @@ describe("the mixed library on and off", () => {
     S.useSource(offline);
     await M.enableMixed();
     expect(S.activeSource()).toBe(offline);
-    expect(S.onlineSource()).not.toBe(S.serverSource);
+    expect(S.online.source).not.toBe(S.serverSource);
     M.disableMixed();
     expect(S.activeSource()).toBe(offline);
     S.useSource(S.serverSource);

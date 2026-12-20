@@ -13,7 +13,9 @@ vi.stubGlobal("localStorage", {
 vi.stubGlobal("document", { documentElement: {}, addEventListener: () => {} });
 
 const { deviceKey, refOf, resolveRef, noticeDue, noticeShown } = await import("./placeholder");
-const { localNotice, NOTICE_MS } = await import("./localNotice");
+const { localNotice, NOTICE_MS, tellOnce } = await import("./localNotice");
+const uiMod = await import("./ui.svelte");
+const ui_ = () => ({ ui: uiMod.ui });
 const { setLanguage } = await import("./i18n.svelte");
 const { deviceId } = await import("./trackRef");
 
@@ -55,6 +57,23 @@ describe("the reference of a track of the device", () => {
 });
 
 describe("the notice that local tracks stay on this device", () => {
+  it("is shown a moment after the confirmation, once, by tellOnce", () => {
+    vi.useFakeTimers();
+    try {
+      const { ui } = ui_();
+      tellOnce(9, [deviceId(1)]);
+      tellOnce(9, [deviceId(2)]);
+      expect(ui.toast).toBeNull();
+      vi.advanceTimersByTime(2800);
+      expect(ui.toast?.text).toContain("Lokale Titel");
+      ui.toast = null;
+      vi.advanceTimersByTime(8000);
+      expect(ui.toast).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("is due once per playlist", () => {
     expect(noticeDue(7)).toBe(true);
     noticeShown(7);

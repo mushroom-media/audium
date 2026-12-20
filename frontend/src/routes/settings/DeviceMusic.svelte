@@ -9,7 +9,7 @@
   import { msg, t } from "../../lib/i18n.svelte";
   import { readLast, writeLast } from "../../lib/lastKnown";
   import { player } from "../../lib/player.svelte";
-  import { mixedWanted, setMixedWanted } from "../../lib/mixedLibrary.svelte";
+  import { mixedWanted, setMixedWanted } from "../../lib/mixedScope.svelte";
 
   let together = $state(mixedWanted());
   function setTogether(on: boolean) {

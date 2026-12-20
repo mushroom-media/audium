@@ -332,6 +332,7 @@ describe("playlists with tracks of the device", () => {
     const posted: Row[] = [];
     const items: Row[] = [];
     const playlist: Row = { id: 7, name: "Mix", kind: "manual", version: 3, item_count: 2, duration_ms: 2000, own_placeholders: 0 };
+    const told: [number, number[]][] = [];
     const server = w.server.handle;
     w.server.handle = async (m: string, p: string, q: Row = {}, b?: unknown) => {
       if (p === "/playlists" && m === "GET") return [playlist, { kind: "subscription", key: "x", name: "Sub" }];
@@ -348,9 +349,10 @@ describe("playlists with tracks of the device", () => {
       device: (m, p, q, b) => w.device.handle(m, p, q as Row, b),
       deviceOnly: () => false,
       deviceMedia: (p) => p,
+      onPlaceholders: (pl, ids) => told.push([pl, ids]),
     });
     const call = (m: string, p: string, params?: Row, body?: unknown) => source.handle!(m, p, params as never, body) as Promise<Reply>;
-    return { ...w, source, call, posted, items, playlist };
+    return { ...w, source, call, posted, items, playlist, told };
   }
 
   it("adds a track of the device as a placeholder: a place and a reference, nothing else", async () => {
@@ -365,6 +367,18 @@ describe("playlists with tracks of the device", () => {
     const sent = JSON.stringify(posted);
     for (const secret of ["Cat", "Zebra", "Local Album", "/m/", "alpha"]) expect(sent).not.toContain(secret);
     expect(body.local_refs[0]).toMatch(new RegExp(`^${deviceKey()}\\.[0-9a-z]+$`));
+  });
+
+  it("tells that placeholders were made, only then, for an add and for a new playlist", async () => {
+    const { call, told } = playlistWorld();
+    await call("POST", "/playlists/7/items", undefined, { track_ids: [3] });
+    expect(told).toEqual([]);
+    await call("POST", "/playlists/7/items", undefined, { track_ids: [3, deviceId(2)] });
+    await call("POST", "/playlists", undefined, { name: "New", track_ids: [deviceId(1)] });
+    expect(told).toEqual([
+      [7, [3, deviceId(2)]],
+      [8, [deviceId(1)]],
+    ]);
   });
 
   it("makes a new playlist the same way", async () => {

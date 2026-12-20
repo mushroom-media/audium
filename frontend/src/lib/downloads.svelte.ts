@@ -9,7 +9,7 @@ import { browserCanPlay, chooseSource, transcodeTarget, type CanPlay } from "./p
 import type { Track } from "./api";
 import { downloads } from "./downloadState.svelte";
 import { mine } from "./mine.svelte";
-import { activeSource, onlineSource, useSource } from "./source.svelte";
+import { activeSource, serverSource, useSource } from "./source.svelte";
 
 export type DownloadQuality = "original" | "high" | "normal" | "low";
 
@@ -113,7 +113,7 @@ let authorized: string | null = null;
 export async function stopDownloads() {
   if (import.meta.env.VITE_AUDIUM_APP !== "1") return;
   // Logged out while offline: the next login asks the server, not the downloads.
-  if (activeSource().kind === "offline") useSource(onlineSource());
+  if (activeSource().kind === "offline") useSource(serverSource);
   if (!authorized) return;
   const server = authorized;
   authorized = null;
