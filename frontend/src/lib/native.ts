@@ -92,6 +92,9 @@ export const native = {
   /** Shuffle as the app has it, for the playlist widget. */
   setPrefs: (shuffle: boolean) => quiet(call("set_prefs", { shuffle })),
   listen: (fn: (s: NativeState) => void) => onNative("state", fn),
+  /** The device's library changed (a playlist, a cover, the folders, a scan): the widgets that play
+   * from the device draw again from the extract the app keeps for them (widgets.rs). */
+  localChanged: () => quiet(call("local_changed")),
   /** The built-in cover designs for the widgets, kept on the device (presetCovers.ts). */
   presetCovers: {
     version: () => call<{ version?: string | null }>("preset_covers_version").then((r) => r.version ?? null),

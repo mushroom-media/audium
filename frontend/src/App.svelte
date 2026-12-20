@@ -19,7 +19,7 @@
   import { startTabs } from "./lib/tabs.svelte";
   import { localPlayer, player } from "./lib/player.svelte";
   import { followWidgets, native, nativePlayback } from "./lib/native";
-  import { widgetStep } from "./lib/widgetOpen";
+  import { widgetMove } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
   import { longPressMenu } from "./lib/longPress";
@@ -189,10 +189,13 @@
     preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock]);
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
       // The Android app: a widget opened it at an album, the start page or the player.
-      followWidgets((path) => {
-        const step = widgetStep(path, (location.pathname.slice(basePath.length) || "/") + location.search);
-        if (step && "nowPlaying" in step) player.nowPlayingOpen = true;
-        else if (step) navigate(step.navigate);
+      followWidgets((raw) => {
+        // An album of the other source than the app plays from now (ids mean other albums there):
+        // the app switches to it, and the page starts again at the album.
+        const move = widgetMove(raw, (location.pathname.slice(basePath.length) || "/") + location.search, activeKind());
+        if (move && "switchTo" in move) switchTo(move.switchTo, () => location.replace(href(move.path)));
+        else if (move && "nowPlaying" in move) player.nowPlayingOpen = true;
+        else if (move) navigate(move.navigate);
       });
       // The playlist widget shows the built-in cover designs as the app draws them; well after
       // the start and one by one (presetCovers.ts), so drawing them (once after an install or a
