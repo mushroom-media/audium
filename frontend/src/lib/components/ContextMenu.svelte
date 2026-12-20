@@ -13,6 +13,7 @@
   import { moveFocus, placeMenu } from "../contextMenu";
   import { inModal } from "../modalFocus";
   import { tracksOf } from "../menuTracks";
+  import { localNotice, NOTICE_MS } from "../localNotice";
   import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
   import { isDemo, session } from "../session.svelte";
   import { player } from "../player.svelte";
@@ -210,11 +211,10 @@
     try {
       const list = await tracksOf(s);
       if (!list.length) return;
-      await addToPlaylist(
-        id,
-        list.map((t) => t.id),
-      );
-      toast(t("Zu „{name}“ hinzugefügt", { name }));
+      const ids = list.map((t) => t.id);
+      await addToPlaylist(id, ids);
+      const notice = localNotice(id, ids);
+      toast(t("Zu „{name}“ hinzugefügt", { name }) + (notice ? ` ${notice}` : ""), notice ? NOTICE_MS : undefined);
     } catch {
       toast(t("Hinzufügen fehlgeschlagen"));
     }
@@ -226,11 +226,10 @@
     const name = await promptText(t("Neue Playlist"), "", t("Erstellen"));
     if (!name) return;
     try {
-      await createPlaylist(
-        name,
-        (await tracksOf(s)).map((t) => t.id),
-      );
-      toast(t("Playlist „{name}“ erstellt", { name }));
+      const ids = (await tracksOf(s)).map((t) => t.id);
+      const made = await createPlaylist(name, ids);
+      const notice = localNotice(made.id, ids);
+      toast(t("Playlist „{name}“ erstellt", { name }) + (notice ? ` ${notice}` : ""), notice ? NOTICE_MS : undefined);
     } catch {
       toast(t("Fehlgeschlagen"));
     }

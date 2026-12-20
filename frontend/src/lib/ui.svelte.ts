@@ -63,10 +63,11 @@ export const ui = $state({
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function toast(text: string) {
+/** `ms`: a longer notice stays longer (a sentence of advice, not just "done"). */
+export function toast(text: string, ms = 2600) {
   clearTimeout(toastTimer);
   ui.toast = { text, id: Date.now() };
-  toastTimer = setTimeout(() => (ui.toast = null), 2600);
+  toastTimer = setTimeout(() => (ui.toast = null), ms);
 }
 
 /** Opens a context menu: at the mouse on a right-click, below the element from the … button or

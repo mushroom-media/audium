@@ -9,6 +9,14 @@
   import { msg, t } from "../../lib/i18n.svelte";
   import { readLast, writeLast } from "../../lib/lastKnown";
   import { player } from "../../lib/player.svelte";
+  import { mixedWanted, setMixedWanted } from "../../lib/mixedLibrary.svelte";
+
+  let together = $state(mixedWanted());
+  function setTogether(on: boolean) {
+    together = on;
+    setMixedWanted(on);
+    void findSources(); // switches the mixed library on or off
+  }
 
   interface Root {
     id: number;
@@ -148,5 +156,18 @@
         <button class="btn" disabled={!roots.length} onclick={() => switchTo("local")}>{t("Zur Musik auf diesem Gerät wechseln")}</button>
       {/if}
     </div>
+    {#if !onDevice && sources.server}
+      <label class="set-row">
+        <span class="set-label">
+          <strong>{t("Gerät und Server zusammen zeigen")}</strong>
+          <small>
+            {t(
+              "Bibliothek und Suche zeigen die Musik dieses Geräts und des Servers in einer Liste. Titel vom Gerät gehen nie zum Server; in einer Playlist des Servers steht nur ein Platzhalter ohne Titel und Namen.",
+            )}
+          </small>
+        </span>
+        <input type="checkbox" class="toggle" checked={together} disabled={!roots.length} onchange={(e) => setTogether(e.currentTarget.checked)} />
+      </label>
+    {/if}
   </div>
 </section>
