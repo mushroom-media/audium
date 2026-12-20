@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { can } from "../lib/source.svelte";
+  import { can, ownCovers } from "../lib/source.svelte";
   import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
   import { ApiError, del, get, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
@@ -250,8 +250,12 @@
 {:else if meta}
   <VirtualList count={list.total ?? 0} rowHeight={56} onrange={(s, e) => list.ensure(s, e)} label={t("Titel der Playlist")} keep="playlist:{id}">
     {#snippet header()}
-      <!-- Covers are kept by a server; the device's playlists show their first track's. -->
-      <PlaylistHeader name={meta!.name} description={meta!.description} onCover={isOwner && can("users") ? () => (pickingCover = true) : undefined}>
+      <!-- A server keeps the covers; on the device the user sets them (local source). -->
+      <PlaylistHeader
+        name={meta!.name}
+        description={meta!.description}
+        onCover={isOwner && (can("users") || ownCovers()) ? () => (pickingCover = true) : undefined}
+      >
         {#snippet cover()}<PlaylistCover playlist={meta!} />{/snippet}
         {#snippet kind()}
           {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"}
@@ -330,6 +334,7 @@
     preset={meta.cover_preset}
     custom={meta.cover_source !== "auto"}
     resetLabel={t("Cover des ersten Titels")}
+    note={ownCovers() ? t("Das Bild bleibt auf diesem Gerät.") : undefined}
     choosePreset={(n) => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: n }))}
     upload={(image) => changeCover(post<Playlist>(`/playlists/${pid}/cover`, image))}
     reset={() => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: null }))}

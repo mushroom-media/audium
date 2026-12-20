@@ -79,6 +79,12 @@ export function useSource(source: Source) {
   state.active = source;
 }
 
+/** Whether the user sets covers on the active source themself (the device's own music: albums
+ * and playlists). On a server only an admin sets album covers, and playlist covers are the server's. */
+export function ownCovers(): boolean {
+  return state.active.kind === "local";
+}
+
 /** Whether the active source has a feature: pages leave out what it has not. */
 export function can(feature: Capability): boolean {
   return state.active.can[feature];

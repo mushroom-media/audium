@@ -112,6 +112,39 @@ describe("the device's own music as a source", () => {
     expect(L.localMediaUrl("/covers/abc123/64")).toContain(encodeURIComponent("abc123_64.jpg"));
   });
 
+  it("sends a chosen picture as base64 in the request, and words the library's refusals", async () => {
+    answer = { cover: "abc", custom_cover: true };
+    const bytes = new Uint8Array([0, 1, 2, 250, 251, 252, 253]);
+    await L.localSource.handle!("POST", "/albums/4/cover", undefined, new Blob([bytes], { type: "image/png" }));
+    expect(calls.at(-1)).toEqual([
+      "local_request",
+      { method: "POST", path: "/albums/4/cover", params: {}, body: { image: btoa(String.fromCharCode(...bytes)) } },
+    ]);
+
+    fail = { status: 422, code: "bad_image", message: "not a readable image" };
+    await expect(L.localSource.handle!("POST", "/albums/4/cover", undefined, new Blob(["x"]))).rejects.toMatchObject({
+      status: 422,
+      code: "bad_image",
+      message: "Diese Datei lässt sich nicht als Bild lesen. Wähle ein JPG-, PNG- oder WebP-Bild.",
+    });
+    fail = { status: 413, code: "too_large", message: "the image is too big" };
+    await expect(L.localSource.handle!("POST", "/playlists/1/cover", undefined, new Blob(["x"]))).rejects.toMatchObject({
+      message: "Das Bild ist zu groß. Wähle eines unter 10 MB.",
+    });
+  });
+
+  it("refuses a picture over the limit without sending it", async () => {
+    calls.length = 0;
+    const big = { size: 10_000_001, arrayBuffer: () => Promise.reject(new Error("not read")) };
+    Object.setPrototypeOf(big, Blob.prototype);
+    await expect(L.localSource.handle!("POST", "/albums/4/cover", undefined, big)).rejects.toMatchObject({
+      status: 413,
+      code: "too_large",
+      message: "Das Bild ist zu groß. Wähle eines unter 10 MB.",
+    });
+    expect(calls).toEqual([]);
+  });
+
   it("fails as the server would", async () => {
     fail = { status: 404, code: "not_found", message: "album not found" };
     await expect(L.localSource.handle!("GET", "/albums/99", undefined, undefined)).rejects.toMatchObject({ status: 404, code: "not_found" });

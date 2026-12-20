@@ -85,6 +85,26 @@ export function localMediaUrl(path: string): string {
   return "";
 }
 
+/** As the library accepts (usercover.rs MAX_BYTES, the server's limit for a cover). */
+const MAX_PICTURE_BYTES = 10_000_000;
+
+/** What went wrong with a picture for a cover, as a text to translate (t()). */
+function pictureError(code: string): string | null {
+  if (code === "too_large") return msg("Das Bild ist zu groß. Wähle eines unter 10 MB.");
+  if (code === "bad_image") return msg("Diese Datei lässt sich nicht als Bild lesen. Wähle ein JPG-, PNG- oder WebP-Bild.");
+  return null;
+}
+
+/** A picture (the cover chosen in the system's file dialog) as the library takes it: in the
+ * request's JSON, as base64. */
+async function pictureBody(blob: Blob): Promise<{ image: string }> {
+  if (blob.size > MAX_PICTURE_BYTES) throw new ApiError(413, "too_large", "the image is too big");
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { image: btoa(binary) };
+}
+
 export const localSource: Source = {
   kind: "local",
   // A device on its own has its library, search, playlists, favorites and queue; nothing of a
@@ -92,12 +112,14 @@ export const localSource: Source = {
   can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: true, edit: true },
   async handle(method, path, params, body) {
     try {
+      if (body instanceof Blob) body = await pictureBody(body);
       const answer = await local<unknown>("request", { method, path, params: (params ?? {}) as Params, body: body ?? null });
       notePaths(answer);
       return answer;
     } catch (e) {
       const err = e as { status?: number; code?: string; message?: string };
-      throw new ApiError(err?.status ?? 500, err?.code ?? "error", err?.message ?? String(e));
+      const code = err?.code ?? "error";
+      throw new ApiError(err?.status ?? 500, code, pictureError(code) ?? err?.message ?? String(e));
     }
   },
   mediaUrl: (path) => localMediaUrl(path),

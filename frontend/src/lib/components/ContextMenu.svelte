@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { can } from "../source.svelte";
+  import { can, ownCovers } from "../source.svelte";
   import DownloadMenuEntry from "./DownloadMenuEntry.svelte";
   // Downloads are the app's: the constant leaves the entry (and what it loads) out of the web build.
   const DownloadEntry = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadMenuEntry : null;
@@ -467,7 +467,7 @@
         {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
       </button>
     {/if}
-    {#if can("admin") && session.user?.role === "admin" && !isDemo()}
+    {#if (can("admin") && session.user?.role === "admin" && !isDemo()) || ownCovers()}
       <button
         role="menuitem"
         onclick={async () => {

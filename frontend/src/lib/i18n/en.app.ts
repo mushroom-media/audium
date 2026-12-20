@@ -2,6 +2,12 @@
 // en.ts. Apart from en.ts so the web build, which never shows them, does not load them: i18n.svelte.ts
 // adds them only in the app build.
 export const enApp: Record<string, string> = {
+  "Eigenes Bild wählen": "Choose your own picture",
+  "Das Bild bleibt auf diesem Gerät. Deine Musikdateien werden nicht verändert.": "The picture stays on this device. Your music files are not changed.",
+  "Das Bild bleibt auf diesem Gerät.": "The picture stays on this device.",
+  "Das Bild ist zu groß. Wähle eines unter 10 MB.": "The picture is too big. Choose one under 10 MB.",
+  "Diese Datei lässt sich nicht als Bild lesen. Wähle ein JPG-, PNG- oder WebP-Bild.":
+    "This file cannot be read as a picture. Choose a JPG, PNG or WebP picture.",
   "audium darf dein Heimnetz nicht erreichen. Erlaube es in den Android-Einstellungen: Apps › audium › Berechtigungen › Geräte in der Nähe.":
     "audium may not reach your home network. Allow it in the Android settings: Apps › audium › Permissions › Nearby devices.",
   "Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.": "Without access to music and audio, audium cannot read your music.",

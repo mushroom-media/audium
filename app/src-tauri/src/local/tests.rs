@@ -2149,3 +2149,230 @@ Connection: close
         );
     }
 }
+
+// --- covers set by hand (usercover.rs) ---------------------------------------------------------
+
+fn base64(bytes: &[u8]) -> String {
+    const ABC: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = (chunk[0] as u32) << 16
+            | (*chunk.get(1).unwrap_or(&0) as u32) << 8
+            | *chunk.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(ABC[(n >> (18 - 6 * i) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+fn picture(color: [u8; 3]) -> serde_json::Value {
+    serde_json::json!({ "image": base64(&png(color)) })
+}
+
+fn set_cover(
+    l: &Lib,
+    method: &str,
+    path: &str,
+    body: serde_json::Value,
+) -> Result<serde_json::Value, super::api::ApiError> {
+    super::usercover::request(&l.conn, &l.covers, method, path, &body).expect("a cover request")
+}
+
+fn album_id(l: &Lib, title: &str) -> i64 {
+    get(&l.conn, "/albums", serde_json::json!({}))["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["title"] == title)
+        .unwrap()["id"]
+        .as_i64()
+        .unwrap()
+}
+
+#[test]
+fn base64_pictures_are_read_with_and_without_padding_and_nothing_else() {
+    use super::usercover::decode_for_test as decode;
+    for len in 0..8usize {
+        let data: Vec<u8> = (0..len as u8).map(|i| i.wrapping_mul(37)).collect();
+        let text = base64(&data);
+        assert_eq!(decode(&text), Some(data.clone()), "{text}");
+        assert_eq!(decode(text.trim_end_matches('=')), Some(data));
+    }
+    assert_eq!(decode("ab$d"), None);
+}
+
+#[test]
+fn an_own_album_cover_wins_everywhere_and_removing_it_brings_back_the_old_one() {
+    let l = sample();
+    let erstes = album_id(&l, "Erstes");
+    let zweites = album_id(&l, "Zweites");
+    let scanned = get(&l.conn, &format!("/albums/{erstes}"), serde_json::json!({}));
+    let old = scanned["cover"].as_str().unwrap().to_string();
+    assert_eq!(scanned["custom_cover"], false);
+    // Without a cover at all: the placeholder, and nothing to remove.
+    assert!(get(&l.conn, &format!("/albums/{zweites}"), serde_json::json!({}))["cover"].is_null());
+
+    let music_before = snapshot(&l.music);
+    let set = set_cover(&l, "POST", &format!("/albums/{erstes}/cover"), picture([200, 10, 10])).unwrap();
+    assert_eq!(set["custom_cover"], true);
+    let new = set["cover"].as_str().unwrap().to_string();
+    assert_ne!(new, old);
+    // Small like the scanned ones: 64, 256 and 600 px.
+    for size in [64, 256, 600] {
+        assert!(l.covers.path(&new, size).exists(), "{size}");
+    }
+
+    let detail = get(&l.conn, &format!("/albums/{erstes}"), serde_json::json!({}));
+    assert_eq!(detail["cover"], new.as_str());
+    assert_eq!(detail["custom_cover"], true);
+    // Its tracks (also the one with a cover of its own), the album list and its artist.
+    for t in detail["tracks"].as_array().unwrap() {
+        assert_eq!(t["cover"], new.as_str());
+    }
+    let list = get(&l.conn, "/albums", serde_json::json!({}));
+    let item = list["items"].as_array().unwrap().iter().find(|a| a["id"] == erstes).unwrap();
+    assert_eq!(item["cover"], new.as_str());
+    let artists = get(&l.conn, "/artists", serde_json::json!({}));
+    let anna = artists["items"].as_array().unwrap().iter().find(|a| a["name"] == "Anna").unwrap();
+    assert_eq!(anna["cover"], new.as_str());
+    // The other album is not touched.
+    assert!(get(&l.conn, &format!("/albums/{zweites}"), serde_json::json!({}))["cover"].is_null());
+
+    // Another picture replaces it; removing goes back to the cover of the files.
+    let other = set_cover(&l, "POST", &format!("/albums/{erstes}/cover"), picture([10, 200, 10])).unwrap();
+    assert_ne!(other["cover"], new.as_str());
+    let removed = set_cover(&l, "DELETE", &format!("/albums/{erstes}/cover"), serde_json::Value::Null).unwrap();
+    assert_eq!(removed, serde_json::json!({ "cover": old, "custom_cover": false }));
+    let gone = set_cover(&l, "DELETE", &format!("/albums/{zweites}/cover"), serde_json::Value::Null).unwrap();
+    assert_eq!(gone, serde_json::json!({ "cover": null, "custom_cover": false }));
+
+    assert_eq!(snapshot(&l.music), music_before, "the music is never written to");
+}
+
+#[test]
+fn an_own_cover_survives_every_rescan_a_moved_file_and_a_new_scanned_cover() {
+    let l = sample();
+    let erstes = album_id(&l, "Erstes");
+    let new = set_cover(&l, "POST", &format!("/albums/{erstes}/cover"), picture([9, 9, 200]))
+        .unwrap()["cover"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let cover = || get(&l.conn, &format!("/albums/{erstes}"), serde_json::json!({}))["cover"].clone();
+
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!(cover(), new.as_str());
+
+    // Moved and renamed, and the file with the scanned cover replaced by one with another cover.
+    std::fs::create_dir_all(l.music.join("Sorted")).unwrap();
+    std::fs::rename(l.music.join("A/2.wav"), l.music.join("Sorted/zwei.wav")).unwrap();
+    song(
+        &l.music.join("A/1.wav"),
+        Song {
+            title: "Morgen",
+            artist: "Anna",
+            album_artist: None,
+            album: "Erstes",
+            track: 1,
+            year: Some(1999),
+            cover: Some(png([77, 77, 77])),
+        },
+    );
+    scan::scan_all(&l.conn, &l.covers, |_| {}).unwrap();
+    assert_eq!(cover(), new.as_str());
+    assert_eq!(album_id(&l, "Erstes"), erstes);
+
+    // Taking it away shows what the scan found meanwhile.
+    let removed = set_cover(&l, "DELETE", &format!("/albums/{erstes}/cover"), serde_json::Value::Null).unwrap();
+    assert!(removed["cover"].is_string());
+    assert_ne!(removed["cover"], new.as_str());
+}
+
+#[test]
+fn a_playlist_gets_an_own_picture_or_a_design_and_goes_back_to_its_first_track() {
+    let l = sample();
+    let ids = track_ids(&l.conn); // Abend, Beat, Morgen
+    let morgen = ids[2];
+    let p = call(&l.conn, "POST", "/playlists", serde_json::json!({ "name": "Mix", "track_ids": [morgen] }));
+    let pid = p["id"].as_i64().unwrap();
+    let first = p["cover"].as_str().unwrap().to_string(); // the first track's
+    assert_eq!((p["cover_source"].as_str(), p["cover_preset"].is_null()), (Some("auto"), true));
+
+    let up = set_cover(&l, "POST", &format!("/playlists/{pid}/cover"), picture([50, 60, 70])).unwrap();
+    assert_eq!(up["cover_source"], "upload");
+    assert_ne!(up["cover"], first.as_str());
+    assert!(up["cover_preset"].is_null());
+    assert_eq!(up["version"], p["version"].as_i64().unwrap() + 1);
+    let own = up["cover"].as_str().unwrap().to_string();
+    // The list, one playlist and the recently played show it.
+    assert_eq!(get(&l.conn, &format!("/playlists/{pid}"), serde_json::json!({}))["cover"], own.as_str());
+    assert_eq!(get(&l.conn, "/playlists", serde_json::json!({}))[0]["cover"], own.as_str());
+    call(&l.conn, "POST", "/history", serde_json::json!({ "track_id": morgen, "listened_ms": 1, "context": format!("playlist:{pid}") }));
+    assert_eq!(get(&l.conn, "/history/recent", serde_json::json!({}))[0]["cover"], own.as_str());
+
+    // A built-in design takes the place of the picture.
+    let design = set_cover(&l, "PUT", &format!("/playlists/{pid}/cover"), serde_json::json!({ "preset": 7 })).unwrap();
+    assert_eq!((design["cover_source"].as_str(), design["cover_preset"].as_i64()), (Some("preset"), Some(7)));
+    assert_eq!(design["cover"], first.as_str());
+    assert_eq!(get(&l.conn, "/history/recent", serde_json::json!({}))[0]["cover_preset"], 7);
+
+    // Back: no picture, no design.
+    let back = set_cover(&l, "PUT", &format!("/playlists/{pid}/cover"), serde_json::json!({ "preset": null })).unwrap();
+    assert_eq!(back["cover_source"], "auto");
+    assert!(back["cover_preset"].is_null());
+    assert_eq!(back["cover"], first.as_str());
+
+    // An album cover by hand shows in a playlist that has none of its own.
+    let erstes = album_id(&l, "Erstes");
+    let album = set_cover(&l, "POST", &format!("/albums/{erstes}/cover"), picture([1, 1, 1])).unwrap();
+    assert_eq!(get(&l.conn, &format!("/playlists/{pid}"), serde_json::json!({}))["cover"], album["cover"]);
+}
+
+#[test]
+fn a_picture_that_is_too_big_or_broken_is_refused_and_changes_nothing() {
+    let l = sample();
+    let erstes = album_id(&l, "Erstes");
+    let before = get(&l.conn, &format!("/albums/{erstes}"), serde_json::json!({}));
+    let path = format!("/albums/{erstes}/cover");
+    let refused = |body: serde_json::Value| {
+        let e = set_cover(&l, "POST", &path, body).unwrap_err();
+        (e.status, e.code)
+    };
+    // Not a picture: text, nothing, characters outside base64, bytes that are no image.
+    assert_eq!(refused(serde_json::json!({ "image": base64(b"just some text, not a picture") })), (422, "bad_image"));
+    assert_eq!(refused(serde_json::json!({ "image": "" })), (422, "bad_image"));
+    assert_eq!(refused(serde_json::json!({})), (422, "bad_image"));
+    assert_eq!(refused(serde_json::json!({ "image": "%%%" })), (422, "bad_image"));
+    // Cut off in the middle: the header is there, the picture is not.
+    let cut = png([1, 2, 3]);
+    assert_eq!(refused(serde_json::json!({ "image": base64(&cut[..cut.len() / 2]) })), (422, "bad_image"));
+    // Too many bytes, however small it is as a picture.
+    let big = vec![0u8; super::usercover::MAX_BYTES + 100];
+    assert_eq!(refused(serde_json::json!({ "image": base64(&big) })), (413, "too_large"));
+    // Too many pixels for a few bytes: a picture that would need hundreds of MB to open.
+    let wide = image::GrayImage::from_pixel(8000, 8000, image::Luma([5]));
+    let mut bytes = std::io::Cursor::new(Vec::new());
+    wide.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+    assert_eq!(refused(serde_json::json!({ "image": base64(bytes.get_ref()) })), (413, "too_large"));
+
+    assert_eq!(get(&l.conn, &format!("/albums/{erstes}"), serde_json::json!({})), before);
+    // For playlists, designs and ids the same care.
+    let p = call(&l.conn, "POST", "/playlists", serde_json::json!({ "name": "Leer" }));
+    let pid = p["id"].as_i64().unwrap();
+    for body in [serde_json::json!({ "preset": 0 }), serde_json::json!({ "preset": 26 }), serde_json::json!({ "preset": "x" })] {
+        assert_eq!(set_cover(&l, "PUT", &format!("/playlists/{pid}/cover"), body).unwrap_err().status, 422);
+    }
+    assert_eq!(set_cover(&l, "POST", &format!("/playlists/{pid}/cover"), serde_json::json!({ "image": "!" })).unwrap_err().code, "bad_image");
+    assert_eq!(get(&l.conn, &format!("/playlists/{pid}"), serde_json::json!({}))["version"], p["version"]);
+    for (m, path) in [("POST", "/albums/999/cover"), ("DELETE", "/albums/999/cover"), ("POST", "/playlists/999/cover"), ("PUT", "/playlists/999/cover"), ("POST", "/albums/x/cover")] {
+        assert_eq!(set_cover(&l, m, path, picture([1, 2, 3])).unwrap_err().status, 404, "{path}");
+    }
+    // Other requests are not its business.
+    assert!(super::usercover::request(&l.conn, &l.covers, "GET", "/albums", &serde_json::Value::Null).is_none());
+    assert!(super::usercover::request(&l.conn, &l.covers, "GET", "/albums/1/cover", &serde_json::Value::Null).is_none());
+}

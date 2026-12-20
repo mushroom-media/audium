@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Admin: an album's cover. "Online suchen" asks MusicBrainz and the Cover Art Archive (only on
+  // Admin: an album's cover (on the device's own music: the user, and with no online search, since
+  // that source never connects to the internet). "Online suchen" asks MusicBrainz and the Cover Art Archive (only on
   // that click; nothing is stored before "Übernehmen"); with nothing found, title and artist can be
   // changed for another search. "Eigenes hochladen" takes an own image, "Löschen" brings back the
   // cover from the folder or the files. The music files are never changed: the server keeps the
@@ -10,6 +11,7 @@
   import { toast, ui } from "../ui.svelte";
   import { t } from "../i18n.svelte";
   import { localPlayer } from "../player.svelte";
+  import { ownCovers } from "../source.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
   import { untrack } from "svelte";
@@ -25,6 +27,8 @@
   let custom = $state(false);
   let busy = $state(false);
   let fileInput: HTMLInputElement;
+  // The device's own music: no search (nothing is sent anywhere), a picture from the system's dialog.
+  const device = ownCovers();
 
   get<AlbumDetail>(`/albums/${id}`).then(
     (a) => (custom = !!a.custom_cover),
@@ -64,13 +68,24 @@
 <Modal title={t("Albumcover")} {onclose} width={460}>
   <div class="album-cover">
     <div class="row">
-      <button class="btn" disabled={busy} onclick={() => search()}><Icon name="search" size={18} /> {t("Online suchen")}</button>
-      <button class="btn" disabled={busy} onclick={() => fileInput.click()}><Icon name="upload" size={18} /> {t("Eigenes hochladen")}</button>
+      {#if !device}
+        <button class="btn" disabled={busy} onclick={() => search()}><Icon name="search" size={18} /> {t("Online suchen")}</button>
+      {/if}
+      <button class="btn" disabled={busy} onclick={() => fileInput.click()}>
+        <Icon name="upload" size={18} />
+        {device ? t("Eigenes Bild wählen") : t("Eigenes hochladen")}
+      </button>
       <!-- Greyed out without a cover set by hand: there is nothing to remove. -->
-      <button class="btn ghost" disabled={busy || !custom} onclick={() => run(() => del(url), t("Cover zurückgesetzt"))}>{t("Löschen")}</button>
+      <button class="btn ghost" disabled={busy || !custom} onclick={() => run(() => del(url), t("Cover zurückgesetzt"))}>
+        {device ? t("Entfernen") : t("Löschen")}
+      </button>
       <input bind:this={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onchange={onFile} />
     </div>
-    <p class="note">{t("Die Suche schickt Titel und Künstler an MusicBrainz.")}</p>
+    {#if device}
+      <p class="note">{t("Das Bild bleibt auf diesem Gerät. Deine Musikdateien werden nicht verändert.")}</p>
+    {:else}
+      <p class="note">{t("Die Suche schickt Titel und Künstler an MusicBrainz.")}</p>
+    {/if}
     <!-- Always there, so screen readers announce the text when it appears. -->
     <p class="note" role="status">{result && !result.found ? t("Nichts gefunden.") : ""}</p>
     {#if result?.found}
