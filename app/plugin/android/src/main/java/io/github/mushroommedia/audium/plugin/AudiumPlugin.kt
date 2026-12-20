@@ -11,6 +11,8 @@ import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -121,8 +123,22 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
         events = PageEvents { js -> main.post { webView.evaluateJavascript(js, null) } }
         opening = activity.intent?.getStringExtra(Widgets.OPEN)
         activity.intent?.removeExtra(Widgets.OPEN)
-        (activity as? ComponentActivity)?.let { backThroughHistory(it, webView) }
+        (activity as? ComponentActivity)?.let {
+            backThroughHistory(it, webView)
+            refreshWidgetsWhenOpened(it)
+        }
         withController({ }) { }
+    }
+
+    /** Whenever the app comes to the front the playlist widgets are drawn again, which reads the
+     * playlists' covers from the server (Widgets.updatePlaylists): a changed cover shows up. */
+    private fun refreshWidgetsWhenOpened(owner: ComponentActivity) {
+        owner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) {
+                val app = owner.applicationContext
+                Widgets.updatePlaylists(app, Widgets.ids(app, PlaylistWidget::class.java))
+            }
+        })
     }
 
     /** Back walks the page's history entry by entry (WebBack). Added after the WebView's own
