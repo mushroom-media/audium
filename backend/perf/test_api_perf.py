@@ -111,6 +111,22 @@ SCENARIOS = {
     "playlist": (150, lambda i: (f"{API}/playlists/{i['big']}", {})),
     "playlist-first": (200, lambda i: (f"{API}/playlists/{i['big']}/items", {"limit": 100})),
     "playlist-end": (200, lambda i: (f"{API}/playlists/{i['big']}/items", {"offset": 19_900, "limit": 100})),
+    # the apps' mixed library (ticket "gemeinsame Bibliothek"): the same pages with the user's own
+    # placeholders (a playlist item without a track). Statements stay at what they are plus the
+    # one that reads the items apart from their tracks.
+    "playlist-placeholders": (150, lambda i: (f"{API}/playlists/{i['big']}", {"placeholders": "true"})),
+    "playlist-placeholders-first": (
+        200,
+        lambda i: (f"{API}/playlists/{i['big']}/items", {"limit": 100, "placeholders": "true"}),
+    ),
+    "playlist-placeholders-end": (
+        200,
+        lambda i: (f"{API}/playlists/{i['big']}/items", {"offset": 19_900, "limit": 100, "placeholders": "true"}),
+    ),
+    "playlists-placeholders-sidebar": (
+        150,
+        lambda i: (f"{API}/playlists", {"include": "subscriptions", "placeholders": "true"}),
+    ),
     # search as you type, home, discover
     "search": (200, lambda i: (f"{API}/search", {"q": "heavy al", "limit": 20})),
     "search-short": (200, lambda i: (f"{API}/search", {"q": "ka", "limit": 20})),

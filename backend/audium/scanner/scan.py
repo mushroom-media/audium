@@ -1040,7 +1040,7 @@ class Scanner:
 
     _PLAYLIST_AGG = """
         UPDATE playlists SET
-          item_count = (SELECT count(*) FROM playlist_items i WHERE i.playlist_id = playlists.id),
+          item_count = (SELECT count(i.track_id) FROM playlist_items i WHERE i.playlist_id = playlists.id),
           duration_ms = (SELECT coalesce(sum(t.duration_ms), 0) FROM playlist_items i
                          JOIN tracks t ON t.id = i.track_id WHERE i.playlist_id = playlists.id),
           version = version + 1
