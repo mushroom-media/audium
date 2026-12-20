@@ -41,7 +41,7 @@ Each folder directly below `/music` becomes a library folder. If a network share
 - **Formats:** MP3, FLAC, Ogg Vorbis, Opus, AAC/M4A, ALAC, WMA, WAV, AIFF, APE, WavPack, Musepack, DSD and more. Broken or untagged files never stop a scan; missing tags are filled from the folder structure (`Artist/Album (Year)/01 - Title.ext`).
 - **Incremental scanner:** unchanged files cost one `stat()`; moved files keep their identity; scans run in the background, show progress, and can be cancelled and resumed.
 - **Covers:** extracted once (embedded or `cover.jpg`/`folder.jpg`), cached as WebP in 64/256/600 px.
-- **Artist images:** `artist.jpg` or `artist.png` in the artist folder (`Artist/artist.jpg` next to `Artist/Album/`), or in the album folder for flat layouts; without one, a `folder.jpg` in the artist folder (can be turned off by admins); otherwise the newest album's cover.
+- **Artist images:** a picture an admin uploads, else `artist.jpg` or `artist.png` in the artist folder (`Artist/artist.jpg` next to `Artist/Album/`), or in the album folder for flat layouts; without one, a `folder.jpg` in the artist folder (can be turned off by admins); otherwise the newest album's cover.
 - **Fast API at scale:** paginated lists, full-text prefix search, OpenAPI docs at `/api/docs`.
 - **Accounts:** first user is admin, invites, argon2id passwords, login rate limiting, API tokens.
 - **Streaming:** original files with HTTP Range (instant seeking, little RAM); formats the browser cannot play (WMA, APE, ...) are transcoded on the fly with ffmpeg to Opus/AAC/MP3. Lower streaming quality per user for slow connections.
