@@ -9,9 +9,10 @@ from sqlalchemy import Connection, exists, func, select
 from audium.db import search
 from audium.db.counts import CountCache
 from audium.db.pagination import Sort, fetch_ordered, page_ids
-from audium.db.schema import albums, artists, covers, favorites, library_roots, track_artists, tracks
+from audium.db.schema import albums, artist_images, artists, covers, favorites, library_roots, track_artists, tracks
 from audium.errors import BadRequest, NotFound
 from audium.scanner.fallback import disc_title, split_disc
+from audium.services import artist_images as pictures
 from audium.services import artist_musicbrainz, view_prefs
 
 TRACK_SORTS = {
@@ -407,7 +408,7 @@ def _discs(conn: Connection, album_id: int) -> list[dict]:
 
 def artist_cover_column():
     """The artist's own picture, or, if the viewer wants it, the newest album cover (cover_id)."""
-    return artists.c.image_id if view_prefs.artist_album_covers.get() is False else artists.c.cover_id
+    return artists.c.own_cover_id if view_prefs.artist_album_covers.get() is False else artists.c.cover_id
 
 
 def artist_select():
@@ -468,7 +469,20 @@ def get_artist(conn: Connection, artist_id: int) -> dict:
     # The genres come in the same statement: the artist page has no room for another one.
     row = conn.execute(
         artist_select()
-        .add_columns(artist_musicbrainz.genres_column().label("genres"), artists.c.country, artists.c.country_source)
+        .outerjoin(artist_images, artist_images.c.artist_id == artists.c.id)
+        .add_columns(
+            artist_musicbrainz.genres_column().label("genres"),
+            artists.c.country,
+            artists.c.country_source,
+            artists.c.image_id,
+            artist_images.c.upload_cover_id,
+            artist_images.c.web_cover_id,
+            artist_images.c.locked,
+            artist_images.c.credit_author,
+            artist_images.c.credit_license,
+            artist_images.c.credit_license_url,
+            artist_images.c.credit_url,
+        )
         .where(artists.c.id == artist_id, (artists.c.track_count > 0) | (artists.c.album_count > 0))
     ).first()
     if row is None:
@@ -478,6 +492,7 @@ def get_artist(conn: Connection, artist_id: int) -> dict:
         "genres": artist_musicbrainz.top_genres(row.genres),
         "country": row.country,
         "country_source": row.country_source,
+        "image_credit": pictures.picture_credit(row),
     }
 
 

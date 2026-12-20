@@ -96,7 +96,19 @@ class ArtistGenreOut(BaseModel):
     auto_id: int | None = Field(None, description="The genre's page (auto-playlist), if audium has one")
 
 
+class ImageCreditOut(BaseModel):
+    """Who made a picture from Wikimedia Commons and under which licence: it has to be shown with it."""
+
+    author: str | None
+    license: str = Field(description="Short name of the licence, e.g. CC BY-SA 4.0")
+    license_url: str | None
+    page_url: str | None = Field(description="The file on Wikimedia Commons")
+
+
 class ArtistDetailOut(ArtistOut):
+    image_credit: ImageCreditOut | None = Field(
+        None, description="Set when the picture shown is one from Wikimedia Commons: its author and licence"
+    )
     genres: list[ArtistGenreOut] = Field(
         default_factory=list, description="The most voted genres at MusicBrainz (only if asked for, see Schnittstellen)"
     )

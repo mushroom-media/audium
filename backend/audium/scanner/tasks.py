@@ -13,7 +13,7 @@ from audium.jobs.worker import JobContext
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
-from audium.services import artist_musicbrainz, library_stats, rewind, similar_artists
+from audium.services import artist_images, artist_musicbrainz, library_stats, rewind, similar_artists
 from audium.services import auth as auth_service
 from audium.services import playlists as playlist_service
 from audium.services import roots as root_service
@@ -82,7 +82,29 @@ def make_handlers(db: Database, settings: Settings):
                     artist_musicbrainz.enqueue(conn, delay_ms=1000, follow_up=True)
         return stats
 
-    return {"scan": scan, similar_artists.JOB_TYPE: similar, artist_musicbrainz.JOB_TYPE: musicbrainz}
+    def images(ctx: JobContext, payload: dict) -> dict:
+        # One artist asked for on its page, or small batches of the run an admin started (or of the new artists)
+        only = payload.get("only")
+        with db.read() as conn:
+            if not (artist_images.enabled(conn) if only is not None else artist_images.active(conn)):
+                return {"artists": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Künstlerbilder werden gesucht"))
+        stats = artist_images.run_batch(db, cover_store, only=only)
+        if only is None:
+            with db.write() as conn:
+                if not stats["left"]:
+                    artist_images.stop(conn)  # the run is done; the scheduler goes on for new artists if automatic
+                elif artist_images.active(conn):
+                    artist_images.enqueue(conn, delay_ms=1000, follow_up=True)
+        return stats
+
+    return {
+        "scan": scan,
+        similar_artists.JOB_TYPE: similar,
+        artist_musicbrainz.JOB_TYPE: musicbrainz,
+        artist_images.JOB_TYPE: images,
+    }
 
 
 class ScanScheduler:
@@ -149,6 +171,12 @@ class ScanScheduler:
                 and artist_musicbrainz.pending(conn, 1)
             ):
                 artist_musicbrainz.enqueue(conn)  # new artists, answers due for a refresh, new fields
+            if (
+                artist_images.active(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, artist_images.JOB_TYPE)
+                and artist_images.pending(conn, 1)
+            ):
+                artist_images.enqueue(conn)  # new artists, "none" asked again after six months
             last_maintenance = int(get_state(conn, _LAST_MAINTENANCE) or 0)
             if now - last_maintenance >= _DAY_MS:
                 auth_service.prune_sessions(conn)

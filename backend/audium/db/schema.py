@@ -96,6 +96,9 @@ artists = Table(
     # and its size/mtime, so unchanged files are not read again.
     Column("image_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     Column("image_key", Text),
+    # The artist's own picture: the uploaded one, else artist.jpg (`image_id`), else the one from
+    # Wikimedia (artist_images), none if an admin removed it; `cover_id` falls back to an album cover.
+    Column("own_cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     Column("album_count", Integer, nullable=False, default=0),
     Column("track_count", Integer, nullable=False, default=0),
     Column("created_at", BigInteger, nullable=False),
@@ -668,6 +671,7 @@ artist_musicbrainz = Table(
     Column("status", Text, nullable=False),  # ok | no_mbid | error
     Column("version", Integer, nullable=False),
     Column("fetched_at", BigInteger, nullable=False),
+    Column("wikidata_id", Text),  # "Q42": the artist's Wikidata item, from the url relations
 )
 
 # The artist's genres with their votes at MusicBrainz ("Indie Rock" 12): one more source next to the
@@ -683,6 +687,31 @@ artist_genres = Table(
     Column("source", Text, nullable=False, default="musicbrainz", server_default="musicbrainz"),
     PrimaryKeyConstraint("artist_id", "name"),
     Index(None, "slug"),
+)
+
+# The picture of an artist from the net or by hand (services/artist_images.py). `status`: found
+# (`web_cover_id` is the picture from Wikimedia Commons, with its credit) | none (no sure match or no
+# free picture, `reason` says which; asked again after six months) | error (asked again the next
+# day); NULL = still to look up. `tag_id` = the artist's MusicBrainz id from the tags when it was
+# asked: another one asks again. `upload_cover_id` is an admin's own picture: it comes before every
+# other and is never touched by the lookup. `locked`: an admin removed the picture, the lookup leaves
+# the artist alone (and an artist.jpg is hidden) until "search again" or a new upload.
+artist_images = Table(
+    "artist_images",
+    metadata,
+    Column("artist_id", Integer, ForeignKey("artists.id", ondelete="CASCADE"), primary_key=True),
+    Column("status", Text),
+    Column("reason", Text),
+    Column("tag_id", Text),
+    Column("mbid", Text),
+    Column("fetched_at", BigInteger, nullable=False, default=0, server_default="0"),
+    Column("web_cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
+    Column("credit_author", Text),
+    Column("credit_license", Text),
+    Column("credit_license_url", Text),
+    Column("credit_url", Text),
+    Column("upload_cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
+    Column("locked", Boolean, nullable=False, default=False, server_default=false()),
 )
 
 # Tracks a user skipped early in a radio station (analysis/taste.py): they rank lower in later
