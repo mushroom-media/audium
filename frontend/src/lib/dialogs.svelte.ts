@@ -11,4 +11,5 @@ export const confirmModal = lazyRoute(() => import("./components/ConfirmDialog.s
 export const rewindBlock = lazyRoute(() => import("./components/RewindFeature.svelte"));
 /** Admins only, rarely: not preloaded, loaded when it opens. */
 export const artistInfoDialog = lazyRoute(() => import("./components/ArtistInfo.svelte"));
+export const artistImageDialog = lazyRoute(() => import("./components/ArtistImage.svelte"));
 export const albumCoverDialog = lazyRoute(() => import("./components/AlbumCover.svelte"));

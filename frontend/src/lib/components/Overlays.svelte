@@ -5,7 +5,7 @@
   import { toast, ui } from "../ui.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import { albumCoverDialog, artistInfoDialog, confirmModal, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
+  import { albumCoverDialog, artistImageDialog, artistInfoDialog, confirmModal, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
   // Their styles now, their code when opened (see dialogs.css).
   import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
@@ -120,6 +120,11 @@
 {#if ui.artistInfo}{@const ArtistInfo = artistInfoDialog.component}{#if ArtistInfo}<ArtistInfo
       artist={ui.artistInfo}
       onclose={() => (ui.artistInfo = null)}
+    />{/if}{/if}
+
+{#if ui.artistImage}{@const ArtistImage = artistImageDialog.component}{#if ArtistImage}<ArtistImage
+      artist={ui.artistImage}
+      onclose={() => (ui.artistImage = null)}
     />{/if}{/if}
 
 {#if ui.albumCover}{@const AlbumCover = albumCoverDialog.component}{#if AlbumCover}<AlbumCover

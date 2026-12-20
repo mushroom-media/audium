@@ -503,6 +503,20 @@
         <Icon name="info" {size} />
         {t("Info")}
       </button>
+      <!-- Admins only (the server checks it again): not even shown to the others. -->
+      {#if can("admin") && session.user?.role === "admin" && !isDemo()}
+        <button
+          role="menuitem"
+          onclick={async () => {
+            const { id, name } = artist;
+            await done();
+            ui.artistImage = { id, name };
+          }}
+        >
+          <Icon name="image" {size} />
+          {t("Künstlerbild")}
+        </button>
+      {/if}
     {/if}
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>

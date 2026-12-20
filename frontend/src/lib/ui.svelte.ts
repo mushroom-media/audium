@@ -57,7 +57,9 @@ export const ui = $state({
   coverChanged: 0,
   /** The "Info" dialog of an artist is open. */
   artistInfo: null as null | { id: number; name: string },
-  /** Counts countries set or taken back by hand; the artist page loads again when it changes. */
+  /** An admin changes this artist's picture (ArtistImage.svelte). */
+  artistImage: null as null | { id: number; name: string },
+  /** Counts countries and pictures set or taken back by hand; the artist page loads again when it changes. */
   artistChanged: 0,
 });
 

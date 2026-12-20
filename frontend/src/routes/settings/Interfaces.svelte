@@ -6,9 +6,10 @@
   import { session } from "../../lib/session.svelte";
   import { toast } from "../../lib/ui.svelte";
   import { t } from "../../lib/i18n.svelte";
+  import ArtistImages from "./ArtistImages.svelte";
   import MusicBrainzArtists from "./MusicBrainzArtists.svelte";
 
-  type Key = "subsonic_api" | "app_access" | "model_download" | "musicbrainz_artists";
+  type Key = "subsonic_api" | "app_access" | "model_download" | "musicbrainz_artists" | "wikimedia_images" | "wikimedia_images_auto";
   type ServerSettings = Record<Key, "on" | "off">;
   interface Env {
     subsonic_available: boolean;
@@ -118,6 +119,12 @@
         pending={env.musicbrainz_artists_pending}
         onchange={(on) => saveServer("musicbrainz_artists", on)}
       />
+      <ArtistImages
+        on={server.wikimedia_images === "on"}
+        auto={server.wikimedia_images_auto === "on"}
+        musicbrainz={server.musicbrainz_artists === "on"}
+        onchange={(key, on) => saveServer(key, on)}
+      />
       <label class="set-row">
         <span class="set-label">
           <strong>{t("Modelle für die Audioanalyse laden")}</strong>
@@ -139,7 +146,7 @@
     </div>
     <p class="set-note">
       {t(
-        "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover und Künstlerbilder kommen nur aus den Musikordnern.",
+        "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover kommen nur aus den Musikordnern, Künstlerbilder auf Wunsch auch von Wikimedia Commons.",
       )}
     </p>
   </section>

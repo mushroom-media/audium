@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
+  import ArtistCredit from "../lib/components/ArtistCredit.svelte";
   import ArtistGenres from "../lib/components/ArtistGenres.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -73,7 +74,7 @@
     return () => ctrl.abort();
   });
 
-  // A country set or taken back in the info dialog: load the artist again.
+  // A country or a picture set or taken back by hand in a dialog: load the artist again.
   $effect(() => {
     if (!ui.artistChanged) return;
     untrack(() =>
@@ -159,6 +160,7 @@
             · {t("aus {land}", { land: countryName(artist.country, locale()) })}{/if}
         </p>
         <ArtistGenres genres={artist.genres ?? []} />
+        {#if artist.image_credit}<ArtistCredit credit={artist.image_credit} />{/if}
         <div class="actions">
           {#if artist.track_count > 0}
             <button class="btn primary" onclick={() => playAll(null)}><Icon name="play" size={18} /> {t("Alle abspielen")}</button>
