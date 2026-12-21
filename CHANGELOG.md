@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Android app: when a playlist widget starts a playlist while the app is open or in the background, the player, queue and "Now playing" in the app now show the track that really plays, the same as the widget and the media controls. Before, the app could keep showing the track it played before.
+
 ### Changed
 - Phones with a server: the tab that was called "Entdecken" (it starts with the search field) is now called "Suche", with the search icon, and is the second tab instead of the third.
 
