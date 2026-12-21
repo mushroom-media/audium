@@ -118,6 +118,13 @@
 </script>
 
 <div class="page" use:keepScroll>
+  <!-- Phones: search and Entdecken are one tab. The field is a link to the search (its page puts the
+       keyboard up and the "back" arrow leads here); wide windows have the search in the top bar. -->
+  <a class="search-entry" href={href("/search")}>
+    <Icon name="search" size={18} />
+    <span class="sr-only">{t("Suche")}:</span>
+    <span>{t("Titel, Künstler, Alben")}</span>
+  </a>
   <div class="toolbar">
     <div>
       <h1>{t("Entdecken")}</h1>
@@ -236,6 +243,23 @@
 <style>
   .page {
     padding-bottom: 32px;
+  }
+  .search-entry {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    .search-entry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      margin: 4px 16px 0;
+      padding: 0 16px;
+      border-radius: 24px;
+      background: var(--surface-1);
+      color: var(--text-muted);
+      text-decoration: none;
+    }
   }
   .toolbar .btn {
     text-decoration: none;

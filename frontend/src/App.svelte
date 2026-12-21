@@ -16,6 +16,7 @@
   import WindowFrame, { frameKind, ownFrame } from "./lib/components/WindowFrame.svelte";
   import { devices } from "./lib/devices.svelte";
   import { startTabs } from "./lib/tabs.svelte";
+  import { discoverActive, searchBack, tabsFor } from "./lib/phoneTabs";
   import { localPlayer, player } from "./lib/player.svelte";
   import { followWidgets, native, nativePlayback } from "./lib/native";
   import { followWidget, widgetMove } from "./lib/widgetOpen";
@@ -356,9 +357,14 @@
     phoneQuery.addEventListener("change", update);
     return () => phoneQuery.removeEventListener("change", update);
   });
+  // Phones with a server: search and Entdecken are one tab (the search field at the top of Entdecken
+  // leads to /search, whose back arrow leads back). The device's own music has no Entdecken, so its
+  // tab "Suche" stays.
+  const merged = $derived(phone && can("discover"));
+  const tabs = $derived(tabsFor(nav, merged));
   // Wide windows show the settings sections side by side, so a settings page needs no back
   // button there; on phones /settings is the list and each section a page of its own.
-  const backTo = $derived(router.route.name === "settingsPage" && !phone ? undefined : BACK[router.route.name]);
+  const backTo = $derived(router.route.name === "settingsPage" && !phone ? undefined : (searchBack(router.route.name, merged) ?? BACK[router.route.name]));
   const overlay = $derived(router.route.name !== "search" && router.route.name !== "library");
   let pageScroll = $state(0);
   $effect(() => {
@@ -400,7 +406,7 @@
   const active = (name: string) =>
     router.route.name === name ||
     (name === "library" && (router.route.name === "album" || router.route.name === "artist")) ||
-    (name === "discover" && ["auto", "genres", "neverHeard", "discoverBrowse"].includes(router.route.name)) ||
+    (name === "discover" && discoverActive(router.route.name, merged)) ||
     (name === "profile" && (router.route.name === "favorites" || router.route.name === "favoriteAlbums")) ||
     (name === "settings" && router.route.name === "settingsPage");
 </script>
@@ -734,7 +740,7 @@
     {#if devices.picker}{@const DevicePicker = devicePickerDialog.component}{#if DevicePicker}<DevicePicker />{/if}{/if}
 
     <nav class="tabs" aria-label={t("Navigation")}>
-      {#each nav as n (n.name)}
+      {#each tabs as n (n.name)}
         <a href={href(n.path)} class:active={active(n.name)} aria-current={active(n.name) ? "page" : undefined}>
           <Icon name={n.icon} /><span>{t(n.label)}</span>
         </a>
@@ -1171,7 +1177,7 @@
     .tabs {
       grid-area: tabs;
       display: grid;
-      /* One column per tab, all of one width: four without Entdecken (no server), five with it. */
+      /* One column per tab, all of one width: four, with Entdecken (a server) and without it. */
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
       background: var(--surface-0);
