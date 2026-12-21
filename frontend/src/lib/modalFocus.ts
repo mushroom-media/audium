@@ -35,19 +35,12 @@ export function queueTarget(doc: Pick<Document, "querySelectorAll">): HTMLElemen
   return buttons.find((b) => b.offsetParent !== null) ?? null;
 }
 
-/** Puts the focus into the queue once it is on the page; false if it does not come. The queue's code
- * loads when it is first opened, so it may take a moment (`tries` of 50 ms). */
-export async function focusQueueSoon(doc: Pick<Document, "querySelectorAll">, tries = 20): Promise<boolean> {
-  for (let i = 0; i < tries; i++) {
-    await tick();
-    const target = queueTarget(doc);
-    if (target) {
-      target.focus({ preventScroll: true });
-      return true;
-    }
-    await new Promise((done) => setTimeout(done, 50));
-  }
-  return false;
+/** Puts the focus into the queue once it is on the page; false if it is not there. */
+export async function focusQueueSoon(doc: Pick<Document, "querySelectorAll">): Promise<boolean> {
+  await tick();
+  const target = queueTarget(doc);
+  target?.focus({ preventScroll: true });
+  return !!target;
 }
 
 /** A closing dialog hands the focus back to what opened it, unless the focus has been put

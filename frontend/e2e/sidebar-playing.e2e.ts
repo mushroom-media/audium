@@ -1,5 +1,5 @@
-// The sidebar marks the playlist that plays: bars and a text for screen readers; paused it says so,
-// and it never claims to play when the stream fails. Another source takes the mark away.
+// The sidebar marks the playlist that plays: a speaker with a name for screen readers. Paused, the mark
+// goes; another source takes it away; and it is never shown when the stream fails.
 // The synthetic library has no audio files, so the stream is answered with a second of silence
 // (the failing case uses the real answer: an error).
 import { expect, test, type Page } from "@playwright/test";
@@ -32,25 +32,24 @@ async function withSound(page: Page) {
   await page.route("**/stream**", (route) => route.fulfill({ status: 200, contentType: "audio/wav", body: silence() }));
 }
 
-test("the playing playlist is marked, paused too, and the mark moves away with the source", async ({ page }) => {
+test("the playing playlist is marked for everybody, paused it is not, and the mark moves with the source", async ({ page }) => {
   await withSound(page);
   await ready(page, "", LINK);
   const first = page.locator(LINK).first();
   const second = page.locator(LINK).nth(1);
-  await expect(first.locator(".pl-eq")).toHaveCount(0);
+  const mark = (link: typeof first) => link.getByRole("img", { name: "Spielt" });
+  await expect(mark(first)).toHaveCount(0);
 
   await first.dblclick();
-  await expect(first.locator(".pl-eq")).toBeVisible();
-  await expect(first).toContainText("spielt gerade");
-  await expect(second.locator(".pl-eq")).toHaveCount(0);
+  await expect(mark(first)).toBeVisible();
+  await expect(mark(second)).toHaveCount(0);
 
   await page.locator("footer.bar").getByRole("button", { name: "Pause", exact: true }).click();
-  await expect(first).toContainText("pausiert");
-  await expect(first.locator(".pl-eq.still")).toBeVisible();
+  await expect(mark(first)).toHaveCount(0);
 
   await second.dblclick();
-  await expect(second.locator(".pl-eq")).toBeVisible();
-  await expect(first.locator(".pl-eq")).toHaveCount(0);
+  await expect(mark(second)).toBeVisible();
+  await expect(mark(first)).toHaveCount(0);
 });
 
 test("a playlist whose stream fails is not marked as playing", async ({ page }) => {
@@ -58,6 +57,5 @@ test("a playlist whose stream fails is not marked as playing", async ({ page }) 
   const link = page.locator(LINK).first();
   await link.dblclick();
   await expect(page.locator("footer.bar").getByRole("status")).toBeVisible(); // the error message
-  await expect(link.locator(".pl-eq")).toHaveCount(0);
-  await expect(link).not.toContainText("spielt gerade");
+  await expect(link.getByRole("img", { name: "Spielt" })).toHaveCount(0);
 });

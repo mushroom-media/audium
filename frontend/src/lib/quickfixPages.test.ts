@@ -22,6 +22,7 @@ const { default: Overlays } = await import("./components/Overlays.svelte");
 const { rewindBlock, confirmModal } = await import("./dialogs.svelte");
 const { mine } = await import("./mine.svelte");
 const { session } = await import("./session.svelte");
+const { player } = await import("./player.svelte");
 const { confirmDialog, ui } = await import("./ui.svelte");
 
 const playlist = (id: number, more: object = {}) => ({
@@ -157,6 +158,27 @@ describe("the sidebar", () => {
     expect(html).toContain('href="/playlists/1"');
     expect(html).toContain('href="/discover/3"');
     expect(html).not.toContain("Liste 1 abspielen");
+    mine.subscriptions = [];
+  });
+
+  it("marks the list that plays, and only while it plays", async () => {
+    const { default: App } = await import("../App.svelte");
+    const { session: s } = await import("./session.svelte");
+    s.ready = true;
+    mine.subscriptions = [{ key: "chart:mix-calm", auto_id: 3, name: "Zuhause", cover: null }] as typeof mine.subscriptions;
+    const marks = () => render(App).body.match(/role="img" aria-label="Spielt"/g)?.length ?? 0;
+    const source = (ref: string) => ({ kind: "Playlist", name: "x", path: "/", ref });
+    player.source = source("playlist:1");
+    player.playing = true;
+    expect(marks()).toBe(1);
+    player.source = source("auto:3");
+    expect(marks()).toBe(1);
+    player.source = source("album:3");
+    expect(marks()).toBe(0);
+    player.source = source("playlist:1");
+    player.playing = false;
+    expect(marks()).toBe(0);
+    player.source = null;
     mine.subscriptions = [];
   });
 });

@@ -3,7 +3,6 @@
   import { onMount, tick, untrack } from "svelte";
   import { basePath, currentConnection, setUnauthorizedHandler, type Unauthorized } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
-  import SideEq from "./lib/components/SideEq.svelte";
   import PlaylistCover from "./lib/components/PlaylistCover.svelte";
   import CardPlay from "./lib/components/CardPlay.svelte";
   import { peek } from "./lib/peek";
@@ -12,6 +11,7 @@
   import Overlays from "./lib/components/Overlays.svelte";
   import NowPlaying from "./lib/components/NowPlaying.svelte";
   import PlayerBar from "./lib/components/PlayerBar.svelte";
+  import QueuePanel from "./lib/components/QueuePanel.svelte";
   import { queueMustClose } from "./lib/queueOverlay";
   import WindowFrame, { frameKind, ownFrame } from "./lib/components/WindowFrame.svelte";
   import { devices } from "./lib/devices.svelte";
@@ -43,7 +43,7 @@
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { initWelcome, welcome } from "./lib/welcome.svelte";
-  import { confirmModal, devicePickerDialog, newPlaylistDialog, queuePanel, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
+  import { confirmModal, devicePickerDialog, newPlaylistDialog, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
@@ -188,7 +188,7 @@
         save: () => localPlayer.saveNow(),
       });
     }
-    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock, devicePickerDialog, queuePanel]);
+    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock, devicePickerDialog]);
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
       // The Android app: a widget opened it at an album, the start page or the player.
       // An album of the other source than the app plays from now (ids mean other albums there):
@@ -413,6 +413,15 @@
 
 <svelte:window onkeydown={onKey} />
 
+<!-- A list's name in the sidebar; while that list plays, a speaker marks it (a text for screen readers, not only the picture). -->
+{#snippet pname(name: string, ref: string)}<span class="pl-name">{name}</span>{#if player.playing && player.source?.ref === ref}<span
+      class="pl-shared"
+      role="img"
+      aria-label={t("Spielt")}
+    >
+      <Icon name="volume" size={13} />
+    </span>{/if}{/snippet}
+
 {#snippet loadFailed(page: { retry(): void })}
   <div class="page">
     <p class="empty" role="alert">
@@ -527,7 +536,7 @@
             <span class="pl-art fav" style="position:relative">
               <Icon name="heart" size={14} filled />
               {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
-            </span><span class="pl-name">{t("Lieblingssongs")}</span><SideEq ref="favorites" />
+            </span>{@render pname(t("Lieblingssongs"), "favorites")}
           </a>
           {#each mine.playlists as p (p.id)}
             <a
@@ -544,8 +553,7 @@
                 <PlaylistCover playlist={p} size={64} />
                 {#if pointed[`playlist:${p.id}`]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
               </span>
-              <span class="pl-name">{p.name}</span>
-              <SideEq ref="playlist:{p.id}" />
+              {@render pname(p.name, `playlist:${p.id}`)}
               {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
             </a>
           {/each}
@@ -565,8 +573,7 @@
                   <Cover hash={s.cover} size={64} />
                   {#if pointed[s.key]}<CardPlay cover ref="auto:{autoId}" name={s.name} start={() => playAuto(autoId, s.name)} />{/if}
                 </span>
-                <span class="pl-name">{s.name}</span>
-                <SideEq ref="auto:{autoId}" />
+                {@render pname(s.name, `auto:${autoId}`)}
                 <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
               </a>
             {:else}
@@ -733,10 +740,7 @@
         {#if lazyPage?.failed}{@render loadFailed(lazyPage)}{/if}
       {/key}
     </main>
-    {#if player.queueOpen}{@const QueuePanel = queuePanel.component}
-      <div class="queue">
-        {#if QueuePanel}<QueuePanel />{/if}
-      </div>{/if}
+    {#if player.queueOpen}<div class="queue"><QueuePanel /></div>{/if}
 
     <div class="player"><PlayerBar /></div>
     {#if player.nowPlayingOpen}<NowPlaying />{/if}

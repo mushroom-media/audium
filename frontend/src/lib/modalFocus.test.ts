@@ -70,15 +70,7 @@ describe("queueTarget and focusQueueSoon", () => {
   });
 
   it("says so when there is no queue", async () => {
-    expect(await focusQueueSoon({ querySelectorAll: () => [] } as never, 2)).toBe(false);
-  });
-
-  it("waits for a queue whose code is still loading", async () => {
-    const shown = button(true);
-    let calls = 0;
-    const doc = { querySelectorAll: () => (++calls < 3 ? [] : [shown]) };
-    expect(await focusQueueSoon(doc as never)).toBe(true);
-    expect(shown.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(await focusQueueSoon({ querySelectorAll: () => [] } as never)).toBe(false);
   });
 });
 
