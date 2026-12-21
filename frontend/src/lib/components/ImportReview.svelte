@@ -124,3 +124,10 @@
     <button class="btn primary" disabled={busy || !kept.length}>{t("Erstellen mit {n}", { n: plural(kept.length, "Titel", "Titel") })}</button>
   </div>
 </form>
+
+<style>
+  /* three buttons do not fit side by side in a 320 px window */
+  .buttons {
+    flex-wrap: wrap;
+  }
+</style>
