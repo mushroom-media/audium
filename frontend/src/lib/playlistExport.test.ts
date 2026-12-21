@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {}, removeItem: () => {}, key: () => null, length: 0 });
 vi.stubGlobal("document", { documentElement: {}, createElement: () => ({ canPlayType: () => "" }), addEventListener: () => {} });
 
-const { downloadName, exportPlaylist } = await import("./playlistExport");
+const { downloadName, exportAndSay, exportPlaylist } = await import("./playlistExport");
 
 describe("downloadName", () => {
   it("takes the UTF-8 name, else the plain one, else the fallback", () => {
@@ -46,5 +46,12 @@ describe("exportPlaylist", () => {
   it("fails with the status when the server refuses", async () => {
     stub({ ok: false, status: 404 });
     await expect(exportPlaylist(7, "m3u8")).rejects.toThrow("404");
+  });
+
+  it("says how it went, for a toast", async () => {
+    stub({ ok: true, headers: new Headers({ "Content-Disposition": `attachment; filename*=UTF-8''Mix.csv` }), blob: async () => new Blob(["x"]) });
+    expect(await exportAndSay(7, "csv")).toContain("Mix.csv");
+    stub({ ok: false, status: 500 });
+    expect(await exportAndSay(7, "csv")).toBe("Der Export ist fehlgeschlagen.");
   });
 });

@@ -3,9 +3,9 @@
   // library by the server, shown as "34 von 40 gefunden" (ImportReview.svelte) and only then saved as
   // a playlist of their own. The logic is in playlistImport.ts.
   import "../i18n/en.playlistImport";
-  import { ApiError, type Playlist } from "../api";
+  import { type Playlist } from "../api";
   import { t } from "../i18n.svelte";
-  import { saveImport, uploadPreview, type ImportPreview } from "../playlistImport";
+  import { readFile, saveOrExplain, type ImportPreview } from "../playlistImport";
   import ImportReview from "./ImportReview.svelte";
   import Modal from "./Modal.svelte";
 
@@ -18,30 +18,26 @@
 
   async function read(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
     error = null;
     busy = "reading";
-    try {
-      preview = await uploadPreview(file);
+    const result = await readFile(input.files?.[0]);
+    busy = null;
+    if (result && "preview" in result) {
+      preview = result.preview;
       name = preview.name;
-    } catch (err) {
-      error = (err as Error).message;
+    } else if (result) {
+      error = result.error;
       input.value = ""; // the same file can be chosen again after it was fixed
-    } finally {
-      busy = null;
     }
   }
 
   async function save(trackIds: number[]) {
     busy = "saving";
     error = null;
-    try {
-      ondone(await saveImport(name, trackIds));
-    } catch (err) {
-      error = err instanceof ApiError ? err.message : t("Speichern fehlgeschlagen");
-      busy = null;
-    }
+    const result = await saveOrExplain(name, trackIds);
+    if ("playlist" in result) return ondone(result.playlist);
+    error = result.error;
+    busy = null;
   }
 </script>
 

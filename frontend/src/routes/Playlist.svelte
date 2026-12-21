@@ -11,7 +11,7 @@
   import { backfillDesign, chooseDesign } from "../lib/designCover";
   import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
   import { playlistActions } from "../lib/playlistActions";
-  import { exportPlaylist } from "../lib/playlistExport";
+  import { exportAndSay } from "../lib/playlistExport";
   import Icon from "../lib/components/Icon.svelte";
   import HeaderActions from "../lib/components/HeaderActions.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
@@ -182,15 +182,6 @@
 
   const removeItem = (item: PlaylistItem) => act(() => post(`/playlists/${pid}/items/remove`, { item_ids: [item.item_id] }), "Entfernt");
 
-  // Saves the playlist as a file; the server makes it, the browser downloads it.
-  async function exportAs(format: "m3u8" | "csv") {
-    try {
-      toast(t("„{name}“ wurde exportiert.", { name: await exportPlaylist(pid, format) }));
-    } catch {
-      toast(t("Der Export ist fehlgeschlagen."));
-    }
-  }
-
   // What the header's "…" menu offers beyond playing and queueing.
   const headerActions = () =>
     playlistActions(
@@ -212,8 +203,8 @@
         describe,
         remove,
         leave,
-        exportM3u8: () => exportAs("m3u8"),
-        exportCsv: () => exportAs("csv"),
+        exportM3u8: async () => toast(await exportAndSay(pid, "m3u8")),
+        exportCsv: async () => toast(await exportAndSay(pid, "csv")),
       },
     );
 

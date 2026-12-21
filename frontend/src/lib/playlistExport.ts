@@ -2,6 +2,7 @@
 // The request carries the login the way api.ts sends it (cookie in the browser, token in an app),
 // so the file is fetched here and handed to the browser as a download.
 import { currentConnection, serverUrl } from "./api";
+import { t } from "./i18n.svelte";
 
 /** The name the server gives the file (Content-Disposition), else a plain one. */
 export function downloadName(header: string | null, fallback: string): string {
@@ -32,4 +33,13 @@ export async function exportPlaylist(id: number, format: "m3u8" | "csv"): Promis
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return name;
+}
+
+/** Exports and says how it went, for a toast. */
+export async function exportAndSay(id: number, format: "m3u8" | "csv"): Promise<string> {
+  try {
+    return t("„{name}“ wurde exportiert.", { name: await exportPlaylist(id, format) });
+  } catch {
+    return t("Der Export ist fehlgeschlagen.");
+  }
 }

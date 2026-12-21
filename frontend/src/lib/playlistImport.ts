@@ -99,3 +99,22 @@ export const credit = (e: { artist: string; title: string }) => (e.artist ? `${e
 export function saveImport(name: string, trackIds: number[]): Promise<Playlist> {
   return post<Playlist>("/playlists/import", { name: name.trim() || t("Importierte Playlist"), track_ids: trackIds });
 }
+
+/** What the dialog shows after a file was chosen: the match, or what to do about it. */
+export async function readFile(file: File | undefined): Promise<{ preview: ImportPreview } | { error: string } | null> {
+  if (!file) return null;
+  try {
+    return { preview: await uploadPreview(file) };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+/** The saved playlist, or what to tell the user. */
+export async function saveOrExplain(name: string, trackIds: number[]): Promise<{ playlist: Playlist } | { error: string }> {
+  try {
+    return { playlist: await saveImport(name, trackIds) };
+  } catch (e) {
+    return { error: e instanceof ApiError ? e.message : t("Speichern fehlgeschlagen") };
+  }
+}

@@ -12,7 +12,7 @@ vi.mock("./api", async (original) => ({
 }));
 
 const { ApiError } = await import("./api");
-const { credit, importMessage, keptTracks, MAX_BYTES, saveImport, unsureAt, uploadPreview } = await import("./playlistImport");
+const { credit, importMessage, keptTracks, MAX_BYTES, readFile, saveImport, saveOrExplain, unsureAt, uploadPreview } = await import("./playlistImport");
 type Preview = import("./playlistImport").ImportPreview;
 
 const track = (id: number) => ({ id, title: `T${id}`, artist: "A", album: "Al", duration_ms: 1000 });
@@ -102,5 +102,37 @@ describe("saveImport", () => {
     expect(calls.post).toHaveBeenCalledWith("/playlists/import", { name: "Mix", track_ids: [1, 2] });
     await saveImport(" ", [1]);
     expect(calls.post).toHaveBeenLastCalledWith("/playlists/import", { name: "Importierte Playlist", track_ids: [1] });
+  });
+});
+
+describe("readFile", () => {
+  it("does nothing without a chosen file", async () => {
+    expect(await readFile(undefined)).toBeNull();
+    expect(calls.post).not.toHaveBeenCalled();
+  });
+
+  it("gives the preview of a file", async () => {
+    calls.post.mockResolvedValue(preview);
+    expect(await readFile(new File(["x"], "mix.csv"))).toEqual({ preview });
+  });
+
+  it("gives the sentence to show when the file is refused", async () => {
+    calls.post.mockRejectedValue(failure("x"));
+    const result = await readFile(new File(["x"], "mix.csv"));
+    expect(result).toEqual({ error: expect.any(String) });
+  });
+});
+
+describe("saveOrExplain", () => {
+  it("gives the saved playlist", async () => {
+    calls.post.mockResolvedValue({ id: 3 });
+    expect(await saveOrExplain("Mix", [1, 2])).toEqual({ playlist: { id: 3 } });
+  });
+
+  it("gives the server's message, or a general one", async () => {
+    calls.post.mockRejectedValueOnce(failure("Zu viele Titel"));
+    expect(await saveOrExplain("Mix", [1])).toEqual({ error: "Zu viele Titel" });
+    calls.post.mockRejectedValueOnce(new Error("network"));
+    expect(await saveOrExplain("Mix", [1])).toEqual({ error: "Speichern fehlgeschlagen" });
   });
 });
