@@ -6,6 +6,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-21
+
 ### Updating from 0.2.11
 - `docker compose pull && docker compose up -d` as usual. A small database migration adds the column for the release type and the tables for artist pictures; audium saves a copy of the database in `data/backups/` first. If the MusicBrainz connection for artists is on, every artist is asked there once more (one request each, about one per second), because the answer now also names the Wikidata item.
 
