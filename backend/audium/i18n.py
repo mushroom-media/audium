@@ -56,6 +56,9 @@ EN: dict[str, str] = {
     "{names} und mehr.": "{names} and more.",
     "Mit {names}.": "With {names}.",
     "Die {d}er": "The {d}s",
+    # the countries of the artists (analysis/autoplaylists.py, services/countries.py): {country} is "Schweden" / "den Vereinigten Staaten"
+    "Musik aus {country}": "Music from {country}",
+    "Titel von Künstlern aus {country}, in deiner Bibliothek.": "Tracks by artists from {country}, in your library.",
     "{name} der {d}er": "{name} of the {d}s",
     "Gehört zu {genre}.": "Part of {genre}.",
     # what kind of playlist, on the covers of the auto-playlists (analysis/auto_covers.py)
@@ -142,6 +145,7 @@ EN: dict[str, str] = {
     "Auto-Playlists werden erzeugt": "Generating auto playlists",
     "Ähnliche Künstler werden abgefragt": "Fetching similar artists",
     "Künstlerdaten werden von MusicBrainz geholt": "Fetching artist data from MusicBrainz",
+    "Herkunftsländer werden von ListenBrainz geholt": "Fetching countries of origin from ListenBrainz",
     "Künstlerbilder werden gesucht": "Looking for artist pictures",
     "Foto: {author}, {license}, Wikimedia Commons": "Photo: {author}, {license}, Wikimedia Commons",
     "Foto: {license}, Wikimedia Commons": "Photo: {license}, Wikimedia Commons",

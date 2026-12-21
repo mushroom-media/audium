@@ -190,7 +190,8 @@ def counts(conn: Connection) -> dict[str, int]:
 
 def store(conn: Connection, artist_id: int, mbid: str | None, status: str, info: ArtistInfo | None) -> int:
     """Remember the answer. After an error the last good one stays (only the time of trying changes).
-    A country set by hand is never touched. Returns the number of genres stored."""
+    A country set by hand is never touched, nor one from ListenBrainz that MusicBrainz has no answer
+    to. Returns the number of genres stored."""
     conn.execute(delete(artist_musicbrainz).where(artist_musicbrainz.c.artist_id == artist_id))
     conn.execute(
         insert(artist_musicbrainz).values(
@@ -204,11 +205,18 @@ def store(conn: Connection, artist_id: int, mbid: str | None, status: str, info:
     )
     if status == "error" or info is None:
         return 0
-    conn.execute(
-        update(artists)
-        .where(artists.c.id == artist_id, artists.c.country_source.is_distinct_from(MANUAL))
-        .values(country=info.country, country_source=FROM_MUSICBRAINZ if info.country else None)
-    )
+    if info.country:
+        conn.execute(
+            update(artists)
+            .where(artists.c.id == artist_id, artists.c.country_source.is_distinct_from(MANUAL))
+            .values(country=info.country, country_source=FROM_MUSICBRAINZ)
+        )
+    else:  # a country that came from ListenBrainz (services/artist_country_lb.py) stays
+        conn.execute(
+            update(artists)
+            .where(artists.c.id == artist_id, artists.c.country_source == FROM_MUSICBRAINZ)
+            .values(country=None, country_source=None)
+        )
     conn.execute(delete(artist_genres).where(artist_genres.c.artist_id == artist_id))
     chosen: dict[str, tuple[str, int]] = {}
     for name, votes in sorted(info.genres, key=lambda g: -g[1])[:MAX_GENRES]:
@@ -326,7 +334,11 @@ def set_country(conn: Connection, artist_id: int, code: str | None) -> bool:
     if row is None:
         return False
     if code is None:
-        conn.execute(update(artists).where(artists.c.id == artist_id).values(country=None, country_source=None))
+        conn.execute(
+            update(artists)
+            .where(artists.c.id == artist_id)
+            .values(country=None, country_source=None, country_asked_at=None)  # ListenBrainz may be asked again too
+        )
         conn.execute(update(artist_musicbrainz).where(artist_musicbrainz.c.artist_id == artist_id).values(version=0))
         if enabled(conn):
             enqueue(conn)

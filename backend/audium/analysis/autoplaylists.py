@@ -8,6 +8,8 @@ Kinds (`generator`):
 - rule:    built-in rules over audio features ("Workout", "Zum Entspannen", ...)
 - cluster: k-means "mixes" over the feature vectors, named after their dominant traits
 - sound:   k-means "mixes" over the sound fingerprints, named after their most common styles
+- country: per country (artists.country) with enough tracks, "Musik aus Schweden": the tracks of the
+           artists from there, only as main artist (_country_specs)
 - chart:   the published lists in data/lists (charts.py)
 - listmix: a mix to each curated list, its tracks and similar ones (list_mixes.py), new every week
 - custom:  rule playlists the admin created; only re-evaluated here
@@ -19,8 +21,8 @@ Names and descriptions are written in German and English (name/name_en; audium/i
 user sees them in their language. Item reasons ("128 BPM · hohe Energie") follow the server language.
 
 New playlists start as "suggested" (only the admin sees them) until the admin publishes them;
-genre, family, decade and genre x decade playlists are published at once (they come and go with
-the library, like the genres themselves).
+genre, family, decade, genre x decade and country playlists are published at once (they come and go
+with the library, like the genres themselves).
 
 The admin can take a track out of a generated playlist (auto_playlist_exclusions, by key): it
 stays out, and so do the few tracks that sound most like it (_excluded). Generators pick
@@ -45,6 +47,7 @@ from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerp
 from audium.analysis.styles import MIN_STYLE_PROB
 from audium.db.engine import Database
 from audium.db.schema import (
+    artists,
     auto_playlist_exclusions,
     auto_playlist_items,
     auto_playlist_missing,
@@ -54,15 +57,17 @@ from audium.db.schema import (
     playlist_items,
     playlists,
     styles,
+    track_artists,
     track_features,
     track_genres,
     track_styles,
     tracks,
 )
 from audium.db.state import get_state, set_state
-from audium.i18n import server_language, tr
+from audium.i18n import LANGS, server_language, tr
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
+from audium.services import countries
 from audium.util import now_ms
 
 log = get_logger(__name__)
@@ -84,8 +89,9 @@ MIN_ANALYZED_FOR_RULES = 50
 MIN_ANALYZED_FOR_CLUSTERS = 200
 MIN_RULE_TRACKS = 15
 MIX_SIZE = 200
+MIN_COUNTRY_TRACKS = 20  # a country offers a playlist only with this many tracks in it
 # Published at once and gone again when they no longer qualify (_remove_gone).
-AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "listmix:")
+AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "listmix:", "country:")
 SOURCE_STATE = "autoplaylists.source"
 WEEK_STATE = "autoplaylists.week"  # the ISO week of the last run: a new week makes new list mixes
 SOURCES = ("all", "sound")  # the first one is the default
@@ -443,6 +449,50 @@ def _tag_specs(conn: Connection) -> list[dict]:
                 "description": description,
                 "description_en": description_en,
                 "items": rows,
+                "status": "published",
+            }
+        )
+    return specs
+
+
+def _country_specs(conn: Connection) -> list[dict]:
+    """ "Musik aus Schweden": the tracks of the artists whose country (artists.country, from MusicBrainz,
+    ListenBrainz or by hand) it is. Only tracks the artist has as main artist, not as a guest (feat).
+    A country offers a playlist from MIN_COUNTRY_TRACKS tracks on, counted as they are in it (one
+    artist fills only so many places, see _capped)."""
+    by_country: dict[str, list[tuple[int, int]]] = {}
+    for track_id, artist_id, country in conn.execute(
+        select(tracks.c.id, track_artists.c.artist_id, artists.c.country)
+        .join(track_artists, track_artists.c.track_id == tracks.c.id)
+        .join(artists, artists.c.id == track_artists.c.artist_id)
+        .where(_present(), track_artists.c.role == "main", artists.c.country.is_not(None))
+    ):
+        by_country.setdefault(country, []).append((track_id, artist_id))
+    specs = []
+    for code, members in sorted(by_country.items()):
+        key = f"country:{code.lower()}"
+        phrases = {lang: countries.from_phrase(code, lang) for lang in LANGS}
+        if None in phrases.values():
+            continue  # no name for it: no playlist
+        order = sorted(members)
+        random.Random(seed_of(key)).shuffle(order)
+        items = _capped(((t, a, None) for t, a in order), len(order))
+        if len(items) < MIN_COUNTRY_TRACKS:
+            continue
+        name, name_en = (tr(lang, "Musik aus {country}", country=phrases[lang]) for lang in LANGS)
+        description, description_en = (
+            tr(lang, "Titel von Künstlern aus {country}, in deiner Bibliothek.", country=phrases[lang])
+            for lang in LANGS
+        )
+        specs.append(
+            {
+                "key": key,
+                "generator": "country",
+                "name": name,
+                "name_en": name_en,
+                "description": description,
+                "description_en": description_en,
+                "items": items,
                 "status": "published",
             }
         )
@@ -946,6 +996,7 @@ def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int,
         specs = [
             *_family_specs(conn, detected_only=True),
             *_style_specs(conn, set()),
+            *_country_specs(conn),
             *(_sound_cluster_specs(conn) if radio_sources["sound"].on else []),
             *lists,
             *_custom_specs(conn),
@@ -954,6 +1005,7 @@ def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int,
         specs = [
             *_family_specs(conn, detected_only=False),
             *_tag_specs(conn),
+            *_country_specs(conn),
             *_rule_specs(conn, analyzed, mood_columns),
             *_cluster_specs(conn, analyzed_for_mixes),
             *lists,

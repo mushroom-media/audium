@@ -581,3 +581,38 @@ def test_downgrading_0031_drops_the_placeholders_and_keeps_the_tracks(tmp_path):
         assert [r[0] for r in conn.execute(text("SELECT id FROM playlist_items ORDER BY id"))] == [1, 2]
         assert "local_ref" not in {c["name"] for c in inspect(engine).get_columns("playlist_items")}
     engine.dispose()
+
+
+def test_upgrade_from_0031_adds_when_the_country_was_asked_and_keeps_the_countries(tmp_path):
+    """0032: artists keep their country and source; none counts as asked yet."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0031")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, country, country_source, album_count, track_count, created_at)"
+                " VALUES (1, 'A', 'a', 'a', 'SE', 'manual', 1, 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        row = conn.execute(text("SELECT name, country, country_source, country_asked_at FROM artists")).one()
+        assert tuple(row) == ("A", "SE", "manual", None)
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0031")
+    columns = {c["name"] for c in inspect(create_engine(url)).get_columns("artists")}
+    assert "country_asked_at" not in columns and "country" in columns
+
+
+def test_a_new_database_has_the_column_for_the_asked_countries(tmp_path):
+    from sqlalchemy import create_engine
+
+    url = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(url, tmp_path / "backups")
+    assert "country_asked_at" in {c["name"] for c in inspect(create_engine(url)).get_columns("artists")}
