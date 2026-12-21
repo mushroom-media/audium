@@ -2,7 +2,8 @@
   import { can, ownCovers } from "../lib/source.svelte";
   import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
-  import { ApiError, del, get, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
+  import "../lib/i18n/en.playlistExport";
+  import { ApiError, del, get, isApp, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import NewPlaylist from "../lib/components/NewPlaylist.svelte";
   import CoverPicker, { drawDesign } from "../lib/components/CoverPicker.svelte";
@@ -10,6 +11,7 @@
   import { backfillDesign, chooseDesign } from "../lib/designCover";
   import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
   import { playlistActions } from "../lib/playlistActions";
+  import { exportPlaylist } from "../lib/playlistExport";
   import Icon from "../lib/components/Icon.svelte";
   import HeaderActions from "../lib/components/HeaderActions.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
@@ -180,6 +182,15 @@
 
   const removeItem = (item: PlaylistItem) => act(() => post(`/playlists/${pid}/items/remove`, { item_ids: [item.item_id] }), "Entfernt");
 
+  // Saves the playlist as a file; the server makes it, the browser downloads it.
+  async function exportAs(format: "m3u8" | "csv") {
+    try {
+      toast(t("„{name}“ wurde exportiert.", { name: await exportPlaylist(pid, format) }));
+    } catch {
+      toast(t("Der Export ist fehlgeschlagen."));
+    }
+  }
+
   // What the header's "…" menu offers beyond playing and queueing.
   const headerActions = () =>
     playlistActions(
@@ -190,6 +201,8 @@
         canShare: can("users"),
         canFilter: can("analysis"),
         canLeave: !isDemo() && (meta?.role !== "viewer" || meta?.visibility !== "users"),
+        // Needs the server's files and a browser that downloads (the apps' WebViews do not).
+        canExport: can("users") && !isApp && !!meta?.item_count,
       },
       {
         share: () => (ui.share = { playlistId: pid }),
@@ -199,6 +212,8 @@
         describe,
         remove,
         leave,
+        exportM3u8: () => exportAs("m3u8"),
+        exportCsv: () => exportAs("csv"),
       },
     );
 

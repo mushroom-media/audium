@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { hasFixedTracks } from "./mine.svelte";
 import { autoPlaylistActions, playlistActions } from "./playlistActions";
 
-const own = { isOwner: true, isSmart: false, isFixed: false, canShare: true, canFilter: true, canLeave: false };
+const own = { isOwner: true, isSmart: false, isFixed: false, canShare: true, canFilter: true, canLeave: false, canExport: false };
 const run = {
   share: vi.fn(),
   rule: vi.fn(),
@@ -12,6 +12,8 @@ const run = {
   describe: vi.fn(),
   remove: vi.fn(),
   leave: vi.fn(),
+  exportM3u8: vi.fn(),
+  exportCsv: vi.fn(),
 };
 const labels = (p: Partial<typeof own>) => playlistActions({ ...own, ...p }, run).map((a) => a.label);
 
@@ -34,6 +36,14 @@ describe("one's own playlist", () => {
     expect(labels({ canShare: false, canFilter: false })).toEqual(["Umbenennen", "Beschreibung", "Löschen"]);
   });
 
+  it("can be saved as a file, in front of deleting", () => {
+    expect(labels({ canExport: true })).toEqual(["Teilen", "Bearbeiten", "Beschreibung", "Exportieren (M3U8)", "Exportieren (CSV)", "Löschen"]);
+    playlistActions({ ...own, canExport: true }, run)[3].run();
+    playlistActions({ ...own, canExport: true }, run)[4].run();
+    expect(run.exportM3u8).toHaveBeenCalledOnce();
+    expect(run.exportCsv).toHaveBeenCalledOnce();
+  });
+
   it("runs what the entry stands for", () => {
     playlistActions(own, run)[0].run();
     expect(run.share).toHaveBeenCalledOnce();
@@ -44,6 +54,11 @@ describe("someone else's playlist", () => {
   it("can be taken off one's list, where that is possible", () => {
     expect(labels({ isOwner: false, canLeave: true })).toEqual(["Aus meiner Liste entfernen"]);
     expect(labels({ isOwner: false })).toEqual([]);
+  });
+
+  it("can be saved as a file by anybody who sees it", () => {
+    expect(labels({ isOwner: false, canExport: true })).toEqual(["Exportieren (M3U8)", "Exportieren (CSV)"]);
+    expect(labels({ isOwner: false, canExport: true, canLeave: true })).toEqual(["Exportieren (M3U8)", "Exportieren (CSV)", "Aus meiner Liste entfernen"]);
   });
 });
 

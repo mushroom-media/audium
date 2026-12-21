@@ -2,7 +2,10 @@
   // All the playlists in the user's collection on one page: Lieblingssongs, their own and shared
   // ones, and the lists audium made that they saved (mixes, charts). The start page and the sidebar
   // show only the first few; both link here.
+  import "../lib/i18n/en.playlistImport";
   import { byAudium, byLine, subLine } from "../lib/owner";
+  import ImportPlaylist from "../lib/components/ImportPlaylist.svelte";
+  import { can } from "../lib/source.svelte";
   import CardPlay from "../lib/components/CardPlay.svelte";
   import Cover from "../lib/components/Cover.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -10,7 +13,7 @@
   import { plural } from "../lib/format";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { keepScroll } from "../lib/keepScroll";
-  import { mine, newPlaylistFlow } from "../lib/mine.svelte";
+  import { loadPlaylists, mine, newPlaylistFlow } from "../lib/mine.svelte";
   import { peek } from "../lib/peek";
   import { playAuto, playFavorites, playPlaylist } from "../lib/playPlaylist";
   import { href, navigate } from "../lib/router.svelte";
@@ -28,12 +31,28 @@
     const pl = await newPlaylistFlow();
     if (pl) navigate(`/playlists/${pl.id}`);
   }
+
+  // "Importieren": a playlist from a file (M3U8, CSV, XSPF), matched with the library first.
+  let importing = $state(false);
+  async function imported(pl: { id: number } | null) {
+    importing = false;
+    if (!pl) return;
+    await loadPlaylists();
+    navigate(`/playlists/${pl.id}`);
+  }
 </script>
 
 <div class="page" use:keepScroll>
   <div class="head">
     <h1 use:pageTitle={t("Playlists")}>{t("Playlists")}</h1>
-    {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
+    {#if !isDemo()}
+      <span class="actions">
+        {#if can("users") && can("edit")}
+          <button class="btn small" onclick={() => (importing = true)}><Icon name="upload" size={16} /> {t("Importieren")}</button>
+        {/if}
+        <button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>
+      </span>
+    {/if}
   </div>
 
   <ul class="lists" aria-label={t("Playlists")}>
@@ -85,6 +104,7 @@
       {/if}
     {/each}
   </ul>
+  {#if importing}<ImportPlaylist ondone={imported} />{/if}
   {#if mine.playlistsLoaded && !mine.playlists.length && !mine.subscriptions.length}
     <p class="empty">{t("Noch keine Playlists.")}</p>
   {/if}
@@ -101,6 +121,10 @@
   h1 {
     font-size: 1.5rem;
     margin: 0;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
   }
   .small {
     height: 32px;

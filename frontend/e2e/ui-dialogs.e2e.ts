@@ -76,6 +76,13 @@ const DIALOGS: Dialog[] = [
     dialog: "dialog[open]",
   },
   {
+    // Its second step (the review of a file) is in import-playlist.e2e.ts.
+    ...pagePath("playlists"),
+    name: "import-playlist",
+    opener: (page) => page.locator("main").getByRole("button", { name: "Importieren", exact: true }),
+    dialog: "dialog[open]",
+  },
+  {
     ...pagePath("album"),
     name: "now-playing",
     prepare: playAlbum,
