@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Changed
+- Phones with a server: the tab that was called "Entdecken" (it starts with the search field) is now called "Suche", with the search icon, and is the second tab instead of the third.
+
 ## [0.2.12] - 2026-12-21
 
 ### Updating from 0.2.11
