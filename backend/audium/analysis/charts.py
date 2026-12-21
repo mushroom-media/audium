@@ -156,6 +156,11 @@ def _rank(kinds: set[str], compilation: bool) -> int:
     return 0
 
 
+def plain(s: str) -> str:
+    """Only letters and digits, folded: what two spellings of the same name have in common."""
+    return _alnum(_fold(s))
+
+
 def norm_title(title: str) -> str:
     s = _fold(title)
     s = _BRACKETS.sub("", s)
