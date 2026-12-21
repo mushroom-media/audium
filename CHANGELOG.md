@@ -7,6 +7,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Fixed
+- Apps: a downloaded track now always plays from its file on the device, also at home, not as a stream from the server, so it no longer breaks off when you leave the home network. A track that still streams when the server goes away (for example one that was downloaded while it played) goes on from the file at the same place; the downloaded tracks after it in the queue play from their files too. Offline, tracks that are not downloaded are skipped without a message each, and are greyed out in the queue; when no downloaded track is left, the playback ends with one message.
 - Android app: when a playlist widget starts a playlist while the app is open or in the background, the player, queue and "Now playing" in the app now show the track that really plays, the same as the widget and the media controls. Before, the app could keep showing the track it played before.
 
 ### Changed

@@ -609,7 +609,21 @@ export function flagUrl(country: string): string {
   return mediaUrl(`/flags/${country}`);
 }
 
+/** The files of the downloaded tracks (the app only, set by offlineSource.ts; the web build never
+ * sets it): `rev` counts the times the downloads changed. */
+export const downloaded: { file: ((trackId: number) => string | undefined) | null; rev: number } = { file: null, rev: 0 };
+
+/** The file of a downloaded track, while the server is the source (the device's own music has
+ * other ids; offline the source itself answers with the files). */
+export function downloadedFile(trackId: number): string | undefined {
+  return activeSource().kind === "server" ? downloaded.file?.(trackId) : undefined;
+}
+
 export function streamUrl(trackId: number, format: "raw" | "opus" | "aac" | "mp3", kbps?: number, start = 0) {
+  // A downloaded track plays from its file, also at home: no stream that breaks when the phone
+  // leaves the network.
+  const file = downloadedFile(trackId);
+  if (file) return file;
   return mediaUrl(`/tracks/${trackId}/stream`, {
     format,
     bitrate: format === "raw" ? undefined : kbps,
