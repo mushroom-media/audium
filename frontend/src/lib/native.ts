@@ -91,6 +91,8 @@ export const native = {
   setEqualizer: (on: boolean, gains: number[]) => quiet(call("set_equalizer", { on, gains })),
   /** Shuffle as the app has it, for the playlist widget. */
   setPrefs: (shuffle: boolean) => quiet(call("set_prefs", { shuffle })),
+  /** The phone's own name (its Bluetooth name), or null when the system gives none. */
+  deviceName: () => call<{ name?: string | null }>("device_name").then((r) => r.name ?? null),
   listen: (fn: (s: NativeState) => void) => onNative("state", fn),
   /** The device's library changed (a playlist, a cover, the folders, a scan): the widgets that play
    * from the device draw again from the extract the app keeps for them (widgets.rs). */

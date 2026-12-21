@@ -19,6 +19,7 @@ const COMMANDS: &[&str] = &[
     "check_permissions",
     "request_permissions",
     "pick_folder",
+    "device_name",
 ];
 
 fn main() {

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.Base64
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
@@ -160,6 +161,19 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
         val path = intent.getStringExtra(Widgets.OPEN) ?: return
         intent.removeExtra(Widgets.OPEN)
         events?.send("open", JSObject().apply { put("path", path) }.toString())
+    }
+
+    /** The name this phone has for itself: its Bluetooth name, else the device name of the system
+     * settings (the same until the user changes one). Both are readable without a permission.
+     * No key set: no name, and the app then names the device by its system. */
+    @Command
+    fun deviceName(invoke: Invoke) {
+        val resolver = activity.applicationContext.contentResolver
+        val name = listOf("bluetooth_name", "device_name").firstNotNullOfOrNull { key ->
+            runCatching { Settings.Secure.getString(resolver, key) ?: Settings.Global.getString(resolver, key) }
+                .getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+        }
+        invoke.resolve(JSObject().apply { if (name != null) put("name", name) })
     }
 
     /** Where a widget opened the app, once (the frontend asks at its start). */

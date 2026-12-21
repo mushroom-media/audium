@@ -108,9 +108,14 @@ describe("the tag in Now playing", () => {
   it("shows for a lossless file that plays as it is, in both languages", async () => {
     const { setLanguage } = await import("./i18n.svelte");
     player.playTracks([track(6, "flac")], 0);
-    expect(await html()).toContain("Lossless · FLAC");
+    // Only the word, not the file extension / format.
+    let out = await html();
+    expect(out).toContain("Lossless</span>");
+    expect(out).not.toContain("FLAC");
     setLanguage("en");
-    expect(await html()).toContain("Lossless · FLAC");
+    out = await html();
+    expect(out).toContain("Lossless</span>");
+    expect(out).not.toContain("FLAC");
     setLanguage("de");
   });
 

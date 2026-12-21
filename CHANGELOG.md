@@ -6,6 +6,10 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Changed
+- "Now playing": the lossless tag says only "Lossless", without the file format.
+- Android app: the device appears in "Gerät steuern" under the phone's own (Bluetooth) name instead of "audium-App auf Android". A name chosen in Settings > Devices still comes first.
+
 ## [0.2.12] - 2026-12-21
 
 ### Updating from 0.2.11

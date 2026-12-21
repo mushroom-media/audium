@@ -245,7 +245,7 @@
           <h2 title={track.title}>{track.title}</h2>
           <div class="artist"><ArtistLinks {track} /></div>
           <a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>
-          {#if lossless}<span class="lossless">{t("Lossless")} · {lossless}</span>{/if}
+          {#if lossless}<span class="lossless">{t("Lossless")}</span>{/if}
         </div>
         <Heart {track} size={22} />
         <button
