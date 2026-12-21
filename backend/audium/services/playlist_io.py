@@ -18,11 +18,12 @@ import re
 import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from functools import cached_property
 from urllib.parse import unquote, urlparse
 
 from sqlalchemy import Connection, select
 
-from audium.analysis.charts import Library, norm_artist, plain
+from audium.analysis.charts import Library, norm_artist, norm_title, plain
 from audium.db.schema import albums, library_roots, playlist_items, tracks
 from audium.errors import BadRequest
 from audium.services.playlists import MAX_ITEMS
@@ -254,10 +255,19 @@ class Hit:
     sure: bool
 
 
-class Matcher:
-    """The library's present tracks, indexed for the entries of a file (built once per import)."""
+def _file_name_title(path: str) -> str:
+    """The title part of a file name like "Artist - Title.mp3" ("" if it has no such part)."""
+    return _stem_of(re.split(r"[\\/]", path.strip())[-1]).partition(" - ")[2]
 
-    def __init__(self, conn: Connection) -> None:
+
+class Matcher:
+    """The library's present tracks, indexed for the entries of a file (built once per import).
+
+    Only the tracks whose title could be one of the entries' are indexed in full (names reduced, versions
+    ranked): for a library of 100,000 tracks that is most of the work, and the answer does not change,
+    because an entry can only match a track with the same reduced title or the same MusicBrainz id."""
+
+    def __init__(self, conn: Connection, entries: list[Entry]) -> None:
         rows = conn.execute(
             select(
                 tracks.c.id,
@@ -274,24 +284,34 @@ class Matcher:
             .where(tracks.c.missing_since.is_(None))
             .order_by(tracks.c.id)
         ).all()
-        self.library = Library.of(rows)
-        self.by_name: dict[str, list[tuple[int, list[str]]]] = {}
-        self.by_parent: dict[tuple[str, str], list[tuple[int, list[str]]]] = {}
-        self.by_stem: dict[str, list[int]] = {}
-        self.credit: dict[int, tuple[str, str]] = {}
-        for r in rows:
-            self.credit[r.id] = (plain(r.title or ""), norm_artist(r.artist_name or "")[0])
-            parts = _path_parts(r.rel_path)
+        titles = {norm_title(e.title) for e in entries if e.title}
+        titles |= {norm_title(t) for e in entries if e.path and (t := _file_name_title(e.path))}
+        mbids = {e.mbid.lower() for e in entries if e.mbid}
+        wanted = [r for r in rows if norm_title(r.title or "") in titles or (r.mb_recording_id or "").lower() in mbids]
+        self.library = Library.of(wanted)
+        self.raw = {r.id: (r.title or "", r.artist_name or "") for r in wanted}
+        self._rel_paths = [(r.id, r.rel_path) for r in rows]
+
+    @cached_property
+    def paths(self):
+        """The tracks by file name, by folder and file name, and by file name without extension. Only a
+        file with paths needs them, and for 100,000 tracks that is worth skipping for a CSV."""
+        by_name: dict[str, list[tuple[int, list[str]]]] = {}
+        by_parent: dict[tuple[str, str], list[tuple[int, list[str]]]] = {}
+        by_stem: dict[str, list[int]] = {}
+        for track_id, rel_path in self._rel_paths:
+            parts = _path_parts(rel_path)
             if not parts:
                 continue
-            self.by_name.setdefault(parts[-1], []).append((r.id, parts))
+            by_name.setdefault(parts[-1], []).append((track_id, parts))
             if len(parts) > 1:
-                self.by_parent.setdefault((parts[-2], parts[-1]), []).append((r.id, parts))
-            self.by_stem.setdefault(_stem_of(parts[-1]), []).append(r.id)
+                by_parent.setdefault((parts[-2], parts[-1]), []).append((track_id, parts))
+            by_stem.setdefault(_stem_of(parts[-1]), []).append(track_id)
+        return by_name, by_parent, by_stem
 
     def find(self, entry: Entry) -> Hit | None:
         # A sure match by the path, else by the tags, else the best guess of either, else the file's name.
-        by_path = self._by_path(entry)
+        by_path = self._by_path(entry) if entry.path else None
         if by_path and by_path.sure:
             return by_path
         by_tags = self._by_tags(entry.artist, entry.title, entry.mbid)
@@ -306,21 +326,22 @@ class Matcher:
         if found is None:
             return None
         # Sure when the tags say the same once spelling is set aside; "Song (Remastered)" for "Song" is a guess.
-        mine_title, mine_artist = self.credit[found]
-        same = plain(title) == mine_title and norm_artist(artist)[0] == mine_artist
+        mine_title, mine_artist = self.raw[found]
+        same = plain(title) == plain(mine_title) and norm_artist(artist)[0] == norm_artist(mine_artist)[0]
         return Hit(found, same or bool(mbid and mbid.lower() in self.library.by_mbid))
 
     def _by_path(self, entry: Entry) -> Hit | None:
         parts = _path_parts(entry.path or "")
         if not parts:
             return None
+        by_name, by_parent, by_stem = self.paths
         name = parts[-1]
-        everyone = self.by_name.get(name, [])
+        everyone = by_name.get(name, [])
         candidates = everyone
-        if len(parts) > 1 and (nearer := self.by_parent.get((parts[-2], name))):
+        if len(parts) > 1 and (nearer := by_parent.get((parts[-2], name))):
             candidates = nearer
         if not candidates:
-            stem = self.by_stem.get(_stem_of(name), [])  # the same file in another format
+            stem = by_stem.get(_stem_of(name), [])  # the same file in another format
             return Hit(stem[0], False) if stem else None
 
         def depth(candidate: tuple[int, list[str]]) -> int:
@@ -369,7 +390,7 @@ def import_tracks(conn: Connection, ids: set[int]) -> dict[int, dict]:
     """What the preview shows of the tracks it found."""
     out: dict[int, dict] = {}
     wanted = sorted(ids)
-    for i in range(0, len(wanted), 500):
+    for i in range(0, len(wanted), 2000):
         for r in conn.execute(
             select(
                 tracks.c.id,
@@ -379,7 +400,7 @@ def import_tracks(conn: Connection, ids: set[int]) -> dict[int, dict]:
                 albums.c.title.label("album"),
             )
             .join(albums, albums.c.id == tracks.c.album_id)
-            .where(tracks.c.id.in_(wanted[i : i + 500]))
+            .where(tracks.c.id.in_(wanted[i : i + 2000]))
         ):
             out[r.id] = {
                 "id": r.id,

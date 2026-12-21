@@ -74,10 +74,25 @@
   "ms_measured": 66.3,
   "budget_ms": 200
  },
+ "playlist-export-csv": {
+  "statements": 6,
+  "ms_measured": 300.2,
+  "budget_ms": 1500
+ },
+ "playlist-export-m3u8": {
+  "statements": 6,
+  "ms_measured": 204,
+  "budget_ms": 1500
+ },
  "playlist-first": {
   "statements": 8,
   "ms_measured": 25.6,
   "budget_ms": 200
+ },
+ "playlist-import-preview": {
+  "statements": 8,
+  "ms_measured": 2731.7,
+  "budget_ms": 8000
  },
  "playlist-placeholders": {
   "statements": 6,

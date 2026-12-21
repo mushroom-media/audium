@@ -341,7 +341,7 @@ async def _read_file(request: Request) -> bytes:
 def _preview(filename: str, data: bytes, db: Database) -> dict:
     parsed = playlist_io.parse(filename, data)
     with db.read() as conn:  # the library is read once; the matching below does not hold the database
-        matcher = playlist_io.Matcher(conn)
+        matcher = playlist_io.Matcher(conn, parsed.entries)
     results = playlist_io.match_all(matcher, parsed.entries)
     ids = {r.hit.track_id for r in results if r.hit}
     with db.read() as conn:
