@@ -3,6 +3,7 @@
   import { onMount, tick, untrack } from "svelte";
   import { basePath, currentConnection, setUnauthorizedHandler, type Unauthorized } from "./lib/api";
   import Icon, { type IconName } from "./lib/components/Icon.svelte";
+  import SideEq from "./lib/components/SideEq.svelte";
   import PlaylistCover from "./lib/components/PlaylistCover.svelte";
   import CardPlay from "./lib/components/CardPlay.svelte";
   import { peek } from "./lib/peek";
@@ -527,7 +528,7 @@
             <span class="pl-art fav" style="position:relative">
               <Icon name="heart" size={14} filled />
               {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
-            </span><span class="pl-name">{t("Lieblingssongs")}</span>
+            </span><span class="pl-name">{t("Lieblingssongs")}</span><SideEq ref="favorites" />
           </a>
           {#each mine.playlists as p (p.id)}
             <a
@@ -545,6 +546,7 @@
                 {#if pointed[`playlist:${p.id}`]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
               </span>
               <span class="pl-name">{p.name}</span>
+              <SideEq ref="playlist:{p.id}" />
               {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
             </a>
           {/each}
@@ -565,6 +567,7 @@
                   {#if pointed[s.key]}<CardPlay cover ref="auto:{autoId}" name={s.name} start={() => playAuto(autoId, s.name)} />{/if}
                 </span>
                 <span class="pl-name">{s.name}</span>
+                <SideEq ref="auto:{autoId}" />
                 <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
               </a>
             {:else}

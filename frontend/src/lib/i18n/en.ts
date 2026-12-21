@@ -12,6 +12,8 @@ export const en: Record<string, string> = {
   "Neue Playlist": "New playlist",
   "Lieblingssongs": "Favorite songs",
   "geteilt": "shared",
+  "spielt gerade": "playing",
+  "pausiert": "paused",
   "Zurück": "Back",
   "Suche": "Search",
   "Start": "Home",

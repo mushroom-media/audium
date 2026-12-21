@@ -22,3 +22,10 @@ export function rowPlaying(now: PlayingNow, trackId: number | undefined, listRef
   if (index !== undefined && now.index !== null && index !== now.index) return "elsewhere";
   return "here";
 }
+
+/** What the sidebar shows next to a list: it plays, it is paused, or nothing (another source, or
+ * a playback error: then it must not claim to play). */
+export function listState(s: { ref?: string | null; playing: boolean; error: string | null }, listRef: string): "playing" | "paused" | null {
+  if (!s.ref || s.ref !== listRef || s.error) return null;
+  return s.playing ? "playing" : "paused";
+}
