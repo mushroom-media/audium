@@ -241,6 +241,8 @@ class Player {
     addEventListener("pagehide", () => this.#sendListened());
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") this.#sendListened();
+      // Back from the background: the service may have got another queue meanwhile (a widget).
+      else if (APP) void this.#native?.adopt();
     });
     this.#applyVolume();
     this.#applyEq();
@@ -1300,7 +1302,15 @@ class Player {
       this.#scheduleSave();
     });
 
-    return {
+    // A widget replaced the queue in the service while the app ran: no "advanced" event comes for
+    // that, but every other event names the track. One that is not in the queue is the service's.
+    let adopting = false;
+    el.addEventListener("servicetrack", (e) => {
+      const { id } = (e as CustomEvent<{ id: number }>).detail;
+      if (!this.queue.tracks.some((t) => t.id === id)) void hooks.adopt();
+    });
+
+    const hooks: NativeHooks = {
       load: (track, choice, startAt, autoplay) => {
         const url = choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps, startAt);
         this.#offset = choice.format === "raw" ? 0 : startAt;
@@ -1329,30 +1339,41 @@ class Player {
       // The app started (again) while the service still has a track: carry on with that one,
       // where it is. A queue the service started without the app (a widget) is taken over too.
       adopt: async () => {
-        const s = await native.state().catch(() => null);
-        if (!s || s.id == null) return;
-        let q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
-        if (!q) {
-          // In batches: the server gives at most POOL_BATCH tracks by id at a time.
-          const batches = [];
-          for (let i = 0; i < s.ids.length; i += POOL_BATCH) batches.push(s.ids.slice(i, i + POOL_BATCH));
-          const tracks = (await Promise.all(batches.map((ids) => get<Track[]>("/tracks/by-ids", { ids })))
-            .then((parts) => parts.flat())
-            .catch(() => [])) as Track[];
-          const at = tracks.findIndex((t) => t.id === s.id);
-          if (at < 0) return;
-          q = Q.create(tracks, at, { ...this.queue, shuffle: false });
-          this.source = null;
-          this.radio = false;
+        // Events come every second: one look at the service at a time.
+        if (adopting) return;
+        adopting = true;
+        try {
+          await adoptNow();
+        } finally {
+          adopting = false;
         }
-        this.queue = q;
-        const track = this.current!;
-        take(track, s.positionMs / 1000, s.durationMs > 0 ? s.durationMs / 1000 : track.duration_ms / 1000);
-        el.receive({ ...s, type: s.playing ? "play" : "pause" });
-        sent = "";
-        this.#scheduleSave();
       },
     };
+    const adoptNow = async () => {
+      const s = await native.state().catch(() => null);
+      if (!s || s.id == null) return;
+      let q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
+      if (!q) {
+        // In batches: the server gives at most POOL_BATCH tracks by id at a time.
+        const batches = [];
+        for (let i = 0; i < s.ids.length; i += POOL_BATCH) batches.push(s.ids.slice(i, i + POOL_BATCH));
+        const tracks = (await Promise.all(batches.map((ids) => get<Track[]>("/tracks/by-ids", { ids })))
+          .then((parts) => parts.flat())
+          .catch(() => [])) as Track[];
+        const at = tracks.findIndex((t) => t.id === s.id);
+        if (at < 0) return;
+        q = Q.create(tracks, at, { ...this.queue, shuffle: false });
+        this.source = null;
+        this.radio = false;
+      }
+      this.queue = q;
+      const track = this.current!;
+      take(track, s.positionMs / 1000, s.durationMs > 0 ? s.durationMs / 1000 : track.duration_ms / 1000);
+      el.receive({ ...s, type: s.playing ? "play" : "pause" });
+      sent = "";
+      this.#scheduleSave();
+    };
+    return hooks;
   }
 
   // --- persistence (per browser; the server-side play queue comes with phase 3) ---------------
