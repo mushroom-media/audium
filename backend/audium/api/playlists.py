@@ -1,17 +1,20 @@
 from typing import Literal
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from audium.api.deps import current_user, get_db, get_settings
 from audium.api.models import Ok
 from audium.api.playlist_models import (
     CoverChoice,
+    ImportPreview,
     ItemMove,
     ItemsAdd,
     ItemsChanged,
     ItemsRemove,
     PlaylistCreate,
+    PlaylistImport,
     PlaylistItemsPage,
     PlaylistOut,
     PlaylistUpdate,
@@ -23,6 +26,7 @@ from audium.config import Settings
 from audium.db.engine import Database
 from audium.errors import BadRequest
 from audium.scanner.covers import CoverStore
+from audium.services import playlist_io
 from audium.services import playlists as svc
 from audium.services import subscriptions as subscription_service
 from audium.services.permissions import require_playlist
@@ -316,3 +320,100 @@ def leave(playlist_id: int, request: Request, user: User = Depends(current_user)
         event = svc.leave_share(conn, user, playlist_id)
     _publish(request, event)
     return Ok()
+
+
+# --- files: import and export ------------------------------------------------------------------
+
+
+async def _read_file(request: Request) -> bytes:
+    """The uploaded file (the request body), at most playlist_io.MAX_BYTES."""
+    too_big = f"the file is larger than {playlist_io.MAX_BYTES // 1_000_000} MB"
+    if int(request.headers.get("content-length") or 0) > playlist_io.MAX_BYTES:
+        raise BadRequest(too_big)
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > playlist_io.MAX_BYTES:
+            raise BadRequest(too_big)
+    return bytes(data)
+
+
+def _preview(filename: str, data: bytes, db: Database) -> dict:
+    parsed = playlist_io.parse(filename, data)
+    with db.read() as conn:  # the library is read once; the matching below does not hold the database
+        matcher = playlist_io.Matcher(conn, parsed.entries)
+    results = playlist_io.match_all(matcher, parsed.entries)
+    ids = {r.hit.track_id for r in results if r.hit}
+    with db.read() as conn:
+        known = playlist_io.import_tracks(conn, ids)
+    entries = []
+    for r in results:
+        artist, title = playlist_io.shown(r.entry)
+        found = known.get(r.hit.track_id) if r.hit else None
+        status = "missing" if found is None else "found" if r.hit.sure else "unsure"
+        entries.append({"artist": artist, "title": title, "status": status, "track": found})
+    count = {s: sum(1 for e in entries if e["status"] == s) for s in ("found", "unsure", "missing")}
+    return {"format": parsed.format, "name": parsed.name or "", "total": len(entries), **count, "entries": entries}
+
+
+@router.post(
+    "/import/preview",
+    response_model=ImportPreview,
+    summary="Match a playlist file (M3U, M3U8, CSV, XSPF) with the library; nothing is saved",
+)
+async def import_preview(
+    request: Request,
+    filename: str = Query("", max_length=255, description="The file's name; its extension helps to tell the format"),
+    user: User = Depends(current_user),
+    db: Database = Depends(get_db),
+):
+    """The body is the file itself. Every entry says whether the library has it, has something that
+    looks like it (unsure), or lacks it; the web UI lets the user check that, then POST /playlists/import."""
+    data = await _read_file(request)
+    return await run_in_threadpool(_preview, filename, data, db)
+
+
+@router.post(
+    "/import",
+    response_model=PlaylistOut,
+    status_code=201,
+    summary="Make a playlist of your own from tracks the preview found",
+)
+def import_playlist(
+    body: PlaylistImport, request: Request, user: User = Depends(current_user), db: Database = Depends(get_db)
+):
+    with db.write() as conn:
+        out, event = svc.create_playlist(conn, user, body.name, body.description, "private", body.track_ids)
+    _publish(request, event)
+    return out
+
+
+EXPORTS = {
+    "m3u8": ("audio/x-mpegurl; charset=utf-8", "m3u8"),
+    "csv": ("text/csv; charset=utf-8", "csv"),
+}
+
+
+@router.get("/{playlist_id}/export", summary="The playlist as a file: M3U8 (paths relative to the music folder) or CSV")
+def export_playlist(
+    playlist_id: int,
+    format: Literal["m3u8", "csv"] = "m3u8",
+    user: User = Depends(current_user),
+    db: Database = Depends(get_db),
+):
+    with db.read() as conn:
+        row, _ = require_playlist(conn, user, playlist_id, "view")
+        rows, prefixes = playlist_io.export_rows(conn, playlist_id)
+    body = playlist_io.export_m3u8(row.name, rows, prefixes) if format == "m3u8" else playlist_io.export_csv(rows)
+    media_type, extension = EXPORTS[format]
+    name = playlist_io.file_name(row.name, extension)
+    plain_name = name.encode("ascii", "replace").decode().replace("?", "_")  # for clients without filename*
+    return Response(
+        body,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f"attachment; filename=\"{plain_name}\"; filename*=UTF-8''{quote(name)}",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

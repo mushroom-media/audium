@@ -28,6 +28,7 @@ import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from sqlalchemy import Connection, select
@@ -44,6 +45,8 @@ MIN_SHARE = 0.2  # and at least this share of a long list
 _BRACKETS = re.compile(r"\s*[(\[][^)\]]*[)\]]")
 _SUFFIX = re.compile(r"\s+-\s+.*\b(remaster\w*|version|edit|(?:re)?mix|live|mono|stereo|single|demo|take)\b.*$")
 _FEAT = re.compile(r"\s+(feat\.?|ft\.?|featuring)\s+.*$")
+_THE = re.compile(r"^the\s+")
+_NOT_ALNUM = re.compile(r"[\W_]+")
 _SPLIT = re.compile(r"\s*(?:,|&|/|;|\+|\s+x\s+|\s+and\s+|\s+und\s+|\s+with\s+|\s+feat\.?\s+|\s+ft\.?\s+)\s*")
 
 
@@ -106,14 +109,29 @@ class ChartList:
     show_missing: bool = True  # False for curated mixes: only the tracks the library has
 
 
+@lru_cache(maxsize=1)
+def _combining() -> re.Pattern:
+    """Matches one character that combines with the one before it (an accent). Much faster than asking
+    for each character of each name of the library. No such character is beyond U+1FFFF."""
+    marks = [i for i in range(0x20000) if unicodedata.combining(chr(i))]
+    runs, start = [], marks[0]
+    for before, mark in zip(marks, marks[1:], strict=False):
+        if mark != before + 1:
+            runs.append((start, before))
+            start = mark
+    runs.append((start, marks[-1]))
+    return re.compile("[" + "".join(f"\\U{a:08x}-\\U{b:08x}" for a, b in runs) + "]")
+
+
 def _fold(s: str) -> str:
-    s = unicodedata.normalize("NFKD", s)
-    return "".join(c for c in s if not unicodedata.combining(c)).lower().replace("&", " and ").strip()
+    # Nothing to decompose in plain ASCII, the common case; this runs for every track of the library.
+    if not s.isascii():
+        s = _combining().sub("", unicodedata.normalize("NFKD", s))
+    return s.lower().replace("&", " and ").strip()
 
 
 def _alnum(s: str) -> str:
-    s = re.sub(r"^the\s+", "", s)
-    return re.sub(r"[\W_]+", "", s)
+    return _NOT_ALNUM.sub("", _THE.sub("", s))
 
 
 # Hints that a track is not the original recording, in its title or its album's.
@@ -156,17 +174,28 @@ def _rank(kinds: set[str], compilation: bool) -> int:
     return 0
 
 
+def plain(s: str) -> str:
+    """Only letters and digits, folded: what two spellings of the same name have in common."""
+    return _alnum(_fold(s))
+
+
 def norm_title(title: str) -> str:
     s = _fold(title)
-    s = _BRACKETS.sub("", s)
-    s = _SUFFIX.sub("", s)
-    s = _FEAT.sub("", s)
+    # The patterns need these characters; most titles have none, and this runs for the whole library.
+    if "(" in s or "[" in s:
+        s = _BRACKETS.sub("", s)
+    if "-" in s:
+        s = _SUFFIX.sub("", s)
+    if "ft" in s or "feat" in s:
+        s = _FEAT.sub("", s)
     return _alnum(s) or _alnum(_fold(title))
 
 
 def norm_artist(artist: str) -> tuple[str, str]:
     """(the whole credit, the first artist of it), both reduced to letters and digits."""
-    s = _FEAT.sub("", _fold(artist).replace(" and ", " & "))
+    s = _fold(artist).replace(" and ", " & ")
+    if "ft" in s or "feat" in s:
+        s = _FEAT.sub("", s)
     first = _SPLIT.split(s, maxsplit=1)[0]
     return _alnum(s.replace("&", "and")), _alnum(first)
 
@@ -279,6 +308,7 @@ class Library:
             whole, first = norm_artist(r.artist_name or "")
             if first:
                 self.by_artist.setdefault(first, []).append(r.id)
+            types = _types(r)
             self.by_title.setdefault(norm_title(r.title or ""), []).append(
                 (
                     r.id,
@@ -287,8 +317,8 @@ class Library:
                     (r.title or "").strip().lower(),
                     r.year or 0,
                     _fold(f"{r.title or ''} / {r.album or ''}"),
-                    bool(r.compilation) or "compilation" in _types(r),
-                    _tagged_kinds(_types(r)),
+                    bool(r.compilation) or "compilation" in types,
+                    _tagged_kinds(types),
                 )
             )
 

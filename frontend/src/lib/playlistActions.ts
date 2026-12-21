@@ -16,10 +16,22 @@ export function playlistActions(
     canFilter: boolean;
     /** Someone else's playlist that can be taken off one's own list. */
     canLeave: boolean;
+    /** The playlist can be saved as a file (the server's, in the web UI). */
+    canExport: boolean;
   },
-  run: Record<"share" | "rule" | "edit" | "rename" | "describe" | "remove" | "leave", () => void>,
+  run: Record<"share" | "rule" | "edit" | "rename" | "describe" | "remove" | "leave" | "exportM3u8" | "exportCsv", () => void>,
 ): MenuAction[] {
-  if (!p.isOwner) return p.canLeave ? [{ icon: "close", label: t("Aus meiner Liste entfernen"), run: run.leave }] : [];
+  // Anybody who can see a playlist can take it along as a file.
+  const files: MenuAction[] = p.canExport
+    ? [
+        { icon: "download", label: t("Exportieren (M3U8)"), run: run.exportM3u8 },
+        { icon: "download", label: t("Exportieren (CSV)"), run: run.exportCsv },
+      ]
+    : [];
+  if (!p.isOwner) {
+    if (p.canLeave) files.push({ icon: "close", label: t("Aus meiner Liste entfernen"), run: run.leave });
+    return files;
+  }
   const actions: MenuAction[] = [];
   if (p.canShare) actions.push({ icon: "share", label: t("Teilen"), run: run.share });
   if (p.isSmart) actions.push({ icon: "spark", label: t("Regel"), run: run.rule });
@@ -30,6 +42,7 @@ export function playlistActions(
         { icon: "edit", label: t("Bearbeiten"), run: run.edit },
   );
   actions.push({ icon: "list", label: t("Beschreibung"), run: run.describe });
+  actions.push(...files);
   actions.push({ icon: "trash", label: t("Löschen"), run: run.remove });
   return actions;
 }

@@ -214,3 +214,36 @@ class HistoryEntry(BaseModel):
     played_at: int
     client: str | None = Field(None, description="App that played it (Subsonic clients); null = web UI")
     track: TrackOut
+
+
+class ImportTrack(BaseModel):
+    id: int
+    title: str
+    artist: str
+    album: str
+    duration_ms: int
+
+
+class ImportEntry(BaseModel):
+    artist: str = Field(description="As the file says it; empty when it names only a file")
+    title: str
+    status: Literal["found", "unsure", "missing"] = Field(
+        description="unsure: a track was found, but the file's spelling differs (Remastered, feat., another format)"
+    )
+    track: ImportTrack | None = Field(description="The library's track; null when missing")
+
+
+class ImportPreview(BaseModel):
+    format: Literal["m3u", "csv", "xspf"]
+    name: str = Field(description="The playlist's name from the file, else the file's name; may be empty")
+    total: int
+    found: int
+    unsure: int
+    missing: int
+    entries: list[ImportEntry] = Field(description="In the file's order")
+
+
+class PlaylistImport(BaseModel):
+    name: str = Field(max_length=200)
+    description: str | None = Field(None, max_length=2000)
+    track_ids: list[int] = Field(min_length=1, max_length=20_000, description="The tracks to keep, in order")
