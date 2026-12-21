@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Now playing on the phone: swiping to the next or previous track no longer shows the old cover for a moment before the new one loads; the new cover glides in once it is there (at most 0.6 s later).
+
 ## [0.2.12] - 2026-12-21
 
 ### Updating from 0.2.11
