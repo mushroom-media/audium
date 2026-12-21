@@ -2,6 +2,7 @@
 // "Lossless" tag of Now playing depends on (lossless.ts). It follows a change of the quality, a
 // fallback to a conversion, and is empty while the track is not loaded (a restored queue).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "svelte/server";
 import type { Track } from "./api";
 
 class FakeAudio extends EventTarget {
@@ -95,5 +96,29 @@ describe("streamFormat", () => {
     player.reloadSaved();
     expect(player.current?.id).toBe(5);
     expect(player.streamFormat).toBeNull();
+  });
+});
+
+describe("the tag in Now playing", () => {
+  const html = async () => {
+    const { default: NowPlaying } = await import("./components/NowPlaying.svelte");
+    return render(NowPlaying, {}).body;
+  };
+
+  it("shows for a lossless file that plays as it is, in both languages", async () => {
+    const { setLanguage } = await import("./i18n.svelte");
+    player.playTracks([track(6, "flac")], 0);
+    expect(await html()).toContain("Lossless · FLAC");
+    setLanguage("en");
+    expect(await html()).toContain("Lossless · FLAC");
+    setLanguage("de");
+  });
+
+  it("is not there for a lossy file or a converted stream", async () => {
+    player.playTracks([track(7, "mp3")], 0);
+    expect(await html()).not.toContain("Lossless");
+    player.quality = "low";
+    player.playTracks([track(8, "flac")], 0);
+    expect(await html()).not.toContain("Lossless");
   });
 });
