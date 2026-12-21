@@ -12,3 +12,5 @@ export const rewindBlock = lazyRoute(() => import("./components/RewindFeature.sv
 /** Admins only, rarely: not preloaded, loaded when it opens. */
 export const artistInfoDialog = lazyRoute(() => import("./components/ArtistDialog.svelte"));
 export const albumCoverDialog = lazyRoute(() => import("./components/AlbumCover.svelte"));
+/** The picker of the device to play on: opened by hand, so it is not part of the start. */
+export const devicePickerDialog = lazyRoute(() => import("./components/DevicePicker.svelte"));
