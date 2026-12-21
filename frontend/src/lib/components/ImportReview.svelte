@@ -6,6 +6,7 @@
   import { credit, keptTracks, unsureAt, type ImportPreview } from "../playlistImport";
   import { plural } from "../format";
   import { t } from "../i18n.svelte";
+  import ImportList from "./ImportList.svelte";
 
   let {
     preview,
@@ -35,6 +36,7 @@
   const unsure = $derived(unsureAt(preview));
   const droppedSet = $derived(new Set(dropped));
   const kept = $derived(keptTracks(preview, droppedSet));
+  const entriesOf = (status: "found" | "missing") => preview.entries.filter((e) => e.status === status);
 
   // The focus follows the dialog to its second step.
   $effect(() => nameInput?.focus());
@@ -86,28 +88,14 @@
   {#if preview.missing}
     <details class="preview" ontoggle={(ev) => (showMissing = ev.currentTarget.open)}>
       <summary>{t("Nicht gefunden: {n}", { n: preview.missing })}</summary>
-      {#if showMissing}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <ul class="tracks" tabindex="0" aria-label={t("Nicht gefundene Titel")}>
-          {#each preview.entries.filter((e) => e.status === "missing") as entry, i (i)}
-            <li><span class="what"><span class="title">{credit(entry)}</span></span></li>
-          {/each}
-        </ul>
-      {/if}
+      {#if showMissing}<ImportList entries={entriesOf("missing")} label={t("Nicht gefundene Titel")} />{/if}
     </details>
   {/if}
 
   {#if preview.found}
     <details class="preview" ontoggle={(ev) => (showFound = ev.currentTarget.open)}>
       <summary>{t("Sicher gefunden: {n}", { n: preview.found })}</summary>
-      {#if showFound}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <ul class="tracks" tabindex="0" aria-label={t("Sicher gefundene Titel")}>
-          {#each preview.entries.filter((e) => e.status === "found") as entry, i (i)}
-            <li><span class="what"><span class="title">{credit(entry.track!)}</span></span></li>
-          {/each}
-        </ul>
-      {/if}
+      {#if showFound}<ImportList entries={entriesOf("found")} label={t("Sicher gefundene Titel")} />{/if}
     </details>
   {/if}
 

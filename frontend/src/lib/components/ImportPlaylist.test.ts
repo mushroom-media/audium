@@ -7,6 +7,7 @@ vi.stubGlobal("document", { documentElement: {}, createElement: () => ({ canPlay
 
 const { default: ImportPlaylist } = await import("./ImportPlaylist.svelte");
 const { default: ImportReview } = await import("./ImportReview.svelte");
+const { default: ImportList } = await import("./ImportList.svelte");
 
 const track = (id: number, title: string) => ({ id, title, artist: "Band", album: "Al", duration_ms: 1000 });
 const preview = {
@@ -70,5 +71,14 @@ describe("ImportReview", () => {
 
   it("shows an error from saving", () => {
     expect(review({ error: "Nope" })).toContain('role="alert"');
+  });
+});
+
+describe("ImportList", () => {
+  it("lists the entries by what the library has, else by what the file says", () => {
+    const body = render(ImportList, { props: { entries: preview.entries, label: "Titel" } }).body;
+    expect(body).toContain('aria-label="Titel"');
+    expect(body).toContain("Band – Song");
+    expect(body).toContain("gone");
   });
 });
