@@ -10,7 +10,7 @@
 </script>
 
 {#if st}<span class="pl-eq" class:still={st === "paused"} aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">
-    {t(st === "playing" ? "spielt gerade" : "pausiert")}
+    {st === "playing" ? t("spielt gerade") : t("pausiert")}
   </span>{/if}
 
 <style>

@@ -12,7 +12,6 @@
   import Overlays from "./lib/components/Overlays.svelte";
   import NowPlaying from "./lib/components/NowPlaying.svelte";
   import PlayerBar from "./lib/components/PlayerBar.svelte";
-  import QueuePanel from "./lib/components/QueuePanel.svelte";
   import { queueMustClose } from "./lib/queueOverlay";
   import WindowFrame, { frameKind, ownFrame } from "./lib/components/WindowFrame.svelte";
   import { devices } from "./lib/devices.svelte";
@@ -44,7 +43,7 @@
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { initWelcome, welcome } from "./lib/welcome.svelte";
-  import { confirmModal, devicePickerDialog, newPlaylistDialog, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
+  import { confirmModal, devicePickerDialog, newPlaylistDialog, queuePanel, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
@@ -189,7 +188,7 @@
         save: () => localPlayer.saveNow(),
       });
     }
-    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock, devicePickerDialog]);
+    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock, devicePickerDialog, queuePanel]);
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
       // The Android app: a widget opened it at an album, the start page or the player.
       // An album of the other source than the app plays from now (ids mean other albums there):
@@ -734,7 +733,10 @@
         {#if lazyPage?.failed}{@render loadFailed(lazyPage)}{/if}
       {/key}
     </main>
-    {#if player.queueOpen}<div class="queue"><QueuePanel /></div>{/if}
+    {#if player.queueOpen}{@const QueuePanel = queuePanel.component}
+      <div class="queue">
+        {#if QueuePanel}<QueuePanel />{/if}
+      </div>{/if}
 
     <div class="player"><PlayerBar /></div>
     {#if player.nowPlayingOpen}<NowPlaying />{/if}
