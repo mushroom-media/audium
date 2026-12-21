@@ -1,13 +1,15 @@
 <script lang="ts">
   // Full-screen view of the current track: large cover, all transport controls. On phones it
   // replaces the hidden parts of the player bar (shuffle, repeat, volume); swipe down to close.
-  import { coverUrl } from "../api";
+  import { coverUrl, streamUrl } from "../api";
   import { devices, others, target } from "../devices.svelte";
   import { duration } from "../format";
   import { player, REPEAT_LABELS } from "../player.svelte";
   import * as Q from "../queue";
   import { href } from "../router.svelte";
+  import { losslessTag } from "../lossless";
   import { session } from "../session.svelte";
+  import { activeSource } from "../source.svelte";
   import { resist } from "../swipe";
   import { closesOnEscape, focusQueueSoon, leaveDialog } from "../modalFocus";
   import { openTrackMenu, ui } from "../ui.svelte";
@@ -31,9 +33,6 @@
 
   // A touch first moves this far before it is decided whether it is a horizontal or a vertical gesture.
   const AXIS_LOCK_PX = 8;
-  // Swiping the cover skips once it is dragged this share of its width, or flicked this fast (px/ms).
-  const SKIP_SHARE = 0.3;
-  const SKIP_VELOCITY = 0.45;
 
   // The cover swipe is for the phone layout only; the desktop layout starts at 900 px.
   const phone = typeof matchMedia === "function" ? matchMedia("(max-width: 899px)") : null;
@@ -44,6 +43,8 @@
   let swipe = $state(0);
   let art = $state<HTMLElement>();
   let artBusy = false; // a skip animation is running
+  // What lets go of the cover (artSwipe.ts) loads with the first touch of it.
+  let artSwipe: Promise<typeof import("../artSwipe")> | null = null;
 
   // A new track's backdrop fades in over the old one.
   const BACKDROP_FADE_MS = 900;
@@ -56,6 +57,11 @@
     const anim = layer.getAnimations()[0];
     if (anim && time != null) anim.currentTime = time;
   }
+
+  // Only what plays as it is: a conversion is lossy. Another device plays by its own choice.
+  const lossless = $derived(
+    track && !devices.target ? losslessTag(track.codec, player.streamFormat, activeSource().kind === "offline" ? streamUrl(track.id, "raw") : null) : null,
+  );
 
   const close = () => (player.nowPlayingOpen = false);
 
@@ -78,6 +84,7 @@
     }
     const t = e.touches[0];
     const onArt = !artBusy && !!phone?.matches && !!art?.contains(target);
+    if (onArt) artSwipe ??= import("../artSwipe");
     gesture = { x: t.clientX, y: t.clientY, axis: null, onArt, dx: 0, samples: [] };
   }
   function onTouchMove(e: TouchEvent) {
@@ -116,72 +123,19 @@
     art.style.transform = artTransform(g.dx, w);
   }
 
-  function velocity(g: Gesture): number {
-    const first = g.samples[0];
-    const last = g.samples[g.samples.length - 1];
-    return first && last && last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0;
-  }
-
-  function animateArt(frames: Keyframe[], options: KeyframeAnimationOptions): Promise<unknown> {
-    if (!art) return Promise.resolve();
-    // The inline style holds the end state; the animation covers the way there.
-    art.style.transform = (frames[frames.length - 1].transform as string) ?? "";
-    return art.animate(frames, options).finished.catch(() => {});
-  }
-
   async function releaseArt(g: Gesture, cancelled: boolean) {
+    const swipeArt = await artSwipe?.catch(() => null);
     if (!art) return;
-    const w = art.offsetWidth;
-    const from = artTransform(g.dx, w);
-    const v = velocity(g);
-    const flicked = Math.abs(v) > SKIP_VELOCITY && Math.sign(v) === Math.sign(g.dx) && Math.abs(g.dx) > 20;
-    const skip = !cancelled && g.dx !== 0 && canSkip(g.dx) && (Math.abs(g.dx) > w * SKIP_SHARE || flicked);
-    const reduced = !!reducedMotion?.matches;
-
-    if (!skip) {
-      // Spring back, with a slight overshoot unless motion is reduced.
-      await animateArt([{ transform: from }, { transform: "" }], {
-        duration: reduced ? 120 : 320,
-        easing: reduced ? "ease-out" : "cubic-bezier(0.3, 1.5, 0.55, 1)",
-      });
-      return;
-    }
-
-    artBusy = true;
-    const dir = Math.sign(g.dx);
-    if (reduced) {
-      // No flying: the cover fades out where it was let go and the new one fades in in place.
-      await animateArt(
-        [
-          { transform: from, opacity: 1 },
-          { transform: from, opacity: 0 },
-        ],
-        { duration: 100, fill: "forwards" },
-      );
-      if (dir < 0) player.next();
-      else player.prev({ restart: false });
-      art.getAnimations().forEach((a) => a.cancel());
-      await animateArt(
-        [
-          { transform: "", opacity: 0 },
-          { transform: "", opacity: 1 },
-        ],
-        { duration: 140 },
-      );
-    } else {
-      // Fly out the side it was thrown to, at least as fast as the finger moved, then let the
-      // new cover glide in from the other side.
-      const out = dir * (window.innerWidth / 2 + w);
-      const duration = Math.min(260, Math.max(120, Math.abs(out - g.dx) / Math.max(Math.abs(v), 1.4)));
-      await animateArt([{ transform: from }, { transform: artTransform(out, w) }], { duration, easing: "cubic-bezier(0.3, 0.5, 0.6, 1)" });
-      if (dir < 0) player.next();
-      else player.prev({ restart: false });
-      await animateArt([{ transform: artTransform(-out * 0.6, w) }, { transform: "" }], {
-        duration: 300,
-        easing: "cubic-bezier(0.2, 0.8, 0.25, 1)",
-      });
-    }
-    artBusy = false;
+    // Not loaded (offline since the page opened): the cover just goes back.
+    if (!swipeArt) return void (art.style.transform = "");
+    await swipeArt.releaseArt(art, g, cancelled, {
+      canSkip,
+      transform: artTransform,
+      next: () => player.next(),
+      previous: () => player.prev({ restart: false }),
+      busy: (on) => (artBusy = on),
+      reducedMotion: !!reducedMotion?.matches,
+    });
   }
 
   function showQueue() {
@@ -291,6 +245,7 @@
           <h2 title={track.title}>{track.title}</h2>
           <div class="artist"><ArtistLinks {track} /></div>
           <a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>
+          {#if lossless}<span class="lossless">{t("Lossless")} · {lossless}</span>{/if}
         </div>
         <Heart {track} size={22} />
         <button
@@ -555,6 +510,19 @@
     /* WCAG 2.5.8: 24 px to tap, also on a narrow phone where it lies close to the artist link */
     line-height: 24px;
     color: var(--text-faint);
+  }
+  /* Text in the muted colour with a frame, so the state is not told by colour alone. */
+  .lossless {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: 0.04em;
   }
   .seek input {
     width: 100%;

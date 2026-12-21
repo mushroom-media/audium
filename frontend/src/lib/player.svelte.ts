@@ -185,9 +185,9 @@ class Player {
   #spareTrack: Track | null = null;
   #spareFormat: Format = "raw";
   #canPlay = browserCanPlay();
-  #format: Format = "raw";
+  #format = $state<Format>("raw");
   #offset = 0; // start offset of a transcoded stream, in seconds
-  #loadedId: number | null = null;
+  #loadedId = $state<number | null>(null);
   #fallbackTried = false;
   #saveTimer: ReturnType<typeof setTimeout> | null = null;
   #reported = false;
@@ -406,6 +406,12 @@ class Player {
     this.playTracks(tracks, start, false, source);
     this.radio = true;
     this.#refillRadio();
+  }
+
+  /** How the current track is played (the original or a conversion); null while it is not loaded
+   * yet, e.g. a restored queue that has not started. */
+  get streamFormat(): Format | null {
+    return this.#loadedId !== null && this.#loadedId === this.current?.id ? this.#format : null;
   }
 
   /** The current track belongs to the source shown in Now Playing (false: put in by hand). */
