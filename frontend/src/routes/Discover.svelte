@@ -7,6 +7,10 @@
   // the rest on a page of its own. Every overview page is DiscoverBrowse.svelte. The admin manages
   // the suggestions in Einstellungen > Auto-Playlists.
   import { coverUrl, flagUrl, get, type AutoPlaylist, type GenreOverview, type NeverHeard, type Rediscover } from "../lib/api";
+  import Card from "../lib/components/Card.svelte";
+  import CardGrid from "../lib/components/CardGrid.svelte";
+  import FeatureCard from "../lib/components/FeatureCard.svelte";
+  import Section from "../lib/components/Section.svelte";
   import AutoCard from "../lib/components/AutoCard.svelte";
   import DiscoverSkeleton from "../lib/components/DiscoverSkeleton.svelte";
   import CategoryTile from "../lib/components/CategoryTile.svelte";
@@ -128,64 +132,60 @@
     <DiscoverSkeleton full />
   {:else}
     {#if neverHeard?.theme}
-      <section>
-        <div class="section-head"><h2>{t("Diese Woche")}</h2></div>
-        <a class="weekly" href={href("/discover/never-heard")}>
-          <span class="weekly-art"><Cover hash={neverHeard.cover} size={256} /></span>
-          <span class="weekly-text">
-            <span class="kicker"><Icon name="spark" size={13} /> {t("Jeden Montag neu")}</span>
-            <span class="weekly-name">{neverHeard.name}</span>
-            <span class="sub">{t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}</span>
-          </span>
-        </a>
-      </section>
+      <Section title={t("Diese Woche")}>
+        <FeatureCard
+          href={href("/discover/never-heard")}
+          name={neverHeard.name}
+          kicker={t("Jeden Montag neu")}
+          icon="spark"
+          sub={t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}
+        >
+          {#snippet art()}<Cover hash={neverHeard!.cover} size={256} />{/snippet}
+        </FeatureCard>
+      </Section>
     {/if}
 
     {#if rediscover.length}
-      <section>
-        <div class="section-head"><h2>{t("Wieder reinhören")}</h2></div>
-        <div class="row" use:keepScroll={"rediscover"}>
+      <Section title={t("Wieder reinhören")}>
+        <CardGrid sideways min={160} scrollKey="rediscover">
           {#each rediscover as r (`${r.type}:${r.id}`)}
-            <a class="card" href={href(r.type === "album" ? `/albums/${r.id}` : `/artists/${r.id}`)}>
-              <Cover hash={r.cover} size={256} round={r.type === "artist"} />
-              <div class="title">{r.name}</div>
-              <div class="sub">{r.type === "album" ? r.subtitle : t("Künstler|einzeln")} · {t("zuletzt {when}", { when: ago(r.last_played) })}</div>
-            </a>
+            <Card
+              href={href(r.type === "album" ? `/albums/${r.id}` : `/artists/${r.id}`)}
+              title={r.name}
+              sub={`${r.type === "album" ? r.subtitle : t("Künstler|einzeln")} · ${t("zuletzt {when}", { when: ago(r.last_played) })}`}
+            >
+              {#snippet art()}<Cover hash={r.cover} size={256} round={r.type === "artist"} />{/snippet}
+            </Card>
           {/each}
-        </div>
-      </section>
+        </CardGrid>
+      </Section>
     {/if}
 
     {#if now.length || rewind}
-      <section>
-        <div class="section-head"><h2>{t("Gerade passend")}</h2></div>
-        <div class="grid">
+      <Section title={t("Gerade passend")}>
+        <CardGrid>
           {#if rewind}<RewindCard playlist={rewind} />{/if}
           {#each now as a (a.id)}<AutoCard playlist={a} />{/each}
-        </div>
-      </section>
+        </CardGrid>
+      </Section>
     {/if}
 
     {#if tiles.length}
-      <section>
-        <div class="section-head">
-          <h2>{t("Genres")}</h2>
-          {#if allGenres > tiles.length || genres?.families.some((f) => f.genres.length > 1)}
-            <a href={href("/genres")}>{t("Alle Genres")} <Icon name="chevron" size={14} /></a>
-          {/if}
-        </div>
-        <div class="tiles">
+      <Section
+        title={t("Genres")}
+        all={allGenres > tiles.length || genres?.families.some((f) => f.genres.length > 1) ? { href: href("/genres"), label: t("Alle Genres") } : undefined}
+      >
+        <CardGrid min={200} gap={14} phoneGap={10}>
           {#each tiles as f (f.name)}<GenreTile playlist={f.playlist} label={f.name} href={href(`/discover/genre/${familySlug(f)}`)} />{/each}
-        </div>
-      </section>
+        </CardGrid>
+      </Section>
     {/if}
 
     {#if ways}
       {#each WAYS as w (w.kind)}
         {#if ways[w.kind].length}
-          <section>
-            <div class="section-head"><h2>{t(w.title)}</h2></div>
-            <div class="tiles">
+          <Section title={t(w.title)}>
+            <CardGrid min={200} gap={14} phoneGap={10}>
               {#each ways[w.kind] as f (f.value)}
                 <CategoryTile
                   href={href(`/discover/${w.kind}/${f.value}`)}
@@ -194,8 +194,8 @@
                   image={w.image(f.value, f.cover)}
                 />
               {/each}
-            </div>
-          </section>
+            </CardGrid>
+          </Section>
         {/if}
       {/each}
     {/if}
@@ -216,17 +216,14 @@
       {#each GROUPS as g (g.id)}
         {@const items = shown.filter(g.test)}
         {#if items.length}
-          <section>
-            <div class="section-head">
-              <h2>{t(g.title)}</h2>
-              {#if items.length > limit}
-                <a href={href(`/discover/group/${g.id}`)}>{t("Alle anzeigen ({n})", { n: items.length })} <Icon name="chevron" size={14} /></a>
-              {/if}
-            </div>
-            <div class="grid">
+          <Section
+            title={t(g.title)}
+            all={items.length > limit ? { href: href(`/discover/group/${g.id}`), label: t("Alle anzeigen ({n})", { n: items.length }) } : undefined}
+          >
+            <CardGrid>
               {#each items.slice(0, limit) as a (a.id)}<AutoCard playlist={a} />{/each}
-            </div>
-          </section>
+            </CardGrid>
+          </Section>
         {/if}
       {/each}
       <ul class="legend" aria-label={t("Herkunft")}>
@@ -240,119 +237,8 @@
   .page {
     padding-bottom: 32px;
   }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin: 24px 24px 12px;
-  }
-  h2 {
-    font-size: 1.05rem;
-    margin: 0;
-  }
-  .section-head a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    gap: 2px;
-    color: var(--text-muted);
-    font-size: 0.88rem;
-    text-decoration: none;
-  }
-  .section-head a:hover {
-    color: var(--text);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 20px;
-    padding: 0 24px;
-  }
-  /* "Wieder reinhören": one row that scrolls sideways, so it stays small. */
-  .row {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 160px;
-    gap: 20px;
-    /* Room below for the scrollbar: in the Linux app (WebKitGTK) it lies over the content. */
-    padding: 0 24px 16px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-  /* "Noch nie gehört": one wide card. */
-  .weekly {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    margin: 0 24px;
-    padding: 12px;
-    max-width: 560px;
-    border-radius: 12px;
-    background: var(--surface-1);
-    color: inherit;
-    text-decoration: none;
-  }
-  .weekly:hover {
-    background: var(--surface-2);
-  }
-  .weekly-art {
-    width: 96px;
-    flex: none;
-  }
-  .weekly-text {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .kicker :global(svg) {
-    color: var(--accent);
-  }
-  .weekly-name {
-    font-weight: 650;
-    font-size: 1.1rem;
-  }
   .toolbar .btn {
     text-decoration: none;
-  }
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 14px;
-    padding: 0 24px;
-  }
-  .card {
-    color: inherit;
-    text-decoration: none;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .card :global(.cover) {
-    margin-bottom: 8px;
-  }
-  .title {
-    font-weight: 550;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sub {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .legend {
     display: flex;
@@ -374,30 +260,6 @@
     color: var(--accent);
   }
   @media (max-width: 560px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      padding: 0 16px;
-    }
-    .tiles {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      padding: 0 16px;
-    }
-    .row {
-      grid-auto-columns: 42%;
-      gap: 14px;
-      padding: 0 16px 6px;
-    }
-    .section-head {
-      margin: 20px 16px 10px;
-    }
-    .weekly {
-      margin: 0 16px;
-    }
-    .weekly-art {
-      width: 72px;
-    }
     .legend {
       margin: 24px 16px 0;
     }
