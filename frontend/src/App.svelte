@@ -413,6 +413,15 @@
 
 <svelte:window onkeydown={onKey} />
 
+<!-- A list's name in the sidebar; while that list plays, a speaker marks it (a text for screen readers, not only the picture). -->
+{#snippet pname(name: string, ref: string)}<span class="pl-name">{name}</span>{#if player.playing && player.source?.ref === ref}<span
+      class="pl-shared"
+      role="img"
+      aria-label={t("Spielt")}
+    >
+      <Icon name="volume" size={13} />
+    </span>{/if}{/snippet}
+
 {#snippet loadFailed(page: { retry(): void })}
   <div class="page">
     <p class="empty" role="alert">
@@ -527,7 +536,7 @@
             <span class="pl-art fav" style="position:relative">
               <Icon name="heart" size={14} filled />
               {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
-            </span><span class="pl-name">{t("Lieblingssongs")}</span>
+            </span>{@render pname(t("Lieblingssongs"), "favorites")}
           </a>
           {#each mine.playlists as p (p.id)}
             <a
@@ -544,7 +553,7 @@
                 <PlaylistCover playlist={p} size={64} />
                 {#if pointed[`playlist:${p.id}`]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
               </span>
-              <span class="pl-name">{p.name}</span>
+              {@render pname(p.name, `playlist:${p.id}`)}
               {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
             </a>
           {/each}
@@ -564,7 +573,7 @@
                   <Cover hash={s.cover} size={64} />
                   {#if pointed[s.key]}<CardPlay cover ref="auto:{autoId}" name={s.name} start={() => playAuto(autoId, s.name)} />{/if}
                 </span>
-                <span class="pl-name">{s.name}</span>
+                {@render pname(s.name, `auto:${autoId}`)}
                 <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
               </a>
             {:else}
