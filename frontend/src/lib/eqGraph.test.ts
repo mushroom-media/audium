@@ -162,4 +162,19 @@ describe("eqGraph", () => {
     vi.advanceTimersByTime(300);
     expect(path(ctx.sources.get(b)!, ctx)).toHaveLength(3);
   });
+
+  it("shows where the sound is before the filters, for the sound wave to listen at", () => {
+    const g = make();
+    ctx.run();
+    expect(g.ctx).toBe(ctx);
+    const input = g.input as unknown as Node;
+    expect(ctx.sources.get(a)!.out.size).toBe(1);
+    expect([...([...ctx.sources.get(a)!.out][0] as Node).out]).toContain(input);
+    // A side branch on it changes nothing: the equalizer takes the sound as before.
+    const side = new Node("analyser");
+    input.connect(side);
+    g.set({ on: true, gains: [6, 4, 0, 0, 0] });
+    expect([...input.out].some((n) => n instanceof Biquad)).toBe(true);
+    expect([...input.out].includes(ctx.destination)).toBe(false);
+  });
 });

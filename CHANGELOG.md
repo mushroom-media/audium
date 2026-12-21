@@ -7,6 +7,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Changed
+- "Jetzt läuft" can show a sound wave instead of the cover: Settings > Wiedergabe > "Jetzt-läuft-Bild" (per device, the cover stays the default). A tap on the picture switches between the sound wave and the cover, and the choice is kept. The bars follow the music live (web app and desktop app; not in the Android app and not in the browser on iPhone and iPad, where the cover stays). The big player view now loads when first opened. No database change.
 - Phones with a server: the tab that was called "Entdecken" (it starts with the search field) is now called "Suche", with the search icon, and is the second tab instead of the third.
 
 ## [0.2.12] - 2026-12-21

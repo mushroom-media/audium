@@ -337,6 +337,25 @@ class Player {
     this.#applyVolume();
   }
 
+  /** The sound wave needs the spectrum of what plays: only where Web Audio is (not in the Android
+   * app, whose service plays, nor on iPhone and iPad). */
+  get spectrumAvailable(): boolean {
+    return !(APP && this.#native) && webEq();
+  }
+
+  /** What the sound wave listens to: the elements' sound in Web Audio, before the equalizer; null
+   * where they cannot go through it. Takes them in when asked, also with the equalizer off. */
+  webGraph(): EqGraph | null {
+    if (!this.spectrumAvailable || !this.#spare) return null;
+    if (!this.#eqGraph) {
+      this.#eqGraph = eqGraph([this.#audio!, this.#spare!]);
+      this.#eqGraph.set($state.snapshot(this.eq));
+      this.#applyVolume();
+    }
+    this.#eqGraph.wake();
+    return this.#eqGraph;
+  }
+
   setReplayGain(mode: ReplayGainMode) {
     this.#replayGain = mode;
     this.#applyVolume();
