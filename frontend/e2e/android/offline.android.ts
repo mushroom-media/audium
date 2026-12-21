@@ -11,7 +11,7 @@ test("offline: the notice shows, the library shows what is downloaded; back onli
 
   offline(device, link);
   const notice = page.locator(".link-note.offline");
-  await expect(notice).toContainText("Du bist offline – es werden nur heruntergeladene Titel angezeigt.");
+  await expect(notice).toContainText("Du bist offline – es werden nur heruntergeladene Titel angezeigt und gespielt.");
   // it goes by itself; a mark stays while the app is offline
   await expect(notice).toHaveCount(0);
   await expect(page.locator(".link-mark")).toBeVisible();
