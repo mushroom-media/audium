@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Fixed
+- Player: "Next" and "Previous" on a paused track now play the other track at once, instead of loading it paused.
+
 ## [0.2.12] - 2026-12-21
 
 ### Updating from 0.2.11
