@@ -2,6 +2,8 @@
   import { can } from "../lib/source.svelte";
   import { byLine, subLine } from "../lib/owner";
   import { get, type Album, type Page, type RecentItem } from "../lib/api";
+  import CardGrid from "../lib/components/CardGrid.svelte";
+  import Section from "../lib/components/Section.svelte";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
   import CardPlay from "../lib/components/CardPlay.svelte";
@@ -88,134 +90,95 @@
   {#if hasRewind}{@const RewindFeature = rewindBlock.component}{#if RewindFeature}<RewindFeature playlists={mine.playlists} />{/if}{/if}
 
   {#if show.played}
-    <div class="section-head"><h2>{t("Zuletzt gehört")}</h2></div>
-    <div class="grid played" aria-busy={!played}>
-      <!-- The top of the page: its covers load at once (largest image, LCP), not lazily. -->
-      <EagerCovers>
-        {#if played}
-          {#each played as item (`${item.type}:${item.radio_of}:${item.id}`)}<RecentCard {item} compact />{/each}
-        {:else}
-          {#each placeholders(6) as i (i)}<CardSkeleton compact />{/each}
-        {/if}
-      </EagerCovers>
-    </div>
+    <Section title={t("Zuletzt gehört")} dense>
+      <CardGrid min={168} phoneGap={8} room busy={!played}>
+        <!-- The top of the page: its covers load at once (largest image, LCP), not lazily. -->
+        <EagerCovers>
+          {#if played}
+            {#each played as item (`${item.type}:${item.radio_of}:${item.id}`)}<RecentCard {item} compact />{/each}
+          {:else}
+            {#each placeholders(6) as i (i)}<CardSkeleton compact />{/each}
+          {/if}
+        </EagerCovers>
+      </CardGrid>
+    </Section>
   {/if}
 
   {#if show.radios}
-    <div class="section-head"><h2>{t("Radios für dich")}</h2></div>
-    <div class="grid" aria-busy={!radios}>
-      {#if radios}
-        <!-- Without the reason the server sends along ("Oft gehört"): the cards show only the name. -->
-        {#each radios as item (`${item.radio_of}:${item.id}`)}<RecentCard item={{ ...item, subtitle: null }} />{/each}
-      {:else}
-        {#each placeholders(6) as i (i)}<CardSkeleton />{/each}
-      {/if}
-    </div>
+    <Section title={t("Radios für dich")} dense>
+      <CardGrid min={168} room busy={!radios}>
+        {#if radios}
+          <!-- Without the reason the server sends along ("Oft gehört"): the cards show only the name. -->
+          {#each radios as item (`${item.radio_of}:${item.id}`)}<RecentCard item={{ ...item, subtitle: null }} />{/each}
+        {:else}
+          {#each placeholders(6) as i (i)}<CardSkeleton />{/each}
+        {/if}
+      </CardGrid>
+    </Section>
   {/if}
 
   {#if show.lists && can("playlists")}
-    <div class="section-head">
-      <h2>{t("Playlists")}</h2>
-      <span class="head-actions">
-        <a href={href("/playlists")}>{t("Alle anzeigen")}</a>
+    <Section title={t("Playlists")} all={{ href: href("/playlists"), label: t("Alle anzeigen") }} dense plain>
+      {#snippet actions()}
         {#if !isDemo()}<button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>{/if}
-      </span>
-    </div>
-    <div class="lists">
-      <a class="list" href={href("/favorites")} use:peek={(on) => point("favorites", on)}>
-        <span class="art fav" style="position:relative">
-          <Icon name="heart" size={22} filled />
-          {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
-        </span>
-        <span class="meta"><strong>{t("Lieblingssongs")}</strong><small>{plural(mine.favoriteTracks.size, "Titel", "Titel")}</small></span>
-      </a>
-      {#each mine.playlists.slice(0, 11) as p (p.id)}
-        <a
-          class="list"
-          href={href(`/playlists/${p.id}`)}
-          use:longPressMenu
-          oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
-          use:peek={(on) => point(p.id, on)}
-        >
-          <span class="art" style="position:relative">
-            <PlaylistCover playlist={p} size={64} />
-            {#if pointed[p.id]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
+      {/snippet}
+      <CardGrid min={240} gap={10} phoneGap={8} room>
+        <a class="list" href={href("/favorites")} use:peek={(on) => point("favorites", on)}>
+          <span class="art fav" style="position:relative">
+            <Icon name="heart" size={22} filled />
+            {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
           </span>
-          <span class="meta">
-            <strong>{p.name}</strong>
-            <small>{subLine(byLine(p), p.item_count)}</small>
-          </span>
+          <span class="meta"><strong>{t("Lieblingssongs")}</strong><small>{plural(mine.favoriteTracks.size, "Titel", "Titel")}</small></span>
         </a>
-      {/each}
-      {#if !mine.playlistsLoaded && !waited}
-        {#each placeholders(3) as i (i)}
-          <span class="list skeleton" aria-hidden="true"><span class="art ph"></span><span class="bar"></span></span>
+        {#each mine.playlists.slice(0, 11) as p (p.id)}
+          <a
+            class="list"
+            href={href(`/playlists/${p.id}`)}
+            use:longPressMenu
+            oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
+            use:peek={(on) => point(p.id, on)}
+          >
+            <span class="art" style="position:relative">
+              <PlaylistCover playlist={p} size={64} />
+              {#if pointed[p.id]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
+            </span>
+            <span class="meta">
+              <strong>{p.name}</strong>
+              <small>{subLine(byLine(p), p.item_count)}</small>
+            </span>
+          </a>
         {/each}
-      {/if}
-    </div>
+        {#if !mine.playlistsLoaded && !waited}
+          {#each placeholders(3) as i (i)}
+            <span class="list skeleton" aria-hidden="true"><span class="art ph"></span><span class="bar"></span></span>
+          {/each}
+        {/if}
+      </CardGrid>
+    </Section>
   {/if}
 
   {#if show.recent}
-    <div class="section-head">
-      <h2>{t("Neu hinzugefügt")}</h2>
-      <a href={href("/library?tab=albums&sort=added")}>{t("Alle Alben")}</a>
-    </div>
-    {#if recent && recent.length === 0}
-      <p class="empty">
-        {session.user?.role === "admin"
-          ? t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund – den Fortschritt siehst du in den Einstellungen.")
-          : t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund.")}
-      </p>
-    {:else}
-      <div class="grid">
-        {#each recent ?? Array(12).fill(undefined) as album, i (album?.id ?? `p${i}`)}<AlbumCard {album} />{/each}
-      </div>
-    {/if}
+    <Section title={t("Neu hinzugefügt")} all={{ href: href("/library?tab=albums&sort=added"), label: t("Alle Alben") }} dense plain>
+      {#if recent && recent.length === 0}
+        <p class="empty">
+          {session.user?.role === "admin"
+            ? t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund – den Fortschritt siehst du in den Einstellungen.")
+            : t("Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund.")}
+        </p>
+      {:else}
+        <CardGrid min={168} room>
+          {#each recent ?? Array(12).fill(undefined) as album, i (album?.id ?? `p${i}`)}<AlbumCard {album} />{/each}
+        </CardGrid>
+      {/if}
+    </Section>
   {/if}
 </div>
 
 <style>
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin: 12px 24px 14px;
-  }
-  h2 {
-    font-size: 1.1rem;
-    margin: 0;
-  }
-  .section-head a {
-    color: var(--text-muted);
-    font-size: 0.88rem;
-    text-decoration: none;
-    /* 24 px hit area (WCAG 2.5.8) without moving the line */
-    padding-block: 4px;
-  }
-  .head-actions {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-  }
   .small {
     height: 32px;
     padding: 0 12px;
     font-size: 0.85rem;
-  }
-  .section-head a:hover {
-    color: var(--text);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 20px;
-    padding: 0 24px 24px;
-  }
-  .lists {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 10px;
-    padding: 0 24px 24px;
   }
   .list {
     display: flex;
@@ -275,21 +238,5 @@
   }
   .meta small {
     color: var(--text-muted);
-  }
-  @media (max-width: 560px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      padding: 0 16px 20px;
-    }
-    .lists,
-    .grid.played {
-      grid-template-columns: 1fr 1fr;
-      padding: 0 16px 20px;
-      gap: 8px;
-    }
-    .section-head {
-      margin: 8px 16px 10px;
-    }
   }
 </style>

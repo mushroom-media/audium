@@ -7,6 +7,8 @@
   // genres belong to a broad one from /discover/genres; there is no endpoint of its own.
   import { get, type AutoPlaylist, type GenreOverview } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
+  import CardGrid from "../lib/components/CardGrid.svelte";
+  import Section from "../lib/components/Section.svelte";
   import DiscoverSkeleton from "../lib/components/DiscoverSkeleton.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
   import { SECTIONS, facetLists, facetTitle, suggested } from "../lib/discoverGroups";
@@ -74,15 +76,14 @@
     {:else}
       {#each sections as s (s.id)}
         {#if s.items.length}
-          <section>
-            {#if s.title && sections.filter((x) => x.items.length).length > 1}<h2>{t(s.title)}</h2>{/if}
-            <div class="grid">
+          <Section title={s.title && sections.filter((x) => x.items.length).length > 1 ? t(s.title) : ""}>
+            <CardGrid start wide sideways="phone">
               {#each s.items as a (a.id)}
                 <!-- A broad genre as a whole, as under "Alle Genres": apart from its genre of the same name. -->
                 {#if a.key.startsWith("family:")}<GenreTile playlist={a} label={t("Alles aus {name}", { name: a.name })} />{:else}<AutoCard playlist={a} />{/if}
               {/each}
-            </div>
-          </section>
+            </CardGrid>
+          </Section>
         {/if}
       {/each}
     {/if}
@@ -92,36 +93,5 @@
 <style>
   .page {
     padding-bottom: 32px;
-  }
-  h2 {
-    font-size: 1.05rem;
-    margin: 24px 24px 12px;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 20px;
-    padding: 0 24px;
-    align-items: start;
-  }
-  /* A broad genre spans two columns, as wide as it is tall as two covers (as under "Alle Genres"). */
-  .grid :global(.tile) {
-    grid-column: span 2;
-  }
-  /* On a phone: one row per section that scrolls sideways (room below for the scrollbar: in the
-     Linux app, WebKitGTK, it lies over the content). */
-  @media (max-width: 560px) {
-    h2 {
-      margin: 20px 16px 10px;
-    }
-    .grid {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: 42%;
-      gap: 14px;
-      padding: 0 16px 6px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-    }
   }
 </style>
