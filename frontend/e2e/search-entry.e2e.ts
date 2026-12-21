@@ -42,7 +42,7 @@ test.describe("phone", () => {
     await field(page).fill("Heavy");
     await expect(page.locator(".tracks .row .title").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "Zurück", exact: true }).click();
+    await page.locator("header.top button.back").click();
     await expect(page).toHaveURL(/\/discover$/);
     await expect(entry(page)).toBeVisible();
   });

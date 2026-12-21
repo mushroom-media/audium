@@ -120,10 +120,10 @@
 <div class="page" use:keepScroll>
   <!-- Phones: search and Entdecken are one tab. The field is a link to the search (its page puts the
        keyboard up and the "back" arrow leads here); wide windows have the search in the top bar. -->
-  <a class="search-entry" href={href("/search")}>
+  <!-- The name holds the visible text (WCAG 2.5.3); few nodes, the page's DOM size is gated. -->
+  <a class="search-entry" href={href("/search")} aria-label="{t('Suche')}: {t('Titel, Künstler, Alben')}">
     <Icon name="search" size={18} />
-    <span class="sr-only">{t("Suche")}:</span>
-    <span>{t("Titel, Künstler, Alben")}</span>
+    {t("Titel, Künstler, Alben")}
   </a>
   <div class="toolbar">
     <div>
