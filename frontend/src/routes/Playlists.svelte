@@ -115,7 +115,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
+    flex-wrap: wrap; /* the title and both buttons do not fit side by side in 320 px */
     margin: 12px 24px 14px;
   }
   h1 {
