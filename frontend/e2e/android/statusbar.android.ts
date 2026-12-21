@@ -52,8 +52,10 @@ test("the top bar starts below the status bar and the cutout; settings and searc
   await tap(device, settings);
   await expect.poll(() => page.evaluate(() => location.pathname)).toBe("/settings");
 
-  // Search: its tab, then the field in the top bar (last: the keyboard it opens covers the tabs)
-  await tap(device, page.locator("nav.tabs a", { hasText: "Suche" }));
+  // Search: it is part of the tab Entdecken (its field leads to the search page); there the field
+  // sits in the top bar (last: the keyboard it opens covers the tabs)
+  await tap(device, page.locator("nav.tabs a", { hasText: "Entdecken" }));
+  await tap(device, page.locator("a.search-entry"));
   const search = header.locator("input[type=search]");
   await expect(search).toBeVisible();
   expect((await search.boundingBox())!.y).toBeGreaterThanOrEqual(below);

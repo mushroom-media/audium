@@ -118,6 +118,13 @@
 </script>
 
 <div class="page" use:keepScroll>
+  <!-- Phones: search and Entdecken are one tab. The field is a link to the search (its page puts the
+       keyboard up and the "back" arrow leads here); wide windows have the search in the top bar. -->
+  <!-- The name holds the visible text (WCAG 2.5.3); few nodes, the page's DOM size is gated. -->
+  <a class="search-entry" href={href("/search")} aria-label="{t('Suche')}: {t('Titel, Künstler, Alben')}">
+    <Icon name="search" size={18} />
+    {t("Titel, Künstler, Alben")}
+  </a>
   <div class="toolbar">
     <div>
       <h1>{t("Entdecken")}</h1>
@@ -236,6 +243,23 @@
 <style>
   .page {
     padding-bottom: 32px;
+  }
+  .search-entry {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    .search-entry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      margin: 4px 16px 0;
+      padding: 0 16px;
+      border-radius: 24px;
+      background: var(--surface-1);
+      color: var(--text-muted);
+      text-decoration: none;
+    }
   }
   .toolbar .btn {
     text-decoration: none;
