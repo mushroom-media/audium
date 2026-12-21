@@ -61,6 +61,7 @@ export const en: Record<string, string> = {
   "Zu Lieblingssongs": "Add to favorite songs",
   "Konnte Favorit nicht speichern": "Could not save the favorite",
   "Jetzt läuft": "Now playing",
+  Lossless: "Lossless",
   "Schließen": "Close",
   "Schließen (Esc)": "Close (Esc)",
   "· Radio": "· Radio",
