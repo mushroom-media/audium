@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Admins can delete another account under Settings > Users, after a confirmation. The account's playlists, favorites, history, devices, app passwords, logins and shares go with it; playlists of this account that were shared with others disappear for them as well. You cannot delete your own account, and the last active admin can never be deleted (the server enforces both). No database change.
+
 ## [0.2.12] - 2026-12-21
 
 ### Updating from 0.2.11
