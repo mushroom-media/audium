@@ -61,6 +61,7 @@ class AlbumOut(BaseModel):
     compilation: bool
     added_at: int
     cover: str | None
+    kind: Literal["music", "audiobook"] = Field("music", description="Music or audiobook (see services/audiobooks.py)")
 
 
 class DiscOut(BaseModel):
@@ -163,14 +164,17 @@ class RootOut(BaseModel):
     last_scan_at: int | None
     track_count: int
     exclude_count: int = 0
+    kind: Literal["music", "audiobook"] = Field("music", description="Whether the folder holds music or audiobooks")
 
 
 class RootCreate(BaseModel):
     path: str = Field(max_length=4096, description="Absolute path inside the music mount, e.g. /music/a")
+    kind: Literal["music", "audiobook"] = Field("music", description="Audiobooks: every album in it is an audiobook")
 
 
 class RootUpdate(BaseModel):
-    enabled: bool
+    enabled: bool | None = None
+    kind: Literal["music", "audiobook"] | None = Field(None, description="Changes what the folder holds")
 
 
 class ExcludeCreate(BaseModel):
