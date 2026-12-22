@@ -666,6 +666,21 @@ artist_similar_status = Table(
     Column("fetched_at", BigInteger, nullable=False),
 )
 
+# How often a track is played at ListenBrainz and by how many listeners (services/track_popularity.py).
+# `status`: ok (counts known) | none (ListenBrainz or the tags give no sure match; counts NULL) |
+# error (the request failed, asked again the next day; the old counts stay). `source`: recording
+# (by the MusicBrainz recording id of the tags) | artist (matched by title among the artist's top recordings).
+track_popularity = Table(
+    "track_popularity",
+    metadata,
+    Column("track_id", Integer, ForeignKey("tracks.id", ondelete="CASCADE"), primary_key=True),
+    Column("listen_count", BigInteger),
+    Column("user_count", BigInteger),
+    Column("source", Text),
+    Column("status", Text, nullable=False),
+    Column("fetched_at", BigInteger, nullable=False),
+)
+
 # What MusicBrainz knows about an artist, asked for once per artist (services/artist_musicbrainz.py,
 # off by default): when, with which MusicBrainz id (from the tags or looked up by name) and for
 # which fields the answer was read. A new field (country, ...) raises FIELDS_VERSION there, so the

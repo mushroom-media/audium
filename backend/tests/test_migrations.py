@@ -704,3 +704,34 @@ def test_mood_playlists_and_their_mixes_become_one_playlist_from_empty_and_from_
         assert conn.execute(text("SELECT count(*) FROM auto_playlist_covers")).scalar() == 0
     engine.dispose()
     command.downgrade(alembic_config(url), "0032")
+
+
+def test_track_popularity_table_from_empty_and_from_the_previous_version(tmp_path):
+    """0035: a new table; tracks of the previous version stay and have no popularity yet."""
+    from sqlalchemy import create_engine, text
+
+    fresh = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(fresh, tmp_path / "backups")
+    assert "track_popularity" in inspect(create_engine(fresh)).get_table_names()
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0034")
+    engine = create_engine(url)
+    assert "track_popularity" not in inspect(engine).get_table_names()
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at)"
+                " VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM artists")).scalar() == 1
+        assert conn.execute(text("SELECT count(*) FROM track_popularity")).scalar() == 0
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0034")
+    assert "track_popularity" not in inspect(create_engine(url)).get_table_names()
