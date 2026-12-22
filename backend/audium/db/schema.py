@@ -53,6 +53,9 @@ library_roots = Table(
     Column("status", Text, nullable=False, default="new"),  # new | online | offline
     Column("status_message", Text),
     Column("last_scan_at", BigInteger),
+    # What the folder holds: "music" or "audiobook" (migration 0034). Albums in an audiobook folder are
+    # audiobooks (services/audiobooks.py).
+    Column("kind", Text, nullable=False, default="music", server_default="music"),
     Column("track_count", Integer, nullable=False, default=0),
     Column("created_at", BigInteger, nullable=False),
 )
@@ -127,6 +130,10 @@ albums = Table(
     # MusicBrainz release type from the tags, lower case and sorted ("album; live"); "" = read, none
     # in the tags; NULL = not read yet (the scan reads such albums again, once)
     Column("release_type", Text),
+    # "music" or "audiobook", found by the scan (folder, genre, .m4b); `kind_manual` = an admin chose it,
+    # the scan leaves it alone (migration 0034, services/audiobooks.py).
+    Column("kind", Text, nullable=False, default="music", server_default="music"),
+    Column("kind_manual", Boolean, nullable=False, default=False, server_default=false()),
     Column("track_count", Integer, nullable=False, default=0),
     Column("duration_ms", BigInteger, nullable=False, default=0),
     Column("added_at", BigInteger, nullable=False),
@@ -171,6 +178,8 @@ tracks = Table(
     Column("rg_album_gain", Float),
     Column("rg_album_peak", Float),
     Column("tag_status", Text, nullable=False),  # ok | partial | fallback | error
+    # Chapters found in the file (migration 0034); NULL = not read yet (an .m4b from before is read once more).
+    Column("chapter_count", Integer),
     Column("missing_since", BigInteger),
     Column("added_at", BigInteger, nullable=False),
     Column("updated_at", BigInteger, nullable=False),
@@ -178,6 +187,19 @@ tracks = Table(
     Index(None, "album_id", "disc_no", "track_no"),
     Index(None, "artist_id"),
     Index(None, "quick_hash", "size"),
+)
+
+# Chapters of a track (an .m4b with chapter marks; migration 0034). `end_ms` is the start of the next one,
+# the last one ends with the track. A file without marks has no rows: the track is the chapter.
+chapters = Table(
+    "chapters",
+    metadata,
+    Column("track_id", Integer, ForeignKey("tracks.id", ondelete="CASCADE"), nullable=False),
+    Column("position", Integer, nullable=False),  # 0, 1, 2, ...
+    Column("title", Text, nullable=False),
+    Column("start_ms", BigInteger, nullable=False),
+    Column("end_ms", BigInteger, nullable=False),
+    PrimaryKeyConstraint("track_id", "position"),
 )
 
 # --- Partial indexes for list endpoints ------------------------------------------------------

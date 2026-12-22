@@ -59,6 +59,8 @@ class TrackMeta:
     channels: int | None = None
     codec: str | None = None
     container: str | None = None
+    # (title, start_ms, end_ms) of the chapter marks of an MP4/.m4b, in order; empty without marks
+    chapters: list[tuple[str, int, int]] = field(default_factory=list)
     picture: bytes | None = None
     has_tags: bool = False
     error: str | None = None
@@ -447,6 +449,21 @@ def _apply(raw: Raw, meta: TrackMeta) -> None:
         setattr(meta, key, parse_float(_first(raw, key)))
 
 
+def _chapters(audio, duration_ms: int) -> list[tuple[str, int, int]]:
+    """Chapter marks of an MP4 (an audiobook as .m4b): title, start and end in ms. A chapter ends where
+    the next begins, the last one with the file. Empty for other files and files without marks."""
+    marks = getattr(audio, "chapters", None)
+    if not marks:
+        return []
+    starts = [(max(0, int(round(c.start * 1000))), (c.title or "").strip()) for c in marks]
+    starts.sort(key=lambda s: s[0])
+    out = []
+    for i, (start, title) in enumerate(starts):
+        end = starts[i + 1][0] if i + 1 < len(starts) else max(duration_ms, start)
+        out.append((title or f"{i + 1}", start, end))
+    return out
+
+
 def _best_picture(pics: Pictures) -> bytes | None:
     usable = [(t, d) for t, d in pics if d and len(d) <= _MAX_PICTURE_BYTES]
     if not usable:
@@ -585,6 +602,10 @@ def read_track(path: str) -> TrackMeta:
         meta.picture = _best_picture(pics)
     except Exception as exc:
         meta.error = f"tags: {type(exc).__name__}: {exc}"[:300]
+    try:
+        meta.chapters = _chapters(audio, meta.duration_ms)
+    except Exception as exc:  # broken marks must not cost the track its tags
+        meta.error = meta.error or f"chapters: {type(exc).__name__}: {exc}"[:300]
     if meta.duration_ms == 0 and meta.codec is None:
         _probe(path, meta)
     return meta

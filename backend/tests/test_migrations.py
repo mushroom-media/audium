@@ -735,3 +735,55 @@ def test_track_popularity_table_from_empty_and_from_the_previous_version(tmp_pat
     engine.dispose()
     command.downgrade(alembic_config(url), "0034")
     assert "track_popularity" not in inspect(create_engine(url)).get_table_names()
+
+
+def test_upgrade_from_0033_makes_everything_music_and_marks_m4b_for_a_second_read(tmp_path):
+    """Audiobooks (0034): existing folders and albums are music; only .m4b files still need their chapters read."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0033")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO library_roots (id, path, enabled, status, track_count, created_at) VALUES (1, '/m', 1, 'online', 2, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at) VALUES (1, 'A', 'a', 'a', 1, 2, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO albums (id, group_key, title, title_sort, album_artist_id, artist_sort, year, compilation, "
+                "track_count, duration_ms, added_at, created_at) VALUES (1, 'k', 'T', 't', 1, 'a', 0, 0, 2, 0, 1, 1)"
+            )
+        )
+        for track_id, rel_path in ((1, "a.mp3"), (2, "Book.M4B")):
+            conn.execute(
+                text(
+                    "INSERT INTO tracks (id, root_id, rel_path, size, mtime_ns, quick_hash, duration_ms, title, title_sort, "
+                    "artist_name, artist_id, album_id, year, tag_status, added_at, updated_at) "
+                    f"VALUES ({track_id}, 1, '{rel_path}', 1, 1, 'h{track_id}', 0, 'T', 't', 'A', 1, 1, 0, 'ok', 1, 1)"
+                )
+            )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT kind FROM library_roots")).scalar() == "music"
+        assert conn.execute(text("SELECT kind, kind_manual FROM albums")).one() == ("music", 0)
+        assert conn.execute(text("SELECT rel_path, chapter_count FROM tracks ORDER BY id")).all() == [
+            ("a.mp3", 0),
+            ("Book.M4B", None),
+        ]
+        assert conn.execute(text("SELECT count(*) FROM chapters")).scalar() == 0
+    engine.dispose()
+    # and back down again
+    command.downgrade(alembic_config(url), "0033")
+    engine = create_engine(url)
+    assert "chapters" not in set(inspect(engine).get_table_names())
+    assert "kind" not in {c["name"] for c in inspect(engine).get_columns("albums")}
+    engine.dispose()

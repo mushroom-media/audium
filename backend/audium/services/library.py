@@ -288,6 +288,7 @@ def album_select():
             albums.c.track_count,
             albums.c.duration_ms,
             albums.c.compilation,
+            albums.c.kind,
             albums.c.added_at,
             _album_cover.c.hash.label("cover"),
         )
@@ -306,6 +307,7 @@ def album_item(r) -> dict:
         "track_count": r.track_count,
         "duration_ms": r.duration_ms,
         "compilation": bool(r.compilation),
+        "kind": r.kind,
         "added_at": r.added_at,
         "cover": r.cover,
     }
