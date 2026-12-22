@@ -27,6 +27,9 @@ export interface EqGraph {
   set(eq: EqSettings): void;
   /** An element's volume and mute: on the element until it plays through Web Audio, then on its gain. */
   volume(el: HTMLMediaElement, volume: number, muted: boolean): void;
+  /** Where the sound is before the equalizer: the sound wave listens here (soundBars.ts). */
+  ctx: AudioContext;
+  input: AudioNode;
 }
 
 export function eqGraph(elements: HTMLMediaElement[], ctx: AudioContext = new AudioContext({ latencyHint: "playback" })): EqGraph {
@@ -71,6 +74,8 @@ export function eqGraph(elements: HTMLMediaElement[], ctx: AudioContext = new Au
   ctx.onstatechange = attach;
 
   const graph: EqGraph = {
+    ctx,
+    input,
     wake() {
       if (ctx.state !== "running") ctx.resume().catch(() => {});
       attach();

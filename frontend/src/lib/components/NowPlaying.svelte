@@ -9,6 +9,7 @@
   import { href } from "../router.svelte";
   import { losslessTag } from "../lossless";
   import { session } from "../session.svelte";
+  import { toggleVisualizer, visualizer } from "../visualizer.svelte";
   import { activeSource } from "../source.svelte";
   import { resist } from "../swipe";
   import { closesOnEscape, focusQueueSoon, leaveDialog } from "../modalFocus";
@@ -62,6 +63,15 @@
   const lossless = $derived(
     track && !devices.target ? losslessTag(track.codec, player.streamFormat, activeSource().kind === "offline" ? streamUrl(track.id, "raw") : null) : null,
   );
+
+  // The sound wave in place of the cover (a device setting, see visualizer.svelte.ts). It loads
+  // on its own once it is shown first. Where the player cannot give a spectrum, the cover stays.
+  const wave = $derived(visualizer.kind === "soundwave" && visualizer.shown && player.spectrumAvailable);
+  const switchable = $derived(visualizer.kind === "soundwave" && player.spectrumAvailable);
+  let SoundWave = $state<typeof import("./SoundWave.svelte").default>();
+  $effect(() => {
+    if (wave && !SoundWave) void import("./SoundWave.svelte").then((m) => (SoundWave = m.default));
+  });
 
   const close = () => (player.nowPlayingOpen = false);
 
@@ -197,7 +207,7 @@
   {#if backdrop}
     <!-- The wrapper holds the opacity: however many backdrops are fading, no more of a cover than
          this ever shows, which the text colours rely on. -->
-    <div class="backdrops" aria-hidden="true">
+    <div class="backdrops" class:off={wave} aria-hidden="true">
       {#key backdrop}
         <div
           class="backdrop"
@@ -238,7 +248,20 @@
 
   {#if track}
     <div class="body">
-      <div class="art" bind:this={art}><Cover hash={track.cover} size={600} alt={t("Cover von {album}", { album: track.album ?? "" })} /></div>
+      <div class="art" class:wave bind:this={art}>
+        {#if switchable}
+          <!-- Cover and sound wave take turns with a tap; the choice is kept (visualizer.svelte.ts). -->
+          <button class="switch" onclick={toggleVisualizer} aria-label={wave ? t("Cover zeigen") : t("Soundwave zeigen")}>
+            {#if wave}
+              {#if SoundWave}<SoundWave />{/if}
+            {:else}
+              <Cover hash={track.cover} size={600} alt={t("Cover von {album}", { album: track.album ?? "" })} />
+            {/if}
+          </button>
+        {:else}
+          <Cover hash={track.cover} size={600} alt={t("Cover von {album}", { album: track.album ?? "" })} />
+        {/if}
+      </div>
 
       <div class="info">
         <div class="meta">
@@ -369,6 +392,7 @@
      the colours flow like a calm visualisation. Only transforms animate, so the blur is not
      recomputed per frame. It rests while playback is paused. */
   .backdrops {
+    transition: opacity 0.4s;
     /* WCAG 1.4.3 / 1.4.11 over any cover: more would need other colours (app.css, --np-*) */
     opacity: 0.18;
     pointer-events: none;
@@ -475,6 +499,25 @@
     /* not wider: in the light theme it darkens what lies behind the title */
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
     border-radius: var(--radius-sm);
+  }
+  /* The sound wave lies directly on the view: no frame, no shadow, no backdrop behind it. */
+  .art.wave {
+    aspect-ratio: 1;
+    box-shadow: none;
+  }
+  .backdrops.off {
+    opacity: 0;
+  }
+  .switch {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    border-radius: inherit;
+    cursor: pointer;
   }
   .info {
     display: flex;

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ReplayGainMode, StreamQuality } from "../../lib/api";
   import { localPlayer, player } from "../../lib/player.svelte";
+  import { chooseVisualizer, visualizer, type VisualizerKind } from "../../lib/visualizer.svelte";
   import { EQ_BANDS, EQ_MAX_DB, EQ_PRESETS, presetOf, type EqPreset } from "../../lib/equalizer";
   import { saveSettings, session } from "../../lib/session.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
@@ -23,6 +24,7 @@
     voice: msg("Sprache|Equalizer"),
     loudness: msg("Loudness"),
   };
+  const VISUALS: Record<VisualizerKind, string> = { album: msg("Album-Cover"), soundwave: msg("Soundwave") };
   // The equalizer is this device's, not the account's: always the local player, also while
   // another device is steered.
   const eq = $derived(localPlayer.eq);
@@ -174,6 +176,34 @@
     {/each}
   </div>
   {#if !localPlayer.eqAvailable}<p class="set-note">{t("Im Browser auf iPhone und iPad nicht verfügbar.")}</p>{/if}
+</section>
+
+<section class="set-group">
+  <h2>{t("Jetzt-läuft-Bild")}</h2>
+  <div class="set-card">
+    <div class="set-row">
+      <div class="set-label">
+        <strong>{t("Anzeige")}</strong>
+        <small>{t("Gilt nur auf diesem Gerät. Bei Soundwave wechselt ein Tipp auf die Fläche zwischen Soundwave und Cover.")}</small>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label={t("Anzeige")}>
+        {#each Object.entries(VISUALS) as [k, v] (k)}
+          <button
+            role="radio"
+            aria-checked={visualizer.kind === k}
+            class:on={visualizer.kind === k}
+            disabled={k === "soundwave" && !localPlayer.spectrumAvailable}
+            onclick={() => chooseVisualizer(k as VisualizerKind)}
+          >
+            {t(v)}
+          </button>
+        {/each}
+      </div>
+    </div>
+  </div>
+  {#if !localPlayer.spectrumAvailable}<p class="set-note">
+      {t("Soundwave gibt es nicht in der Android-App und im Browser auf iPhone und iPad; dort bleibt das Cover.")}
+    </p>{/if}
 </section>
 
 <style>

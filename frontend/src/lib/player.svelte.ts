@@ -361,6 +361,25 @@ class Player {
     this.#applyVolume();
   }
 
+  /** The sound wave needs the spectrum of what plays: only where Web Audio is (not in the Android
+   * app, whose service plays, nor on iPhone and iPad). */
+  get spectrumAvailable(): boolean {
+    return !(APP && this.#native) && webEq();
+  }
+
+  /** What the sound wave listens to: the elements' sound in Web Audio, before the equalizer; null
+   * where they cannot go through it. Takes them in when asked, also with the equalizer off. */
+  webGraph(): EqGraph | null {
+    if (!this.spectrumAvailable || !this.#spare) return null;
+    if (!this.#eqGraph) {
+      this.#eqGraph = eqGraph([this.#audio!, this.#spare!]);
+      this.#eqGraph.set($state.snapshot(this.eq));
+      this.#applyVolume();
+    }
+    this.#eqGraph.wake();
+    return this.#eqGraph;
+  }
+
   setReplayGain(mode: ReplayGainMode) {
     this.#replayGain = mode;
     this.#applyVolume();
@@ -511,7 +530,7 @@ class Player {
 
   next() {
     this.#reportSkip();
-    this.#advance(false);
+    this.#advance(false, 0, true);
   }
 
   /** Back a track; past the first few seconds the button restarts the current one instead. */
@@ -521,7 +540,7 @@ class Player {
       return;
     }
     this.queue = Q.prev(this.queue);
-    this.#load(this.playing);
+    this.#load(true); // a tap on "previous" while paused plays it too
   }
 
   seek(seconds: number) {
@@ -685,7 +704,8 @@ class Player {
 
   // --- internals ---------------------------------------------------------------------------
 
-  #advance(auto: boolean, fadeMs = 0) {
+  /** `byHand`: a tap on "next" plays the track even when the player was paused. */
+  #advance(auto: boolean, fadeMs = 0, byHand = false) {
     const pool = this.#pool;
     const atEnd = this.queue.pos + 1 >= this.queue.order.length;
     // More of the pool is on its way (e.g. a skip right after starting): wait for it.
@@ -694,14 +714,14 @@ class Player {
       const id = this.current?.id;
       void this.#refillPool(true).then(() => {
         if (station !== this.#station || id !== this.current?.id) return;
-        this.#moveOn(auto, fadeMs);
+        this.#moveOn(auto, fadeMs, byHand);
       });
       return;
     }
-    this.#moveOn(auto, fadeMs);
+    this.#moveOn(auto, fadeMs, byHand);
   }
 
-  #moveOn(auto: boolean, fadeMs: number) {
+  #moveOn(auto: boolean, fadeMs: number, byHand: boolean) {
     const nextQ = Q.next(this.queue, auto);
     if (!nextQ && this.#wantsEndless()) {
       // The station was not fetched in time (a short track, "next" on the last one): fetch it now.
@@ -709,7 +729,7 @@ class Player {
       const id = this.current?.id;
       void this.#continueEndless().then((ok) => {
         if (station !== this.#station || id !== this.current?.id) return;
-        if (ok) this.#moveOn(auto, 0);
+        if (ok) this.#moveOn(auto, 0, byHand);
         else this.#stop();
       });
       return;
@@ -719,7 +739,7 @@ class Player {
       return;
     }
     this.queue = nextQ;
-    this.#load(auto || this.playing, 0, false, fadeMs);
+    this.#load(auto || byHand || this.playing, 0, false, fadeMs);
   }
 
   /** The queue is over: back to its start, paused. */
