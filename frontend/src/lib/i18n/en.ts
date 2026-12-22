@@ -291,6 +291,8 @@ export const en: Record<string, string> = {
   "Smart-Playlists füllen sich selbst – ändere stattdessen die Regel.": "Smart playlists fill themselves – change the rule instead.",
   "Die Titel eines Rewind kommen aus deinem Hörverlauf und lassen sich nicht ändern.":
     "The tracks of a Rewind come from your listening history and cannot be changed.",
+  "Die Titel des Mix der Woche wählt audium aus und tauscht sie jede Woche aus.":
+    "audium chooses the tracks of the Mix der Woche and replaces them every week.",
   "Bitte einen Namen angeben.": "Please enter a name.",
   "Eine Playlist kann höchstens {n} Titel enthalten.": "A playlist can hold at most {n} tracks.",
   "Höchstens {n} Titel auf einmal.": "At most {n} tracks at once.",

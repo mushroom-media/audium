@@ -93,16 +93,17 @@ describe("saved auto-playlists", () => {
 });
 
 describe("playlists audium fills", () => {
-  it("are smart playlists and Rewinds", () => {
-    expect(["smart", "rewind"].map((kind) => hasFixedTracks({ kind }))).toEqual([true, true]);
+  it("are smart playlists, Rewinds and the Mix der Woche", () => {
+    expect(["smart", "rewind", "weekly_mix"].map((kind) => hasFixedTracks({ kind }))).toEqual([true, true, true]);
     expect(["manual", "frozen_auto"].map((kind) => hasFixedTracks({ kind }))).toEqual([false, false]);
   });
 
-  it("leave a Rewind out of the playlists tracks can be added to", async () => {
+  it("leave a Rewind and the Mix der Woche out of the playlists tracks can be added to", async () => {
     get.mockResolvedValueOnce([
       { id: 1, kind: "manual", role: "owner" },
       { id: 2, kind: "rewind", role: "owner" },
       { id: 3, kind: "manual", role: "viewer" },
+      { id: 4, kind: "weekly_mix", role: "owner" },
     ]);
     await loadPlaylists();
     expect(editable().map((p) => p.id)).toEqual([1]);
