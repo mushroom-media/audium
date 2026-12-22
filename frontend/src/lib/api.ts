@@ -324,7 +324,7 @@ export interface Artist {
   genres?: ArtistGenre[];
   /** Where the artist comes from ("DE"), only on the artist page; null when not known. */
   country?: string | null;
-  country_source?: "musicbrainz" | "manual" | null;
+  country_source?: "musicbrainz" | "listenbrainz" | "manual" | null;
   /** Set when the picture shown comes from Wikimedia Commons: who made it, and under which licence. */
   image_credit?: ImageCredit | null;
 }
@@ -368,7 +368,7 @@ export interface ArtistImagesProgress {
 /** What the info dialog of an artist shows (GET /artists/{id}/info). */
 export interface ArtistInfo {
   country: string | null;
-  country_source: "musicbrainz" | "manual" | null;
+  country_source: "musicbrainz" | "listenbrainz" | "manual" | null;
   genres: ArtistGenre[];
   /** Why the country may be missing: the switch is off, not asked yet, MusicBrainz names none, no sure match, request failed. */
   lookup: "off" | "waiting" | "ok" | "no_mbid" | "error";
@@ -718,7 +718,7 @@ export interface RuleField {
 export interface AutoPlaylist {
   id: number;
   key: string;
-  generator: "family" | "tag" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
+  generator: "family" | "tag" | "country" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
   /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition ·
    * lists: a published list (charts, awards) · custom: own rule */
   origin: "tags" | "features" | "styles" | "lists" | "custom";

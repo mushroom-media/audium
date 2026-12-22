@@ -190,3 +190,44 @@ describe("Entdecken: lists with a season", () => {
     expect(facetLists("group", "charts", suggested([xmas, summer, always]))).toEqual([xmas, always]);
   });
 });
+
+describe("Entdecken: the artists of a country (Musik aus Schweden)", () => {
+  const MUSIC = [auto("country:se", "country", "Musik aus Schweden"), auto("country:gb", "country", "Musik aus dem Vereinigten Königreich")];
+  const ALL = [...LISTS, ...MUSIC];
+
+  it("reads the country from the key, Britain as the lists call it", () => {
+    expect(countryOf("country:se")).toBe("se");
+    expect(countryOf("country:gb")).toBe("uk");
+    expect(countryOf("country:swe")).toBeNull();
+  });
+
+  it("gives a country without charts a tile and joins the tile of one with charts", () => {
+    const f = facets(ALL, "de-DE");
+    expect(f.country.map((c) => [c.value, c.count])).toEqual([
+      ["de", 3],
+      ["se", 1], // no charts, only its artists
+      ["uk", 2], // a chart and the artists
+    ]);
+  });
+
+  it("shows the artists' playlist first on the country's page, before its charts", () => {
+    expect(ids(facetLists("country", "uk", ALL))).toEqual(["country:gb", "chart:nr1-uk-1980s"]);
+    const page = SECTIONS.map((g) => [g.id, ids(facetLists("country", "uk", ALL).filter(g.test))]).filter(([, l]) => l.length);
+    expect(page).toEqual([
+      ["country-music", ["country:gb"]],
+      ["charts", ["chart:nr1-uk-1980s"]],
+    ]);
+  });
+
+  it("keeps them out of the sections of Entdecken itself", () => {
+    for (const a of MUSIC) {
+      expect(GROUPS.some((g) => g.test(a))).toBe(false);
+      expect(SECTIONS.filter((g) => g.test(a)).length).toBe(1);
+    }
+  });
+
+  it("is no decade and no genre", () => {
+    expect(decadeOf("country:se")).toBeNull();
+    expect(genreOf("country:se")).toBeNull();
+  });
+});

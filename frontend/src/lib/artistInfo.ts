@@ -4,9 +4,10 @@ import { ApiError, put, type ArtistInfo } from "./api";
 import { t } from "./i18n.svelte";
 import { toast, ui } from "./ui.svelte";
 
-/** Where a shown country comes from: by hand or from MusicBrainz. */
+/** Where a shown country comes from: by hand, from ListenBrainz or from MusicBrainz. */
 export function countrySource(info: Pick<ArtistInfo, "country_source">): string {
-  return info.country_source === "manual" ? t("von Hand gesetzt") : t("laut MusicBrainz");
+  if (info.country_source === "manual") return t("von Hand gesetzt");
+  return info.country_source === "listenbrainz" ? t("laut ListenBrainz") : t("laut MusicBrainz");
 }
 
 /** Why an artist has no country and what to do: the reason, then what the reader can do about it. */
