@@ -187,7 +187,7 @@ describe("in the shell", () => {
 
   it("speaks of the downloads once the app plays them", () => {
     useSource({ ...serverSource, kind: "offline" });
-    expect(html({ shown: "offline" })).toContain("Du bist offline – es werden nur heruntergeladene Titel angezeigt.");
+    expect(html({ shown: "offline" })).toContain("Du bist offline – es werden nur heruntergeladene Titel angezeigt und gespielt.");
   });
 
   it("says back again in both languages", () => {

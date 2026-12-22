@@ -87,10 +87,12 @@ artists = Table(
     Column("name_norm", Text, nullable=False, unique=True),
     Column("mb_artist_id", Text),
     # Where the artist comes from: two capital letters (ISO 3166-1). `country_source` says who knows
-    # it: "musicbrainz" (the job asks again at its refresh) or "manual" (an admin set it; the job
-    # never overwrites that). Both NULL: not known.
+    # it: "musicbrainz" (the job asks again at its refresh), "listenbrainz" (only while MusicBrainz
+    # names none) or "manual" (an admin set it; no job overwrites that). Both NULL: not known.
     Column("country", Text),
     Column("country_source", Text),
+    # When ListenBrainz was last asked for the country (services/artist_country_lb.py); NULL: never.
+    Column("country_asked_at", BigInteger),
     # The image shown for the artist: `image_id` if set, else the cover of the newest album.
     Column("cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     # artist.jpg/.png from the artist folder (migration 0008); `image_key` = where it was found

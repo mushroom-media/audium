@@ -5,7 +5,7 @@
 // without a connection, and nothing else. Read only: changes wait for the server. Streams come
 // from the downloaded files. Loaded with import() in the app only.
 
-import { ApiError, type Params, type Track } from "./api";
+import { ApiError, downloaded, type Params, type Track } from "./api";
 import { msg, t } from "./i18n.svelte";
 import { nativePlayback } from "./native";
 import { keepListened, keepPlay } from "./offlinePlays";
@@ -38,6 +38,9 @@ export function useCatalog(c: Catalog) {
   byId = new Map(c.tracks.map((t) => [t.id, t]));
   albumSets = new Map(c.sets.filter((s) => s.kind === "album").map((s) => [s.ref, s.tracks]));
   covers = new Set(c.covers ?? []);
+  // Downloaded tracks play from their files whichever source is active (api.ts, streamUrl).
+  downloaded.file = byId.size ? (id) => (byId.has(id) ? fileUrl(id) : undefined) : null;
+  downloaded.rev++;
 }
 
 /** Something to answer from at all: without downloads the app stays as it is offline. */
