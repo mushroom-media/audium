@@ -8,6 +8,7 @@ from sqlalchemy import func, insert, select
 
 from audium.analysis import genres as genre_norm
 from audium.db.schema import (
+    albums,
     favorites,
     genres,
     play_history,
@@ -130,6 +131,15 @@ def test_few_tracks_per_artist(lib, fan):
         artist_of = dict(conn.execute(select(tracks.c.id, tracks.c.artist_id)).all())
     ids = mix_of(lib, fan["user"].id).track_ids
     assert max(Counter(artist_of[t] for t in ids).values()) <= weekly_mix.PER_ARTIST + 1
+
+
+def test_audiobooks_are_not_in_a_mix(lib, fan):
+    with lib.write() as conn:
+        book_albums = select(tracks.c.album_id).where(tracks.c.id.in_(fan["ids"][:40])).scalar_subquery()
+        conn.execute(albums.update().where(albums.c.id.in_(book_albums)).values(kind="audiobook"))
+        hidden = set(conn.execute(select(tracks.c.id).where(tracks.c.album_id.in_(book_albums))).scalars())
+    ids = mix_of(lib, fan["user"].id).track_ids
+    assert len(ids) == weekly_mix.SIZE and not set(ids) & hidden
 
 
 def test_no_taste_no_mix(lib):

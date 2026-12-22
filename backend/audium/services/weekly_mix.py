@@ -26,7 +26,7 @@ from sqlalchemy import Connection, and_, func, select
 
 from audium.analysis import genres as genre_norm
 from audium.db.engine import Database
-from audium.db.schema import favorites, genres, play_history, track_features, track_genres, tracks, users
+from audium.db.schema import albums, favorites, genres, play_history, track_features, track_genres, tracks, users
 from audium.db.state import get_state, set_state
 from audium.i18n import tr, user_language
 from audium.logging import get_logger
@@ -132,11 +132,11 @@ def _pool(conn: Connection, family: str) -> dict[int, tuple[int, float | None]]:
     rows = conn.execute(
         select(tracks.c.id, tracks.c.artist_id, track_features.c.bpm)
         .select_from(
-            tracks.join(track_genres, track_genres.c.track_id == tracks.c.id).outerjoin(
-                track_features, and_(track_features.c.track_id == tracks.c.id, track_features.c.status == "ok")
-            )
+            tracks.join(track_genres, track_genres.c.track_id == tracks.c.id)
+            .join(albums, albums.c.id == tracks.c.album_id)
+            .outerjoin(track_features, and_(track_features.c.track_id == tracks.c.id, track_features.c.status == "ok"))
         )
-        .where(track_genres.c.genre_id.in_(ids), tracks.c.missing_since.is_(None))
+        .where(track_genres.c.genre_id.in_(ids), tracks.c.missing_since.is_(None), albums.c.kind == "music")
         .distinct()
     )
     return {r.id: (r.artist_id, r.bpm) for r in rows}
