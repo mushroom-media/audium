@@ -123,7 +123,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .stats div { display: flex; flex-direction: column; gap: 6px; }
 .stats b { font: 700 44px var(--display); letter-spacing: -0.03em; }
 .stats span { font-size: 15px; color: var(--muted); }
+.speed { margin-top: 56px; }
+#tech .stats { padding-top: 32px; padding-bottom: 0; }
+.speed h3 { font: 700 24px var(--display); margin: 0 0 12px; }
 #speed .stats { padding: 0; }
+.stats b { overflow-wrap: anywhere; }
 #speed .stats b { color: var(--accent); }
 .note { font-size: 14px; color: var(--muted); max-width: 720px; }
 
@@ -148,7 +152,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .tracklist h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
 .tracklist p { color: var(--muted); }
 .tracklist .playing h3 { color: var(--accent); }
-.tracklist .len { font: 13px var(--mono); color: #8a877f; flex: none; }
 
 .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .apps li { background: var(--surface-2); border: 1px solid #2a2b31; border-radius: 14px; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
