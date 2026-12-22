@@ -380,6 +380,22 @@ pub fn download_clear(app: AppHandle) -> Result<(), String> {
     downloads::clear(&conn, dl.dir())
 }
 
+/// A track of the automatic downloads was played (downloads::mark_heard).
+#[tauri::command]
+pub fn download_heard(app: AppHandle, server: String, track_id: i64) -> Result<(), String> {
+    let (lib, _) = dl_state(&app)?;
+    let conn = lib.conn.lock().unwrap();
+    downloads::mark_heard(&conn, &server, track_id)
+}
+
+/// What the exchange of the automatic downloads needs (downloads::auto_state).
+#[tauri::command]
+pub fn download_auto_state(app: AppHandle, server: String) -> Result<serde_json::Value, String> {
+    let (lib, _) = dl_state(&app)?;
+    let conn = lib.conn.lock().unwrap();
+    downloads::auto_state(&conn, &server)
+}
+
 /// The downloads of a server to use offline (downloads::catalog).
 #[tauri::command]
 pub fn download_catalog(app: AppHandle, server: String) -> Result<serde_json::Value, String> {

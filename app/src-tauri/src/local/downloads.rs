@@ -202,12 +202,19 @@ pub fn prune(conn: &Connection, dir: &Path) -> Result<(), String> {
         )
         .map_err(err)?;
     }
+    // What was heard of a track that is gone (or went with its set) is forgotten with it.
+    conn.execute(
+        "DELETE FROM auto_heard WHERE NOT EXISTS (
+             SELECT 1 FROM downloads d WHERE d.server = auto_heard.server AND d.track_id = auto_heard.track_id)",
+        [],
+    )
+    .map_err(err)?;
     Ok(())
 }
 
 /// Everything of all servers: the sets, the tracks and the folder.
 pub fn clear(conn: &Connection, dir: &Path) -> Result<(), String> {
-    conn.execute_batch("DELETE FROM download_sets; DELETE FROM downloads;")
+    conn.execute_batch("DELETE FROM download_sets; DELETE FROM downloads; DELETE FROM auto_heard;")
         .map_err(err)?;
     if dir.exists() {
         fs::remove_dir_all(dir).map_err(err)?;
@@ -262,7 +269,78 @@ pub fn state(conn: &Connection, server: &str) -> Result<Value, String> {
             r.get(0)
         })
         .map_err(err)?;
-    Ok(json!({ "sets": sets, "tracks": tracks, "bytes": bytes }))
+    Ok(
+        json!({ "sets": sets, "tracks": tracks, "bytes": bytes, "auto_bytes": auto_bytes(conn, server)? }),
+    )
+}
+
+/// The set of the automatic downloads (Settings > Downloads): its kind and reference.
+pub const AUTO_KIND: &str = "autodl";
+pub const AUTO_REF: &str = "tracks";
+
+/// The space the automatic downloads take: their files, not those another set holds as well (an
+/// own download of the same track is the user's, it does not count against the space).
+fn auto_bytes(conn: &Connection, server: &str) -> Result<i64, String> {
+    conn.query_row(
+        "SELECT coalesce(sum(d.bytes), 0) FROM downloads d
+         JOIN download_set_tracks a ON a.server = d.server AND a.track_id = d.track_id
+              AND a.kind = ?2 AND a.ref = ?3
+         WHERE d.server = ?1 AND NOT EXISTS (
+             SELECT 1 FROM download_set_tracks o WHERE o.server = d.server AND o.track_id = d.track_id
+                 AND NOT (o.kind = ?2 AND o.ref = ?3))",
+        params![server, AUTO_KIND, AUTO_REF],
+        |r| r.get(0),
+    )
+    .map_err(err)
+}
+
+/// A track of the automatic downloads was played: the next exchange replaces it first. Tracks
+/// that are not in the set are not noted.
+pub fn mark_heard(conn: &Connection, server: &str, track_id: i64) -> Result<(), String> {
+    conn.execute(
+        "INSERT OR IGNORE INTO auto_heard (server, track_id, heard_at)
+         SELECT ?1, ?2, ?3 WHERE EXISTS (
+             SELECT 1 FROM download_set_tracks WHERE server = ?1 AND track_id = ?2 AND kind = ?4 AND ref = ?5)",
+        params![server, track_id, now_ms(), AUTO_KIND, AUTO_REF],
+    )
+    .map_err(err)?;
+    Ok(())
+}
+
+/// What the exchange of the automatic downloads needs: the tracks of the set in their order (as
+/// the server listed them, with their state, the bytes on the device, whether they were heard
+/// and whether another set holds them too) and every track id of the server that is downloaded,
+/// whichever set holds it (the server must not suggest those again).
+pub fn auto_state(conn: &Connection, server: &str) -> Result<Value, String> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT a.track_id, d.state, d.bytes, d.track,
+                    EXISTS (SELECT 1 FROM auto_heard h WHERE h.server = a.server AND h.track_id = a.track_id),
+                    EXISTS (SELECT 1 FROM download_set_tracks o WHERE o.server = a.server AND o.track_id = a.track_id
+                            AND NOT (o.kind = a.kind AND o.ref = a.ref))
+             FROM download_set_tracks a JOIN downloads d ON d.server = a.server AND d.track_id = a.track_id
+             WHERE a.server = ?1 AND a.kind = ?2 AND a.ref = ?3 ORDER BY a.position",
+        )
+        .map_err(err)?;
+    let rows = stmt
+        .query_map(params![server, AUTO_KIND, AUTO_REF], |r| {
+            let track: Value = serde_json::from_str(&r.get::<_, String>(3)?).unwrap_or(Value::Null);
+            Ok(
+                json!({ "id": r.get::<_, i64>(0)?, "state": r.get::<_, String>(1)?,
+                "bytes": r.get::<_, i64>(2)?, "track": track,
+                "heard": r.get::<_, bool>(4)?, "owned": r.get::<_, bool>(5)? }),
+            )
+        })
+        .map_err(err)?;
+    let auto: Vec<Value> = rows.collect::<Result<_, _>>().map_err(err)?;
+    let known: Vec<i64> = conn
+        .prepare("SELECT track_id FROM downloads WHERE server = ?1 ORDER BY track_id")
+        .map_err(err)?
+        .query_map([server], |r| r.get(0))
+        .map_err(err)?
+        .collect::<Result<_, _>>()
+        .map_err(err)?;
+    Ok(json!({ "tracks": auto, "known": known }))
 }
 
 fn part_file(dir: &Path, server: &str, id: i64) -> PathBuf {

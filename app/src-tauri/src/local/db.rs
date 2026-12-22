@@ -170,6 +170,15 @@ const MIGRATIONS: &[&str] = &[
     "ALTER TABLE albums ADD COLUMN custom_cover TEXT;
     ALTER TABLE playlists ADD COLUMN cover TEXT;
     ALTER TABLE playlists ADD COLUMN cover_preset INTEGER;",
+    // 7: which tracks of the automatic downloads (downloads.rs, set kind `autodl`) were played, so
+    // the weekly exchange replaces what was heard first. Apart from the sets, because a set is
+    // rewritten whole whenever it is handed over again.
+    "CREATE TABLE auto_heard (
+        server TEXT NOT NULL,
+        track_id INTEGER NOT NULL,
+        heard_at INTEGER NOT NULL,
+        PRIMARY KEY (server, track_id)
+    );",
 ];
 
 pub fn open(path: &Path) -> rusqlite::Result<Connection> {
@@ -298,5 +307,35 @@ mod tests {
             .unwrap();
         assert_eq!(row, (Some("abc".into()), None, None, None));
         assert!(dir.path().join("library.db.v5.bak").exists());
+    }
+
+    #[test]
+    fn the_heard_automatic_downloads_arrive_on_a_database_with_downloads_without_touching_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.db");
+        {
+            let conn = Connection::open(&path).unwrap();
+            for sql in &MIGRATIONS[..6] {
+                conn.execute_batch(sql).unwrap();
+            }
+            conn.pragma_update(None, "user_version", 6).unwrap();
+            conn.execute_batch(
+                "INSERT INTO download_sets (server, kind, ref, meta, added_at) VALUES ('http://s', 'album', '1', '{}', 1);
+                 INSERT INTO download_set_tracks (server, kind, ref, track_id, position) VALUES ('http://s', 'album', '1', 5, 0);
+                 INSERT INTO downloads (server, track_id, track, url, added_at) VALUES ('http://s', 5, '{}', '/x', 1);",
+            )
+            .unwrap();
+        }
+        let conn = open(&path).unwrap();
+        let tracks: i64 = conn
+            .query_row("SELECT count(*) FROM downloads", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(tracks, 1);
+        conn.execute(
+            "INSERT INTO auto_heard (server, track_id, heard_at) VALUES ('http://s', 5, 2)",
+            [],
+        )
+        .unwrap();
+        assert!(dir.path().join("library.db.v6.bak").exists());
     }
 }
