@@ -21,6 +21,7 @@
   import { openMenu, toast } from "../lib/ui.svelte";
   import { longPressMenu } from "../lib/longPress";
   import { t } from "../lib/i18n.svelte";
+  import { fileDrop } from "../lib/playlistImport";
 
   // The card under the pointer or with the focus: only it has the play button (peek.ts).
   let pointed = $state<Record<string, boolean>>({});
@@ -34,13 +35,28 @@
 
   // "Importieren": a playlist from a file (M3U8, CSV, XSPF), matched with the library first.
   let importing = $state(false);
+  let dropped = $state<File | null>(null);
+  let over = $state(false);
+  const canImport = $derived(!isDemo() && can("users") && can("edit"));
+  const zone = fileDrop({
+    enabled: () => canImport,
+    onactive: (on) => (over = on),
+    onfile: (file) => {
+      if (importing) return; // the dialog takes the file itself
+      dropped = file;
+      importing = true;
+    },
+  });
   async function imported(pl: { id: number } | null) {
     importing = false;
+    dropped = null;
     if (!pl) return;
     await loadPlaylists();
     navigate(`/playlists/${pl.id}`);
   }
 </script>
+
+<svelte:window ondragenter={zone.enter} ondragleave={zone.leave} ondragover={zone.over} ondrop={zone.drop} />
 
 <div class="page" use:keepScroll>
   <div class="head">
@@ -104,7 +120,10 @@
       {/if}
     {/each}
   </ul>
-  {#if importing}<ImportPlaylist ondone={imported} />{/if}
+  {#if importing}<ImportPlaylist file={dropped} ondone={imported} />{/if}
+  {#if over && !importing}
+    <div class="drop-hint" aria-hidden="true"><Icon name="upload" size={36} /> {t("Zum Importieren loslassen")}</div>
+  {/if}
   {#if mine.playlistsLoaded && !mine.playlists.length && !mine.subscriptions.length}
     <p class="empty">{t("Noch keine Playlists.")}</p>
   {/if}
@@ -126,6 +145,22 @@
   .actions {
     display: flex;
     gap: 8px;
+  }
+  .drop-hint {
+    position: fixed;
+    inset: 12px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 3px dashed var(--accent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface-0) 88%, transparent);
+    font-size: 1.1rem;
+    font-weight: 600;
+    pointer-events: none;
   }
   .small {
     height: 32px;

@@ -5,8 +5,15 @@ import { en } from "./en";
 export const enPlaylistImport: Record<string, string> = {
   "Importieren": "Import",
   "Playlist importieren": "Import a playlist",
-  "Wähle eine Datei, die du selbst exportiert hast: M3U/M3U8, CSV (z. B. von Exportify oder TuneMyMusic) oder XSPF. audium gleicht die Titel mit deiner Bibliothek ab, bevor etwas gespeichert wird. Dafür braucht es kein Internet.":
-    "Choose a file you exported yourself: M3U/M3U8, CSV (for example from Exportify or TuneMyMusic) or XSPF. audium matches the tracks with your library before anything is saved. No internet is needed for this.",
+  "Eine Datei, die du selbst exportiert hast, z. B. mit Exportify oder TuneMyMusic. audium gleicht die Titel mit deiner Bibliothek ab, bevor etwas gespeichert wird. Dafür braucht es kein Internet.":
+    "A file you exported yourself, for example with Exportify or TuneMyMusic. audium matches the tracks with your library before anything is saved. No internet is needed for this.",
+  "Datei hierher ziehen": "Drop a file here",
+  "Zum Importieren loslassen": "Drop to import",
+  "oder klicken, um eine Datei zu wählen": "or click to choose a file",
+  "Aus Datei importieren": "Import from a file",
+  "Oder ziehe eine Datei (M3U8, CSV, XSPF) hierher.": "Or drop a file (M3U8, CSV, XSPF) here.",
+  "Dein audium-Server kennt den Playlist-Import noch nicht. Aktualisiere ihn auf Version 0.2.12 oder neuer: docker compose pull && docker compose up -d.":
+    "Your audium server does not know the playlist import yet. Update it to version 0.2.12 or newer: docker compose pull && docker compose up -d.",
   "Titel werden abgeglichen …": "Matching the tracks …",
   "Das Abgleichen ist fehlgeschlagen. Ist der Server erreichbar?": "Matching failed. Can the server be reached?",
   "Die Datei ist leer. Wähle die exportierte Datei noch einmal aus.": "The file is empty. Choose the exported file again.",

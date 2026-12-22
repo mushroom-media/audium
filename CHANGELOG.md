@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Changed
+- Playlist import: the dialog is now a drop zone ("Datei hierher ziehen" or click to choose) that names the formats. A file can also be dropped on the Playlists page, and "Neue Playlist" has "Aus Datei importieren" and takes a dropped file too. A server older than 0.2.12 (it answers the import with "Method Not Allowed") now gets the hint to update instead of the bare error. No database change.
+
 ## [0.2.12] - 2026-12-21
 
 ### Updating from 0.2.11

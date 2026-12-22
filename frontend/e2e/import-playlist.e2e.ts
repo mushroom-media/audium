@@ -39,6 +39,21 @@ async function open(page: Page) {
 const choose = (page: Page, name: string, text: string) =>
   page.locator("#import-file").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from(text, "utf8") });
 
+/** A file dragged from the desktop onto an element. */
+async function dropFile(page: Page, target: string, name: string, text: string) {
+  const transfer = await page.evaluateHandle(
+    ([n, body]) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([body], n, { type: "text/csv" }));
+      return dt;
+    },
+    [name, text],
+  );
+  await page.dispatchEvent(target, "dragenter", { dataTransfer: transfer });
+  await page.dispatchEvent(target, "dragover", { dataTransfer: transfer });
+  await page.dispatchEvent(target, "drop", { dataTransfer: transfer });
+}
+
 /** The checks of ui-dialogs.e2e.ts, for the dialog as it is now. */
 async function findings(page: Page) {
   return Object.fromEntries(
@@ -107,6 +122,41 @@ for (const screen of [...SCREENS, NARROW]) {
       await dialog.getByRole("button", { name: /^Erstellen mit 3 Titel/ }).click();
       await expect(page).toHaveURL(new RegExp(`/playlists/${mine.id}$`));
       expect(saved).toEqual({ name: "Aus Datei", track_ids: [11, 12, 14] });
+    });
+    test("a file dropped on the page opens the import and is matched at once", async ({ page }) => {
+      await page.route("**/api/v1/playlists/import/preview**", (route) => route.fulfill({ json: PREVIEW }));
+      await ready(page, "playlists", "h1");
+      await dropFile(page, "h1", "Liked_Songs.csv", "Title,Artist\nx,y\n");
+      const dialog = page.locator(DIALOG);
+      await expect(dialog.getByRole("status").first()).toContainText("4 von 6 gefunden");
+      await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue("Aus Datei");
+      expect(await findings(page)).toEqual({});
+    });
+
+    test("a file dropped into the import dialog is matched too", async ({ page }) => {
+      await page.route("**/api/v1/playlists/import/preview**", (route) => route.fulfill({ json: PREVIEW }));
+      await open(page);
+      await expect(page.locator(DIALOG).getByText("Datei hierher ziehen")).toBeVisible();
+      await dropFile(page, "#import-file", "x.csv", "Title,Artist\nx,y\n");
+      await expect(page.locator(DIALOG).getByRole("status").first()).toContainText("4 von 6 gefunden");
+    });
+
+    test('"Neue Playlist" offers the import, and a file dropped on it is matched', async ({ page }) => {
+      await page.route("**/api/v1/playlists/import/preview**", (route) => route.fulfill({ json: PREVIEW }));
+      await ready(page, "playlists", "h1");
+      await page.getByRole("button", { name: "Neu", exact: true }).click();
+      const dialog = page.locator(DIALOG);
+      await expect(dialog.getByRole("button", { name: "Aus Datei importieren" })).toBeVisible();
+      expect(await findings(page)).toEqual({});
+      await dialog.getByRole("button", { name: "Aus Datei importieren" }).click();
+      await expect(dialog.getByText("Datei hierher ziehen")).toBeVisible();
+      await dialog.getByRole("button", { name: "Abbrechen" }).last().click(); // the import closes the dialog under it too
+      await expect(dialog).toHaveCount(0);
+
+      await page.getByRole("button", { name: "Neu", exact: true }).click();
+      await dropFile(page, "dialog[open] form", "Liked_Songs.csv", "Title,Artist\nx,y\n");
+      await expect(page.locator(DIALOG).getByRole("status").first()).toContainText("4 von 6 gefunden");
+      await expect(page.locator(DIALOG)).toHaveCount(2); // the new playlist and the import on top of it, not a third one from the page behind
     });
   });
 }

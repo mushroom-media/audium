@@ -12,7 +12,21 @@ vi.mock("./api", async (original) => ({
 }));
 
 const { ApiError } = await import("./api");
-const { credit, importMessage, keptTracks, MAX_BYTES, readFile, saveImport, saveOrExplain, unsureAt, uploadPreview } = await import("./playlistImport");
+const {
+  ACCEPT,
+  carriesFiles,
+  credit,
+  droppedFile,
+  fileDrop,
+  importMessage,
+  keptTracks,
+  MAX_BYTES,
+  readFile,
+  saveImport,
+  saveOrExplain,
+  unsureAt,
+  uploadPreview,
+} = await import("./playlistImport");
 type Preview = import("./playlistImport").ImportPreview;
 
 const track = (id: number) => ({ id, title: `T${id}`, artist: "A", album: "Al", duration_ms: 1000 });
@@ -49,6 +63,12 @@ describe("importMessage", () => {
     ["the XSPF file uses a DOCTYPE, which is not allowed", "DOCTYPE"],
   ])("says what to do for %s", (server, expected) => {
     expect(importMessage(failure(server))).toContain(expected);
+  });
+
+  it.each([405, 404])("tells that the server is too old when it answers %i (it has no import before 0.2.12)", (status) => {
+    const message = importMessage(new ApiError(status, "http_error", "Method Not Allowed"));
+    expect(message).toContain("0.2.12");
+    expect(message).toContain("docker compose pull");
   });
 
   it("passes an unknown message on and names an unreachable server", () => {
@@ -134,5 +154,74 @@ describe("saveOrExplain", () => {
     expect(await saveOrExplain("Mix", [1])).toEqual({ error: "Zu viele Titel" });
     calls.post.mockRejectedValueOnce(new Error("network"));
     expect(await saveOrExplain("Mix", [1])).toEqual({ error: "Speichern fehlgeschlagen" });
+  });
+});
+
+describe("dropped files", () => {
+  const file = new File(["a"], "Liked_Songs.csv");
+  it("reacts to a drag that carries files only", () => {
+    expect(carriesFiles({ dataTransfer: { types: ["Files"] } as unknown as DataTransfer })).toBe(true);
+    expect(carriesFiles({ dataTransfer: { types: ["text/plain"] } as unknown as DataTransfer })).toBe(false);
+    expect(carriesFiles({ dataTransfer: null })).toBe(false);
+  });
+
+  it("takes the first file of a drop", () => {
+    expect(droppedFile({ dataTransfer: { files: [file] } as unknown as DataTransfer })).toBe(file);
+    expect(droppedFile({ dataTransfer: { files: [] } as unknown as DataTransfer })).toBeNull();
+    expect(droppedFile({ dataTransfer: null })).toBeNull();
+  });
+
+  const event = (types: string[], files: File[] = []) => {
+    const e = { dataTransfer: { types, files }, preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    return e as typeof e & DragEvent;
+  };
+
+  it("counts enter and leave of the children, and hands the dropped file on once", () => {
+    const active: boolean[] = [];
+    const files: (File | null)[] = [];
+    const zone = fileDrop({ onactive: (on) => active.push(on), onfile: (f) => files.push(f) });
+    const enter = event(["Files"]);
+    zone.enter(enter);
+    zone.enter(event(["Files"])); // a child of the zone
+    zone.leave(event(["Files"]));
+    expect(active).toEqual([true]); // still over the zone
+    expect(enter.preventDefault).toHaveBeenCalled();
+    zone.leave(event(["Files"]));
+    expect(active).toEqual([true, false]);
+    zone.leave(event(["Files"])); // an extra leave does nothing
+    expect(active).toEqual([true, false]);
+
+    const over = event(["Files"]);
+    zone.over(over);
+    expect(over.preventDefault).toHaveBeenCalled();
+    zone.enter(event(["Files"]));
+    const drop = event(["Files"], [file]);
+    zone.drop(drop);
+    expect(files).toEqual([file]);
+    expect(drop.preventDefault).toHaveBeenCalled();
+    expect(drop.stopPropagation).toHaveBeenCalled(); // a zone inside another one is the only one that takes it
+    expect(active).toEqual([true, false, true, false]);
+  });
+
+  it("leaves text, links and a disabled zone alone", () => {
+    const onfile = vi.fn();
+    let enabled = false;
+    const zone = fileDrop({ enabled: () => enabled, onfile });
+    for (const e of [event(["Files"]), event(["text/plain"])]) {
+      zone.enter(e);
+      zone.over(e);
+      zone.leave(e);
+      zone.drop(e);
+      expect(e.preventDefault).not.toHaveBeenCalled();
+    }
+    enabled = true;
+    zone.drop(event(["text/uri-list"]));
+    expect(onfile).not.toHaveBeenCalled();
+    zone.drop(event(["Files"]));
+    expect(onfile).toHaveBeenCalledWith(null);
+  });
+
+  it("offers the file chooser the formats the server reads", () => {
+    expect(ACCEPT).toBe(".m3u,.m3u8,.csv,.tsv,.txt,.xspf");
   });
 });
