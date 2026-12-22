@@ -50,14 +50,21 @@
 
   async function changeAuto(changes: Parameters<typeof applyAutoSettings>[0]) {
     auto = { ...auto, ...changes };
-    await applyAutoSettings(changes);
+    const result = await applyAutoSettings(changes);
     auto = autoSettings();
-    if (changes.enabled === false) message = msg("Die automatischen Downloads sind aus und gelöscht.");
+    if (changes.enabled === false) {
+      message =
+        result === "off"
+          ? msg("Die automatischen Downloads sind aus und gelöscht.")
+          : msg("Die automatischen Downloads sind aus. Die geladenen Titel werden gelöscht, sobald der Server erreichbar ist.");
+    }
   }
 
   async function emptyAuto() {
-    await clearAutoDownloads();
-    message = msg("Die automatischen Downloads sind geleert. Sie füllen sich mit dem nächsten Wochentausch wieder.");
+    const emptied = await clearAutoDownloads();
+    message = emptied
+      ? msg("Die automatischen Downloads sind geleert. Sie füllen sich mit dem nächsten Wochentausch wieder.")
+      : msg("Die automatischen Downloads ließen sich nicht leeren.");
   }
 
   void refreshDownloads().catch(() => {});

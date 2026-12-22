@@ -24,11 +24,13 @@ vi.mock("./api", () => ({
 }));
 
 const calls: { command: string; args: Record<string, unknown> }[] = [];
+let gate: Promise<void> | null = null;
 let autoState: { tracks: AutoRow[]; known: number[] } = { tracks: [], known: [] };
 vi.mock("./downloads.svelte", () => ({
-  dl: (command: string, args: Record<string, unknown>) => {
+  dl: async (command: string, args: Record<string, unknown>) => {
     calls.push({ command, args });
-    return Promise.resolve(command === "auto_state" ? autoState : null);
+    if (command === "auto_state") await gate;
+    return command === "auto_state" ? autoState : null;
   },
   refreshDownloads: vi.fn(() => Promise.resolve()),
 }));
@@ -66,13 +68,15 @@ beforeEach(() => {
   autoState = { tracks: [], known: [] };
   suggestion = [];
   postFails = false;
+  gate = null;
 });
 
 describe("what stays at an exchange", () => {
-  it("replaces what was heard and keeps the rest in its order", () => {
+  it("makes what was heard replaceable and keeps the rest in its order", () => {
     const plan = A.planAuto([row(1), row(2, { heard: true }), row(3)], GB, true);
     expect(plan.keep.map((r) => r.id)).toEqual([1, 3]);
-    expect(plan.dropped).toEqual([2]);
+    expect(plan.replaceable.map((r) => r.id)).toEqual([2]);
+    expect(plan.dropped).toEqual([]);
     expect(plan.free).toBe(GB - 200e6);
   });
 
@@ -96,7 +100,7 @@ describe("what stays at an exchange", () => {
   });
 
   it("is over nothing for an empty set", () => {
-    expect(A.planAuto([], GB, true)).toEqual({ keep: [], dropped: [], free: GB });
+    expect(A.planAuto([], GB, true)).toEqual({ keep: [], replaceable: [], dropped: [], free: GB });
   });
 
   it("is due after a week or when never run", () => {
@@ -171,10 +175,12 @@ describe("filling and exchanging", () => {
   it("swaps what was heard, keeps the rest and asks only for the freed space", async () => {
     A.saveAutoSettings({ enabled: true, gb: 1, lastRun: NOW - 8 * DAY });
     autoState = { tracks: [row(1), row(2, { heard: true }), row(3, { owned: true })], known: [1, 2, 3, 9] };
-    suggestion = [{ id: 5, size: 100e6 }];
+    suggestion = [{ id: 5, size: 900e6 }];
     expect(await A.syncAutoDownloads(false, NOW)).toBe("done");
-    // 1 GB - 100 MB kept = 900 MB free; the heard track is not suggested again.
-    expect(posts[0].body).toEqual({ limit_mb: 900, exclude: [1, 2, 3, 9] });
+    // 1 GB - 100 MB kept = 900 MB free; the heard track is not suggested again, and goes because
+    // the server filled the space with others.
+    expect(posts[0].body.limit_mb).toBe(900);
+    expect([...posts[0].body.exclude].sort()).toEqual([1, 2, 3, 9]);
     const sent = downloadSet.mock.calls[0][3] as { id: number }[];
     expect(sent.map((t) => t.id)).toEqual([1, 5]);
     expect(A.autoSettings().lastRun).toBe(NOW);
@@ -196,7 +202,9 @@ describe("filling and exchanging", () => {
     A.saveAutoSettings({ enabled: true, gb: 1 });
     autoState = { tracks: [row(1, {}, 600e6), row(2, {}, 600e6)], known: [1, 2] };
     expect(await A.syncAutoDownloads(true, NOW)).toBe("done");
-    expect(posts.map((p) => p.body)).toEqual([{ limit_mb: 400, exclude: [1, 2] }]);
+    expect(posts).toHaveLength(1);
+    expect(posts[0].body.limit_mb).toBe(400);
+    expect([...posts[0].body.exclude].sort()).toEqual([1, 2]);
     expect((downloadSet.mock.calls[0][3] as { id: number }[]).map((t) => t.id)).toEqual([1]);
   });
 
@@ -207,9 +215,36 @@ describe("filling and exchanging", () => {
     expect(posts).toEqual([]);
   });
 
+  it("keeps heard tracks the server has no replacement for, as far as they fit", async () => {
+    A.saveAutoSettings({ enabled: true, gb: 1 });
+    // 3 of 4 tracks heard; the server has one new track of 100 MB for 300 MB free.
+    autoState = { tracks: [row(1), row(2, { heard: true }), row(3, { heard: true }), row(4, { heard: true })], known: [1, 2, 3, 4] };
+    suggestion = [{ id: 5, size: 100e6 }];
+    expect(await A.syncAutoDownloads(false, NOW)).toBe("done");
+    expect(posts[0].body).toEqual({ limit_mb: 900, exclude: [2, 3, 4, 1] });
+    // 900 MB free, 100 MB found: all three heard ones fit in the rest and stay.
+    expect((downloadSet.mock.calls[0][3] as { id: number }[]).map((t) => t.id)).toEqual([1, 2, 3, 4, 5]);
+    // A set that is full of heard tracks and gets nothing new stays as it is: it does not shrink.
+    downloadSet.mockClear();
+    suggestion = [];
+    autoState = { tracks: [row(1, { heard: true }, 500e6), row(2, { heard: true }, 500e6)], known: [1, 2] };
+    A.saveAutoSettings({ lastRun: null });
+    await A.syncAutoDownloads(false, NOW);
+    expect((downloadSet.mock.calls[0][3] as { id: number }[]).map((t) => t.id)).toEqual([1, 2]);
+  });
+
+  it("gives the server at most 50,000 ids, the set's own first", async () => {
+    A.saveAutoSettings({ enabled: true, gb: 1 });
+    const known = Array.from({ length: 50_001 }, (_, i) => i + 10);
+    autoState = { tracks: [row(99_999, { state: "failed", bytes: 0 })], known: [...known, 99_999] };
+    await A.syncAutoDownloads(true, NOW);
+    expect(posts[0].body.exclude).toHaveLength(50_000);
+    expect(posts[0].body.exclude[0]).toBe(99_999);
+  });
+
   it("removes the set when nothing is left or suggested, and leaves an empty one alone", async () => {
     A.saveAutoSettings({ enabled: true, gb: 1 });
-    autoState = { tracks: [row(1, { heard: true })], known: [1] };
+    autoState = { tracks: [row(1, { state: "failed", bytes: 0 })], known: [1] };
     await A.syncAutoDownloads(true, NOW);
     expect(downloadSet).not.toHaveBeenCalled();
     expect(calls.map((c) => c.command)).toEqual(["auto_state", "remove"]);
@@ -229,11 +264,39 @@ describe("filling and exchanging", () => {
     expect(A.autoSettings().lastRun).toBeNull();
   });
 
-  it("runs once at a time", async () => {
+  it("runs one after the other: a second call waits and is not lost", async () => {
     A.saveAutoSettings({ enabled: true, gb: 1 });
     const first = A.syncAutoDownloads(false, NOW);
-    expect(await A.syncAutoDownloads(false, NOW)).toBe("busy");
+    // The week's run is done by then: the second has nothing to do.
+    expect(await A.syncAutoDownloads(false, NOW)).toBe("skipped");
     expect(await first).toBe("done");
+    // A new space chosen during a run is made up after it.
+    const running = A.syncAutoDownloads(true, NOW);
+    const changed = A.applyAutoSettings({ gb: 2 });
+    await Promise.all([running, changed]);
+    // (Settings are read when a run starts: the first one already sees the new space.)
+    expect(posts.map((p) => p.body.limit_mb)).toEqual([1000, 2000, 2000]);
+  });
+
+  it("does not let a running sync bring back what switching off removed", async () => {
+    A.saveAutoSettings({ enabled: true, gb: 1 });
+    sets["autodl:tracks"] = { tracks: 1, done: 1, failed: 0 };
+    suggestion = [{ id: 1, size: 1e6 }];
+    let release = () => {};
+    gate = new Promise<void>((resolve) => (release = resolve));
+    const running = A.syncAutoDownloads(true, NOW);
+    await new Promise((r) => setTimeout(r, 0)); // the run waits for the app's state
+    const off = A.applyAutoSettings({ enabled: false });
+    release();
+    expect(await off).toBe("off");
+    await running;
+    expect(downloadSet).toHaveBeenCalledOnce();
+    expect(calls.at(-1)?.command).toBe("remove");
+  });
+
+  it("says when switching off could not remove anything (offline)", async () => {
+    kind = "offline";
+    expect(await A.applyAutoSettings({ enabled: false })).toBe("skipped");
   });
 
   it("switching on fills at once even after an earlier run, a new space is made up at once", async () => {
@@ -250,12 +313,12 @@ describe("filling and exchanging", () => {
 
 describe("emptying and hearing", () => {
   it("empties the set and waits for the next weekly exchange to fill it", async () => {
-    await A.clearAutoDownloads(NOW);
+    expect(await A.clearAutoDownloads(NOW)).toBe(true);
     expect(calls).toEqual([{ command: "remove", args: { server: "http://nas", kind: "autodl", reference: "tracks" } }]);
     expect(A.autoSettings().lastRun).toBe(NOW);
     calls.length = 0;
     conn = null;
-    await A.clearAutoDownloads(NOW);
+    expect(await A.clearAutoDownloads(NOW)).toBe(false);
     expect(calls).toEqual([]);
   });
 

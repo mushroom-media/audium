@@ -64,6 +64,9 @@ export const enApp: Record<string, string> = {
   "Musik automatisch laden": "Load music automatically",
   "audium füllt den Platz im Hintergrund mit Musik, die dir wahrscheinlich gefällt, damit offline immer etwas da ist. Einmal pro Woche wird getauscht.":
     "audium fills the space in the background with music you will probably like, so there is always something offline. It is swapped once a week.",
+  "Die automatischen Downloads sind aus. Die geladenen Titel werden gelöscht, sobald der Server erreichbar ist.":
+    "Automatic downloads are off. The loaded tracks are deleted as soon as the server is reachable.",
+  "Die automatischen Downloads ließen sich nicht leeren.": "The automatic downloads could not be emptied.",
   "Speicher dafür": "Space for it",
   "Zählt nicht zu deinen eigenen Downloads, die nie gelöscht werden.": "Does not count towards your own downloads, which are never deleted.",
   "{gb} GB": "{gb} GB",
