@@ -45,7 +45,7 @@ class GenreOut(BaseModel):
 class AutoPlaylistOut(BaseModel):
     id: int
     key: str
-    generator: str = Field(description="family | tag | rule | cluster | listmix | sound | chart | custom")
+    generator: str = Field(description="family | tag | country | rule | cluster | sound | chart | custom")
     origin: str = Field(
         description="tags (genre/year tags) | features (tempo, energy, ...) | styles (sound recognition)"
         " | lists (a published list: charts, awards) | custom"

@@ -21,7 +21,21 @@
 // The equalizer (equalizer.ts) is this device's: in the browser and the desktop app the elements go
 // through Web Audio (eqGraph.ts) once it is on, on Android the service has it in its own playback.
 
-import { coverUrl, get, nativeCoverUrl, ping, post, request, streamUrl, type ReplayGainMode, type StreamQuality, type Track, type AlbumDetail } from "./api";
+import {
+  coverUrl,
+  downloaded,
+  downloadedFile,
+  get,
+  nativeCoverUrl,
+  ping,
+  post,
+  request,
+  streamUrl,
+  type ReplayGainMode,
+  type StreamQuality,
+  type Track,
+  type AlbumDetail,
+} from "./api";
 import { browserCanPlay, chooseSource, listenedStep, replayGainFactor, type Format } from "./playback";
 import * as Q from "./queue";
 import { endlessStation, keepsCurrent, runsOut } from "./endless";
@@ -45,6 +59,12 @@ export const REPEAT_LABELS: Record<Q.Repeat, string> = {
   all: msg("Wiederholen: alle"),
   one: msg("Wiederholen: diesen Titel"),
 };
+
+/** Whether a track has a file to play: always, except offline, where only the downloaded ones have
+ * (offlineSource.ts). The queue greys out the others. */
+export function playableHere(trackId: number): boolean {
+  return activeSource().kind !== "offline" || !!streamUrl(trackId, "raw");
+}
 
 export const RESTART_THRESHOLD_S = 3;
 // A play counts (history) after 30 s really played, or half of a shorter track.
@@ -200,6 +220,8 @@ class Player {
   #playId: Promise<number | null> | null = null;
   /** The stream broke off (no network): where to go on once the server answers again. */
   #resume: { id: number; at: number; play: boolean } | null = null;
+  /** The loaded track plays from a file of the downloads, not from a stream of the server. */
+  #loadedFile = false;
   /** Resumes of one track in a row: a stream that breaks again and again while the server is
    * there (a broken file) ends in the error, not in a loop. */
   #resumes: { id: number; at: number; n: number } | null = null;
@@ -241,6 +263,8 @@ class Player {
     addEventListener("pagehide", () => this.#sendListened());
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") this.#sendListened();
+      // Back from the background: the service may have got another queue meanwhile (a widget).
+      else if (APP) void this.#native?.adopt();
     });
     this.#applyVolume();
     this.#applyEq();
@@ -602,9 +626,19 @@ class Player {
    * server goes on at once from the new source, where it was. */
   sourceChanged() {
     const r = this.#resume;
-    if (!r || this.current?.id !== r.id) return;
-    this.#resume = null;
-    this.#load(r.play, r.at);
+    const id = this.current?.id;
+    if (r && id === r.id) {
+      this.#resume = null;
+      this.#load(r.play, r.at);
+    } else if (id !== undefined && this.#loadedId === id && !this.#loadedFile && this.#hasFile(id)) {
+      // Still streaming from the server, though the track is downloaded: on from the file, where it is.
+      this.#load(this.playing || this.buffering, this.position);
+    }
+  }
+
+  /** The track has a file on this device to play. */
+  #hasFile(id: number): boolean {
+    return activeSource().kind === "offline" || !!downloadedFile(id);
   }
 
   /** Stop and let go of the stream, so the browser's media controls no longer point at this tab. */
@@ -865,11 +899,15 @@ class Player {
     if (!this.#audio || !track) return;
     // Offline with downloads (offlineSource.ts): a track not downloaded has no file to play, the
     // next one that has goes on instead of the player stopping there.
-    if (activeSource().kind === "offline" && !streamUrl(track.id, "raw")) {
+    if (!playableHere(track.id)) {
       // Not past the end, and not round and round when nothing of the queue is downloaded (repeat).
+      // Without a message per track: only the end says so, once.
       const any = this.queue.tracks.some((x) => streamUrl(x.id, "raw"));
       if (any && Q.next(this.queue, false)) queueMicrotask(() => this.#advance(false));
-      else this.error = t("Wiedergabe fehlgeschlagen.");
+      else {
+        this.error = t("Keine heruntergeladenen Titel mehr in der Warteschlange");
+        this.#stopAfterError();
+      }
       return;
     }
     this.#endFade();
@@ -889,6 +927,7 @@ class Player {
     const choice = forceTranscode ? chooseSource({ codec: null, bitrate: null }, "auto", this.#canPlay) : this.#choose(track);
     this.#format = choice.format;
     this.#loadedId = track.id;
+    this.#loadedFile = this.#hasFile(track.id);
     this.error = null;
     this.buffering = autoplay;
     if (APP && this.#native) {
@@ -1092,6 +1131,12 @@ class Player {
   #streamBroke() {
     const track = this.current;
     if (!track) return;
+    // Downloaded: no need to wait for the server, the file goes on where the stream stopped.
+    if (!this.#loadedFile && this.#hasFile(track.id)) {
+      this.#resume = null;
+      this.#load(this.playing || this.buffering, this.position);
+      return;
+    }
     // A gap that began on another track (skipped meanwhile): the one that plays now goes on.
     if (this.#resume?.id !== track.id) {
       const tries = this.#resumes?.id === track.id ? this.#resumes.n : 0;
@@ -1134,13 +1179,14 @@ class Player {
   /** The stream to ask for: the original or a conversion. A source without conversions (the
    * device's own files) plays every file as it is. */
   #choose(track: Track): ReturnType<typeof chooseSource> {
-    return can("transcode") ? chooseSource(track, this.quality, this.#canPlay) : { format: "raw" };
+    return can("transcode") && !downloadedFile(track.id) ? chooseSource(track, this.quality, this.#canPlay) : { format: "raw" };
   }
 
   #onError() {
     const a = this.#audio;
     if (!a?.src || !this.current) return;
-    if (a.error?.code === MediaError.MEDIA_ERR_NETWORK || failing()) return this.#streamBroke();
+    // (A file of the downloads has no network to lose.)
+    if (!this.#loadedFile && (a.error?.code === MediaError.MEDIA_ERR_NETWORK || failing())) return this.#streamBroke();
     // The browser claimed it could play the original but cannot decode it: transcode instead.
     if (this.#format === "raw" && !this.#fallbackTried && can("transcode")) {
       this.#fallbackTried = true;
@@ -1251,7 +1297,10 @@ class Player {
       const q = this.queue;
       const tracks = aheadOf(q.repeat === "one" ? { ...q, repeat: "off" } : q);
       // The source in the key: offline and back the same ids get other URLs (files, the server's).
-      return { tracks, key: `${activeSource().kind}:${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => `${t.id}/${t.cover}`).join()}` };
+      return {
+        tracks,
+        key: `${activeSource().kind}:${downloaded.rev}:${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => `${t.id}/${t.cover}`).join()}`,
+      };
     };
     const toNative = (track: Track, url?: string): NativeTrack => {
       const choice = this.#choose(track);
@@ -1300,14 +1349,22 @@ class Player {
       this.#scheduleSave();
     });
 
-    return {
+    // A widget replaced the queue in the service while the app ran: no "advanced" event comes for
+    // that, but every other event names the track. One that is not in the queue is the service's.
+    let adopting = false;
+    el.addEventListener("servicetrack", (e) => {
+      const { id } = (e as CustomEvent<{ id: number }>).detail;
+      if (!this.queue.tracks.some((t) => t.id === id)) void hooks.adopt();
+    });
+
+    const hooks: NativeHooks = {
       load: (track, choice, startAt, autoplay) => {
         const url = choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps, startAt);
         this.#offset = choice.format === "raw" ? 0 : startAt;
         const prev = this.queue.pos > 0 ? Q.current(Q.prev(this.queue)) : null;
         const next = ahead();
         sent = next.key;
-        const list = [...(prev ? [toNative(prev)] : []), toNative(track, url), ...next.tracks.map((t) => toNative(t))];
+        const list = [...(prev ? [toNative(prev)] : []), toNative(track, url), ...next.tracks.map((t) => toNative(t)).filter((t) => t.url)];
         this.position = startAt;
         this.duration = track.duration_ms / 1000;
         this.#applyVolume();
@@ -1329,30 +1386,41 @@ class Player {
       // The app started (again) while the service still has a track: carry on with that one,
       // where it is. A queue the service started without the app (a widget) is taken over too.
       adopt: async () => {
-        const s = await native.state().catch(() => null);
-        if (!s || s.id == null) return;
-        let q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
-        if (!q) {
-          // In batches: the server gives at most POOL_BATCH tracks by id at a time.
-          const batches = [];
-          for (let i = 0; i < s.ids.length; i += POOL_BATCH) batches.push(s.ids.slice(i, i + POOL_BATCH));
-          const tracks = (await Promise.all(batches.map((ids) => get<Track[]>("/tracks/by-ids", { ids })))
-            .then((parts) => parts.flat())
-            .catch(() => [])) as Track[];
-          const at = tracks.findIndex((t) => t.id === s.id);
-          if (at < 0) return;
-          q = Q.create(tracks, at, { ...this.queue, shuffle: false });
-          this.source = null;
-          this.radio = false;
+        // Events come every second: one look at the service at a time.
+        if (adopting) return;
+        adopting = true;
+        try {
+          await adoptNow();
+        } finally {
+          adopting = false;
         }
-        this.queue = q;
-        const track = this.current!;
-        take(track, s.positionMs / 1000, s.durationMs > 0 ? s.durationMs / 1000 : track.duration_ms / 1000);
-        el.receive({ ...s, type: s.playing ? "play" : "pause" });
-        sent = "";
-        this.#scheduleSave();
       },
     };
+    const adoptNow = async () => {
+      const s = await native.state().catch(() => null);
+      if (!s || s.id == null) return;
+      let q = this.current?.id === s.id ? this.queue : followNative(this.queue, s.id, false);
+      if (!q) {
+        // In batches: the server gives at most POOL_BATCH tracks by id at a time.
+        const batches = [];
+        for (let i = 0; i < s.ids.length; i += POOL_BATCH) batches.push(s.ids.slice(i, i + POOL_BATCH));
+        const tracks = (await Promise.all(batches.map((ids) => get<Track[]>("/tracks/by-ids", { ids })))
+          .then((parts) => parts.flat())
+          .catch(() => [])) as Track[];
+        const at = tracks.findIndex((t) => t.id === s.id);
+        if (at < 0) return;
+        q = Q.create(tracks, at, { ...this.queue, shuffle: false });
+        this.source = null;
+        this.radio = false;
+      }
+      this.queue = q;
+      const track = this.current!;
+      take(track, s.positionMs / 1000, s.durationMs > 0 ? s.durationMs / 1000 : track.duration_ms / 1000);
+      el.receive({ ...s, type: s.playing ? "play" : "pause" });
+      sent = "";
+      this.#scheduleSave();
+    };
+    return hooks;
   }
 
   // --- persistence (per browser; the server-side play queue comes with phase 3) ---------------

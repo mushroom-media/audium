@@ -112,6 +112,37 @@ describe("the year's Rewind", () => {
     expect(render(Genres).body).toContain('aria-busy="true"');
   });
 
+  it("tells an admin how a country gets the playlist of its artists, and nobody else", () => {
+    const list = (key: string, generator: string) => ({
+      id: key.length,
+      key,
+      generator,
+      origin: "lists",
+      name: key,
+      track_count: 30,
+      cover: null,
+      status: "published",
+    });
+    const charts = [list("chart:nr1-se-1980s", "chart")];
+    const page = () => render(DiscoverBrowse, { props: { kind: "country", value: "se" } }).body;
+    const before = session.user;
+    try {
+      session.user = { role: "admin" } as typeof session.user;
+      entry.values = { "discover:lists": charts };
+      expect(page()).toContain("Noch keine Playlist mit Künstlern aus diesem Land");
+      expect(page()).toContain("/settings/interfaces");
+      entry.values = { "discover:lists": [...charts, list("country:se", "country")] };
+      expect(page()).not.toContain("Noch keine Playlist mit Künstlern");
+      expect(page()).toContain("country:se"); // the playlist is on the page of its country
+      session.user = { role: "user" } as typeof session.user;
+      entry.values = { "discover:lists": charts };
+      expect(page()).not.toContain("Noch keine Playlist mit Künstlern");
+    } finally {
+      session.user = before;
+      entry.values = {};
+    }
+  });
+
   it("shows placeholders on Discover until the answers are in", () => {
     const html = render(Discover).body;
     expect(html).toContain('aria-busy="true"');

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { duration } from "../format";
-  import { player } from "../player.svelte";
+  import { player, playableHere } from "../player.svelte";
   import * as Q from "../queue";
   import Cover from "./Cover.svelte";
   import Icon from "./Icon.svelte";
@@ -69,9 +69,11 @@
       <VirtualList count={upcoming.length} rowHeight={56} label={t("Als Nächstes")}>
         {#snippet row(i)}
           {@const u = upcoming[i]}
+          {@const off = !playableHere(u.track.id)}
           <div class="item">
             <button
               class="hit"
+              class:off
               onclick={() => player.jump(u.orderPos)}
               oncontextmenu={(e) => openRowMenu(e, i)}
               aria-label={t("{title} abspielen", { title: u.track.title })}
@@ -81,6 +83,7 @@
                 <div class="t">{u.track.title}</div>
                 <div class="a">{u.track.artist}</div>
               </div>
+              {#if off}<span class="sr-only">{t("Nicht heruntergeladen")}</span>{/if}
             </button>
             <button
               class="icon-btn rm"
@@ -163,6 +166,11 @@
     .hit:hover {
       background: var(--surface-1);
     }
+  }
+  /* Offline, a track that is not downloaded does not play: greyed out, so one sees why. */
+  .hit.off .thumb,
+  .hit.off .meta {
+    opacity: 0.45;
   }
   .thumb {
     width: 40px;

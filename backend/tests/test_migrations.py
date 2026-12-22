@@ -581,3 +581,126 @@ def test_downgrading_0031_drops_the_placeholders_and_keeps_the_tracks(tmp_path):
         assert [r[0] for r in conn.execute(text("SELECT id FROM playlist_items ORDER BY id"))] == [1, 2]
         assert "local_ref" not in {c["name"] for c in inspect(engine).get_columns("playlist_items")}
     engine.dispose()
+
+
+def test_upgrade_from_0031_adds_when_the_country_was_asked_and_keeps_the_countries(tmp_path):
+    """0032: artists keep their country and source; none counts as asked yet."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0031")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO artists (id, name, name_sort, name_norm, country, country_source, album_count, track_count, created_at)"
+                " VALUES (1, 'A', 'a', 'a', 'SE', 'manual', 1, 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        row = conn.execute(text("SELECT name, country, country_source, country_asked_at FROM artists")).one()
+        assert tuple(row) == ("A", "SE", "manual", None)
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0031")
+    columns = {c["name"] for c in inspect(create_engine(url)).get_columns("artists")}
+    assert "country_asked_at" not in columns and "country" in columns
+
+
+def test_a_new_database_has_the_column_for_the_asked_countries(tmp_path):
+    from sqlalchemy import create_engine
+
+    url = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(url, tmp_path / "backups")
+    assert "country_asked_at" in {c["name"] for c in inspect(create_engine(url)).get_columns("artists")}
+
+
+def test_mood_playlists_and_their_mixes_become_one_playlist_from_empty_and_from_data(tmp_path):
+    """0033: nothing to do for an empty database; with data, the mix's tracks, subscriptions and
+    exclusions go to the playlist, and a mix without a playlist becomes the playlist."""
+    from sqlalchemy import create_engine, text
+
+    empty = f"sqlite:///{tmp_path / 'empty.db'}"
+    command.upgrade(alembic_config(empty), "0032")
+    migrate(empty, tmp_path / "backups-empty")
+    assert current_revision(empty) == ScriptDirectory.from_config(alembic_config(empty)).get_current_head()
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0032")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        for uid in (1, 2):
+            conn.execute(
+                text(
+                    "INSERT INTO users (id, username, display_name, password_hash, role, status, created_at, updated_at) "
+                    f"VALUES ({uid}, 'u{uid}', 'U', 'x', 'user', 'active', 1, 1)"
+                )
+            )
+    engine.dispose()
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        # Tracks have many required columns (foreign keys are not enforced here): fill them with placeholders.
+        cols = [c["name"] for c in inspect(conn).get_columns("tracks") if not c["nullable"] and c["name"] != "id"]
+        special = {"rel_path": "'p{t}'", "quick_hash": "'h{t}'", "title": "'t{t}'", "title_sort": "'t{t}'"}
+        for t in range(1, 6):
+            sql = ", ".join(
+                special.get(n, "'x'" if n.endswith(("_name", "_status")) else "1000").format(t=t) for n in cols
+            )
+            conn.execute(text(f"INSERT INTO tracks (id, {', '.join(cols)}) VALUES ({t}, {sql})"))
+        playlist = (
+            "INSERT INTO auto_playlists (id, key, generator, name, name_locked, status, access, track_count, duration_ms, created_at, updated_at)"
+            " VALUES ({id}, '{key}', '{gen}', 'N', 0, 'published', 'all', 0, 0, 1, 1)"
+        )
+        conn.execute(text(playlist.format(id=1, key="chart:mix-party", gen="chart")))
+        conn.execute(text(playlist.format(id=2, key="listmix:mix-party", gen="listmix")))
+        conn.execute(text(playlist.format(id=3, key="listmix:mix-solo", gen="listmix")))
+        for pid, rank, track in [(1, 0, 1), (1, 1, 2), (2, 0, 2), (2, 1, 3), (2, 2, 4), (3, 0, 5)]:
+            conn.execute(
+                text(
+                    f"INSERT INTO auto_playlist_items (auto_playlist_id, rank, track_id) VALUES ({pid}, {rank}, {track})"
+                )
+            )
+        for uid, key in [
+            (1, "listmix:mix-party"),
+            (2, "listmix:mix-party"),
+            (2, "chart:mix-party"),
+            (1, "listmix:mix-solo"),
+        ]:
+            conn.execute(
+                text(
+                    f"INSERT INTO auto_playlist_subscriptions (user_id, key, name, created_at) VALUES ({uid}, '{key}', 'N', 1)"
+                )
+            )
+        conn.execute(
+            text("INSERT INTO auto_playlist_exclusions (key, track_id, created_at) VALUES ('listmix:mix-party', 4, 1)")
+        )
+        conn.execute(
+            text("INSERT INTO auto_playlist_covers (key, hash, created_at) VALUES ('listmix:mix-party:de', 'h', 1)")
+        )
+    engine.dispose()
+
+    migrate(url, tmp_path / "backups")
+    assert len(list((tmp_path / "backups").glob("audium-0032-*.db"))) == 1
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        keys = {r[0]: r[1] for r in conn.execute(text("SELECT key, generator FROM auto_playlists"))}
+        # The mix is gone, the one without a playlist is the playlist now.
+        assert keys == {"chart:mix-party": "chart", "chart:mix-solo": "chart"}
+        items = [
+            r[0]
+            for r in conn.execute(
+                text("SELECT track_id FROM auto_playlist_items WHERE auto_playlist_id = 1 ORDER BY rank")
+            )
+        ]
+        assert items == [1, 2, 3, 4]  # the mix's own tracks added, track 2 not twice
+        assert conn.execute(text("SELECT track_count FROM auto_playlists WHERE id = 1")).scalar() == 4
+        assert conn.execute(text("SELECT track_id FROM auto_playlist_items WHERE auto_playlist_id = 3")).scalar() == 5
+        subs = sorted(tuple(r) for r in conn.execute(text("SELECT user_id, key FROM auto_playlist_subscriptions")))
+        assert subs == [(1, "chart:mix-party"), (1, "chart:mix-solo"), (2, "chart:mix-party")]
+        assert conn.execute(text("SELECT key FROM auto_playlist_exclusions")).scalar() == "chart:mix-party"
+        assert conn.execute(text("SELECT count(*) FROM auto_playlist_covers")).scalar() == 0
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0032")
