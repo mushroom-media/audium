@@ -896,6 +896,16 @@ export const en: Record<string, string> = {
     "Uses the ReplayGain values from the tags of your files (e.g. from foobar2000, beets or MusicBrainz Picard); tracks without values stay as they are. Loud tracks get quieter, very quiet ones no louder than 100 %.",
   "Gilt nur auf diesem Gerät. Hebst du Bänder an, wird alles etwas leiser, damit nichts übersteuert.":
     "Applies to this device only. When you raise bands, everything gets a little quieter so nothing distorts.",
+  "Jetzt-läuft-Bild": "Now playing view",
+  "Anzeige": "Display",
+  "Album-Cover": "Album cover",
+  "Soundwave": "Sound wave",
+  "Gilt nur auf diesem Gerät. Bei Soundwave wechselt ein Tipp auf die Fläche zwischen Soundwave und Cover.":
+    "Applies to this device only. With the sound wave, a tap on it switches between the sound wave and the cover.",
+  "Soundwave gibt es nicht in der Android-App und im Browser auf iPhone und iPad; dort bleibt das Cover.":
+    "The sound wave is not available in the Android app and in the browser on iPhone and iPad; there the cover stays.",
+  "Cover zeigen": "Show cover",
+  "Soundwave zeigen": "Show sound wave",
   "Voreinstellung": "Preset",
   "Flach": "Flat",
   "Mehr Bass": "More bass",
@@ -981,6 +991,12 @@ export const en: Record<string, string> = {
   "gesperrt": "disabled",
   "seit {created} · zuletzt angemeldet {login}": "since {created} · last login {login}",
   "Rolle von {name}": "Role of {name}",
+  "Konto {name} löschen": "Delete account {name}",
+  "Konto „{name}“ gelöscht": "Account “{name}” deleted",
+  "Konto „{name}“ löschen?": "Delete account “{name}”?",
+  "Das Konto und alle seine Daten werden unwiderruflich gelöscht: Playlists, Favoriten, Verlauf, Geräte, App-Passwörter und Anmeldungen. Mit anderen geteilte Playlists dieses Kontos verschwinden bei den anderen ebenfalls.":
+    "The account and all its data are deleted for good: playlists, favorites, history, devices, app passwords and logins. Playlists of this account that were shared with others disappear for them as well.",
+  "Konto löschen": "Delete account",
   "Nutzer": "Users",
   "das bist du": "that is you",
   "Einladungen": "Invitations",

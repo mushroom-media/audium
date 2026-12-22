@@ -9,7 +9,6 @@
   import Cover from "./lib/components/Cover.svelte";
   import { sideCover, toggleSideCover } from "./lib/sideCover.svelte";
   import Overlays from "./lib/components/Overlays.svelte";
-  import NowPlaying from "./lib/components/NowPlaying.svelte";
   import PlayerBar from "./lib/components/PlayerBar.svelte";
   import QueuePanel from "./lib/components/QueuePanel.svelte";
   import { queueMustClose } from "./lib/queueOverlay";
@@ -77,6 +76,8 @@
   const welcomePage = import.meta.env.VITE_AUDIUM_APP === "1" ? lazyRoute(() => import("./routes/Welcome.svelte")) : null;
   if (import.meta.env.VITE_AUDIUM_APP === "1") initWelcome();
   const authPage = lazyRoute(() => import("./routes/Auth.svelte"));
+  // The big player view: loads when first opened, and with the other pages once the app is up.
+  const nowPlayingView = lazyRoute(() => import("./lib/components/NowPlaying.svelte"));
   // The current route's lazy page, for the message when it cannot load (settingsPage is settings).
   const lazyPage = $derived(
     (pages as Record<string, { failed: boolean; retry(): void }>)[router.route.name === "settingsPage" ? "settings" : router.route.name],
@@ -188,7 +189,7 @@
         save: () => localPlayer.saveNow(),
       });
     }
-    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock, devicePickerDialog]);
+    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock, devicePickerDialog, nowPlayingView]);
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
       // The Android app: a widget opened it at an album, the start page or the player.
       // An album of the other source than the app plays from now (ids mean other albums there):
@@ -743,7 +744,8 @@
     {#if player.queueOpen}<div class="queue"><QueuePanel /></div>{/if}
 
     <div class="player"><PlayerBar /></div>
-    {#if player.nowPlayingOpen}<NowPlaying />{/if}
+    <!-- One block, so the view's own transitions play when it closes (they are local to the nearest block). -->
+    {#if player.nowPlayingOpen && nowPlayingView.component}{@const NowPlaying = nowPlayingView.component}<NowPlaying />{/if}
 
     <Overlays />
     {#if devices.picker}{@const DevicePicker = devicePickerDialog.component}{#if DevicePicker}<DevicePicker />{/if}{/if}

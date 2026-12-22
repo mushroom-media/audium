@@ -1,7 +1,7 @@
 // The cover swipe of Now playing: when letting go skips, and what the cover does then.
 import { describe, expect, it, vi } from "vitest";
 
-import { releaseArt, skips, velocity, type ArtActions, type Drag } from "./artSwipe";
+import { coverReady, releaseArt, skips, velocity, type ArtActions, type Drag } from "./artSwipe";
 
 vi.stubGlobal("window", { innerWidth: 400 });
 
@@ -142,5 +142,47 @@ describe("releaseArt", () => {
     const art = fakeArt();
     await releaseArt(art, drag(-10), false, actions({ reducedMotion: true }));
     expect(art.animate.mock.calls[0][1]).toMatchObject({ duration: 120, easing: "ease-out" });
+  });
+
+  it("waits for the new cover before the new one glides in", async () => {
+    const art = fakeArt();
+    let loaded!: () => void;
+    const img = { complete: false, loading: "lazy", decode: () => new Promise<void>((done) => (loaded = done)) };
+    withImg(art, img);
+    const run = releaseArt(art, drag(-200), false, actions());
+    await vi.waitFor(() => expect(typeof loaded).toBe("function"));
+    expect(art.animate).toHaveBeenCalledTimes(1); // only the fly-out so far
+    loaded();
+    await run;
+    expect(art.animate).toHaveBeenCalledTimes(2);
+    expect(img.loading).toBe("eager");
+  });
+});
+
+const withImg = (art: HTMLElement, img: unknown) => ((art as unknown as { querySelector: () => unknown }).querySelector = () => img);
+
+describe("coverReady", () => {
+  it("does not wait for a cover that is there already or an art without one", async () => {
+    const art = fakeArt();
+    await coverReady(art);
+    withImg(art, { complete: true });
+    await coverReady(art);
+  });
+
+  it("gives up after a while when the cover does not come", async () => {
+    vi.useFakeTimers();
+    const art = fakeArt();
+    withImg(art, { complete: false, decode: () => new Promise(() => {}) });
+    const done = vi.fn();
+    void coverReady(art).then(done);
+    await vi.advanceTimersByTimeAsync(700);
+    expect(done).toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("goes on when the cover fails to decode", async () => {
+    const art = fakeArt();
+    withImg(art, { complete: false, decode: () => Promise.reject(new Error("x")) });
+    await coverReady(art);
   });
 });

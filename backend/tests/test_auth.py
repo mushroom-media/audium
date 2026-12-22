@@ -263,6 +263,7 @@ def test_admin_endpoints_need_admin(make_client, admin, db):
         ("get", "/api/v1/admin/users"),
         ("post", "/api/v1/admin/users"),
         ("patch", "/api/v1/admin/users/1"),
+        ("delete", "/api/v1/admin/users/1"),
         ("get", "/api/v1/admin/invites"),
         ("post", "/api/v1/admin/invites"),
         ("get", "/api/v1/admin/roots"),
@@ -317,6 +318,68 @@ def test_admin_cannot_lock_out_everyone(admin_client, admin, db):
             raise AssertionError("removing the last admin must fail")
         except Conflict:
             pass
+
+
+def test_admin_deletes_user_with_all_their_data(admin_client, admin, make_client, db):
+    from sqlalchemy import func
+
+    from audium.db.schema import api_tokens, playlist_shares, playlists, user_settings
+
+    bob, carol = create_user(db, "bob", USER_PW), create_user(db, "carol", USER_PW)
+    bob_c, carol_c = make_client(), make_client()
+    login(bob_c, "bob", USER_PW)
+    login(carol_c, "carol", USER_PW)
+    bob_c.post("/api/v1/auth/tokens", json={"name": "t"})
+    # Bob's own playlist (shared with carol) and carol's playlist (shared with bob).
+    mine = bob_c.post("/api/v1/playlists", json={"name": "Bobs"}).json()["id"]
+    bob_c.put(f"/api/v1/playlists/{mine}/shares/{carol.id}", json={"role": "editor"})
+    theirs = carol_c.post("/api/v1/playlists", json={"name": "Carols"}).json()["id"]
+    carol_c.put(f"/api/v1/playlists/{theirs}/shares/{bob.id}", json={"role": "viewer"})
+
+    assert admin_client.delete(f"/api/v1/admin/users/{bob.id}").status_code == 200
+
+    assert bob_c.get("/api/v1/auth/me").status_code == 401
+    assert admin_client.get(f"/api/v1/admin/users/{bob.id}").status_code in (404, 405)
+    with db.read() as conn:
+        assert conn.execute(select(func.count()).select_from(users).where(users.c.id == bob.id)).scalar_one() == 0
+        for table in (sessions, api_tokens, user_settings):
+            assert (
+                conn.execute(select(func.count()).select_from(table).where(table.c.user_id == bob.id)).scalar_one() == 0
+            )
+        assert conn.execute(select(playlists.c.id).where(playlists.c.owner_id == bob.id)).all() == []
+        # Nothing of bob's is left in the shares; carol's playlist is intact.
+        assert conn.execute(select(playlist_shares).where(playlist_shares.c.user_id == bob.id)).all() == []
+        assert conn.execute(select(playlists.c.id).where(playlists.c.id == theirs)).scalar_one() == theirs
+    assert carol_c.get(f"/api/v1/playlists/{theirs}").status_code == 200
+    assert carol_c.get(f"/api/v1/playlists/{mine}").status_code == 404
+    assert admin_client.delete(f"/api/v1/admin/users/{bob.id}").status_code == 404
+
+
+def test_delete_user_guards(admin_client, admin, make_client, db):
+    from audium.errors import Conflict, Forbidden
+    from audium.services import users as user_service
+
+    assert admin_client.delete(f"/api/v1/admin/users/{admin.id}").status_code == 403
+    bob = create_user(db, "bob", USER_PW)
+    bob_c = make_client()
+    login(bob_c, "bob", USER_PW)
+    assert bob_c.delete(f"/api/v1/admin/users/{admin.id}").status_code == 403
+    assert make_client().delete(f"/api/v1/admin/users/{bob.id}").status_code == 401
+    # The service guards on its own: not even a non-admin caller can remove the last active admin.
+    with db.write() as conn:
+        try:
+            user_service.delete_user(conn, bob, admin.id)
+            raise AssertionError("deleting the last admin must fail")
+        except Conflict:
+            pass
+        try:
+            user_service.delete_user(conn, bob, bob.id)
+            raise AssertionError("deleting yourself must fail")
+        except Forbidden:
+            pass
+    # With a second admin, either one can go (a disabled admin does not count as active).
+    second = create_user(db, "second", ADMIN_PW, "admin")
+    assert admin_client.delete(f"/api/v1/admin/users/{second.id}").status_code == 200
 
 
 # --- invites -------------------------------------------------------------------------------
