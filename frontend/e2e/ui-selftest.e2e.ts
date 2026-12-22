@@ -22,7 +22,9 @@ test("the UI checks find planted faults", async ({ page }) => {
     add(`<h1>second</h1>`);
     add(`<h2 style="width: 900px">too wide</h2>`);
     add(`<div style="overflow: hidden; width: 30px"><button style="width: 80px">cut</button></div>`, document.querySelector("footer")!);
-    const target = document.querySelector(".page button")!.getBoundingClientRect();
+    // not a card's play button: it is hidden until the card is pointed at, and the home page shows
+    // cards once any earlier test has played something
+    const target = document.querySelector(".page button:not(.play)")!.getBoundingClientRect();
     add(
       `<div style="position: fixed; left: ${target.left}px; top: ${target.top}px; width: ${target.width}px; height: ${target.height}px; z-index: 9"></div>`,
       document.body,
@@ -52,9 +54,9 @@ test("the UI checks find planted faults", async ({ page }) => {
 test("layout is measured at rest, not in the step before a page has caught up with itself", async ({ page }) => {
   await ready(page, "./", ".page h1");
   // the heading comes before the buttons; plant the head only once a button is there to measure
-  await expect(page.locator(".page button").first()).toBeVisible();
+  await expect(page.locator(".page button:not(.play)").first()).toBeVisible();
   await page.evaluate(() => {
-    const button = document.querySelector<HTMLElement>(".page button")!;
+    const button = document.querySelector<HTMLElement>(".page button:not(.play)")!;
     const box = button.getBoundingClientRect();
     const head = document.createElement("div");
     // only as wide as the button, so links beside it are not covered by the planted head

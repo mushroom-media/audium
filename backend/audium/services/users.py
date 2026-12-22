@@ -177,6 +177,21 @@ def update_user(
     return get_user(conn, user_id)
 
 
+def delete_user(conn: Connection, actor: User, user_id: int) -> None:
+    """Admin deletes another account for good.
+
+    Everything that hangs on the user goes with it through the foreign keys (sessions, tokens, app passwords,
+    devices, favorites, history, settings, playlists they own with their items and shares, shares *to* them, queue,
+    subscriptions, radio skips). Only the traces on other people's data survive, with the reference cleared:
+    who added a playlist item, who created or used an invite."""
+    target = get_user(conn, user_id)
+    if target.id == actor.id:
+        raise Forbidden("you cannot delete your own account")
+    if target.role == "admin" and target.status == "active" and _active_admin_count(conn) <= 1:
+        raise Conflict("at least one active admin is required")
+    conn.execute(users.delete().where(users.c.id == user_id))
+
+
 def update_own_profile(
     conn: Connection,
     user: User,

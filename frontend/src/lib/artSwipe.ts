@@ -46,6 +46,20 @@ function animate(art: HTMLElement, frames: Keyframe[], options: KeyframeAnimatio
   return art.animate(frames, options).finished.catch(() => {});
 }
 
+/** How long a new cover may take before the glide-in starts without it (a slow or failing server). */
+const COVER_WAIT_MS = 600;
+
+/** Waits until the cover of the new track is loaded. The cover is an <img> that keeps showing the
+ * old picture until the new one is there, so gliding in at once shows the old cover for a moment.
+ * The cover is out of sight now, so waiting costs nothing but a short pause. */
+export async function coverReady(art: HTMLElement) {
+  await new Promise((done) => setTimeout(done, 0)); // the view shows the new track first
+  const img = art.querySelector?.("img");
+  if (!img || img.complete) return;
+  img.loading = "eager"; // a lazy image outside the screen would not load
+  await Promise.race([img.decode().catch(() => {}), new Promise((done) => setTimeout(done, COVER_WAIT_MS))]);
+}
+
 export async function releaseArt(art: HTMLElement, g: Drag, cancelled: boolean, a: ArtActions) {
   const w = art.offsetWidth;
   const from = a.transform(g.dx, w);
@@ -75,6 +89,7 @@ export async function releaseArt(art: HTMLElement, g: Drag, cancelled: boolean, 
       { duration: 100, fill: "forwards" },
     );
     step();
+    await coverReady(art);
     art.getAnimations().forEach((x) => x.cancel());
     await animate(
       art,
@@ -91,6 +106,7 @@ export async function releaseArt(art: HTMLElement, g: Drag, cancelled: boolean, 
     const duration = Math.min(260, Math.max(120, Math.abs(out - g.dx) / Math.max(Math.abs(v), 1.4)));
     await animate(art, [{ transform: from }, { transform: a.transform(out, w) }], { duration, easing: "cubic-bezier(0.3, 0.5, 0.6, 1)" });
     step();
+    await coverReady(art);
     await animate(art, [{ transform: a.transform(-out * 0.6, w) }, { transform: "" }], {
       duration: 300,
       easing: "cubic-bezier(0.2, 0.8, 0.25, 1)",
