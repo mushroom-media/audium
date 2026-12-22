@@ -1,4 +1,4 @@
-// "Now playing" tags a lossless file that plays as it is ("Lossless · FLAC"), and only then: a
+// "Now playing" tags a lossless file that plays as it is ("Lossless", without the file format), and only then: a
 // converted stream (a lower streaming quality) is lossy, and so is an MP3. The synthetic library
 // has no audio files, so the stream is answered with a second of silence whatever was asked for.
 import { expect, test, type Page } from "@playwright/test";
@@ -57,7 +57,7 @@ for (const screen of SCREENS) {
 
     test("a FLAC file played as it is carries the tag, accessible and without axe findings", async ({ page }) => {
       await playAndOpen(page, await albumOf(page, "flac"));
-      await expect(tag(page)).toHaveText("Lossless · FLAC");
+      await expect(tag(page)).toHaveText("Lossless");
       expect(await axeFindings(page, ".np")).toEqual([]);
     });
 
