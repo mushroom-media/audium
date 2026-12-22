@@ -896,6 +896,16 @@ export const en: Record<string, string> = {
     "Uses the ReplayGain values from the tags of your files (e.g. from foobar2000, beets or MusicBrainz Picard); tracks without values stay as they are. Loud tracks get quieter, very quiet ones no louder than 100 %.",
   "Gilt nur auf diesem Gerät. Hebst du Bänder an, wird alles etwas leiser, damit nichts übersteuert.":
     "Applies to this device only. When you raise bands, everything gets a little quieter so nothing distorts.",
+  "Jetzt-läuft-Bild": "Now playing view",
+  "Anzeige": "Display",
+  "Album-Cover": "Album cover",
+  "Soundwave": "Sound wave",
+  "Gilt nur auf diesem Gerät. Bei Soundwave wechselt ein Tipp auf die Fläche zwischen Soundwave und Cover.":
+    "Applies to this device only. With the sound wave, a tap on it switches between the sound wave and the cover.",
+  "Soundwave gibt es nicht in der Android-App und im Browser auf iPhone und iPad; dort bleibt das Cover.":
+    "The sound wave is not available in the Android app and in the browser on iPhone and iPad; there the cover stays.",
+  "Cover zeigen": "Show cover",
+  "Soundwave zeigen": "Show sound wave",
   "Voreinstellung": "Preset",
   "Flach": "Flat",
   "Mehr Bass": "More bass",
