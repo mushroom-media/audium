@@ -2,6 +2,7 @@
 requests are replaced by functions."""
 
 import json
+import urllib.error
 
 import pytest
 from sqlalchemy import delete, func, select, update
@@ -24,8 +25,7 @@ def rec(n: int) -> str:
 
 @pytest.fixture
 def lib(library, db):
-    # Alpha: "Hit" and "Deep Cut (Live)" with recording ids (hit unknown to ListenBrainz: null counts is
-    # tested via the answer), "Song" and "Other" without; Beta has no ids at all.
+    # Alpha: "Hit" and "Deep Cut" have a recording id, "Song" and "Other" have none; Beta has no ids at all.
     for artist, titles in (("Alpha", ["Hit", "Deep Cut", "Song", "Other"]), ("Beta", ["Lonely"])):
         for i, title in enumerate(titles):
             library.add(f"{artist}/{i}.mp3", tags(title, artist=artist, album=artist, track=i + 1))
@@ -113,7 +113,7 @@ def test_match_by_recording_id_then_by_artist_title(lib, db):
 
     def fetch_artist(mbid):
         asked_artist.append(mbid)
-        return [("Song (Remastered 2011)", 300, 20), ("Song", 200, 15), ("Not In Library", 9, 1)]
+        return [("Song (Live)", 900, 90), ("Song", 200, 15), ("Not In Library", 9, 1)]
 
     first = pop.run_batch(db, fetch_rec, fetch_artist, pause=lambda s: None)
     assert asked_rec == [sorted([rec(1), rec(2)])] and not asked_artist
@@ -125,40 +125,108 @@ def test_match_by_recording_id_then_by_artist_title(lib, db):
     assert got == {
         "Hit": ("ok", 1000, "recording"),
         "Deep Cut": ("none", None, None),
-        "Song": ("ok", 300, "artist"),  # the better of the matching titles
+        "Song": ("ok", 200, "artist"),  # the studio recording, not the more played live one
         "Other": ("none", None, None),  # not guessed
         "Lonely": ("none", None, None),
     }
     assert pop.run_batch(db, fetch_rec, fetch_artist)["tracks"] == 0  # nothing due
 
 
-def test_a_failed_request_is_retried_tomorrow_and_keeps_old_counts(lib, db):
+@pytest.mark.parametrize(
+    ("title", "top", "expected"),
+    [
+        ("Song", [("Song (Remastered 2011)", 300, 20), ("Song", 200, 15)], (200, 15)),  # the exact title first
+        ("Song", [("Song (Remastered 2011)", 300, 20)], (300, 20)),  # a remaster is the same recording
+        ("Song - 2011 Remaster", [("Song", 10, 1)], (10, 1)),
+        ("Song (feat. Guest)", [("Song", 10, 1)], (10, 1)),
+        ("Sóng!", [("song", 10, 1)], (10, 1)),  # case, accents and punctuation do not matter
+        ("Song", [("Song (Live)", 900, 9)], None),  # a live recording is another one
+        ("Song", [("Song - Remix", 900, 9), ("Song (Acoustic)", 800, 8)], None),
+        ("Song (Live)", [("Song", 900, 9)], None),  # the studio recording is not the live one either
+        ("Song - Remix", [("Song", 900, 9)], None),
+        ("Song (Live)", [("Song - Live", 50, 5), ("Song", 900, 9)], (50, 5)),  # the same addition matches
+        ("Unknown", [("Song", 900, 9)], None),
+    ],
+)
+def test_title_matching_never_gives_a_live_or_remix_the_studio_counts(title, top, expected):
+    assert pop._match(title, top) == expected
+
+
+def http_error(code, retry_after=None):
+    headers = {"Retry-After": retry_after} if retry_after else {}
+    return urllib.error.HTTPError("https://x", code, "x", headers, None)
+
+
+def test_a_failed_request_ends_the_run_and_marks_nothing(lib, db):
     on(db)
 
     def boom(_):
         raise OSError("down")
 
     out = pop.run_batch(db, boom, boom, pause=lambda s: None)
-    assert out["errors"] == 1 and out["left"] == 3  # only the two with ids are marked
-    assert {r.status for r in rows(db).values()} == {"error"}
+    assert (out["errors"], out["tracks"], out["left"]) == (1, 0, 5)
+    assert out["retry_after_s"] == pop.PAUSE_AFTER_ERROR_S
+    assert rows(db) == {}  # the tracks stay due, nothing is marked as an error
     with db.write() as conn:  # an older answer is not wiped by a failure
-        conn.execute(update(track_popularity).values(listen_count=7, status="ok", fetched_at=now_ms() - 31 * DAY))
-    pop.run_batch(db, boom, boom)
-    assert {(r.status, r.listen_count) for r in rows(db).values()} == {("error", 7)}
-    with db.read() as conn:
-        assert pop.count_pending(conn) == 3  # the error is not due before a day passes
-    with db.write() as conn:
-        conn.execute(update(track_popularity).values(fetched_at=now_ms() - 2 * DAY))
-    with db.read() as conn:
-        assert pop.count_pending(conn) == 5
+        conn.execute(
+            track_popularity.insert().values(
+                track_id=1,
+                listen_count=7,
+                user_count=1,
+                status="ok",
+                source="recording",
+                fetched_at=now_ms() - 31 * DAY,
+            )
+        )
+    assert pop.run_batch(db, boom, boom)["errors"] == 1
+    assert {(r.status, r.listen_count) for r in rows(db).values()} == {("ok", 7)}
 
 
-def test_artist_request_failure_marks_its_tracks(lib, db):
+@pytest.mark.parametrize(
+    ("error", "seconds"),
+    [
+        (http_error(429, "120"), 120),
+        (http_error(429, "5"), pop.MIN_PAUSE_S),
+        (http_error(503, "999999"), pop.MAX_PAUSE_S),
+        (http_error(429, "tomorrow"), pop.PAUSE_AFTER_ERROR_S),
+        (http_error(429), pop.PAUSE_AFTER_ERROR_S),
+        (http_error(500, "30"), pop.MIN_PAUSE_S),
+        (OSError("down"), pop.PAUSE_AFTER_ERROR_S),
+    ],
+)
+def test_the_pause_after_an_error_follows_retry_after(error, seconds):
+    assert pop._retry_after_s(error) == seconds
+
+
+def test_a_failure_at_an_artist_leaves_the_following_artists_untouched(lib, db):
     on(db)
-    pop.run_batch(db, lambda ids: {}, lambda m: [])
-    out = pop.run_batch(db, lambda ids: {}, lambda m: 1 / 0, pause=lambda s: None)
-    assert out["errors"] == 1
-    assert rows(db)["Song"].status == "error" and rows(db)["Lonely"].status == "none"
+    pop.run_batch(db, lambda ids: {}, lambda m: [])  # the tracks with ids
+    bmbid = "bbbbbbbb-2222-2222-2222-222222222222"
+    with db.write() as conn:
+        conn.execute(update(artists).where(artists.c.name == "Beta").values(mb_artist_id=bmbid))
+
+    def fetch(mbid):
+        if mbid == bmbid:
+            raise http_error(429, "90")
+        return [("Song", 5, 1)]
+
+    out = pop.run_batch(db, lambda ids: {}, fetch, pause=lambda s: None)
+    assert (out["errors"], out["retry_after_s"], out["left"]) == (1, 90, 1)
+    got = rows(db)
+    assert got["Song"].listen_count == 5 and "Lonely" not in got  # Beta's track is still to ask
+
+
+def test_an_id_that_listenbrainz_rejects_is_not_asked_again(lib, db):
+    on(db)
+
+    def reject(_):
+        raise http_error(400)
+
+    out = pop.run_batch(db, reject, reject, pause=lambda s: None)
+    assert (out["errors"], out["retry_after_s"], out["tracks"]) == (0, 0, 2)
+    assert {r.status for r in rows(db).values()} == {"none"}
+    out = pop.run_batch(db, reject, reject, pause=lambda s: None)
+    assert (out["errors"], out["tracks"], out["left"]) == (0, 3, 0)
 
 
 def test_an_unusable_recording_id_gets_no_value(lib, db):
@@ -229,11 +297,10 @@ def test_the_job_follows_up_until_done_and_the_scheduler_queues_one_at_a_time(li
     assert queued(db) == 1
     assert run_job(db, settings)
     assert queued(db) == 1  # tracks without an id are left: the next step is queued
-    for _ in range(1):  # the artists' tracks, Alpha and Beta together
-        with db.write() as conn:
-            conn.execute(update(jobs).values(run_after=0))
-        only_popularity_jobs(db)
-        assert run_job(db, settings)
+    with db.write() as conn:
+        conn.execute(update(jobs).values(run_after=0))
+    only_popularity_jobs(db)
+    assert run_job(db, settings)  # the tracks of Alpha and Beta together
     assert queued(db) == 0 and len(asked) == 1
     with db.read() as conn:
         assert pop.count_pending(conn) == 0
@@ -248,3 +315,24 @@ def test_the_settings_page_shows_how_many_tracks_have_a_value(lib, db, admin_cli
     pop.run_batch(db, lambda ids: {rec(1): (10, 2), rec(2): (20, 3)}, lambda m: [])
     after = admin_client.get("/api/v1/admin/radio/sources").json()
     assert (after["popularity_known_percent"], after["popularity_pending"]) == (40, 3)
+
+
+def test_after_a_failed_request_the_next_step_waits_long(lib, db, settings, monkeypatch):
+    def boom(ids):
+        raise http_error(429, "300")
+
+    monkeypatch.setattr(pop, "fetch_recordings", boom)
+    on(db)
+    with db.write() as conn:
+        pop.enqueue(conn)
+    only_popularity_jobs(db)
+    before = now_ms()
+    assert run_job(db, settings)
+    with db.read() as conn:
+        waiting = (
+            conn.execute(select(jobs.c.run_after).where(jobs.c.type == pop.JOB_TYPE, jobs.c.status == "queued"))
+            .scalars()
+            .all()
+        )
+    assert len(waiting) == 1 and waiting[0] >= before + 300_000
+    assert rows(db) == {}

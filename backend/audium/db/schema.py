@@ -689,9 +689,9 @@ artist_similar_status = Table(
 )
 
 # How often a track is played at ListenBrainz and by how many listeners (services/track_popularity.py).
-# `status`: ok (counts known) | none (ListenBrainz or the tags give no sure match; counts NULL) |
-# error (the request failed, asked again the next day; the old counts stay). `source`: recording
-# (by the MusicBrainz recording id of the tags) | artist (matched by title among the artist's top recordings).
+# `status`: ok (counts known) | none (ListenBrainz or the tags give no sure match; counts NULL); no row:
+# not asked yet. `source`: recording (by the MusicBrainz recording id of the tags) | artist (matched by
+# title among the artist's top recordings).
 track_popularity = Table(
     "track_popularity",
     metadata,

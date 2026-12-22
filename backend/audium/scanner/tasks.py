@@ -95,7 +95,9 @@ def make_handlers(db: Database, settings: Settings):
         if stats["left"]:
             with db.write() as conn:
                 if track_popularity.enabled(conn):
-                    track_popularity.enqueue(conn, delay_ms=1000, follow_up=True)
+                    # After a failed request (network, 429) wait long instead of asking on at once.
+                    delay = stats["retry_after_s"] * 1000 or 1000
+                    track_popularity.enqueue(conn, delay_ms=delay, follow_up=True)
         return stats
 
     def musicbrainz(ctx: JobContext, payload: dict) -> dict:

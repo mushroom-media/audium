@@ -12,12 +12,15 @@ popularity API, https://listenbrainz.readthedocs.io/en/latest/users/api/populari
 Only while the switch of the source "artists" ("Ähnliche Künstler", Einstellungen > Radio & Mixe) is
 on. Only MusicBrainz ids go out, never a name, nothing about the users. Runs as small jobs on the
 scan worker in the background (never at a page view), about one request per second. An answer is
-asked again after REFRESH_MS, a failed request after RETRY_MS.
+asked again after REFRESH_MS. A failed request (network, HTTP 429/5xx) ends the run: the tracks stay
+untouched and the next step waits (the server's Retry-After, else 10 minutes).
 """
 
 import json
 import math
+import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
@@ -32,7 +35,7 @@ from audium.db.schema import artist_musicbrainz, artist_similar_status, artists,
 from audium.jobs import queue as jobq
 from audium.logging import get_logger
 from audium.services.similar_artists import USER_AGENT, mbid_of
-from audium.util import now_ms
+from audium.util import norm, now_ms
 
 log = get_logger(__name__)
 
@@ -42,11 +45,17 @@ JOB_TYPE = "track_popularity"
 BATCH = 50  # recording ids per request (the server's limit is higher)
 ARTISTS_PER_JOB = 10
 REFRESH_MS = 30 * 86_400_000
-RETRY_MS = 86_400_000
+PAUSE_AFTER_ERROR_S = 600  # after a failed request the next step waits this long (or the server's Retry-After)
+MIN_PAUSE_S = 60
+MAX_PAUSE_S = 3600
 _PAUSE_S = 1.1  # ListenBrainz asks for at most one request per second
 _TIMEOUT_S = 30
 # The play count that counts as 100 on the global scale (a huge hit); the scale is logarithmic.
 TOP_LISTENS = 5_000_000
+
+_NOT_ALNUM = re.compile(r"[\W_]+")
+# Words that name another recording of a song. A remaster is not one; feat. is no other recording either.
+_VARIANT = re.compile(r"\b(live|remix|mix|acoustic|unplugged|cover|demo|instrumental|karaoke|edit|reprise|session)\b")
 
 FetchRecordings = Callable[[list[str]], dict[str, tuple[int, int]]]
 FetchTop = Callable[[str], list[tuple[str, int, int]]]
@@ -114,8 +123,7 @@ def _due(now: int):
     p = track_popularity.c
     return or_(
         p.track_id.is_(None),
-        (p.status != "error") & (p.fetched_at < now - REFRESH_MS),
-        (p.status == "error") & (p.fetched_at < now - RETRY_MS),
+        p.fetched_at < now - REFRESH_MS,
     )
 
 
@@ -156,42 +164,45 @@ def known_percent(conn: Connection) -> int:
     return round(100 * known / total)
 
 
-def store(conn: Connection, answers: dict[int, tuple[int, int] | None], source: str, failed: bool = False) -> int:
-    """Remember an answer per track: counts, or None for "no sure match". A failed request keeps the
-    counts that are there and is asked again after RETRY_MS. Returns the tracks with counts."""
+def store(conn: Connection, answers: dict[int, tuple[int, int] | None], source: str) -> int:
+    """Remember an answer per track: counts, or None for "no sure match". Returns the tracks with counts."""
     now = now_ms()
     stored = 0
     for track_id, counts in answers.items():
-        values = {"fetched_at": now}
-        if failed:
-            values["status"] = "error"
-        else:
-            values.update(
-                status="ok" if counts else "none",
-                listen_count=counts[0] if counts else None,
-                user_count=counts[1] if counts else None,
-                source=source if counts else None,
-            )
-            stored += counts is not None
+        values = {
+            "status": "ok" if counts else "none",
+            "listen_count": counts[0] if counts else None,
+            "user_count": counts[1] if counts else None,
+            "source": source if counts else None,
+            "fetched_at": now,
+        }
+        stored += counts is not None
         updated = conn.execute(
             update(track_popularity).where(track_popularity.c.track_id == track_id).values(**values)
         ).rowcount
         if not updated:
-            conn.execute(
-                track_popularity.insert().values(
-                    track_id=track_id,
-                    listen_count=values.get("listen_count"),
-                    user_count=values.get("user_count"),
-                    source=values.get("source"),
-                    status=values["status"],
-                    fetched_at=now,
-                )
-            )
+            conn.execute(track_popularity.insert().values(track_id=track_id, **values))
     return stored
 
 
+def _rejected(e: Exception) -> bool:
+    """ListenBrainz refused this very question (an id it cannot read), so asking again never helps."""
+    return isinstance(e, urllib.error.HTTPError) and e.code in (400, 404)
+
+
+def _retry_after_s(e: Exception) -> int:
+    """How long to wait after a failed request: the server's Retry-After (429/503), else PAUSE_AFTER_ERROR_S."""
+    header = e.headers.get("Retry-After") if isinstance(e, urllib.error.HTTPError) else None
+    try:
+        seconds = int(header) if header else PAUSE_AFTER_ERROR_S
+    except ValueError:
+        seconds = PAUSE_AFTER_ERROR_S
+    return min(MAX_PAUSE_S, max(MIN_PAUSE_S, seconds))
+
+
 def _by_recording(db: Database, fetch: FetchRecordings, stats: dict) -> bool:
-    """One request for up to BATCH tracks that have a recording id; False if there were none."""
+    """One request for up to BATCH tracks that have a recording id; False if there were none.
+    If the request fails, nothing is stored (the tracks stay due) and the run ends with a pause."""
     with db.read() as conn:
         rows = conn.execute(
             select(tracks.c.id, tracks.c.mb_recording_id)
@@ -205,17 +216,18 @@ def _by_recording(db: Database, fetch: FetchRecordings, stats: dict) -> bool:
     ids = {r.id: mbid_of(r.mb_recording_id) for r in rows}
     ask = sorted({m for m in ids.values() if m})
     found: dict[str, tuple[int, int]] = {}
-    failed = False
     if ask:
         try:
             found = fetch(ask)
-        except Exception as e:  # network, HTTP 429/5xx, bad JSON: try again tomorrow
+        except Exception as e:  # network, HTTP 429/5xx, bad JSON: stop, try again after a pause
             log.warning("track_popularity.request_failed", error=str(e))
-            failed = True
+            if not _rejected(e):
+                stats["errors"] += 1
+                stats["retry_after_s"] = _retry_after_s(e)
+                return True
     with db.write() as conn:
-        stats["matched"] += store(conn, {i: found.get(m) if m else None for i, m in ids.items()}, "recording", failed)
+        stats["matched"] += store(conn, {i: found.get(m) if m else None for i, m in ids.items()}, "recording")
     stats["tracks"] += len(ids)
-    stats["errors"] += failed
     return True
 
 
@@ -238,9 +250,34 @@ def _artist_mbids(conn: Connection, artist_ids: list[int]) -> dict[int, str]:
     return {i: m for i, m in found.items() if m}
 
 
+def _variants(title: str) -> frozenset[str]:
+    """The words that make a different recording of the same song (live, remix, ...). A remaster is
+    the same recording and not one of them."""
+    return frozenset(m.group(0) for m in _VARIANT.finditer(norm(title)))
+
+
+def _exact(title: str) -> str:
+    return _NOT_ALNUM.sub("", norm(title))
+
+
+def _match(title: str, top: list[tuple[str, int, int]]) -> tuple[int, int] | None:
+    """The counts of `title` among the artist's top recordings. The exact title (only case, accents
+    and punctuation ignored) comes first. Else a title that differs by a remaster, feat. or similar
+    only; but never when one has a live/remix/acoustic/cover/... addition and the other has not."""
+    exact = max((c for c in top if _exact(c[0]) == _exact(title)), default=None, key=lambda c: c[1])
+    if exact:
+        return exact[1], exact[2]
+    loose = norm_title(title)
+    variants = _variants(title)
+    same = [c for c in top if norm_title(c[0]) == loose and _variants(c[0]) == variants]
+    best = max(same, default=None, key=lambda c: c[1])
+    return (best[1], best[2]) if best else None
+
+
 def _by_artist(db: Database, fetch: FetchTop, pause: Callable[[float], None], stats: dict) -> bool:
     """The tracks without a recording id of the next artists, matched by title among the artist's
-    top recordings. Artists without a MusicBrainz id are not asked (their tracks get no value)."""
+    top recordings. Artists without a MusicBrainz id are not asked (their tracks get no value).
+    If a request fails, the run ends there: the artists after it are not touched."""
     with db.read() as conn:
         artist_ids = list(
             conn.execute(
@@ -263,27 +300,26 @@ def _by_artist(db: Database, fetch: FetchTop, pause: Callable[[float], None], st
     by_artist: dict[int, list] = {}
     for r in rows:
         by_artist.setdefault(r.artist_id, []).append(r)
-    for n, artist_id in enumerate(artist_ids):
+    asked = 0
+    for artist_id in artist_ids:
         mine = by_artist.get(artist_id, [])
         answers: dict[int, tuple[int, int] | None] = {r.id: None for r in mine}
-        failed = False
         if artist_id in mbids:
-            if n:
+            if asked:
                 pause(_PAUSE_S)
+            asked += 1
             try:
-                top: dict[str, tuple[int, int]] = {}
-                for title, listens, users in fetch(mbids[artist_id]):
-                    key = norm_title(title)
-                    if key not in top or listens > top[key][0]:
-                        top[key] = (listens, users)
-                answers = {r.id: top.get(norm_title(r.title)) for r in mine}
+                top = fetch(mbids[artist_id])
+                answers = {r.id: _match(r.title, top) for r in mine}
             except Exception as e:
                 log.warning("track_popularity.request_failed", artist_id=artist_id, error=str(e))
-                failed = True
+                if not _rejected(e):
+                    stats["errors"] += 1
+                    stats["retry_after_s"] = _retry_after_s(e)
+                    return True
         with db.write() as conn:
-            stats["matched"] += store(conn, answers, "artist", failed)
+            stats["matched"] += store(conn, answers, "artist")
         stats["tracks"] += len(mine)
-        stats["errors"] += failed
     return True
 
 
@@ -297,7 +333,7 @@ def run_batch(
     The requests run outside of any transaction."""
     fetch_rec = fetch_rec or fetch_recordings  # looked up now, so tests can replace them
     fetch_artist = fetch_artist or fetch_top
-    stats = {"tracks": 0, "matched": 0, "errors": 0}
+    stats = {"tracks": 0, "matched": 0, "errors": 0, "retry_after_s": 0}
     if not _by_recording(db, fetch_rec, stats):
         _by_artist(db, fetch_artist, pause, stats)
     with db.read() as conn:

@@ -721,8 +721,26 @@ def test_track_popularity_table_from_empty_and_from_the_previous_version(tmp_pat
     with engine.begin() as conn:
         conn.execute(
             text(
+                "INSERT INTO library_roots (id, path, enabled, status, track_count, created_at) VALUES (1, '/m', 1, 'online', 0, 1)"
+            )
+        )
+        conn.execute(
+            text(
                 "INSERT INTO artists (id, name, name_sort, name_norm, album_count, track_count, created_at)"
                 " VALUES (1, 'A', 'a', 'a', 1, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO albums (id, group_key, title, title_sort, album_artist_id, artist_sort, year, compilation, "
+                "track_count, duration_ms, added_at, created_at) VALUES (1, 'k', 'T', 't', 1, 'a', 0, 0, 1, 0, 1, 1)"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO tracks (id, root_id, rel_path, size, mtime_ns, quick_hash, duration_ms, title, title_sort, "
+                "artist_name, artist_id, album_id, year, tag_status, added_at, updated_at) "
+                "VALUES (1, 1, 'a.mp3', 1, 1, 'h', 0, 'T', 't', 'A', 1, 1, 0, 'ok', 1, 1)"
             )
         )
     engine.dispose()
@@ -730,11 +748,17 @@ def test_track_popularity_table_from_empty_and_from_the_previous_version(tmp_pat
     assert current_revision(url) == ScriptDirectory.from_config(alembic_config(url)).get_current_head()
     engine = create_engine(url)
     with engine.connect() as conn:
-        assert conn.execute(text("SELECT count(*) FROM artists")).scalar() == 1
+        assert conn.execute(text("SELECT title FROM tracks")).scalar() == "T"
         assert conn.execute(text("SELECT count(*) FROM track_popularity")).scalar() == 0
+        # the table takes an answer for the existing track, and goes with the track
+        conn.execute(text("INSERT INTO track_popularity (track_id, status, fetched_at) VALUES (1, 'none', 1)"))
+        conn.commit()
     engine.dispose()
     command.downgrade(alembic_config(url), "0034")
-    assert "track_popularity" not in inspect(create_engine(url)).get_table_names()
+    engine = create_engine(url)
+    assert "track_popularity" not in inspect(engine).get_table_names()
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT title FROM tracks")).scalar() == "T"
 
 
 def test_upgrade_from_0033_makes_everything_music_and_marks_m4b_for_a_second_read(tmp_path):
