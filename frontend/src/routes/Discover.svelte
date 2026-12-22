@@ -21,7 +21,7 @@
   import { featuredRewind } from "../lib/rewindFeature";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
-  import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, familySlug, inSeason, isGenre, suggested } from "../lib/discoverGroups";
+  import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, familySlug, fitsHour, inSeason, isGenre, suggested } from "../lib/discoverGroups";
   import { ORIGINS } from "../lib/origin";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -91,10 +91,13 @@
 
   const offered = $derived(lists ? suggested(lists) : null);
   // In their season up top, and not once more in their section below.
-  const now = $derived(offered?.filter(inSeason) ?? []);
+  // So are the time-of-day playlists (Morgens, Abends) at their hour; the hour is read once per visit.
+  const hour = new Date().getHours();
+  const right = (a: AutoPlaylist) => inSeason(a) || fitsHour(a, hour);
+  const now = $derived(offered?.filter(right) ?? []);
   // The year's Rewind is in season too, until 15 January.
   const rewind = $derived(featuredRewind(mine.playlists));
-  const shown = $derived(offered?.filter((a) => !isGenre(a) && !inSeason(a)) ?? null);
+  const shown = $derived(offered?.filter((a) => !isGenre(a) && !right(a)) ?? null);
   const ways = $derived(offered ? facets(offered, locale()) : null);
   // Countries with their flag, decades with their own playlist's cover.
   const WAYS = [

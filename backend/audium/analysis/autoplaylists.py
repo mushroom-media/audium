@@ -8,8 +8,10 @@ Kinds (`generator`):
 - rule:    built-in rules over audio features ("Workout", "Zum Entspannen", ...)
 - cluster: k-means "mixes" over the feature vectors, named after their dominant traits
 - sound:   k-means "mixes" over the sound fingerprints, named after their most common styles
-- chart:   the published lists in data/lists (charts.py)
-- listmix: a mix to each curated list, its tracks and similar ones (list_mixes.py), new every week
+- country: per country (artists.country) with enough tracks, "Musik aus Schweden": the tracks of the
+           artists from there, only as main artist (_country_specs)
+- chart:   the published lists in data/lists (charts.py); the curated mood lists also hold tracks that sound
+           like them, made once (list_mixes.py)
 - custom:  rule playlists the admin created; only re-evaluated here
 
 The admin picks the source (state key SOURCE_STATE): "all" makes tag, rule, style and cluster
@@ -19,8 +21,8 @@ Names and descriptions are written in German and English (name/name_en; audium/i
 user sees them in their language. Item reasons ("128 BPM · hohe Energie") follow the server language.
 
 New playlists start as "suggested" (only the admin sees them) until the admin publishes them;
-genre, family, decade and genre x decade playlists are published at once (they come and go with
-the library, like the genres themselves).
+genre, family, decade, genre x decade and country playlists are published at once (they come and go
+with the library, like the genres themselves).
 
 The admin can take a track out of a generated playlist (auto_playlist_exclusions, by key): it
 stays out, and so do the few tracks that sound most like it (_excluded). Generators pick
@@ -45,6 +47,7 @@ from audium.analysis.similarity import embedding_matrix, feature_matrix, fingerp
 from audium.analysis.styles import MIN_STYLE_PROB
 from audium.db.engine import Database
 from audium.db.schema import (
+    artists,
     auto_playlist_exclusions,
     auto_playlist_items,
     auto_playlist_missing,
@@ -54,15 +57,17 @@ from audium.db.schema import (
     playlist_items,
     playlists,
     styles,
+    track_artists,
     track_features,
     track_genres,
     track_styles,
     tracks,
 )
-from audium.db.state import get_state, set_state
-from audium.i18n import server_language, tr
+from audium.db.state import get_state
+from audium.i18n import LANGS, server_language, tr
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
+from audium.services import countries
 from audium.util import now_ms
 
 log = get_logger(__name__)
@@ -84,10 +89,10 @@ MIN_ANALYZED_FOR_RULES = 50
 MIN_ANALYZED_FOR_CLUSTERS = 200
 MIN_RULE_TRACKS = 15
 MIX_SIZE = 200
+MIN_COUNTRY_TRACKS = 20  # a country offers a playlist only with this many tracks in it
 # Published at once and gone again when they no longer qualify (_remove_gone).
-AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "listmix:")
+AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "country:")
 SOURCE_STATE = "autoplaylists.source"
-WEEK_STATE = "autoplaylists.week"  # the ISO week of the last run: a new week makes new list mixes
 SOURCES = ("all", "sound")  # the first one is the default
 # A genre gets a playlist of its own only with variety: at least `min_artists` artists, and the
 # biggest one has at most `max_artist_share` of its tracks. Otherwise its tracks count for its
@@ -145,6 +150,26 @@ BUILTIN_RULES: dict[str, tuple[str, str, dict, tuple[str, ...]]] = {
             {"field": "energy", "op": ">=", "value": 0.5},
         ]},
         ("key", "bpm", "energy"),
+    ),
+    # Time of day: Entdecken puts the one that fits the hour under "Gerade passend" (the key
+    # decides, see frontend/src/lib/discoverGroups.ts).
+    "morning": (
+        "Morgens", "Wach werden: leicht, hell und im mittleren Tempo.",
+        {"match": "all", "conditions": [
+            {"field": "energy", "op": "between", "value": [0.3, 0.65]},
+            {"field": "bpm", "op": "between", "value": [85, 130]},
+            {"field": "brightness", "op": ">=", "value": 0.4},
+        ]},
+        ("energy", "bpm", "brightness"),
+    ),
+    "evening": (
+        "Abends", "Zur Ruhe kommen: warm, gleichmäßig und nicht zu schnell.",
+        {"match": "all", "conditions": [
+            # No tempo condition: calm music often has no BPM (see "chill").
+            {"field": "energy", "op": "<=", "value": 0.5},
+            {"field": "brightness", "op": "<=", "value": 0.5},
+        ]},
+        ("energy", "brightness"),
     ),
     "happy": ("Fröhlich", "", {"match": "all", "conditions": [{"field": "mood_happy", "op": ">=", "value": 0.6}]},
               ("mood_happy", "bpm")),
@@ -443,6 +468,50 @@ def _tag_specs(conn: Connection) -> list[dict]:
                 "description": description,
                 "description_en": description_en,
                 "items": rows,
+                "status": "published",
+            }
+        )
+    return specs
+
+
+def _country_specs(conn: Connection) -> list[dict]:
+    """ "Musik aus Schweden": the tracks of the artists whose country (artists.country, from MusicBrainz,
+    ListenBrainz or by hand) it is. Only tracks the artist has as main artist, not as a guest (feat).
+    A country offers a playlist from MIN_COUNTRY_TRACKS tracks on, counted as they are in it (one
+    artist fills only so many places, see _capped)."""
+    by_country: dict[str, list[tuple[int, int]]] = {}
+    for track_id, artist_id, country in conn.execute(
+        select(tracks.c.id, track_artists.c.artist_id, artists.c.country)
+        .join(track_artists, track_artists.c.track_id == tracks.c.id)
+        .join(artists, artists.c.id == track_artists.c.artist_id)
+        .where(_present(), track_artists.c.role == "main", artists.c.country.is_not(None))
+    ):
+        by_country.setdefault(country, []).append((track_id, artist_id))
+    specs = []
+    for code, members in sorted(by_country.items()):
+        key = f"country:{code.lower()}"
+        phrases = {lang: countries.from_phrase(code, lang) for lang in LANGS}
+        if None in phrases.values():
+            continue  # no name for it: no playlist
+        order = sorted(members)
+        random.Random(seed_of(key)).shuffle(order)
+        items = _capped(((t, a, None) for t, a in order), len(order))
+        if len(items) < MIN_COUNTRY_TRACKS:
+            continue
+        name, name_en = (tr(lang, "Musik aus {country}", country=phrases[lang]) for lang in LANGS)
+        description, description_en = (
+            tr(lang, "Titel von Künstlern aus {country}, in deiner Bibliothek.", country=phrases[lang])
+            for lang in LANGS
+        )
+        specs.append(
+            {
+                "key": key,
+                "generator": "country",
+                "name": name,
+                "name_en": name_en,
+                "description": description,
+                "description_en": description_en,
+                "items": items,
                 "status": "published",
             }
         )
@@ -921,7 +990,7 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
 
 def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int, list[dict]]:
     """What the auto-playlists should contain now (only reads): (source, analyzed tracks, specs).
-    `vectors_dir`: the server's vector files (similarity.generation_index), for the list mixes."""
+    `vectors_dir`: the server's vector files (similarity.generation_index), for the additions of the mood lists."""
     analyzed = conn.execute(
         select(func.count()).select_from(track_features).where(track_features.c.status == "ok")
     ).scalar_one()
@@ -937,15 +1006,15 @@ def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int,
     analyzed_for_mixes = analyzed if radio_sources["features"].on else 0  # 0: no mixes, see _cluster_specs
     # One index of the lists' library for the lists and their mixes (matching takes a while).
     library = charts.Library(conn) if charts.load() else None
-    lists = [
-        *charts.specs(conn, library=library),
-        *(list_mixes.specs(conn, generation_index(conn, vectors_dir), library) if library else []),
-    ]
+    lists = charts.specs(conn, library=library)
+    if library:
+        lists = list_mixes.fill_up(conn, lambda: generation_index(conn, vectors_dir), library, lists)
     if src == "sound":
         # Without genre playlists a style may share a genre's name ("House"), so none is left out.
         specs = [
             *_family_specs(conn, detected_only=True),
             *_style_specs(conn, set()),
+            *_country_specs(conn),
             *(_sound_cluster_specs(conn) if radio_sources["sound"].on else []),
             *lists,
             *_custom_specs(conn),
@@ -954,6 +1023,7 @@ def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int,
         specs = [
             *_family_specs(conn, detected_only=False),
             *_tag_specs(conn),
+            *_country_specs(conn),
             *_rule_specs(conn, analyzed, mood_columns),
             *_cluster_specs(conn, analyzed_for_mixes),
             *lists,
@@ -991,7 +1061,6 @@ def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     for spec in specs:
         stats[_store(conn, spec, ts)] += 1
     stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
-    set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     stats["smart"] = refresh_smart_playlists(conn)
     if store is not None:
         stats["covers"] = auto_covers.refresh(conn, store) + chart_covers.refresh(conn, store)
@@ -1020,7 +1089,6 @@ def generate_in(db: Database, store: CoverStore | None = None, vectors_dir: Path
                 stats[_store(conn, spec, ts)] += 1
     with db.write() as conn:
         stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
-        set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     for playlist_id, track_ids in smart:
         with db.write() as conn:
             present = set(conn.execute(select(tracks.c.id).where(tracks.c.id.in_(track_ids))).scalars())

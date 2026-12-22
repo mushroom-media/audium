@@ -115,8 +115,9 @@ class ArtistDetailOut(ArtistOut):
     country: str | None = Field(
         None, description='Where the artist comes from, two capital letters ("DE"); null: not known'
     )
-    country_source: Literal["musicbrainz", "manual"] | None = Field(
-        None, description="musicbrainz: fetched; manual: set by an admin (the fetch never overwrites it)"
+    country_source: Literal["musicbrainz", "listenbrainz", "manual"] | None = Field(
+        None,
+        description="musicbrainz or listenbrainz: fetched; manual: set by an admin (the fetch never overwrites it)",
     )
 
 
@@ -124,7 +125,7 @@ class ArtistInfoOut(BaseModel):
     """What the info dialog of an artist shows."""
 
     country: str | None
-    country_source: Literal["musicbrainz", "manual"] | None
+    country_source: Literal["musicbrainz", "listenbrainz", "manual"] | None
     genres: list[ArtistGenreOut] = Field(description="Up to ten, the most voted first")
     lookup: Literal["off", "waiting", "ok", "no_mbid", "error"] = Field(
         description="Why the country may be missing: off (the switch is off), waiting (not asked yet), "
