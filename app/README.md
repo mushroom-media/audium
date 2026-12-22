@@ -174,6 +174,15 @@ With music on the device and a server, the app shows both as one library (`front
 - **Favorites and plays** of device tracks stay on the device; the lists show both.
 - **Not done:** merging "Zuletzt gehört" and the statistics of both, single-track duplicates, an A-Z index that is exact (it probes by letter), and playing "all" in the merged order (server tracks first, then the device's). Not tried on a real device yet.
 
+## Automatic downloads
+
+Per device, off by default (Settings > Downloads, `frontend/src/lib/autoDownloads.ts`): a space of 1, 2, 5 or 10 GB that the app fills by itself, so there is music offline without having thought of it.
+- **The server chooses** (`POST /discover/auto-downloads`, about 70 % familiar, 30 % to discover, charts/new/random where there is little taste yet). The app sends the space it has left and every track id it has downloaded (`exclude`), so nothing is loaded twice; it loads only what comes back.
+- **One set of its own:** the downloads are the set `autodl:tracks` next to the own sets (album, playlist, track, favorites, mix), in the same tables, so the worker, Wi-Fi only, the offline library and the reporting of plays offline work as for any download. A track an own set holds as well stays when the automatic set lets it go, leaves the automatic set and does not count against its space (`auto_bytes` in `download_state`).
+- **Weekly exchange:** when the app runs and the last exchange is seven days old (checked at the start, when the server is back and every hour), tracks that were played are dropped first (`auto_heard`, migration 7, filled when the player reports a play, offline too), failed ones too, and the freed space is filled with a new suggestion. Changing the space, or switching on, does this at once without dropping what was played; a smaller space cuts the end of the set. If the server cannot be asked nothing changes and the next check tries again.
+- **Only while the app runs** (decided in the ticket): there is no background service for a closed app. Charging state is not looked at; loading follows the settings for new downloads (Wi-Fi only on a phone) and takes one file at a time, as always.
+- **Empty** removes the set; it fills again with the next weekly exchange or when switched off and on. The web player has none of this.
+
 ## Updates
 
 The installed app updates itself from the GitHub releases: it downloads a new version in the
