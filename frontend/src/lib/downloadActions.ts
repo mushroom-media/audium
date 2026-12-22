@@ -13,7 +13,7 @@ import { tracksOf } from "./menuTracks";
 import type { PlaylistItem } from "./api";
 import { toast, type MenuSubject } from "./ui.svelte";
 
-export type SetKind = "album" | "playlist" | "track" | "favorites" | "auto";
+export type SetKind = "album" | "playlist" | "track" | "favorites" | "auto" | "autodl";
 
 /** The set a menu's subject downloads as, or null (an artist, several tracks). */
 export function setOf(s: MenuSubject): { kind: SetKind; ref: string; name: string } | null {

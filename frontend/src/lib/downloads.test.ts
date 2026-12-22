@@ -25,7 +25,9 @@ vi.stubGlobal("window", {
         listeners[event] = callbacks[handler];
       }
       return Promise.resolve(
-        cmd === "download_state" ? { tracks: { "5": "done" }, bytes: 1234, sets: [{ kind: "album", ref: "7", tracks: 2, done: 1, failed: 0 }] } : null,
+        cmd === "download_state"
+          ? { tracks: { "5": "done" }, bytes: 1234, auto_bytes: 321, sets: [{ kind: "album", ref: "7", tracks: 2, done: 1, failed: 0 }] }
+          : null,
       );
     },
     transformCallback: (cb: Listener) => callbacks.push(cb) - 1,
@@ -38,6 +40,8 @@ vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api"
 
 const syncFavorites = vi.fn();
 vi.mock("./downloadActions", () => ({ syncFavorites, syncSets: vi.fn() }));
+const syncAutoDownloads = vi.fn();
+vi.mock("./autoDownloads", () => ({ syncAutoDownloads }));
 // startDownloads loads these with a fire-and-forget import(); not under test here. Unmocked, the
 // import could still be loading their dependencies when the file's tests are over, and vitest
 // failed the run with "Cannot load … after the environment was torn down".
@@ -74,10 +78,19 @@ describe("downloads in the app", () => {
   });
 
   it("hands the worker the server's token and follows its progress", async () => {
+    const interval = vi.spyOn(globalThis, "setInterval");
     await D.startDownloads();
+    // The weekly exchange of the automatic downloads is looked after once an hour, and when the server is there.
+    const hourly = interval.mock.calls.find(([, ms]) => ms === 3600_000)![0] as () => void;
+    // (The start's own catch-up may still be on its way.)
+    await new Promise((r) => setTimeout(r, 30));
+    syncAutoDownloads.mockClear();
+    hourly();
+    await vi.waitFor(() => expect(syncAutoDownloads).toHaveBeenCalledOnce());
+    interval.mockRestore();
     expect(calls).toContainEqual(["download_auth", { server: "http://nas:8091", token: "t1" }]);
     expect(calls).toContainEqual(["download_pause", { paused: false }]);
-    expect(D.downloads).toEqual({ tracks: { "5": "done" }, bytes: 1234, sets: { "album:7": { tracks: 2, done: 1, failed: 0 } } });
+    expect(D.downloads).toEqual({ tracks: { "5": "done" }, bytes: 1234, autoBytes: 321, sets: { "album:7": { tracks: 2, done: 1, failed: 0 } } });
     onEvent({ payload: { server: "http://nas:8091", track_id: 6, state: "loading" } });
     expect(D.downloads.tracks["6"]).toBe("loading");
     // Another server's progress is not this one's.
@@ -138,6 +151,13 @@ describe("downloads in the app", () => {
     listeners["download-unauthorized"]({ payload: "http://nas:8091" });
     await vi.waitFor(() => expect(calls).toContainEqual(["download_forget", { server: "http://nas:8091" }]));
     expect(calls.filter(([c]) => c === "download_forget")).toHaveLength(1);
+  });
+
+  it("looks after the automatic downloads whenever the server is there again", async () => {
+    await new Promise((r) => setTimeout(r, 30));
+    syncAutoDownloads.mockClear();
+    await D.catchUp();
+    expect(syncAutoDownloads).toHaveBeenCalledOnce();
   });
 
   it("takes only a 401 of the app's token as revoked, not a wrong password at the login", () => {
