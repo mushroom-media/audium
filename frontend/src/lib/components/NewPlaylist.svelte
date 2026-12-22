@@ -11,7 +11,7 @@
   import { ApiError, coverUrl, patch, post, type Playlist, type Rule, type Track } from "../api";
   import { duration, longDuration, plural } from "../format";
   import { createPlaylist } from "../mine.svelte";
-  import { fileDrop } from "../playlistImport";
+  import { importDrop, type ImportRequest } from "../playlistImport";
   import Icon from "./Icon.svelte";
   import ImportPlaylist from "./ImportPlaylist.svelte";
   import Modal from "./Modal.svelte";
@@ -44,13 +44,9 @@
   let saving = $state(false);
   // "Aus Datei importieren", or a file dropped on the dialog: the import opens on top of it and, when
   // it saved a playlist, closes both.
-  let importing = $state(false);
-  let dropped = $state<File | null>(null);
+  const imp = $state<ImportRequest>({ open: false, file: null, over: false });
   const canImport = $derived(!editing && can("users") && can("edit"));
-  const zone = fileDrop({
-    enabled: () => canImport,
-    onfile: (file) => ((dropped = file), (importing = true)),
-  });
+  const zone = importDrop(imp, () => canImport);
 
   const conditions = $derived(filterConditions(filters));
   const wanted = $derived(Math.min(MAX_TRACKS, Math.max(1, Math.round(Number(count) || 50))));
@@ -222,7 +218,7 @@
     {/if}
 
     {#if canImport && !auto}
-      <button type="button" class="btn ghost auto-btn" onclick={() => (importing = true)}>
+      <button type="button" class="btn ghost auto-btn" onclick={() => (imp.open = true)}>
         <Icon name="upload" size={16} />
         {t("Aus Datei importieren")}
       </button>
@@ -243,4 +239,4 @@
     </div>
   </form>
 </Modal>
-{#if importing}<ImportPlaylist file={dropped} {ondone} />{/if}
+{#if imp.open}<ImportPlaylist file={imp.file} {ondone} />{/if}

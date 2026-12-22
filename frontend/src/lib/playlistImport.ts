@@ -128,6 +128,33 @@ export function fileDrop(options: { enabled?: () => boolean; onactive?: (on: boo
   };
 }
 
+/** Whether the import dialog is open and with which file it started; `over` is a file held over the page. */
+export interface ImportRequest {
+  open: boolean;
+  file: File | null;
+  over: boolean;
+}
+
+/** The drop zone of a page that can open the import: a dropped file opens the dialog with it, unless
+ * the dialog is open already (it takes the file itself). */
+export function importDrop(request: ImportRequest, enabled: () => boolean): FileDrop {
+  return fileDrop({
+    enabled,
+    onactive: (on) => (request.over = on),
+    onfile: (file) => {
+      if (request.open) return;
+      request.file = file;
+      request.open = true;
+    },
+  });
+}
+
+/** Closes the import dialog and forgets the file it started with. */
+export function closeImport(request: ImportRequest): void {
+  request.open = false;
+  request.file = null;
+}
+
 /** Sends the file to be matched. Throws an Error with a message for the user. */
 export async function uploadPreview(file: File): Promise<ImportPreview> {
   if (file.size > MAX_BYTES) throw new Error(tooBig(MAX_BYTES / 1_000_000));

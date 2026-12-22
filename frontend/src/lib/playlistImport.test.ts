@@ -15,9 +15,11 @@ const { ApiError } = await import("./api");
 const {
   ACCEPT,
   carriesFiles,
+  closeImport,
   credit,
   droppedFile,
   fileDrop,
+  importDrop,
   importMessage,
   keptTracks,
   MAX_BYTES,
@@ -223,5 +225,44 @@ describe("dropped files", () => {
 
   it("offers the file chooser the formats the server reads", () => {
     expect(ACCEPT).toBe(".m3u,.m3u8,.csv,.tsv,.txt,.xspf");
+  });
+});
+
+describe("import started by a drop", () => {
+  const file = new File(["a"], "list.m3u8");
+  const request = () => ({ open: false, file: null as File | null, over: false });
+  const drag = (types: string[], files: File[] = []) => {
+    const e = { dataTransfer: { types, files }, preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    return e as typeof e & DragEvent;
+  };
+
+  it("shows the hint while a file is held over and opens the dialog with the file dropped", () => {
+    const r = request();
+    const zone = importDrop(r, () => true);
+    zone.enter(drag(["Files"]));
+    expect(r.over).toBe(true);
+    zone.drop(drag(["Files"], [file]));
+    expect(r).toEqual({ open: true, file, over: false });
+  });
+
+  it("leaves the file to the dialog when it is open already", () => {
+    const r = { ...request(), open: true };
+    importDrop(r, () => true).drop(drag(["Files"], [file]));
+    expect(r.file).toBeNull();
+    expect(r.open).toBe(true);
+  });
+
+  it("does nothing where the user cannot import", () => {
+    const r = request();
+    const zone = importDrop(r, () => false);
+    zone.enter(drag(["Files"]));
+    zone.drop(drag(["Files"], [file]));
+    expect(r).toEqual(request());
+  });
+
+  it("closes the dialog and forgets the file", () => {
+    const r = { open: true, file, over: false };
+    closeImport(r);
+    expect(r).toEqual(request());
   });
 });
