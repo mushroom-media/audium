@@ -60,6 +60,23 @@ export const enApp: Record<string, string> = {
   "Im Mobilfunknetz wartet der Download, bis wieder WLAN da ist.": "On a mobile network, downloads wait until Wi-Fi is back.",
   "Lieblingssongs automatisch herunterladen": "Download favorite songs automatically",
   "Ein Herz lädt den Titel herunter, ohne Herz wird er wieder gelöscht.": "A heart downloads the track; without the heart it is deleted again.",
+  "Automatische Downloads": "Automatic downloads",
+  "Musik automatisch laden": "Load music automatically",
+  "audium füllt den Platz im Hintergrund mit Musik, die dir wahrscheinlich gefällt, damit offline immer etwas da ist. Einmal pro Woche wird getauscht.":
+    "audium fills the space in the background with music you will probably like, so there is always something offline. It is swapped once a week.",
+  "Die automatischen Downloads sind aus. Die geladenen Titel werden gelöscht, sobald der Server erreichbar ist.":
+    "Automatic downloads are off. The loaded tracks are deleted as soon as the server is reachable.",
+  "Die automatischen Downloads ließen sich nicht leeren.": "The automatic downloads could not be emptied.",
+  "Speicher dafür": "Space for it",
+  "Zählt nicht zu deinen eigenen Downloads, die nie gelöscht werden.": "Does not count towards your own downloads, which are never deleted.",
+  "{gb} GB": "{gb} GB",
+  "Belegt: {size} von {limit}": "Used: {size} of {limit}",
+  "Schon Gehörtes wird zuerst ersetzt. Geladen wird unter den Bedingungen der Einstellungen für neue Downloads.":
+    "What you have already heard is replaced first. Loading follows the settings for new downloads.",
+  "Leeren": "Empty",
+  "Die automatischen Downloads sind aus und gelöscht.": "Automatic downloads are off and deleted.",
+  "Die automatischen Downloads sind geleert. Sie füllen sich mit dem nächsten Wochentausch wieder.":
+    "Automatic downloads are emptied. They fill again with the next weekly swap.",
   "Download entfernen": "Remove download",
   "Download entfernen ({done} von {n} geladen)": "Remove download ({done} of {n} loaded)",
   "Download von „{name}“ entfernt": "Download of “{name}” removed",

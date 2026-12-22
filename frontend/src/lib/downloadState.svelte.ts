@@ -8,7 +8,9 @@ export const downloads = $state<{
   tracks: Record<string, string>;
   sets: Record<string, { tracks: number; done: number; failed: number }>;
   bytes: number;
-}>({ tracks: {}, sets: {}, bytes: 0 });
+  /** The part of it the automatic downloads take (what no own download holds as well). */
+  autoBytes: number;
+}>({ tracks: {}, sets: {}, bytes: 0, autoBytes: 0 });
 
 /** Whether track lists get the column "downloaded": in the apps, while the music comes from a
  * server (or its downloads, offline), not with the device's own music. Never in a browser. */

@@ -16,6 +16,8 @@ vi.mock("@tauri-apps/api/core", () => ({
   },
 }));
 
+const markHeard = vi.fn();
+vi.mock("./autoDownloads", () => ({ markHeard }));
 const posts: { url: string; body: unknown }[] = [];
 const storage = new Map<string, string>();
 vi.stubEnv("VITE_AUDIUM_APP", "1");
@@ -115,6 +117,8 @@ describe("the Android app plays through the native service", () => {
     expect(player.position).toBe(0);
     expect(calls.filter((c) => c.cmd === "load").length).toBe(loads); // not loaded again
     expect(posts.some((p) => p.url.endsWith("/history") && (p.body as { track_id: number }).track_id === 1)).toBe(true);
+    // A played track is noted for the automatic downloads (the weekly exchange replaces it first).
+    await vi.waitFor(() => expect(markHeard).toHaveBeenCalledWith(1));
   });
 
   it("gives the service the new tracks ahead when the queue changes", async () => {
