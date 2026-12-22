@@ -6,6 +6,12 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Updating
+- `docker compose pull && docker compose up -d` as usual. A database migration (0035) adds one empty table (`track_popularity`); audium saves a copy of the database in `data/backups/` first. Nothing is asked or sent unless the source "Ähnliche Künstler (ListenBrainz)" is on.
+
+### Added
+- Popularity of every track from ListenBrainz (plays and listeners), stored for later features such as top songs of an artist, quiz and radio. It uses the switch of the similar artists (Einstellungen > Radio & Mixe), runs in the background and sends only MusicBrainz ids, never names. Einstellungen > Radio & Mixe shows how many percent of the tracks have a value.
+
 ## [0.2.13] - 2026-12-22
 
 ### Updating from 0.2.12

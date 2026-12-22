@@ -745,8 +745,8 @@ export const en: Record<string, string> = {
   "Die Apps können sich nicht verbinden: AUDIUM_APP_ORIGINS ist leer.": "The apps cannot connect: AUDIUM_APP_ORIGINS is empty.",
   "Nach außen": "Outgoing",
   "ListenBrainz und MusicBrainz": "ListenBrainz and MusicBrainz",
-  "Holt ähnliche Künstler für Radios und Mixe. Gesendet wird nur die MusicBrainz-ID oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.":
-    "Fetches similar artists for radios and mixes. Only the MusicBrainz ID or the name of an artist is sent, nothing about the users. The same as the source “Similar artists” under “Radio & mixes”.",
+  "Holt ähnliche Künstler für Radios und Mixe und die weltweite Beliebtheit der Titel. Gesendet werden nur MusicBrainz-IDs oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.":
+    "Fetches similar artists for radios and mixes and the worldwide popularity of the tracks. Only MusicBrainz IDs or the name of an artist are sent, nothing about the users. The same as the source “Similar artists” under “Radio & mixes”.",
   "Bisher für {n} Künstler geholt.": "Fetched for {n} artists so far.",
   "MusicBrainz: Genres der Künstler": "MusicBrainz: genres of the artists",
   "Holt die Genres und das Herkunftsland jedes Künstlers von musicbrainz.org und zeigt sie auf der Künstlerseite. Gesendet wird die MusicBrainz-ID des Künstlers, bei Künstlern ohne ID in den Tags der Name, nichts über die Nutzer. Etwa eine Anfrage pro Sekunde im Hintergrund. Die Genres aus den Tags der Titel bleiben unverändert, ein von Hand gesetztes Land auch.":
@@ -773,6 +773,7 @@ export const en: Record<string, string> = {
   "Treffer": "matches",
   "Genres|Anzahl": "genres",
   "Künstlerdaten (MusicBrainz)": "Artist data (MusicBrainz)",
+  "Beliebtheit der Titel (ListenBrainz)": "Popularity of tracks (ListenBrainz)",
   "{n} Treffer|eins": "{n} match",
   "{n} Treffer": "{n} matches",
   "ohne MusicBrainz-ID": "without MusicBrainz ID",
@@ -930,8 +931,10 @@ export const en: Record<string, string> = {
   "Mindestens eine Quelle bleibt an": "At least one source stays on",
   "Gewicht {source}": "Weight {source}",
   "aus": "off",
-  "Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Was die Nutzer hören, bleibt auf dem Server.":
-    "When switched on, audium sends the names or MusicBrainz IDs of the artists in your library to ListenBrainz, and for artists without an ID in the tags also to MusicBrainz. What the users listen to stays on the server.",
+  "Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Außerdem fragt es mit den MusicBrainz-IDs der Titel ab, wie beliebt sie weltweit sind (nur IDs, nie Namen). Was die Nutzer hören, bleibt auf dem Server.":
+    "When switched on, audium sends the names or MusicBrainz IDs of the artists in your library to ListenBrainz, and for artists without an ID in the tags also to MusicBrainz. It also asks, with the MusicBrainz IDs of the tracks, how popular they are worldwide (IDs only, never names). What the users listen to stays on the server.",
+  "Beliebtheit für {n} % der Titel bekannt": "Popularity known for {n} % of the tracks",
+  "{n} Titel noch nicht abgefragt": "{n} tracks not asked yet",
   "{n} Künstler mit Ergebnis": "{n} artists with a result",
   "{n} noch nicht abgefragt (etwa ein Künstler pro Sekunde)": "{n} not asked yet (about one artist per second)",
   "Radio, „Ähnliche Titel“ und die Subsonic-Apps mischen ihre Titel aus den eingeschalteten Quellen. Der Regler legt fest, wie stark eine Quelle zählt; die Prozentzahl zeigt ihren Anteil an allen eingeschalteten. Titel, die mehrere Quellen vorschlagen, kommen zuerst. Findet keine eingeschaltete Quelle etwas (z. B. vor der Audioanalyse), springen Genre & Jahr ein.":
