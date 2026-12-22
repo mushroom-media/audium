@@ -21,6 +21,7 @@
   import { openMenu, toast } from "../lib/ui.svelte";
   import { longPressMenu } from "../lib/longPress";
   import { t } from "../lib/i18n.svelte";
+  import { closeImport, importDrop, type ImportRequest } from "../lib/playlistImport";
 
   // The card under the pointer or with the focus: only it has the play button (peek.ts).
   let pointed = $state<Record<string, boolean>>({});
@@ -33,14 +34,18 @@
   }
 
   // "Importieren": a playlist from a file (M3U8, CSV, XSPF), matched with the library first.
-  let importing = $state(false);
+  const imp = $state<ImportRequest>({ open: false, file: null, over: false });
+  const canImport = $derived(!isDemo() && can("users") && can("edit"));
+  const zone = importDrop(imp, () => canImport);
   async function imported(pl: { id: number } | null) {
-    importing = false;
+    closeImport(imp);
     if (!pl) return;
     await loadPlaylists();
     navigate(`/playlists/${pl.id}`);
   }
 </script>
+
+<svelte:window ondragenter={zone.enter} ondragleave={zone.leave} ondragover={zone.over} ondrop={zone.drop} />
 
 <div class="page" use:keepScroll>
   <div class="head">
@@ -48,7 +53,7 @@
     {#if !isDemo()}
       <span class="actions">
         {#if can("users") && can("edit")}
-          <button class="btn small" onclick={() => (importing = true)}><Icon name="upload" size={16} /> {t("Importieren")}</button>
+          <button class="btn small" onclick={() => (imp.open = true)}><Icon name="upload" size={16} /> {t("Importieren")}</button>
         {/if}
         <button class="btn small" onclick={newPlaylist}><Icon name="plus" size={16} /> {t("Neu")}</button>
       </span>
@@ -104,7 +109,10 @@
       {/if}
     {/each}
   </ul>
-  {#if importing}<ImportPlaylist ondone={imported} />{/if}
+  {#if imp.open}<ImportPlaylist file={imp.file} ondone={imported} />{/if}
+  {#if imp.over && !imp.open}
+    <div class="drop-hint" aria-hidden="true"><Icon name="upload" size={36} /> {t("Zum Importieren loslassen")}</div>
+  {/if}
   {#if mine.playlistsLoaded && !mine.playlists.length && !mine.subscriptions.length}
     <p class="empty">{t("Noch keine Playlists.")}</p>
   {/if}
@@ -126,6 +134,22 @@
   .actions {
     display: flex;
     gap: 8px;
+  }
+  .drop-hint {
+    position: fixed;
+    inset: 12px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 3px dashed var(--accent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface-0) 88%, transparent);
+    font-size: 1.1rem;
+    font-weight: 600;
+    pointer-events: none;
   }
   .small {
     height: 32px;

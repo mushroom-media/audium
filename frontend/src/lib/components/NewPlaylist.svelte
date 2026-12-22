@@ -11,7 +11,9 @@
   import { ApiError, coverUrl, patch, post, type Playlist, type Rule, type Track } from "../api";
   import { duration, longDuration, plural } from "../format";
   import { createPlaylist } from "../mine.svelte";
+  import { importDrop, type ImportRequest } from "../playlistImport";
   import Icon from "./Icon.svelte";
+  import ImportPlaylist from "./ImportPlaylist.svelte";
   import Modal from "./Modal.svelte";
   import RuleFilters, { filterConditions, parseRule, type FilterValues } from "./RuleFilters.svelte";
   import { locale, t } from "../i18n.svelte";
@@ -40,6 +42,11 @@
   let loading = $state(false);
   let error = $state<string | null>(null);
   let saving = $state(false);
+  // "Aus Datei importieren", or a file dropped on the dialog: the import opens on top of it and, when
+  // it saved a playlist, closes both.
+  const imp = $state<ImportRequest>({ open: false, file: null, over: false });
+  const canImport = $derived(!editing && can("users") && can("edit"));
+  const zone = importDrop(imp, () => canImport);
 
   const conditions = $derived(filterConditions(filters));
   const wanted = $derived(Math.min(MAX_TRACKS, Math.max(1, Math.round(Number(count) || 50))));
@@ -119,7 +126,7 @@
 </script>
 
 <Modal title={editing ? t("Playlist bearbeiten") : t("Neue Playlist")} width={auto ? 680 : 440} onclose={() => ondone(null)}>
-  <form class="new" onsubmit={create}>
+  <form class="new" onsubmit={create} ondragenter={zone.enter} ondragover={zone.over} ondrop={zone.drop}>
     <!-- svelte-ignore a11y_autofocus -->
     <input class="full" bind:value={name} autofocus maxlength="200" aria-label={t("Name")} placeholder={t("Name der Playlist")} />
 
@@ -210,6 +217,14 @@
       </div>
     {/if}
 
+    {#if canImport && !auto}
+      <button type="button" class="btn ghost auto-btn" onclick={() => (imp.open = true)}>
+        <Icon name="upload" size={16} />
+        {t("Aus Datei importieren")}
+      </button>
+      <p class="muted">{t("Oder ziehe eine Datei (M3U8, CSV, XSPF) hierher.")}</p>
+    {/if}
+
     {#if error && !auto}<p class="err">{error}</p>{/if}
 
     <div class="buttons">
@@ -224,3 +239,4 @@
     </div>
   </form>
 </Modal>
+{#if imp.open}<ImportPlaylist file={imp.file} {ondone} />{/if}

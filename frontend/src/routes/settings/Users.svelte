@@ -6,6 +6,7 @@
   import { session } from "../../lib/session.svelte";
   import { promptText, toast } from "../../lib/ui.svelte";
   import { fmtDate } from "./common";
+  import { removeUser } from "./deleteUser";
   import { t } from "../../lib/i18n.svelte";
 
   interface Invite {
@@ -112,6 +113,9 @@
                 )}
             >
               {u.status === "active" ? "Sperren" : "Entsperren"}
+            </button>
+            <button class="btn small ghost" aria-label={t("Konto {name} löschen", { name: u.username })} onclick={() => removeUser(u, () => reload++)}>
+              {t("Löschen")}
             </button>
           </div>
         {:else}

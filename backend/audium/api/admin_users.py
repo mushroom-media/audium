@@ -53,6 +53,13 @@ def update_user(user_id: int, body: UserUpdate, admin: User = Depends(require_ad
     return UserOut(**user.__dict__)
 
 
+@router.delete("/users/{user_id}", response_model=Ok, summary="Delete a user and their data")
+def delete_user(user_id: int, admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        user_service.delete_user(conn, admin, user_id)
+    return Ok()
+
+
 @router.get("/invites", response_model=list[InviteOut])
 def list_invites(_admin: User = Depends(require_admin), db: Database = Depends(get_db)):
     with db.read() as conn:
