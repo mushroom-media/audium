@@ -36,6 +36,12 @@ export const MAX_BYTES = 5_000_000;
 /** The server's English message (it is also an API for scripts), as a sentence that says what to do. */
 export function importMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return t("Das Abgleichen ist fehlgeschlagen. Ist der Server erreichbar?");
+  // A server older than 0.2.12 has no import: its catch-all page answers a POST with 405 (or 404).
+  if (error.status === 405 || error.status === 404) {
+    return t(
+      "Dein audium-Server kennt den Playlist-Import noch nicht. Aktualisiere ihn auf Version 0.2.12 oder neuer: docker compose pull && docker compose up -d.",
+    );
+  }
   const m = error.serverMessage;
   const rules: [RegExp, (r: RegExpMatchArray) => string][] = [
     [/^the file is empty$/, () => t("Die Datei ist leer. Wähle die exportierte Datei noch einmal aus.")],
@@ -71,6 +77,83 @@ export function importMessage(error: unknown): string {
 }
 
 const tooBig = (mb: number) => t("Die Datei ist größer als {n} MB. Teile die Liste in mehrere kleinere Dateien.", { n: mb });
+
+/** The extensions the import reads (the file chooser offers the same). */
+export const PLAYLIST_EXTENSIONS = [".m3u", ".m3u8", ".csv", ".tsv", ".txt", ".xspf"] as const;
+export const ACCEPT = PLAYLIST_EXTENSIONS.join(",");
+
+/** A drag that carries files (not text or a link): only then a drop zone reacts. */
+export const carriesFiles = (e: Pick<DragEvent, "dataTransfer">) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files");
+
+/** The first file of a drop, or null. */
+export const droppedFile = (e: Pick<DragEvent, "dataTransfer">): File | null => e.dataTransfer?.files?.[0] ?? null;
+
+export interface FileDrop {
+  enter: (e: DragEvent) => void;
+  leave: (e: DragEvent) => void;
+  over: (e: DragEvent) => void;
+  drop: (e: DragEvent) => void;
+}
+
+/**
+ * The four drag events of a drop zone for files. `onactive` says whether a file is held over the zone
+ * (enter and leave also fire for every child the pointer passes, so they are counted); `onfile` gets
+ * the dropped file. The drop stops here, so a zone inside another (the dialog on the page) is the only
+ * one that takes it. A drag of text or a link is left alone.
+ */
+export function fileDrop(options: { enabled?: () => boolean; onactive?: (on: boolean) => void; onfile: (file: File | null) => void }): FileDrop {
+  let depth = 0;
+  const wanted = (e: DragEvent) => (options.enabled?.() ?? true) && carriesFiles(e);
+  return {
+    enter(e) {
+      if (!wanted(e)) return;
+      e.preventDefault();
+      if (depth++ === 0) options.onactive?.(true);
+    },
+    leave(e) {
+      if (!wanted(e) || depth === 0) return;
+      if (--depth === 0) options.onactive?.(false);
+    },
+    over(e) {
+      if (wanted(e)) e.preventDefault(); // without it the browser opens the file instead of dropping it here
+    },
+    drop(e) {
+      if (!wanted(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      depth = 0;
+      options.onactive?.(false);
+      options.onfile(droppedFile(e));
+    },
+  };
+}
+
+/** Whether the import dialog is open and with which file it started; `over` is a file held over the page. */
+export interface ImportRequest {
+  open: boolean;
+  file: File | null;
+  over: boolean;
+}
+
+/** The drop zone of a page that can open the import: a dropped file opens the dialog with it, unless
+ * the dialog is open already (it takes the file itself). */
+export function importDrop(request: ImportRequest, enabled: () => boolean): FileDrop {
+  return fileDrop({
+    enabled,
+    onactive: (on) => (request.over = on),
+    onfile: (file) => {
+      if (request.open) return;
+      request.file = file;
+      request.open = true;
+    },
+  });
+}
+
+/** Closes the import dialog and forgets the file it started with. */
+export function closeImport(request: ImportRequest): void {
+  request.open = false;
+  request.file = null;
+}
 
 /** Sends the file to be matched. Throws an Error with a message for the user. */
 export async function uploadPreview(file: File): Promise<ImportPreview> {

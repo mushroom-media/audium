@@ -413,3 +413,31 @@ def test_several_music_folders_keep_the_folders_name_in_the_path(world, db, sett
         prefixes,
     )
     assert text.decode().splitlines()[3].endswith("/a/b.mp3")
+
+
+# --- a file as the browser sends it -------------------------------------------------------------
+
+EXPORTIFY = (
+    "Track URI,Track Name,Album Name,Artist URI(s),Artist Name(s),Release Date,Duration (ms),Popularity,"
+    "Added By,Added At,Genres,Record Label\n"
+    'spotify:track:1,Come Together,Abbey Road,spotify:artist:a,The Beatles,1969-09-26,259946,80,u,2020-01-01T00:00:00Z,"rock,pop",Apple\n'
+    "spotify:track:2,99 Luftballons,99 Luftballons,spotify:artist:b,Nena,1983,233000,70,u,2020-01-01T00:00:00Z,,EMI\n"
+    "spotify:track:3,Not In Library,Nope,spotify:artist:c,Nobody,2000,1000,1,u,2020-01-01T00:00:00Z,,\n"
+)
+
+
+@pytest.mark.parametrize("content_type", ["text/csv", "application/vnd.ms-excel", "application/octet-stream", ""])
+def test_exportify_file_is_matched_whatever_content_type_the_browser_sends(world, content_type):
+    headers = (
+        {"Content-Type": content_type, "X-Requested-With": "audium"} if content_type else {"X-Requested-With": "audium"}
+    )
+    r = world["alice"].post(
+        f"{API}/import/preview",
+        params={"filename": "Liked_Songs.csv"},
+        content=EXPORTIFY.encode("utf-8"),
+        headers=headers,
+    )
+    assert r.status_code == 200, r.text
+    p = r.json()
+    assert p["format"] == "csv" and p["total"] == 3
+    assert statuses(p) == ["found", "found", "missing"]
