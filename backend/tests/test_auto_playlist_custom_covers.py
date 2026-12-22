@@ -134,8 +134,8 @@ def test_mixes_keep_their_generated_cover(db, auto, admin_client):
     with db.write() as conn:
         mix_id = conn.execute(
             insert(auto_playlists).values(
-                key="listmix:party:2026-50",
-                generator="listmix",
+                key="cluster:party-2026",
+                generator="cluster",
                 name="Mix",
                 status="published",
                 access="all",

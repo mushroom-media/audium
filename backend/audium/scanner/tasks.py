@@ -13,7 +13,7 @@ from audium.jobs.worker import JobContext
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
-from audium.services import artist_images, artist_musicbrainz, library_stats, rewind, similar_artists
+from audium.services import artist_country_lb, artist_images, artist_musicbrainz, library_stats, rewind, similar_artists
 from audium.services import auth as auth_service
 from audium.services import playlists as playlist_service
 from audium.services import roots as root_service
@@ -36,6 +36,14 @@ def enqueue_scan(conn, root_ids: list[int] | None = None, force: bool = False) -
     return jobq.enqueue(
         conn, SCAN_QUEUE, "scan", {"root_ids": root_ids, "force": force}, dedupe_key=key, max_attempts=5
     )
+
+
+def _countries_changed(conn) -> None:
+    """The artists' countries are in (the end of a run of questions): the playlists "Musik aus
+    <Land>" are made anew. Not after every batch: for a big library a run takes hours."""
+    from audium.analysis.tasks import enqueue_autoplaylists
+
+    enqueue_autoplaylists(conn)
 
 
 def make_handlers(db: Database, settings: Settings):
@@ -76,10 +84,27 @@ def make_handlers(db: Database, settings: Settings):
             lang = server_language(conn)
         ctx.progress(0, 1, tr(lang, "Künstlerdaten werden von MusicBrainz geholt"))
         stats = artist_musicbrainz.run_batch(db)
-        if stats["left"]:
-            with db.write() as conn:
+        with db.write() as conn:
+            if stats["left"]:
                 if artist_musicbrainz.enabled(conn):
                     artist_musicbrainz.enqueue(conn, delay_ms=1000, follow_up=True)
+            elif stats["artists"]:
+                _countries_changed(conn)
+        return stats
+
+    def country_lb(ctx: JobContext, payload: dict) -> dict:
+        with db.read() as conn:
+            if not artist_country_lb.enabled(conn):
+                return {"artists": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Herkunftsländer werden von ListenBrainz geholt"))
+        stats = artist_country_lb.run_batch(db)
+        with db.write() as conn:
+            if stats["left"]:
+                if artist_country_lb.enabled(conn):
+                    artist_country_lb.enqueue(conn, delay_ms=1000, follow_up=True)
+            elif stats["artists"]:
+                _countries_changed(conn)
         return stats
 
     def images(ctx: JobContext, payload: dict) -> dict:
@@ -103,6 +128,7 @@ def make_handlers(db: Database, settings: Settings):
         "scan": scan,
         similar_artists.JOB_TYPE: similar,
         artist_musicbrainz.JOB_TYPE: musicbrainz,
+        artist_country_lb.JOB_TYPE: country_lb,
         artist_images.JOB_TYPE: images,
     }
 
@@ -171,6 +197,12 @@ class ScanScheduler:
                 and artist_musicbrainz.pending(conn, 1)
             ):
                 artist_musicbrainz.enqueue(conn)  # new artists, answers due for a refresh, new fields
+            if (
+                artist_country_lb.enabled(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, artist_country_lb.JOB_TYPE)
+                and artist_country_lb.pending(conn, 1)
+            ):
+                artist_country_lb.enqueue(conn)  # new artists, or ones MusicBrainz found an id for
             if (
                 artist_images.active(conn)
                 and not jobq.has_active(conn, SCAN_QUEUE, artist_images.JOB_TYPE)

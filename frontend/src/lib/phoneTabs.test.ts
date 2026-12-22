@@ -1,12 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { discoverActive, searchBack, tabsFor } from "./phoneTabs";
 
-const nav = [{ name: "home" }, { name: "search" }, { name: "library" }, { name: "discover" }, { name: "profile" }];
+const nav = [
+  { name: "home", path: "/", label: "Start" },
+  { name: "search", path: "/search", label: "Suche" },
+  { name: "library", path: "/library", label: "Bibliothek" },
+  { name: "discover", path: "/discover", label: "Entdecken" },
+  { name: "profile", path: "/profile", label: "Profil" },
+];
 const names = (tabs: { name: string }[]) => tabs.map((t) => t.name);
 
 describe("tabsFor", () => {
-  it("drops the search tab when it is one with Entdecken", () => {
-    expect(names(tabsFor(nav, true))).toEqual(["home", "library", "discover", "profile"]);
+  it("makes search and Entdecken one tab named Suche in the second place", () => {
+    const tabs = tabsFor(nav, true);
+    expect(names(tabs)).toEqual(["home", "discover", "library", "profile"]);
+    expect(tabs[1]).toMatchObject({ label: "Suche", path: "/discover" });
+  });
+  it("keeps the search tab when there is no Entdecken", () => {
+    const own = nav.filter((n) => n.name !== "discover");
+    expect(names(tabsFor(own, true))).toEqual(names(own));
   });
   it("keeps every tab otherwise (wide windows, the device's own music)", () => {
     expect(names(tabsFor(nav, false))).toEqual(names(nav));

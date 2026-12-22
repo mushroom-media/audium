@@ -27,7 +27,7 @@ async function spread(page: Page, labels: string[]) {
 
 test("with a server, four tabs share the whole width (search is part of Entdecken)", async ({ app: { page } }) => {
   await login(page);
-  await spread(page, ["Start", "Bibliothek", "Entdecken", "Profil"]);
+  await spread(page, ["Start", "Suche", "Bibliothek", "Profil"]);
 });
 
 test("offline with a download, four tabs without Entdecken share the whole width", async ({ device, link, app: { page } }) => {

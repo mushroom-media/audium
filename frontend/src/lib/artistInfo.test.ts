@@ -34,9 +34,11 @@ describe("where the country comes from", () => {
   it("says by hand or MusicBrainz, in both languages", () => {
     expect(countrySource({ country_source: "manual" })).toBe("von Hand gesetzt");
     expect(countrySource({ country_source: "musicbrainz" })).toBe("laut MusicBrainz");
+    expect(countrySource({ country_source: "listenbrainz" })).toBe("laut ListenBrainz");
     setLanguage("en");
     expect(countrySource({ country_source: "manual" })).toBe("set by hand");
     expect(countrySource({ country_source: "musicbrainz" })).toBe("according to MusicBrainz");
+    expect(countrySource({ country_source: "listenbrainz" })).toBe("according to ListenBrainz");
   });
 });
 

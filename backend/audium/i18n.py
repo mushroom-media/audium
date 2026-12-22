@@ -24,6 +24,10 @@ EN: dict[str, str] = {
     "Gleichmäßig, nicht zu laut, warmer Klang.": "Even, not too loud, warm sound.",
     "Gute Laune": "Good mood",
     "Dur, flott und lebendig.": "Major key, upbeat and lively.",
+    "Morgens": "Morning",
+    "Wach werden: leicht, hell und im mittleren Tempo.": "Waking up: light, bright and at a medium tempo.",
+    "Abends": "Evening",
+    "Zur Ruhe kommen: warm, gleichmäßig und nicht zu schnell.": "Winding down: warm, even and not too fast.",
     "Fröhlich": "Happy",
     "Melancholisch": "Melancholic",
     "Kraftvoll": "Powerful",
@@ -47,15 +51,20 @@ EN: dict[str, str] = {
     "Mix: {traits}": "Mix: {traits}",
     "bunt gemischt": "all sorts",
     "Ähnlich klingende Titel.": "Tracks that sound alike.",
-    "{name} Mix": "{name} Mix",
-    "Titel aus „{name}“ und ähnliche aus deiner Bibliothek. Jede Woche neu.": (
-        "Tracks from “{name}” and similar ones from your library. New every week."
+    # the mood playlists from the lists (analysis/list_mixes.py): the note while nothing was added
+    "Ergänzungen aus deiner Bibliothek kommen dazu, sobald die Audioanalyse genug Titel erfasst hat. "
+    "Ohne Audioanalyse bleibt es bei dieser Auswahl.": (
+        "Additions from your library follow once the audio analysis has covered enough tracks. "
+        "Without audio analysis, it stays with this selection."
     ),
     # auto-playlists: genres, decades, styles (genre names are English, except this one)
     "Klassik": "Classical",
     "{names} und mehr.": "{names} and more.",
     "Mit {names}.": "With {names}.",
     "Die {d}er": "The {d}s",
+    # the countries of the artists (analysis/autoplaylists.py, services/countries.py): {country} is "Schweden" / "den Vereinigten Staaten"
+    "Musik aus {country}": "Music from {country}",
+    "Titel von Künstlern aus {country}, in deiner Bibliothek.": "Tracks by artists from {country}, in your library.",
     "{name} der {d}er": "{name} of the {d}s",
     "Gehört zu {genre}.": "Part of {genre}.",
     # what kind of playlist, on the covers of the auto-playlists (analysis/auto_covers.py)
@@ -142,6 +151,7 @@ EN: dict[str, str] = {
     "Auto-Playlists werden erzeugt": "Generating auto playlists",
     "Ähnliche Künstler werden abgefragt": "Fetching similar artists",
     "Künstlerdaten werden von MusicBrainz geholt": "Fetching artist data from MusicBrainz",
+    "Herkunftsländer werden von ListenBrainz geholt": "Fetching countries of origin from ListenBrainz",
     "Künstlerbilder werden gesucht": "Looking for artist pictures",
     "Foto: {author}, {license}, Wikimedia Commons": "Photo: {author}, {license}, Wikimedia Commons",
     "Foto: {license}, Wikimedia Commons": "Photo: {license}, Wikimedia Commons",

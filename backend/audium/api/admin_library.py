@@ -34,7 +34,7 @@ from audium.db.state import bump_library_generation
 from audium.errors import BadRequest, NotFound
 from audium.jobs import queue as jobq
 from audium.scanner.tasks import enqueue_scan
-from audium.services import artist_images, artist_musicbrainz, library_stats
+from audium.services import artist_country_lb, artist_images, artist_musicbrainz, library_stats
 from audium.services import roots as root_service
 from audium.services import server_settings as server_settings_service
 from audium.services.users import User
@@ -196,6 +196,8 @@ def update_server_settings(
             enqueue_analysis(conn)  # resumes at once (a running analysis picks up the new settings itself)
         if "musicbrainz_artists" in changed and artist_musicbrainz.enabled(conn):
             artist_musicbrainz.enqueue(conn)  # starts at once, also for the artists asked before the switch was off
+        if "listenbrainz_country" in changed and artist_country_lb.enabled(conn):
+            artist_country_lb.enqueue(conn)
         if changed & {"musicbrainz_artists", "wikimedia_images", "wikimedia_images_auto"}:
             if not artist_images.enabled(conn):
                 artist_images.stop(conn)  # an old request of an admin must not start by itself later
@@ -240,11 +242,15 @@ def interfaces(
     with db.read() as conn:
         known = artist_musicbrainz.counts(conn)
         pending = artist_musicbrainz.count_pending(conn) if artist_musicbrainz.enabled(conn) else 0
+        lb_known = artist_country_lb.counts(conn)
+        lb_pending = artist_country_lb.count_pending(conn) if artist_country_lb.enabled(conn) else 0
     return Interfaces(
         musicbrainz_artists_known=known["asked"],
         musicbrainz_artists_with_genres=known["with_genres"],
         musicbrainz_artists_with_country=known["with_country"],
         musicbrainz_artists_pending=pending,
+        listenbrainz_country_known=lb_known,
+        listenbrainz_country_pending=lb_pending,
         subsonic_available=settings.subsonic_enabled,
         model_download_available=settings.analysis_download_models,
         app_origins=settings.app_origin_list,

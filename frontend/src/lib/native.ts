@@ -195,6 +195,9 @@ export class NativeAudio extends EventTarget {
     if (s.type === "pause") this.paused = true;
     // MediaError: MEDIA_ERR_NETWORK 2, _DECODE 3, _SRC_NOT_SUPPORTED 4 (as <audio> reports a 404).
     if (s.type === "error") this.error = { code: { network: 2, decode: 3, source: 4 }[s.error ?? "network"] };
+    // Which track the service plays, with every event: a queue the service got from elsewhere (a
+    // widget) comes with no "advanced" event, so the player checks it against its own.
+    if (s.id != null && s.type !== "advanced") this.dispatchEvent(new CustomEvent("servicetrack", { detail: { id: s.id } }));
     if (s.type === "advanced") {
       this.dispatchEvent(new CustomEvent("advanced", { detail: { id: s.id, auto: !!s.auto } }));
       return;
