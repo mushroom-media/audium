@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- "Mix der Woche": every Monday early in the morning (from 4 o'clock, server time) each user gets a playlist of 30 tracks that fit their taste, replaced the next week. It comes from your plays and favourites: about a fifth are tracks you know (favourites and ones you played often), the others are tracks you played once or never, preferably by artists you like. Every mix has one style, named in the playlist's name and description: a broad genre you play ("Mix der Woche: Rock"), and where the audio analysis has measured the tempo, the tempo you hear most in it ("Rock, schnelles Tempo"). Without audio analysis (arm64) it is the genre alone. It needs no internet. Its tracks cannot be changed by hand; a deleted mix comes back next Monday. No database change.
+
 ## [0.2.13] - 2026-12-22
 
 ### Updating from 0.2.12
