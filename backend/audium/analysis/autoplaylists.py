@@ -152,6 +152,26 @@ BUILTIN_RULES: dict[str, tuple[str, str, dict, tuple[str, ...]]] = {
         ]},
         ("key", "bpm", "energy"),
     ),
+    # Time of day: Entdecken puts the one that fits the hour under "Gerade passend" (the key
+    # decides, see frontend/src/lib/discoverGroups.ts).
+    "morning": (
+        "Morgens", "Wach werden: leicht, hell und im mittleren Tempo.",
+        {"match": "all", "conditions": [
+            {"field": "energy", "op": "between", "value": [0.3, 0.65]},
+            {"field": "bpm", "op": "between", "value": [85, 130]},
+            {"field": "brightness", "op": ">=", "value": 0.4},
+        ]},
+        ("energy", "bpm", "brightness"),
+    ),
+    "evening": (
+        "Abends", "Zur Ruhe kommen: warm, gleichmäßig und nicht zu schnell.",
+        {"match": "all", "conditions": [
+            {"field": "energy", "op": "<=", "value": 0.5},
+            {"field": "bpm", "op": "<=", "value": 110},
+            {"field": "brightness", "op": "<=", "value": 0.5},
+        ]},
+        ("energy", "bpm", "brightness"),
+    ),
     "happy": ("Fröhlich", "", {"match": "all", "conditions": [{"field": "mood_happy", "op": ">=", "value": 0.6}]},
               ("mood_happy", "bpm")),
     "sad": ("Melancholisch", "", {"match": "all", "conditions": [{"field": "mood_sad", "op": ">=", "value": 0.6}]},

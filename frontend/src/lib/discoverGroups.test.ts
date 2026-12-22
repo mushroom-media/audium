@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { AutoPlaylist, GenreFamily } from "./api";
 import { i18n } from "./i18n.svelte";
-import { GROUPS, SECTIONS, countryOf, decadeLabel, decadeOf, facetLists, facetTitle, facets, genreOf, inSeason, suggested } from "./discoverGroups";
+import {
+  GROUPS,
+  SECTIONS,
+  countryOf,
+  decadeLabel,
+  decadeOf,
+  facetLists,
+  facetTitle,
+  facets,
+  fitsHour,
+  genreOf,
+  inSeason,
+  suggested,
+  timeOfDayKey,
+} from "./discoverGroups";
 
 const auto = (key: string, generator: AutoPlaylist["generator"] = "tag", name = key, cover: string | null = null): AutoPlaylist => ({
   id: key.length * 1000 + key.charCodeAt(key.length - 1),
@@ -188,6 +202,22 @@ describe("Entdecken: lists with a season", () => {
 
   it("leaves lists out of their season out of the overview pages too", () => {
     expect(facetLists("group", "charts", suggested([xmas, summer, always]))).toEqual([xmas, always]);
+  });
+});
+
+describe("Entdecken: the playlist for the time of day", () => {
+  it("names Morgens from 5 to 11 o'clock and Abends from 17 to 23, nothing in between", () => {
+    expect([4, 5, 11].map(timeOfDayKey)).toEqual([null, "rule:morning", "rule:morning"]);
+    expect([12, 16, 17, 23].map(timeOfDayKey)).toEqual([null, null, "rule:evening", "rule:evening"]);
+    expect(timeOfDayKey(0)).toBeNull();
+  });
+
+  it("fits only the playlist of the hour", () => {
+    const morning = auto("rule:morning", "rule", "Morgens");
+    const evening = auto("rule:evening", "rule", "Abends");
+    expect([morning, evening].filter((a) => fitsHour(a, 8))).toEqual([morning]);
+    expect([morning, evening].filter((a) => fitsHour(a, 20))).toEqual([evening]);
+    expect([morning, evening].filter((a) => fitsHour(a, 14))).toEqual([]);
   });
 });
 
