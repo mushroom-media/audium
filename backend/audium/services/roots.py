@@ -12,6 +12,7 @@ from audium.db.state import bump_library_generation
 from audium.errors import BadRequest, Conflict, NotFound
 from audium.logging import get_logger
 from audium.scanner.formats import IGNORED_DIRS
+from audium.services.audiobooks import check_kind
 from audium.util import now_ms
 
 log = get_logger(__name__)
@@ -49,7 +50,7 @@ def get_root(conn: Connection, root_id: int):
     return row
 
 
-def add_root(conn: Connection, settings: Settings, path: str):
+def add_root(conn: Connection, settings: Settings, path: str, kind: str = "music"):
     real = resolve_inside_music(settings, path)
     if not real.is_dir():
         raise BadRequest("path is not a directory")
@@ -58,7 +59,9 @@ def add_root(conn: Connection, settings: Settings, path: str):
         if other == real or other in real.parents or real in other.parents:
             raise Conflict(f"overlaps with existing library folder {row.path}")
     root_id = conn.execute(
-        library_roots.insert().values(path=str(real), enabled=True, status="new", created_at=now_ms())
+        library_roots.insert().values(
+            path=str(real), enabled=True, status="new", kind=check_kind(kind), created_at=now_ms()
+        )
     ).inserted_primary_key[0]
     log.info("library.root_added", root_id=root_id, path=str(real))
     return get_root(conn, root_id)
