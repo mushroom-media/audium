@@ -135,7 +135,7 @@ def test_few_tracks_per_artist(lib, fan):
 
 def test_audiobooks_are_not_in_a_mix(lib, fan):
     with lib.write() as conn:
-        book_albums = select(tracks.c.album_id).where(tracks.c.id.in_(fan["ids"][:40])).scalar_subquery()
+        book_albums = select(tracks.c.album_id).where(tracks.c.id.in_(fan["ids"][60:120])).scalar_subquery()
         conn.execute(albums.update().where(albums.c.id.in_(book_albums)).values(kind="audiobook"))
         hidden = set(conn.execute(select(tracks.c.id).where(tracks.c.album_id.in_(book_albums))).scalars())
     ids = mix_of(lib, fan["user"].id).track_ids
@@ -264,16 +264,16 @@ def weekly_playlists(db, user_id):
 
 def test_one_playlist_a_user_replaced_every_week(lib, fan):
     user_id = fan["user"].id
-    assert weekly_mix.update(lib, MONDAY, CET) == {"made": 1}
+    assert weekly_mix.update(lib, MONDAY, CET) == {"made": 1, "failed": 0}
     ((row, first),) = weekly_playlists(lib, user_id)
     assert row.name == f"Mix der Woche: {fan['family']}" and row.visibility == "private"
     assert fan["family"] in row.description and "selten oder nie" in row.description
     assert row.item_count == len(first) == weekly_mix.SIZE
 
-    assert weekly_mix.update(lib, MONDAY + DAY_MS, CET) == {"made": 0}  # the same week: nothing changes
+    assert weekly_mix.update(lib, MONDAY + DAY_MS, CET) == {"made": 0, "failed": 0}  # the same week: nothing changes
     assert weekly_playlists(lib, user_id)[0][1] == first
 
-    assert weekly_mix.update(lib, MONDAY + 7 * DAY_MS, CET) == {"made": 1}
+    assert weekly_mix.update(lib, MONDAY + 7 * DAY_MS, CET) == {"made": 1, "failed": 0}
     ((again, second),) = weekly_playlists(lib, user_id)  # replaced, not a second one
     assert again.id == row.id and second != first and again.version > row.version
 
@@ -285,7 +285,7 @@ def test_users_without_taste_get_none_and_disabled_ones_neither(lib, fan):
         _, ids = family_tracks(conn)
         play(conn, gone.id, ids[:20], START - DAY_MS, times=4)
         conn.execute(users.update().where(users.c.id == gone.id).values(status="disabled"))
-    assert weekly_mix.update(lib, MONDAY, CET) == {"made": 1}
+    assert weekly_mix.update(lib, MONDAY, CET) == {"made": 1, "failed": 0}
     with lib.read() as conn:
         assert conn.execute(select(func.count()).where(playlists.c.kind == "weekly_mix")).scalar_one() == 1
 
@@ -314,7 +314,7 @@ def test_a_failing_user_does_not_stop_the_others(lib, fan, monkeypatch):
         return real(conn, user_id, *args)
 
     monkeypatch.setattr(weekly_mix, "build", build)
-    assert weekly_mix.update(lib, MONDAY, CET) == {"made": 1}
+    assert weekly_mix.update(lib, MONDAY, CET) == {"made": 1, "failed": 1}
     assert [len(weekly_playlists(lib, u)) for u in (fan["user"].id, other.id)] == [0, 1]
 
 
@@ -366,3 +366,47 @@ def test_the_scan_worker_makes_them_once_a_week(lib, fan, settings, monkeypatch)
     clock["now"] += 7 * DAY_MS
     scheduler._weekly_mixes()
     assert weekly_playlists(lib, fan["user"].id)[0][1] != first
+
+
+def test_a_week_with_a_failed_user_is_looked_at_again(lib, fan, settings, monkeypatch):
+    other = create_user(lib, "other", USER_PW)
+    with lib.write() as conn:
+        play(conn, other.id, fan["ids"][:20], START - DAY_MS, times=4)
+    monkeypatch.setattr(scan_tasks, "now_ms", lambda: MONDAY)
+    monkeypatch.setattr(weekly_mix, "now_ms", lambda: MONDAY)
+    real, built = weekly_mix.build, []
+
+    def build(conn, user_id, *args):
+        built.append(user_id)
+        if user_id == fan["user"].id and len(built) < 3:
+            raise RuntimeError("busy")
+        return real(conn, user_id, *args)
+
+    monkeypatch.setattr(weekly_mix, "build", build)
+    scheduler = scan_tasks.ScanScheduler(lib, settings)
+    scheduler._weekly_mixes()
+    with lib.read() as conn:
+        assert get_state(conn, "weekly_mix.last_week") is None  # not done: one user failed
+    assert [len(weekly_playlists(lib, u)) for u in (fan["user"].id, other.id)] == [0, 1]
+    scheduler._weekly_mixes()
+    with lib.read() as conn:
+        assert get_state(conn, "weekly_mix.last_week") == str(scan_tasks.week_start(MONDAY))
+    assert [len(weekly_playlists(lib, u)) for u in (fan["user"].id, other.id)] == [1, 1]
+    assert built.count(other.id) == 1  # not built twice
+
+
+def test_audiobooks_do_not_make_the_taste(lib):
+    user = create_user(lib, "listener", USER_PW)
+    with lib.write() as conn:
+        family, ids = family_tracks(conn)
+        other = next(f for f, i in _families(conn).items() if f != family and len(i) >= 40)
+        other_ids = _families(conn)[other]
+        play(conn, user.id, ids[:10], START - DAY_MS, times=2)  # music of one genre
+        books = select(tracks.c.album_id).where(tracks.c.id.in_(other_ids)).scalar_subquery()
+        conn.execute(albums.update().where(albums.c.id.in_(books)).values(kind="audiobook"))
+        play(conn, user.id, other_ids[:30], START - DAY_MS, times=5)  # far more plays, but books
+        conn.execute(insert(favorites).values(user_id=user.id, item_type="track", item_id=other_ids[0], created_at=1))
+        taste = weekly_mix._genre_taste(conn, user.id, START)
+        artists = weekly_mix._artist_taste(conn, user.id, START)
+    assert other not in taste and family in taste
+    assert len(artists) <= 10

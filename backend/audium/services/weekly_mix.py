@@ -74,11 +74,12 @@ def _genre_taste(conn: Connection, user_id: int, start: int) -> Counter[str]:
     played = (
         select(genres.c.name, func.count())
         .select_from(
-            play_history.join(track_genres, track_genres.c.track_id == play_history.c.track_id).join(
-                genres, genres.c.id == track_genres.c.genre_id
-            )
+            play_history.join(tracks, tracks.c.id == play_history.c.track_id)
+            .join(albums, albums.c.id == tracks.c.album_id)
+            .join(track_genres, track_genres.c.track_id == play_history.c.track_id)
+            .join(genres, genres.c.id == track_genres.c.genre_id)
         )
-        .where(play_history.c.user_id == user_id, play_history.c.played_at < start)
+        .where(play_history.c.user_id == user_id, play_history.c.played_at < start, albums.c.kind == "music")
         .group_by(genres.c.name)
     )
     faved = (
@@ -87,9 +88,12 @@ def _genre_taste(conn: Connection, user_id: int, start: int) -> Counter[str]:
             favorites.join(
                 track_genres,
                 and_(favorites.c.item_type == "track", track_genres.c.track_id == favorites.c.item_id),
-            ).join(genres, genres.c.id == track_genres.c.genre_id)
+            )
+            .join(tracks, tracks.c.id == favorites.c.item_id)
+            .join(albums, albums.c.id == tracks.c.album_id)
+            .join(genres, genres.c.id == track_genres.c.genre_id)
         )
-        .where(favorites.c.user_id == user_id)
+        .where(favorites.c.user_id == user_id, albums.c.kind == "music")
         .group_by(genres.c.name)
     )
     for query, weight in ((played, 1.0), (faved, FAV_WEIGHT)):
@@ -104,15 +108,23 @@ def _artist_taste(conn: Connection, user_id: int, start: int) -> dict[int, float
     weight: Counter[int] = Counter()
     for artist_id, n in conn.execute(
         select(tracks.c.artist_id, func.count())
-        .select_from(play_history.join(tracks, tracks.c.id == play_history.c.track_id))
-        .where(play_history.c.user_id == user_id, play_history.c.played_at < start)
+        .select_from(
+            play_history.join(tracks, tracks.c.id == play_history.c.track_id).join(
+                albums, albums.c.id == tracks.c.album_id
+            )
+        )
+        .where(play_history.c.user_id == user_id, play_history.c.played_at < start, albums.c.kind == "music")
         .group_by(tracks.c.artist_id)
     ):
         weight[artist_id] += n
     for artist_id, n in conn.execute(
         select(tracks.c.artist_id, func.count())
-        .select_from(favorites.join(tracks, and_(favorites.c.item_type == "track", tracks.c.id == favorites.c.item_id)))
-        .where(favorites.c.user_id == user_id)
+        .select_from(
+            favorites.join(tracks, and_(favorites.c.item_type == "track", tracks.c.id == favorites.c.item_id)).join(
+                albums, albums.c.id == tracks.c.album_id
+            )
+        )
+        .where(favorites.c.user_id == user_id, albums.c.kind == "music")
         .group_by(tracks.c.artist_id)
     ):
         weight[artist_id] += n * FAV_WEIGHT
@@ -124,9 +136,17 @@ def _artist_taste(conn: Connection, user_id: int, start: int) -> dict[int, float
     return {a: w / top for a, w in weight.items()} if top else {}
 
 
-def _pool(conn: Connection, family: str) -> dict[int, tuple[int, float | None]]:
-    """track -> (artist, bpm or None): the library's tracks of a broad genre."""
-    ids = [r.id for r in conn.execute(select(genres.c.id, genres.c.name)) if genre_norm.family(r.name) == family]
+def family_ids(conn: Connection) -> dict[str, list[int]]:
+    """Broad genre -> the ids of the genres that belong to it; made once per run."""
+    out: dict[str, list[int]] = {}
+    for r in conn.execute(select(genres.c.id, genres.c.name)):
+        if family := genre_norm.family(r.name):
+            out.setdefault(family, []).append(r.id)
+    return out
+
+
+def _pool(conn: Connection, ids: list[int]) -> dict[int, tuple[int, float | None]]:
+    """track -> (artist, bpm or None): the library's music tracks of these genres."""
     if not ids:
         return {}
     rows = conn.execute(
@@ -203,10 +223,13 @@ def _tempo_band(
     return None
 
 
-def build(conn: Connection, user_id: int, start: int, avoid: str | None = None) -> Mix | None:
+def build(
+    conn: Connection, user_id: int, start: int, avoid: str | None = None, families: dict[str, list[int]] | None = None
+) -> Mix | None:
     """The mix of the week that starts at `start`, or None while the user has no taste yet (no plays,
     no favourites) or no genre they like has MIN_TRACKS tracks. `avoid`: last week's genre, not again
     right away."""
+    families = families if families is not None else family_ids(conn)
     taste = _genre_taste(conn, user_id, start)
     if not taste:
         return None
@@ -234,7 +257,7 @@ def build(conn: Connection, user_id: int, start: int, avoid: str | None = None) 
 
     best: tuple[str, dict[int, tuple[int, float | None]]] | None = None
     for genre in order:
-        pool = _pool(conn, genre)
+        pool = _pool(conn, families.get(genre, []))
         if len(pool) >= SIZE:
             best = (genre, pool)
             break
@@ -250,7 +273,7 @@ def build(conn: Connection, user_id: int, start: int, avoid: str | None = None) 
     return Mix(genre, tempo, ids) if len(ids) >= MIN_TRACKS else None
 
 
-def _update_one(db: Database, user_id: int, start: int) -> bool:
+def _update_one(db: Database, user_id: int, start: int, families: dict[str, list[int]]) -> bool:
     """One user's mix for the week; True if a playlist was made or refilled."""
     key = f"weekly_mix.{user_id}"
     with db.read() as conn:
@@ -261,7 +284,7 @@ def _update_one(db: Database, user_id: int, start: int) -> bool:
             state = None
         if state and state["week"] == start:
             return False
-        mix = build(conn, user_id, start, state["genre"] if state else None)
+        mix = build(conn, user_id, start, state["genre"] if state else None, families)
         lang = user_language(conn, user_id)
     with db.write() as conn:
         if mix is not None:
@@ -289,16 +312,19 @@ def _update_one(db: Database, user_id: int, start: int) -> bool:
 
 
 def update(db: Database, now: int | None = None, tz: tzinfo | None = None) -> dict:
-    """Make the week's mixes that are missing; safe to run at any time, once per user and week."""
+    """Make the week's mixes that are missing; safe to run at any time, once per user and week.
+    "failed": users whose mix could not be made; they are tried again by the next run."""
     start = week_start(now or now_ms(), tz)
     with db.read() as conn:
         user_ids = [r[0] for r in conn.execute(select(users.c.id).where(users.c.status == "active"))]
-    made = 0
+        families = family_ids(conn)
+    made = failed = 0
     for user_id in user_ids:
         try:
-            made += _update_one(db, user_id, start)
+            made += _update_one(db, user_id, start, families)
         except Exception:  # one user's failure must not leave the others without
             log.exception("weekly_mix.failed", user_id=user_id)
+            failed += 1
     if made:
         log.info("weekly_mix.updated", made=made)
-    return {"made": made}
+    return {"made": made, "failed": failed}

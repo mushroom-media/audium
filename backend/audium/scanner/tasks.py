@@ -236,7 +236,9 @@ class ScanScheduler:
         with self.db.read() as conn:
             if get_state(conn, _LAST_WEEKLY_MIX) == start:
                 return
-        weekly_mix.update(self.db)
+        stats = weekly_mix.update(self.db)
+        if stats["failed"]:
+            return  # looked at again next tick: users who got theirs are skipped, the others tried anew
         with self.db.write() as conn:
             set_state(conn, _LAST_WEEKLY_MIX, start)
 
