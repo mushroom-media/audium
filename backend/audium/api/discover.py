@@ -26,7 +26,7 @@ from audium.errors import BadRequest, Conflict, NotFound
 from audium.i18n import tr, user_language
 from audium.scanner.covers import CoverStore
 from audium.services import auto as auto_service
-from audium.services import auto_downloads, never_heard, similar_artists
+from audium.services import auto_downloads, never_heard, similar_artists, track_popularity
 from audium.services import discover as discover_service
 from audium.services import subscriptions as subscription_service
 from audium.services.library import track_item, track_select
@@ -206,6 +206,8 @@ class SourcesOut(BaseModel):
     options: dict[str, bool] = Field(description="smooth_tempo: avoid big tempo jumps between tracks")
     artists_pending: int = Field(description="Artists not yet asked for at ListenBrainz (while 'artists' is on)")
     artists_known: int = Field(description="Artists with similar artists from ListenBrainz")
+    popularity_known_percent: int = Field(description="Percent of the tracks with a popularity from ListenBrainz")
+    popularity_pending: int = Field(description="Tracks not yet asked for popularity (while 'artists' is on)")
 
 
 def _tracks(conn, ids: list[int]) -> list[dict]:
@@ -705,6 +707,8 @@ def _sources_out(conn) -> SourcesOut:
         sources={n: SourceOut(on=s.on, weight=s.weight) for n, s in cfg.items()},
         artists_pending=similar_artists.count_pending(conn) if cfg["artists"].on else 0,
         artists_known=conn.execute(select(func.count(func.distinct(artist_similar.c.artist_id)))).scalar_one(),
+        popularity_known_percent=track_popularity.known_percent(conn),
+        popularity_pending=track_popularity.count_pending(conn) if cfg["artists"].on else 0,
         options=sources.options(conn),
     )
 
@@ -738,6 +742,7 @@ def admin_set_sources(body: dict[str, SourceIn], _admin: User = Depends(require_
         _after, switched = sources.save(conn, {n: s.model_dump(exclude_none=True) for n, s in body.items()})
         if "artists" in switched and similar_artists.enabled(conn):
             similar_artists.enqueue(conn)
+            track_popularity.enqueue(conn)
         if switched & {"sound", "features"}:
             enqueue_autoplaylists(conn)  # mixes over that space come or go
         return _sources_out(conn)

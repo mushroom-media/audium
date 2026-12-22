@@ -151,6 +151,7 @@ EN: dict[str, str] = {
     "Auto-Playlists werden erzeugt": "Generating auto playlists",
     "Ähnliche Künstler werden abgefragt": "Fetching similar artists",
     "Künstlerdaten werden von MusicBrainz geholt": "Fetching artist data from MusicBrainz",
+    "Beliebtheit der Titel wird von ListenBrainz geholt": "Fetching the popularity of tracks from ListenBrainz",
     "Herkunftsländer werden von ListenBrainz geholt": "Fetching countries of origin from ListenBrainz",
     "Künstlerbilder werden gesucht": "Looking for artist pictures",
     "Foto: {author}, {license}, Wikimedia Commons": "Photo: {author}, {license}, Wikimedia Commons",

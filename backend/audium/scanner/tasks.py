@@ -13,7 +13,15 @@ from audium.jobs.worker import JobContext
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
-from audium.services import artist_country_lb, artist_images, artist_musicbrainz, library_stats, rewind, similar_artists
+from audium.services import (
+    artist_country_lb,
+    artist_images,
+    artist_musicbrainz,
+    library_stats,
+    rewind,
+    similar_artists,
+    track_popularity,
+)
 from audium.services import auth as auth_service
 from audium.services import playlists as playlist_service
 from audium.services import roots as root_service
@@ -77,6 +85,19 @@ def make_handlers(db: Database, settings: Settings):
                     similar_artists.enqueue(conn, delay_ms=1000)
         return stats
 
+    def popularity(ctx: JobContext, payload: dict) -> dict:
+        with db.read() as conn:
+            if not track_popularity.enabled(conn):
+                return {"tracks": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Beliebtheit der Titel wird von ListenBrainz geholt"))
+        stats = track_popularity.run_batch(db)
+        if stats["left"]:
+            with db.write() as conn:
+                if track_popularity.enabled(conn):
+                    track_popularity.enqueue(conn, delay_ms=1000, follow_up=True)
+        return stats
+
     def musicbrainz(ctx: JobContext, payload: dict) -> dict:
         with db.read() as conn:
             if not artist_musicbrainz.enabled(conn):
@@ -127,6 +148,7 @@ def make_handlers(db: Database, settings: Settings):
     return {
         "scan": scan,
         similar_artists.JOB_TYPE: similar,
+        track_popularity.JOB_TYPE: popularity,
         artist_musicbrainz.JOB_TYPE: musicbrainz,
         artist_country_lb.JOB_TYPE: country_lb,
         artist_images.JOB_TYPE: images,
@@ -191,6 +213,12 @@ class ScanScheduler:
                 and similar_artists.pending(conn, 1)
             ):
                 similar_artists.enqueue(conn)  # new artists, or answers due for a refresh
+            if (
+                track_popularity.enabled(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, track_popularity.JOB_TYPE)
+                and track_popularity.pending(conn, 1)
+            ):
+                track_popularity.enqueue(conn)  # new tracks, or answers due for a refresh
             if (
                 artist_musicbrainz.enabled(conn)
                 and not jobq.has_active(conn, SCAN_QUEUE, artist_musicbrainz.JOB_TYPE)
