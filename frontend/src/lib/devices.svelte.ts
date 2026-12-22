@@ -12,6 +12,7 @@ import { control, localPlayer } from "./player.svelte";
 import { playerStatus, queueWindow, runCommand, watchPlayer, WINDOW_SIZE, type PlayerStatus, type QueueWindow } from "./playerLink";
 import { RemotePlayer } from "./remotePlayer.svelte";
 import { onRole, shareTarget, TabRemote, tabs, targetSync } from "./tabs.svelte";
+import { native, nativePlayback } from "./native";
 import { toast } from "./ui.svelte";
 import { t } from "./i18n.svelte";
 
@@ -80,8 +81,26 @@ export async function renameDevice(name: string) {
   }
 }
 
-/** E.g. "Chrome auf Windows". */
+/** The phone's own (Bluetooth) name in the Android app; it replaces the automatic name. */
+const hardware = $state({ name: null as string | null });
+
+if (nativePlayback) {
+  native
+    .deviceName()
+    .then(async (name) => {
+      if (!name) return;
+      hardware.name = name;
+      if (customDeviceName()) return;
+      upsert(await patch<Device>(`/devices/${deviceId}`, { name }));
+    })
+    .catch(() => {
+      /* no name from the system, or not connected right now: the next connection brings it */
+    });
+}
+
+/** E.g. "Chrome auf Windows"; in the Android app the phone's Bluetooth name. */
 export function autoDeviceName(): string {
+  if (hardware.name) return hardware.name;
   const ua = navigator.userAgent;
   const browser = /Edg\//.test(ua)
     ? "Edge"
