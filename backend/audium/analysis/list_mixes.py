@@ -1,106 +1,121 @@
-"""Mixes from the curated lists: "Oldschool Hip-Hop Mix" next to the playlist "Oldschool Hip-Hop".
+"""The mood playlists with a mix in them: the curated lists plus tracks of the library that sound like them.
 
 A curated list is a list in data/lists with "show_missing": false (the files are called mix-*.json
-for historic reasons; in the app they are fixed playlists, key "chart:<id>", and stay as they
-are). From each one comes a mix (key "listmix:<id>", generator "listmix"): about half of it the
-list's tracks the library has, the other half tracks of the library close to them. Charts and
-award lists (with gaps) get no mix.
+for historic reasons; in the app they are mood playlists, key "chart:<id>"). Its playlist holds
+two kinds of tracks, which nothing in the list tells apart:
+- the fixed ones: every track of the list the library has, in the list's order (charts.py);
+- the additions: tracks of the library that are close to them, so the playlist fills up to about SIZE
+  (at least MIN_ADDED), no fixed ratio. Charts and award lists (with gaps) and lists with a season get
+  none: there the position or the occasion counts, not the sound.
+
+The playlist is made once and does not change by itself (no rotating, no weekly new mix): the
+additions of the last generation stay (previous_additions), and only a playlist with fewer than
+MIN_ADDED of them looks for more. So without an audio analysis (arm64, switched off, not finished) the
+playlist is just the fixed tracks, with a note in its description, and it fills up in the
+generation that follows the analysis.
 
 Starting points ("seeds") are the found list tracks, filled up with other tracks of the list's
 artists when the library has few of the list (seeds_of).
 Lists that wander (hip-hop with detours into trip-hop) are split into up to MAX_GROUPS groups by
-k-means over the seeds' vectors, and every group looks for its own neighbours, so the mix does not
-land in the middle between them. The neighbours come from radio's blend() (analysis/similarity.py):
+k-means over the seeds' vectors, and every group looks for its own neighbours, so the additions do
+not land in the middle between them. The neighbours come from radio's blend() (analysis/similarity.py):
 the vector spaces, genre/year and similar artists as the admin switched them on, so without an
-analysis (arm64) genre, year and similar artists fill in. With fewer than MIN_SEEDS seeds, or too
-few close tracks, there is no mix. A mix also exists when the list itself has too few tracks for
-its playlist; it then holds more similar tracks.
-
-Picks are random within the week (the seed is the ISO week), so the mix changes once a week and
-stays the same between regenerations in that week; tasks.AnalysisScheduler starts a regeneration
-when a new week begins.
+analysis genre, year and similar artists fill in. With fewer than MIN_SEEDS seeds, or too few close
+tracks, there are none. A list with too few tracks for its own playlist still gets one when there
+are enough additions.
 """
 
 import zlib
 from collections import Counter
-from datetime import date
 
 import numpy as np
 from sqlalchemy import Connection, select
 
 from audium.analysis import charts
 from audium.analysis.similarity import VectorIndex, blend
-from audium.db.schema import tracks
+from audium.db.schema import auto_playlist_items, auto_playlists, tracks
 from audium.i18n import tr
 
-PREFIX = "listmix:"
-GENERATOR = "listmix"
-SIZE = 100
-OWN_SHARE = 0.5  # of a mix: the list's own tracks (at most)
+SIZE = 100  # a playlist is filled up to about this many tracks
 MIN_SEEDS = 10
 SEED_TARGET = 20  # the artists' other tracks fill the starting points up to this many
-MIN_ADDED = 15  # fewer close tracks than this: no mix
+MIN_ADDED = 15  # fewer additions than this: none (and a note in the description)
 PER_ARTIST_SEEDS = 10  # other tracks of a list artist that count as starting points
-ARTIST_CAP = 5  # tracks per artist in a mix
+ARTIST_CAP = 5  # tracks per artist among the added ones (the fixed ones count)
 ALBUM_CAP = 2  # tracks per album among the added ones
 MAX_GROUPS = 3
 GROUP_SEEDS = 12  # seeds with a vector per group: below 2 x this, one group
 POOL = 200  # candidates per group
 PICK_DEPTH = 2  # added tracks are drawn from the best PICK_DEPTH x as many candidates
 
-
-def week_of(day: date) -> str:
-    year, week, _ = day.isocalendar()
-    return f"{year}-W{week:02d}"
+NO_ADDITIONS = (
+    "Ergänzungen aus deiner Bibliothek kommen dazu, sobald die Audioanalyse genug Titel erfasst hat. "
+    "Ohne Audioanalyse bleibt es bei dieser Auswahl."
+)
 
 
 def curated(lists: list[charts.ChartList]) -> list[charts.ChartList]:
     # A list with a season gets none: the added tracks would not be of the season (pop songs among the
-    # Christmas songs), and a mix has no season, so Discover would suggest it all year.
+    # Christmas songs).
     return [c for c in lists if not c.show_missing and c.season is None]
 
 
-def specs(
-    conn: Connection,
-    index: VectorIndex,
-    library: charts.Library | None = None,
-    directory=None,
-    day: date | None = None,
-) -> list[dict]:
+def fill_up(conn: Connection, index_of, library: charts.Library, specs: list[dict], directory=None) -> list[dict]:
+    """`specs` (charts.specs) with the additions in the curated lists' playlists. `index_of()` gives
+    the vector index, called only when a playlist looks for additions."""
     lists = curated(charts.load(directory))
-    if not lists:
-        return []
-    library = library or charts.Library(conn)
-    week = week_of(day or charts.today())
-    out = []
+    out = list(specs)
+    at = {s["key"]: i for i, s in enumerate(out)}
+    index = None
     for chart in lists:
-        key = f"{PREFIX}{chart.id}"
-        rng = np.random.default_rng(zlib.crc32(f"{key}:{week}".encode()))
-        items = mix(conn, index, library, chart, rng)
-        if items is None:
-            continue
-        description = "Titel aus „{name}“ und ähnliche aus deiner Bibliothek. Jede Woche neu."
-        out.append(
-            {
-                "key": key,
-                "generator": GENERATOR,
-                "name": tr("de", "{name} Mix", name=chart.name),
-                "name_en": tr("en", "{name} Mix", name=chart.name_en),
-                "description": tr("de", description, name=chart.name),
-                "description_en": tr("en", description, name=chart.name_en),
-                "items": [(t, None) for t in items],
-                "size": SIZE,
-                "status": "published",
-            }
-        )
+        key = f"chart:{chart.id}"
+        rng = np.random.default_rng(zlib.crc32(key.encode()))
+        found, missing = charts.match(library, chart)
+        own = [t for _pos, t, _note in found]
+        added = previous_additions(conn, key, set(own))
+        if len(added) < MIN_ADDED:
+            index = index or index_of()
+            fresh = _fill(conn, index, library, chart, found, key, added, rng)
+            if added or len(fresh) >= MIN_ADDED:
+                added = added + fresh
+        spec = out[at[key]] if key in at else None
+        if spec is None:
+            if len(added) < MIN_ADDED:
+                continue
+            spec = charts.spec_of(chart, found, missing)
+            at[key] = len(out)
+            out.append(spec)
+        items = _spread(spec["items"], [(t, None) for t in added])
+        # The same tracks as last time: the same order too (the playlist does not shuffle by itself).
+        before = previous_additions(conn, key, set())
+        if before and set(before) == {t for t, _ in items}:
+            notes = dict(items)
+            items = [(t, notes[t]) for t in before]
+        spec["items"] = items
+        spec["size"] = len(spec["items"])
+        if not added:
+            spec["description"] = " ".join(filter(None, [spec["description"], tr("de", NO_ADDITIONS)]))
+            spec["description_en"] = " ".join(filter(None, [spec["description_en"], tr("en", NO_ADDITIONS)]))
     return out
 
 
-def seeds_of(library: charts.Library, chart: charts.ChartList, rng: np.random.Generator) -> tuple[list[int], list[int]]:
+def previous_additions(conn: Connection, key: str, fixed: set[int]) -> list[int]:
+    """The tracks the playlist holds from its last generation that are not on the list: its additions."""
+    rows = conn.execute(
+        select(auto_playlist_items.c.track_id)
+        .join(auto_playlists, auto_playlists.c.id == auto_playlist_items.c.auto_playlist_id)
+        .where(auto_playlists.c.key == key)
+        .order_by(auto_playlist_items.c.rank)
+    ).scalars()
+    return [t for t in rows if t not in fixed]
+
+
+def seeds_of(
+    library: charts.Library, chart: charts.ChartList, found: list, rng: np.random.Generator
+) -> tuple[list[int], list[int]]:
     """(found list tracks in list order, other tracks of the list's artists). The artists' tracks
     only fill up to SEED_TARGET, one per artist in turn: whatever else an artist made may sound
-    nothing like the list, and many of them pulled the mix to the middle of the library."""
-    found, _missing = charts.match(library, chart)
+    nothing like the list, and many of them pulled the additions to the middle of the library."""
     own = [t for _pos, t, _note in found]
     taken = set(own)
     theirs = []
@@ -136,39 +151,40 @@ def groups_of(conn: Connection, index: VectorIndex, seeds: list[int]) -> list[li
     return groups
 
 
-def mix(
-    conn: Connection, index: VectorIndex, library: charts.Library, chart: charts.ChartList, rng: np.random.Generator
-) -> list[int] | None:
-    """The mix's tracks in playing order, or None when there is too little for one."""
-    own, others = seeds_of(library, chart, rng)
+def _fill(
+    conn: Connection,
+    index: VectorIndex,
+    library: charts.Library,
+    chart: charts.ChartList,
+    found: list,
+    key: str,
+    kept: list[int],
+    rng: np.random.Generator,
+) -> list[int]:
+    """New additions to the `kept` ones, up to SIZE tracks in the playlist (but at least MIN_ADDED
+    additions); none when there are too few starting points."""
+    from audium.analysis.autoplaylists import excluded_ids  # autoplaylists imports this module
+
+    own, others = seeds_of(library, chart, found, rng)
     seeds = own + others
     if len(seeds) < MIN_SEEDS:
-        return None
+        return []
     # The artists' other tracks only point the way: added are the tracks close to all seeds.
     # (As candidates of their own they brought in whatever else the artists made.)
-    seed_set = set(seeds)
+    skip = set(seeds) | set(kept) | excluded_ids(conn, key)
     pools = []
     for group in groups_of(conn, index, seeds):
-        found = blend(conn, index, group, POOL)
-        pools.append([t for t, _ in found.picks if t not in seed_set])
+        near = blend(conn, index, group, POOL)
+        pools.append([t for t, _ in near.picks if t not in skip])
     candidates = list(dict.fromkeys(t for row in _round_robin(pools) for t in row))
 
-    info = _info(conn, own + candidates)
-    picked_own = [int(t) for t in rng.permutation(own)[: int(SIZE * OWN_SHARE)]]
-    per_artist: Counter = Counter()
-    songs: set[tuple[str, str]] = set()
-    kept_own = []
-    for t in picked_own:
-        artist, _album, song = info[t]
-        if per_artist[artist] >= ARTIST_CAP:
-            continue
-        per_artist[artist] += 1
-        songs.add(song)
-        kept_own.append(t)
-    added = _pick(candidates, SIZE - len(kept_own), info, per_artist, songs, rng)
-    if len(added) < MIN_ADDED:
-        return None
-    return _spread(kept_own, added)
+    info = _info(conn, own + kept + candidates)
+    # The fixed and the kept tracks count for the caps and the songs, so no song comes twice.
+    present = [info[t] for t in own + kept if t in info]
+    per_artist = Counter(artist for artist, _album, _song in present)
+    songs = {song for _artist, _album, song in present}
+    wanted = max(SIZE - len(own), MIN_ADDED) - len(kept)
+    return _pick(candidates, wanted, info, per_artist, songs, rng)
 
 
 def _round_robin(pools: list[list[int]]):
@@ -202,8 +218,8 @@ def _pick(
     rng: np.random.Generator,
 ) -> list[int]:
     """Up to n candidates (best first): rank-weighted sampling among the best PICK_DEPTH x n, so the
-    mix varies from week to week and stays close (radio samples from deeper: a station may wander,
-    a mix of a list should not); the ones further down only fill up what the caps left open. No
+    picks vary a little and stay close (radio samples from deeper: a station may wander,
+    a list should not); the ones further down only fill up what the caps left open. No
     song twice, at most ARTIST_CAP per artist, ALBUM_CAP per album."""
     candidates = [t for t in candidates if t in info]
     if not candidates or n <= 0:
@@ -227,8 +243,9 @@ def _pick(
     return out
 
 
-def _spread(own: list[int], added: list[int]) -> list[int]:
-    """The own tracks at evenly spaced places among the added ones, the first one first."""
+def _spread(own: list, added: list) -> list:
+    """The fixed tracks at evenly spaced places among the added ones, the first one first, so the
+    additions are not all at the end where nobody scrolls to."""
     if not own:
         return added
     total = len(own) + len(added)

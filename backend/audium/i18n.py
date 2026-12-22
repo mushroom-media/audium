@@ -51,9 +51,11 @@ EN: dict[str, str] = {
     "Mix: {traits}": "Mix: {traits}",
     "bunt gemischt": "all sorts",
     "Ähnlich klingende Titel.": "Tracks that sound alike.",
-    "{name} Mix": "{name} Mix",
-    "Titel aus „{name}“ und ähnliche aus deiner Bibliothek. Jede Woche neu.": (
-        "Tracks from “{name}” and similar ones from your library. New every week."
+    # the mood playlists from the lists (analysis/list_mixes.py): the note while nothing was added
+    "Ergänzungen aus deiner Bibliothek kommen dazu, sobald die Audioanalyse genug Titel erfasst hat. "
+    "Ohne Audioanalyse bleibt es bei dieser Auswahl.": (
+        "Additions from your library follow once the audio analysis has covered enough tracks. "
+        "Without audio analysis, it stays with this selection."
     ),
     # auto-playlists: genres, decades, styles (genre names are English, except this one)
     "Klassik": "Classical",
