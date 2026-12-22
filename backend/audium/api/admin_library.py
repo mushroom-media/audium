@@ -34,7 +34,7 @@ from audium.db.state import bump_library_generation
 from audium.errors import BadRequest, NotFound
 from audium.jobs import queue as jobq
 from audium.scanner.tasks import enqueue_scan
-from audium.services import artist_country_lb, artist_images, artist_musicbrainz, library_stats
+from audium.services import artist_country_lb, artist_images, artist_musicbrainz, audiobooks, library_stats
 from audium.services import roots as root_service
 from audium.services import server_settings as server_settings_service
 from audium.services.users import User
@@ -70,17 +70,28 @@ def add_root(
     settings: Settings = Depends(get_settings),
 ):
     with db.write() as conn:
-        row = root_service.add_root(conn, settings, body.path)
+        row = root_service.add_root(conn, settings, body.path, body.kind)
         enqueue_scan(conn, [row.id])
     return RootOut(**row._mapping)
 
 
-@router.patch("/roots/{root_id}", response_model=RootOut, summary="Enable or disable a library folder")
+@router.patch(
+    "/roots/{root_id}",
+    response_model=RootOut,
+    summary="Enable or disable a library folder, or change whether it holds music or audiobooks",
+)
 def update_root(root_id: int, body: RootUpdate, _admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    if body.enabled is None and body.kind is None:
+        raise BadRequest("give enabled or kind")
     with db.write() as conn:
-        row = root_service.set_enabled(conn, root_id, body.enabled)
-        if body.enabled:
-            enqueue_scan(conn, [root_id])
+        row = root_service.get_root(conn, root_id)
+        if body.kind is not None:
+            audiobooks.set_root_kind(conn, root_id, body.kind)
+            row = root_service.get_root(conn, root_id)
+        if body.enabled is not None:
+            row = root_service.set_enabled(conn, root_id, body.enabled)
+            if body.enabled:
+                enqueue_scan(conn, [root_id])
     return RootOut(**row._mapping)
 
 

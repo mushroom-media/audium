@@ -34,6 +34,7 @@ from audium.db.engine import Database
 from audium.db.schema import (
     albums,
     artists,
+    chapters,
     covers,
     genres,
     library_excludes,
@@ -64,6 +65,7 @@ from audium.scanner.formats import (
 )
 from audium.scanner.tags import TrackMeta, read_track, split_featured, unique_names
 from audium.scanner.walk import iter_dirs
+from audium.services.audiobooks import refresh_kinds
 from audium.services.server_settings import server_setting
 from audium.util import norm, now_ms, sort_key
 
@@ -224,10 +226,12 @@ def refresh_albums(conn: Connection, ids: set[int] | None = None) -> None:
     first embedded cover."""
     if ids is None:
         conn.execute(text(_ALBUM_AGG))
+        refresh_kinds(conn)
         return
     stmt = text(_ALBUM_AGG + " WHERE id IN :ids").bindparams(bindparam("ids", expanding=True))
     for chunk in _chunks(sorted(ids)):
         conn.execute(stmt, {"ids": chunk})
+    refresh_kinds(conn, ids)
 
 
 def refresh_artists(conn: Connection, ids: set[int] | None = None) -> None:
@@ -388,7 +392,9 @@ class Scanner:
                     seen.add(ex.id)
                     # An album with no release type yet (NULL, from before 0029) is read once more. (An album
                     # over several folders and batches may be settled by the first one; rare, accepted.)
-                    if not force and ex.size == size and ex.mtime_ns == mtime_ns and ex.release_type is not None:
+                    # An .m4b from before 0034 has no chapter count yet (NULL) and is read once more as well.
+                    up_to_date = ex.release_type is not None and ex.chapter_count is not None
+                    if not force and ex.size == size and ex.mtime_ns == mtime_ns and up_to_date:
                         self.stats.unchanged += 1
                         if ex.missing_since is not None:
                             restore.append(ex.id)
@@ -439,6 +445,7 @@ class Scanner:
                         tracks.c.mtime_ns,
                         tracks.c.missing_since,
                         albums.c.release_type,
+                        tracks.c.chapter_count,
                     )
                     .join(albums, albums.c.id == tracks.c.album_id)
                     .where(tracks.c.root_id == root_id, tracks.c.rel_path.in_(chunk))
@@ -841,6 +848,7 @@ class Scanner:
                 "rg_album_gain": meta.rg_album_gain,
                 "rg_album_peak": meta.rg_album_peak,
                 "tag_status": r["tag_status"],
+                "chapter_count": len(meta.chapters),
                 "missing_since": None,
                 "updated_at": ts,
             }
@@ -870,6 +878,7 @@ class Scanner:
         changed_ids = [w.existing_id for w, _r, _a in updated]
         for chunk in _chunks(changed_ids):
             conn.execute(track_artists.delete().where(track_artists.c.track_id.in_(chunk)))
+            conn.execute(chapters.delete().where(chapters.c.track_id.in_(chunk)))
         done = inserted + updated
         if not done:
             return
@@ -881,6 +890,13 @@ class Scanner:
                 for i, (aid, role) in enumerate(track_credits)
             ],
         )
+        chapter_rows = [
+            {"track_id": w.existing_id, "position": i, "title": title, "start_ms": start, "end_ms": end}
+            for w, _r, _a in done
+            for i, (title, start, end) in enumerate(w.meta.chapters)
+        ]
+        if chapter_rows:
+            conn.execute(chapters.insert(), chapter_rows)
         if changed_ids:
             search.remove_tracks(conn, changed_ids)
         search.add_tracks(conn, [(w.existing_id, r["title"], r["artist_display"], r["album"]) for w, r, _a in done])

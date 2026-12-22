@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Audiobooks, first part (server only, nothing shows in the web UI yet). The scan now decides for every album whether it is an audiobook: it lies in a library folder marked as audiobooks, it has an `.m4b` file, or its genre is Audiobook (also "Hörbuch"). An admin can mark a library folder (`kind` on `POST` and `PATCH /api/v1/admin/roots`) and correct a single album by hand (`PUT /api/v1/albums/{id}/kind`; the scan then leaves it alone). Albums carry `kind` in the API. The scan reads the chapter marks of `.m4b` files; `GET /api/v1/tracks/{id}/chapters` lists them. Audiobooks still appear everywhere music does; keeping them out of mixes, charts and statistics, remembering where you stopped, and the pages for them follow in the next versions. Existing `.m4b` files are read once more at the next scan to find their chapters. Database migration 0034 adds the columns `kind` (library folders, albums), `kind_manual` (albums) and `chapter_count` (tracks) and the table `chapters`; everything that exists is music until the scan says otherwise.
+
 ## [0.2.13] - 2026-12-22
 
 ### Updating from 0.2.12
