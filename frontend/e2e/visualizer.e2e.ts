@@ -12,6 +12,13 @@ const SCREENS = [
 
 const API = { headers: { "X-Requested-With": "audium" } };
 
+// axe reads the colours as they are drawn: wait until the view's fades are over (CI is slower than a laptop).
+async function settled(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length))
+    .toBe(0);
+}
+
 async function openNowPlaying(page: Page) {
   const { items } = await (await page.request.get("/api/v1/albums?limit=20", API)).json();
   await page.route("**/stream**", () => {});
@@ -38,6 +45,7 @@ for (const screen of SCREENS) {
       await expect(np.locator(".art canvas")).toBeVisible();
       await expect(np.locator(".art img")).toHaveCount(0);
       await expect(np.locator(".backdrops")).toHaveCSS("opacity", "0");
+      await settled(page);
       expect(await axeFindings(page, ".np")).toEqual([]);
 
       // A tap (or the keyboard) shows the cover, and again the sound wave.
@@ -45,6 +53,7 @@ for (const screen of SCREENS) {
       await expect(np.locator(".art canvas")).toHaveCount(0);
       await expect(np.locator(".art img")).toBeVisible();
       await expect(np.locator(".backdrops")).not.toHaveCSS("opacity", "0");
+      await settled(page);
       expect(await axeFindings(page, ".np")).toEqual([]);
 
       // Kept for this device: after a reload the cover is still what is shown, the wave still chosen.
