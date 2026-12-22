@@ -12,11 +12,11 @@ const SCREENS = [
 
 const API = { headers: { "X-Requested-With": "audium" } };
 
-// axe reads the colours as they are drawn: wait until the view's fades are over (CI is slower than a laptop).
+// axe reads the colours as they are drawn: stop the view's transitions and wait until the running
+// ones are over (CI is slower than a laptop). Only this view's: the page has endless animations.
 async function settled(page: Page) {
-  await expect
-    .poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length))
-    .toBe(0);
+  await page.addStyleTag({ content: ".np, .np *, .np *::before, .np *::after { transition: none !important; }" });
+  await expect.poll(() => page.locator(".np").evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length)).toBe(0);
 }
 
 async function openNowPlaying(page: Page) {
