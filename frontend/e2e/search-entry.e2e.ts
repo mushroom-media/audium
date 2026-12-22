@@ -9,9 +9,11 @@ const field = (page: Page) => page.locator("header.top input[type=search]");
 test.describe("phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
-  test("Entdecken starts with the search field, the tab Suche is gone", async ({ page }) => {
+  test("Entdecken starts with the search field; its tab is called Suche and is the second", async ({ page }) => {
     await ready(page, "discover", "a.search-entry");
-    await expect(page.locator("nav.tabs a", { hasText: "Suche" })).toHaveCount(0);
+    await expect(page.locator("nav.tabs a", { hasText: "Suche" })).toHaveCount(1);
+    await expect(page.locator("nav.tabs a").nth(1)).toHaveText("Suche");
+    await expect(page.locator("nav.tabs a", { hasText: "Entdecken" })).toHaveCount(0);
     await expect(entry(page)).toHaveAccessibleName("Suche: Titel, Künstler, Alben");
     // above the page's heading
     const e = (await entry(page).boundingBox())!;
@@ -36,7 +38,7 @@ test.describe("phone", () => {
     await expect(page.getByRole("heading", { name: "Zuletzt gesucht" })).toBeVisible();
     await expect(page.locator(".recent a", { hasText: "Heavy" })).toBeVisible();
     // the tab of Entdecken stays the current one
-    await expect(page.locator("nav.tabs a[aria-current=page]")).toHaveText("Entdecken");
+    await expect(page.locator("nav.tabs a[aria-current=page]")).toHaveText("Suche");
 
     // typing shows the results
     await field(page).fill("Heavy");

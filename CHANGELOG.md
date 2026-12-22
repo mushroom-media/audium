@@ -6,8 +6,22 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Updating from 0.2.12
+- `docker compose pull && docker compose up -d` as usual. A small database migration (0032) adds one column to the artists (when ListenBrainz was asked for the country); a second one (0033) merges the mixes of the mood playlists into the playlists (see Changed): what you saved or took out under a mix moves to its playlist. audium saves a copy of the database in `data/backups/` first. Nothing is asked or sent until you switch on a connection.
+
 ### Added
+- Two new playlists from the audio analysis, "Morgens" and "Abends". Entdecken shows the one that fits the hour (5 to 11 o'clock, 17 to 23 o'clock) under "Gerade passend". Like the other mood playlists they need the audio analysis (x86_64) and are suggested to the admin first.
+- Entdecken > Länder: every country with enough artists in your library (20 tracks or more) has the automatic playlist "Musik aus Schweden" with the tracks of the artists from there, next to the charts of that country. Countries without charts get a tile too. Only tracks the artist plays as the main artist count, not guest appearances (feat.). It is published for everyone at once and follows the countries of the artists: a country set by hand, a new answer of MusicBrainz or ListenBrainz, or a country taken back makes the playlist anew. It needs the artists' countries (the MusicBrainz connection under Einstellungen > Schnittstellen, ListenBrainz below, or by hand on the artist page); admins see how on a country's page while there is no such playlist.
+- Country of origin from ListenBrainz, its own switch under Einstellungen > Schnittstellen ("ListenBrainz: Herkunftsland der Künstler"), off by default. It asks labs.api.listenbrainz.org for the country of artists MusicBrainz names none for, which also covers artists whose area at MusicBrainz is only a city or a region. Only MusicBrainz ids are sent, never a name. A country set by hand and one from MusicBrainz always come first. Server: the setting `listenbrainz_country`, `country_source` can now be `listenbrainz`, `GET /admin/interfaces` counts the artists.
 - Admins can delete another account under Settings > Users, after a confirmation. The account's playlists, favorites, history, devices, app passwords, logins and shares go with it; playlists of this account that were shared with others disappear for them as well. You cannot delete your own account, and the last active admin can never be deleted (the server enforces both). No database change.
+
+### Fixed
+- Apps: a downloaded track now always plays from its file on the device, also at home, not as a stream from the server, so it no longer breaks off when you leave the home network. A track that still streams when the server goes away (for example one that was downloaded while it played) goes on from the file at the same place; the downloaded tracks after it in the queue play from their files too. Offline, tracks that are not downloaded are skipped without a message each, and are greyed out in the queue; when no downloaded track is left, the playback ends with one message.
+- Android app: when a playlist widget starts a playlist while the app is open or in the background, the player, queue and "Now playing" in the app now show the track that really plays, the same as the widget and the media controls. Before, the app could keep showing the track it played before.
+
+### Changed
+- Mood playlists and their mixes are one playlist now (Party, Zur Ruhe kommen, Gute Laune, Indie, Dinner, and the other curated lists without a season). It holds all the list's tracks your library has, filled up to about 100 with tracks of your library that sound close to them; nothing tells the two kinds apart, and no song or album comes twice. It is made once and no longer changes every week: the added tracks stay when audium makes the playlists anew. Without audio analysis (arm64, switched off, not finished yet) genre, year and similar artists fill in; if even that finds too little, the playlist is the list alone, says so in its description and fills up in the next run after the analysis. The separate "... Mix" entries under Entdecken are gone; mixes you saved moved to the playlist (migration 0033), the tracks of the old mixes were added to it.
+- Phones with a server: the tab that was called "Entdecken" (it starts with the search field) is now called "Suche", with the search icon, and is the second tab instead of the third.
 
 ## [0.2.12] - 2026-12-21
 

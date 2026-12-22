@@ -54,7 +54,7 @@ test("the top bar starts below the status bar and the cutout; settings and searc
 
   // Search: it is part of the tab Entdecken (its field leads to the search page); there the field
   // sits in the top bar (last: the keyboard it opens covers the tabs)
-  await tap(device, page.locator("nav.tabs a", { hasText: "Entdecken" }));
+  await tap(device, page.locator("nav.tabs a", { hasText: "Suche" }));
   await tap(device, page.locator("a.search-entry"));
   const search = header.locator("input[type=search]");
   await expect(search).toBeVisible();
