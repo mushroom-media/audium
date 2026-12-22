@@ -10,8 +10,8 @@ Kinds (`generator`):
 - sound:   k-means "mixes" over the sound fingerprints, named after their most common styles
 - country: per country (artists.country) with enough tracks, "Musik aus Schweden": the tracks of the
            artists from there, only as main artist (_country_specs)
-- chart:   the published lists in data/lists (charts.py)
-- listmix: a mix to each curated list, its tracks and similar ones (list_mixes.py), new every week
+- chart:   the published lists in data/lists (charts.py); the curated mood lists also hold tracks that sound
+           like them, made once (list_mixes.py)
 - custom:  rule playlists the admin created; only re-evaluated here
 
 The admin picks the source (state key SOURCE_STATE): "all" makes tag, rule, style and cluster
@@ -63,7 +63,7 @@ from audium.db.schema import (
     track_styles,
     tracks,
 )
-from audium.db.state import get_state, set_state
+from audium.db.state import get_state
 from audium.i18n import LANGS, server_language, tr
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
@@ -91,9 +91,8 @@ MIN_RULE_TRACKS = 15
 MIX_SIZE = 200
 MIN_COUNTRY_TRACKS = 20  # a country offers a playlist only with this many tracks in it
 # Published at once and gone again when they no longer qualify (_remove_gone).
-AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "listmix:", "country:")
+AUTOMATIC_PREFIXES = ("genre:", "family:", "decade:", "genre-decade:", "chart:", "country:")
 SOURCE_STATE = "autoplaylists.source"
-WEEK_STATE = "autoplaylists.week"  # the ISO week of the last run: a new week makes new list mixes
 SOURCES = ("all", "sound")  # the first one is the default
 # A genre gets a playlist of its own only with variety: at least `min_artists` artists, and the
 # biggest one has at most `max_artist_share` of its tracks. Otherwise its tracks count for its
@@ -971,7 +970,7 @@ def _store(conn: Connection, spec: dict, ts: int) -> str:
 
 def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int, list[dict]]:
     """What the auto-playlists should contain now (only reads): (source, analyzed tracks, specs).
-    `vectors_dir`: the server's vector files (similarity.generation_index), for the list mixes."""
+    `vectors_dir`: the server's vector files (similarity.generation_index), for the additions of the mood lists."""
     analyzed = conn.execute(
         select(func.count()).select_from(track_features).where(track_features.c.status == "ok")
     ).scalar_one()
@@ -987,10 +986,9 @@ def _specs(conn: Connection, vectors_dir: Path | None = None) -> tuple[str, int,
     analyzed_for_mixes = analyzed if radio_sources["features"].on else 0  # 0: no mixes, see _cluster_specs
     # One index of the lists' library for the lists and their mixes (matching takes a while).
     library = charts.Library(conn) if charts.load() else None
-    lists = [
-        *charts.specs(conn, library=library),
-        *(list_mixes.specs(conn, generation_index(conn, vectors_dir), library) if library else []),
-    ]
+    lists = charts.specs(conn, library=library)
+    if library:
+        lists = list_mixes.fill_up(conn, lambda: generation_index(conn, vectors_dir), library, lists)
     if src == "sound":
         # Without genre playlists a style may share a genre's name ("House"), so none is left out.
         specs = [
@@ -1043,7 +1041,6 @@ def generate(conn: Connection, store: CoverStore | None = None) -> dict:
     for spec in specs:
         stats[_store(conn, spec, ts)] += 1
     stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
-    set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     stats["smart"] = refresh_smart_playlists(conn)
     if store is not None:
         stats["covers"] = auto_covers.refresh(conn, store) + chart_covers.refresh(conn, store)
@@ -1072,7 +1069,6 @@ def generate_in(db: Database, store: CoverStore | None = None, vectors_dir: Path
                 stats[_store(conn, spec, ts)] += 1
     with db.write() as conn:
         stats["removed"] = _remove_gone(conn, {s["key"] for s in specs})
-        set_state(conn, WEEK_STATE, list_mixes.week_of(charts.today()))
     for playlist_id, track_ids in smart:
         with db.write() as conn:
             present = set(conn.execute(select(tracks.c.id).where(tracks.c.id.in_(track_ids))).scalars())

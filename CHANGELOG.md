@@ -7,7 +7,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Updating from 0.2.12
-- `docker compose pull && docker compose up -d` as usual. A small database migration (0032) adds one column to the artists (when ListenBrainz was asked for the country); audium saves a copy of the database in `data/backups/` first. Nothing is asked or sent until you switch on a connection.
+- `docker compose pull && docker compose up -d` as usual. A small database migration (0032) adds one column to the artists (when ListenBrainz was asked for the country); a second one (0033) merges the mixes of the mood playlists into the playlists (see Changed): what you saved or took out under a mix moves to its playlist. audium saves a copy of the database in `data/backups/` first. Nothing is asked or sent until you switch on a connection.
 
 ### Added
 - Entdecken > Länder: every country with enough artists in your library (20 tracks or more) has the automatic playlist "Musik aus Schweden" with the tracks of the artists from there, next to the charts of that country. Countries without charts get a tile too. Only tracks the artist plays as the main artist count, not guest appearances (feat.). It is published for everyone at once and follows the countries of the artists: a country set by hand, a new answer of MusicBrainz or ListenBrainz, or a country taken back makes the playlist anew. It needs the artists' countries (the MusicBrainz connection under Einstellungen > Schnittstellen, ListenBrainz below, or by hand on the artist page); admins see how on a country's page while there is no such playlist.
@@ -18,6 +18,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Android app: when a playlist widget starts a playlist while the app is open or in the background, the player, queue and "Now playing" in the app now show the track that really plays, the same as the widget and the media controls. Before, the app could keep showing the track it played before.
 
 ### Changed
+- Mood playlists and their mixes are one playlist now (Party, Zur Ruhe kommen, Gute Laune, Indie, Dinner, and the other curated lists without a season). It holds all the list's tracks your library has, filled up to about 100 with tracks of your library that sound close to them; nothing tells the two kinds apart, and no song or album comes twice. It is made once and no longer changes every week: the added tracks stay when audium makes the playlists anew. Without audio analysis (arm64, switched off, not finished yet) genre, year and similar artists fill in; if even that finds too little, the playlist is the list alone, says so in its description and fills up in the next run after the analysis. The separate "... Mix" entries under Entdecken are gone; mixes you saved moved to the playlist (migration 0033), the tracks of the old mixes were added to it.
 - Phones with a server: the tab that was called "Entdecken" (it starts with the search field) is now called "Suche", with the search icon, and is the second tab instead of the third.
 
 ## [0.2.12] - 2026-12-21
