@@ -991,6 +991,12 @@ export const en: Record<string, string> = {
   "gesperrt": "disabled",
   "seit {created} · zuletzt angemeldet {login}": "since {created} · last login {login}",
   "Rolle von {name}": "Role of {name}",
+  "Konto {name} löschen": "Delete account {name}",
+  "Konto „{name}“ gelöscht": "Account “{name}” deleted",
+  "Konto „{name}“ löschen?": "Delete account “{name}”?",
+  "Das Konto und alle seine Daten werden unwiderruflich gelöscht: Playlists, Favoriten, Verlauf, Geräte, App-Passwörter und Anmeldungen. Mit anderen geteilte Playlists dieses Kontos verschwinden bei den anderen ebenfalls.":
+    "The account and all its data are deleted for good: playlists, favorites, history, devices, app passwords and logins. Playlists of this account that were shared with others disappear for them as well.",
+  "Konto löschen": "Delete account",
   "Nutzer": "Users",
   "das bist du": "that is you",
   "Einladungen": "Invitations",
