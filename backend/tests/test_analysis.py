@@ -2171,3 +2171,13 @@ def test_charts_keep_a_live_version_the_list_names_itself():
         (2, "Bohemian Rhapsody", "A Night at the Opera", 1975, "album"),
     )
     assert lib.find("Queen", "Bohemian Rhapsody (Live)", year=1975) == 1
+
+
+@pytest.mark.parametrize("key", ["morning", "evening"])
+def test_time_of_day_rules_are_valid_and_translated(key):
+    from audium.i18n import tr
+
+    name, description, rule, fields = autoplaylists.BUILTIN_RULES[key]
+    assert rules.validate({**rule, "limit": 10, "order": "random"})
+    assert tr("en", name) != name and tr("en", description) != description
+    assert fields

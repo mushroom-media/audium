@@ -17,6 +17,16 @@ export const isGenre = (a: AutoPlaylist) => a.key.startsWith("genre:") || a.key.
 /** A list with a season (Christmas songs, …) in its time of the year: "Gerade passend". */
 export const inSeason = (a: AutoPlaylist) => a.in_season === true;
 
+/** The rule playlist for the time of day: "Morgens" from 5 to 11 o'clock, "Abends" from 17 to 23. */
+export function timeOfDayKey(hour: number): string | null {
+  if (hour >= 5 && hour < 12) return "rule:morning";
+  if (hour >= 17 && hour < 24) return "rule:evening";
+  return null;
+}
+
+/** The playlist for the hour of the day: "Gerade passend", like a list in its season. */
+export const fitsHour = (a: AutoPlaylist, hour: number) => a.key === timeOfDayKey(hour);
+
 /** What Entdecken suggests: everything but lists out of their season. Search still finds those. */
 export const suggested = (lists: AutoPlaylist[]) => lists.filter((a) => a.in_season !== false);
 
