@@ -144,7 +144,7 @@ pub fn handle(
 macro_rules! track_cols {
     () => {
         "t.id, t.title, ar.name, t.artist_id, al.title, t.album_id, t.track_no, t.disc_no, t.year,
-        t.duration_ms, t.codec, t.bitrate, coalesce(t.cover, al.cover), t.path"
+        t.duration_ms, t.codec, t.bitrate, coalesce(al.custom_cover, t.cover, al.cover), t.path, t.added_at"
     };
 }
 macro_rules! track_from {
@@ -184,6 +184,8 @@ pub(super) fn track_at(r: &Row, base: usize) -> rusqlite::Result<Value> {
         "replaygain": Value::Null,
         // Only the device's own source has it: where to play the file from.
         "path": r.get::<_, String>(col(13))?,
+        // For the mixed library, which puts the device's tracks among the server's by this time.
+        "added_at": r.get::<_, i64>(col(14))?,
     }))
 }
 
@@ -192,7 +194,7 @@ macro_rules! album_cols {
         "al.id, al.title, ar.name, al.artist_id, al.year,
         (SELECT count(*) FROM tracks t WHERE t.album_id = al.id),
         (SELECT coalesce(sum(duration_ms), 0) FROM tracks t WHERE t.album_id = al.id),
-        al.added_at, al.cover"
+        al.added_at, coalesce(al.custom_cover, al.cover), al.custom_cover IS NOT NULL"
     };
 }
 macro_rules! album_from {
@@ -216,6 +218,8 @@ fn album_row(r: &Row) -> rusqlite::Result<Value> {
         "compilation": false,
         "added_at": r.get::<_, i64>(7)?,
         "cover": r.get::<_, Option<String>>(8)?,
+        // Set by hand in the app (usercover.rs), not found by the scan.
+        "custom_cover": r.get::<_, bool>(9)?,
     }))
 }
 
@@ -224,7 +228,7 @@ macro_rules! artist_cols {
         "a.id, a.name,
         (SELECT count(*) FROM albums al WHERE al.artist_id = a.id),
         (SELECT count(*) FROM tracks t WHERE t.artist_id = a.id),
-        (SELECT al.cover FROM albums al WHERE al.artist_id = a.id AND al.cover IS NOT NULL ORDER BY al.year DESC LIMIT 1)"
+        (SELECT coalesce(al.custom_cover, al.cover) FROM albums al WHERE al.artist_id = a.id AND coalesce(al.custom_cover, al.cover) IS NOT NULL ORDER BY al.year DESC LIMIT 1)"
     };
 }
 const ARTIST_COLS: &str = artist_cols!();

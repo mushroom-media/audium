@@ -6,7 +6,8 @@ from audium.analysis.similarity import blend
 from audium.api.subsonic import ids, mapping
 from audium.api.subsonic.envelope import NOT_FOUND, SubsonicError
 from audium.api.subsonic.routing import Call, endpoint
-from audium.services import catalog
+from audium.i18n import server_language
+from audium.services import artist_images, catalog
 
 
 def _letter(name_sort: str) -> str:
@@ -137,7 +138,9 @@ def get_artist_info(call: Call) -> dict:
             raise SubsonicError(NOT_FOUND, "artist not found")
         similar_ids = _similar_artists(call, conn, artist_id, count) if count else []
         similar = mapping.artist_objects(conn, call.user, catalog.artist_rows(conn, similar_ids))
-    info = {"biography": "", "musicBrainzId": rows[0].mb_artist_id, "similarArtist": similar}
+        # Apps have no place for the credit of a picture from Wikimedia: it goes into the biography
+        credit = artist_images.credit_line(conn, artist_id, server_language(conn))
+    info = {"biography": credit or "", "musicBrainzId": rows[0].mb_artist_id, "similarArtist": similar}
     return {"artistInfo2": {k: v for k, v in info.items() if v is not None}}
 
 

@@ -118,14 +118,22 @@ export { expect };
  * the DevTools socket exists; connected before the page is there, it waited forever (about one
  * start in three on the emulator), and it has no timeout of its own. */
 async function pageTarget(device: AndroidDevice, pid: number) {
-  const port = adb(device, "forward", "tcp:0", `localabstract:webview_devtools_remote_${pid}`);
+  const forward = () => adb(device, "forward", "tcp:0", `localabstract:webview_devtools_remote_${pid}`);
+  let port = forward();
   let seen = "nothing";
   try {
     await expect
       .poll(
         async () => {
           const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(5000) }).catch((e) => String(e));
-          if (typeof res === "string" || !res.ok) return ((seen = typeof res === "string" ? res : `HTTP ${res.status}`), false);
+          if (typeof res === "string" || !res.ok) {
+            seen = typeof res === "string" ? res : `HTTP ${res.status}`;
+            // A forward made before the socket was there can stay dead ("fetch failed" for the
+            // whole wait, once on an offline test's start): make it again.
+            adb(device, "forward", "--remove", `tcp:${port}`);
+            port = forward();
+            return false;
+          }
           const targets: { type: string; url: string }[] = await res.json();
           seen = JSON.stringify(targets.map((t) => `${t.type} ${t.url}`));
           return targets.some((t) => t.type === "page" && t.url.startsWith("http://tauri.localhost/"));
@@ -151,6 +159,14 @@ export function consoleLines(device: AndroidDevice, level: "E" | "W"): string[] 
 
 export const consoleErrors = (device: AndroidDevice) => consoleLines(device, "E");
 
+/** Sends the form the way the keyboard's action key does. A tap on the button is not an option
+ * here: with the keyboard open, Android scrolls the page, and Playwright's tap then lands on
+ * whatever lies at the button's old place (the sign-in page is taller than the screen since the
+ * device's music got its button, so it scrolls). The focus stays on the last field. */
+export async function submit(page: Page) {
+  await page.keyboard.press("Enter");
+}
+
 /** Logs in to the test server as a user would, in German (the language the tests read). The first
  * start opens the welcome assistant (welcome.android.ts); the tests that are not about it skip it. */
 export async function login(page: Page) {
@@ -159,7 +175,7 @@ export async function login(page: Page) {
   await page.getByLabel("Server").fill(SERVER);
   await page.getByLabel("Benutzername").fill(USER);
   await page.getByLabel("Passwort").fill(PASSWORD);
-  await page.getByRole("button", { name: "Anmelden" }).click();
+  await submit(page);
   await expect(page.locator("nav.tabs a").first()).toBeVisible();
 }
 
@@ -195,6 +211,24 @@ export async function downloadAlbum(page: Page): Promise<string> {
  * device pixel ratio. */
 async function screenPoint(locator: Locator, position?: { x: number; y: number }) {
   await expect(locator).toBeVisible();
+  // At rest first: a page lays itself out once more after it is shown (the library's floating
+  // head sizes a spacer one frame late), and a point taken before that lands on the wrong spot.
+  await locator.evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        let last = "";
+        let still = 0;
+        const frame = () => {
+          const r = el.getBoundingClientRect();
+          const now = `${r.x},${r.y},${r.width},${r.height}`;
+          still = now === last ? still + 1 : 0;
+          last = now;
+          if (still >= 5) resolve();
+          else requestAnimationFrame(frame);
+        };
+        frame();
+      }),
+  );
   const box = (await locator.boundingBox())!;
   const ratio = await locator.page().evaluate(() => devicePixelRatio);
   const at = position ?? { x: box.width / 2, y: box.height / 2 };
@@ -221,7 +255,15 @@ export async function swipe(device: AndroidDevice, locator: Locator, dx: number)
 /** A finger held on `locator` (its centre, or `position`) until Android takes it for a long
  * press. */
 export async function longPress(device: AndroidDevice, locator: Locator, position?: { x: number; y: number }) {
-  const { x, y } = await screenPoint(locator, position);
+  const { x, y, ratio } = await screenPoint(locator, position);
+  // The finger must land on the element: a list that reorders or a page that moves between the
+  // measuring and the press would hand the press to another element, and then nothing opens.
+  const target = await locator.elementHandle();
+  await expect
+    .poll(() => target!.evaluate((el, [px, py]) => el.contains(document.elementFromPoint(px, py)), [x / ratio, y / ratio]), {
+      message: "the element lies under the point where the finger will be held",
+    })
+    .toBe(true);
   await device.shell(`cmd input motionevent DOWN ${x} ${y}; sleep 1; cmd input motionevent UP ${x} ${y}`);
 }
 

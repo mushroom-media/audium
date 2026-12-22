@@ -79,6 +79,8 @@ export async function refreshDownloads() {
   downloads.tracks = s.tracks;
   downloads.bytes = s.bytes;
   downloads.sets = Object.fromEntries(s.sets.map((x) => [`${x.kind}:${x.ref}`, { tracks: x.tracks, done: x.done, failed: x.failed }]));
+  // The tracks done play from their files from now on, also at home (offlineMode.svelte.ts).
+  await import("./offlineMode.svelte").then((m) => m.refreshCatalog()).catch(() => {});
 }
 
 interface NetworkInformation extends EventTarget {

@@ -90,7 +90,24 @@ describe("the device's own music as a source", () => {
   it("names a folder's problem in words to translate", () => {
     expect(L.folderError("overlaps: C:/Music")).toContain("liegt in einem anderen");
     expect(L.folderError("scanning")).toContain("läuft ein Scan");
+    expect(L.folderError("downloads:/data/downloads")).toContain("Downloads von audium");
+    expect(L.folderError("unsupported:provider")).toContain("nicht als Ordner lesen");
+    expect(L.folderError(new Error("unsupported:volume"))).toContain("nicht als Ordner lesen");
     expect(L.folderError(new Error("os error 5"))).toBe("Dieser Ordner lässt sich nicht lesen.");
+  });
+
+  it("asks the desktop's folder dialog, and has nothing to ask the system for", async () => {
+    answer = "C:/Music";
+    expect(await L.pickFolder()).toBe("C:/Music");
+    expect(calls.at(-1)).toEqual(["local_pick_folder", undefined]);
+    expect(await L.musicAccess()).toBeNull();
+    expect(await L.askForImages()).toBe(true);
+  });
+
+  it("tells a memory card that is out from another folder that is not there", () => {
+    expect(L.unreachableHint("/storage/1234-ABCD/Musik")).toContain("Speicherkarte nicht verfügbar – einstecken und neu scannen");
+    expect(L.unreachableHint("/storage/emulated/0/Music")).toContain("Ordner nicht erreichbar");
+    expect(L.unreachableHint("C:/Music")).toContain("Ordner nicht erreichbar");
   });
 
   it("says when a scan ended with changes, not for its progress or a scan that found nothing", () => {
@@ -110,6 +127,39 @@ describe("the device's own music as a source", () => {
     expect(L.localMediaUrl("/covers/abc123/600")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Data/covers/abc123_600.jpg")}`);
     expect(L.localMediaUrl("/covers/abc123/300")).toContain(encodeURIComponent("abc123_600.jpg"));
     expect(L.localMediaUrl("/covers/abc123/64")).toContain(encodeURIComponent("abc123_64.jpg"));
+  });
+
+  it("sends a chosen picture as base64 in the request, and words the library's refusals", async () => {
+    answer = { cover: "abc", custom_cover: true };
+    const bytes = new Uint8Array([0, 1, 2, 250, 251, 252, 253]);
+    await L.localSource.handle!("POST", "/albums/4/cover", undefined, new Blob([bytes], { type: "image/png" }));
+    expect(calls.at(-1)).toEqual([
+      "local_request",
+      { method: "POST", path: "/albums/4/cover", params: {}, body: { image: btoa(String.fromCharCode(...bytes)) } },
+    ]);
+
+    fail = { status: 422, code: "bad_image", message: "not a readable image" };
+    await expect(L.localSource.handle!("POST", "/albums/4/cover", undefined, new Blob(["x"]))).rejects.toMatchObject({
+      status: 422,
+      code: "bad_image",
+      message: "Diese Datei lässt sich nicht als Bild lesen. Wähle ein JPG-, PNG- oder WebP-Bild.",
+    });
+    fail = { status: 413, code: "too_large", message: "the image is too big" };
+    await expect(L.localSource.handle!("POST", "/playlists/1/cover", undefined, new Blob(["x"]))).rejects.toMatchObject({
+      message: "Das Bild ist zu groß. Wähle eines unter 10 MB.",
+    });
+  });
+
+  it("refuses a picture over the limit without sending it", async () => {
+    calls.length = 0;
+    const big = { size: 10_000_001, arrayBuffer: () => Promise.reject(new Error("not read")) };
+    Object.setPrototypeOf(big, Blob.prototype);
+    await expect(L.localSource.handle!("POST", "/albums/4/cover", undefined, big)).rejects.toMatchObject({
+      status: 413,
+      code: "too_large",
+      message: "Das Bild ist zu groß. Wähle eines unter 10 MB.",
+    });
+    expect(calls).toEqual([]);
   });
 
   it("fails as the server would", async () => {

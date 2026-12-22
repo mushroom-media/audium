@@ -82,7 +82,11 @@
       </p>
     {:else if welcome.step === "device"}
       <p class="lead">{t("audium liest den Ordner nur und ändert nichts an deinen Dateien.")}</p>
-      <p class="hint">{t("Gleich fragt dich dein Gerät, ob audium Musik und Audio lesen darf. Ohne das kann audium deine Dateien nicht sehen.")}</p>
+      <p class="hint">
+        {t(
+          "Gleich fragt dich dein Gerät, ob audium Musik und Audio lesen darf. Ohne das kann audium deine Dateien nicht sehen. Danach fragt es nach Bildern: die brauchst du nur für ein cover.jpg im Ordner.",
+        )}
+      </p>
       <button class="btn primary wide" disabled={welcome.busy} onclick={chooseFolder}>{t("Ordner wählen")}</button>
     {:else}
       <form

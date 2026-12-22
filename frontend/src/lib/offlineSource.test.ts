@@ -186,3 +186,33 @@ describe("offline and back", () => {
     expect(ui.ui.toast).toBeNull();
   });
 });
+
+describe("downloaded tracks play from their files", () => {
+  it("hands the files to the player while the server is the source, only for what is downloaded", async () => {
+    const api = await import("./api");
+    const src = await import("./source.svelte");
+    src.useSource(src.serverSource);
+    O.useCatalog(catalog as never);
+    expect(api.downloadedFile(1)).toContain("1.mp3");
+    expect(api.downloadedFile(99)).toBeUndefined();
+    expect(api.streamUrl(1, "raw")).toBe(api.downloadedFile(1));
+    expect(api.streamUrl(99, "raw")).toContain("/tracks/99/stream");
+  });
+
+  it("counts every change of the downloads, and has no files without any", async () => {
+    const api = await import("./api");
+    const rev = api.downloaded.rev;
+    O.useCatalog({ sets: [], tracks: [] });
+    expect(api.downloaded.rev).toBe(rev + 1);
+    expect(api.downloaded.file).toBeNull();
+    O.useCatalog(catalog as never);
+  });
+
+  it("reads the catalog again when the downloads changed", async () => {
+    const api = await import("./api");
+    const M = await import("./offlineMode.svelte");
+    O.useCatalog({ sets: [], tracks: [] });
+    await M.refreshCatalog();
+    expect(api.downloadedFile(1)).toContain("1.mp3");
+  });
+});

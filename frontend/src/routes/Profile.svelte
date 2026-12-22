@@ -13,6 +13,7 @@
   import { keepScroll } from "../lib/keepScroll";
   import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { openMenu, toast } from "../lib/ui.svelte";
+  import { longPressMenu } from "../lib/longPress";
   import { isDemo, session } from "../lib/session.svelte";
   import { avatarInitial, avatarStyle } from "../lib/avatar";
   import { locale, msg, t } from "../lib/i18n.svelte";
@@ -118,7 +119,7 @@
 </script>
 
 {#snippet playlistLink(p: Playlist)}
-  <a class="list" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
+  <a class="list" href={href(`/playlists/${p.id}`)} use:longPressMenu oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
     <span class="art"><PlaylistCover playlist={p} size={64} /></span>
     <span class="meta">
       <strong>{p.name}</strong>

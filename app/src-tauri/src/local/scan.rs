@@ -50,12 +50,30 @@ pub fn now_ms() -> i64 {
 pub enum AddError {
     /// Inside a folder that is there already, or around one: its files would be there twice.
     Overlaps(String),
+    /// Inside or around the folder of the downloads from a server: those are no music of the
+    /// device (they would be there twice, as downloads and as local tracks).
+    Downloads(String),
     Db(String),
 }
 
 /// A folder of music: added once, scanned from then on. Not one inside or around another.
 pub fn add_root(conn: &Connection, path: &Path) -> Result<i64, AddError> {
+    add_root_apart_from(conn, path, None)
+}
+
+/// Like `add_root`, and not one that has the downloads' folder inside it or lies inside that.
+pub fn add_root_apart_from(
+    conn: &Connection,
+    path: &Path,
+    downloads: Option<&Path>,
+) -> Result<i64, AddError> {
     let path = canonical(path);
+    if let Some(dir) = downloads {
+        let dir = canonical(dir);
+        if path.starts_with(&dir) || dir.starts_with(&path) {
+            return Err(AddError::Downloads(dir.to_string_lossy().into()));
+        }
+    }
     let db = |e: rusqlite::Error| AddError::Db(e.to_string());
     let others: Vec<String> = {
         let mut stmt = conn.prepare("SELECT path FROM roots").map_err(db)?;

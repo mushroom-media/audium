@@ -1,8 +1,9 @@
 // How Entdecken sorts the auto-playlists: into sections by kind (GROUPS), and into countries,
 // decades and genres (facets), shown as tiles that open an overview page each. All of it comes from
 // the playlists' keys, e.g. "chart:nr1-de-1980s", "chart:nr1-de-1984", "decade:1980",
-// "genre-decade:pop:1980", so a playlist can be in several (a German chart of the 80s: Germany and
-// the 80s). Which genres belong to a broad genre (Rock: Brit-Rock, Punk, …) comes from the server.
+// "genre-decade:pop:1980", "country:se" (the artists from Sweden), so a playlist can be in several (a
+// German chart of the 80s: Germany and the 80s). Which genres belong to a broad genre (Rock:
+// Brit-Rock, Punk, …) comes from the server.
 import type { AutoPlaylist, GenreFamily } from "./api";
 import { msg, t } from "./i18n.svelte";
 
@@ -15,6 +16,16 @@ export const isGenre = (a: AutoPlaylist) => a.key.startsWith("genre:") || a.key.
 
 /** A list with a season (Christmas songs, …) in its time of the year: "Gerade passend". */
 export const inSeason = (a: AutoPlaylist) => a.in_season === true;
+
+/** The rule playlist for the time of day: "Morgens" from 5 to 11 o'clock, "Abends" from 17 to 23. */
+export function timeOfDayKey(hour: number): string | null {
+  if (hour >= 5 && hour < 12) return "rule:morning";
+  if (hour >= 17 && hour < 24) return "rule:evening";
+  return null;
+}
+
+/** The playlist for the hour of the day: "Gerade passend", like a list in its season. */
+export const fitsHour = (a: AutoPlaylist, hour: number) => a.key === timeOfDayKey(hour);
 
 /** What Entdecken suggests: everything but lists out of their season. Search still finds those. */
 export const suggested = (lists: AutoPlaylist[]) => lists.filter((a) => a.in_season !== false);
@@ -29,9 +40,10 @@ export interface Group {
  * moods, not charts: only the lists' ids tell them apart. */
 export const isCurated = (a: AutoPlaylist) => a.key.startsWith("chart:mix-");
 
-/** Playlists of a decade or of a genre in one: on the overview pages of the decade and the genre,
- * not in a section of Entdecken. */
-const inDecades = (a: AutoPlaylist) => a.key.startsWith("decade:") || a.key.startsWith("genre-decade:");
+/** Playlists of a decade, of a genre in one or of a country's artists ("Musik aus Schweden"): on the
+ * overview pages of the decade, the genre and the country, not in a section of Entdecken. */
+const isCountryMusic = (a: AutoPlaylist) => a.key.startsWith("country:");
+const inDecades = (a: AutoPlaylist) => a.key.startsWith("decade:") || a.key.startsWith("genre-decade:") || isCountryMusic(a);
 
 const KNOWN: Group[] = [
   // Number ones, Grammy, Eurovision.
@@ -52,6 +64,7 @@ export const GROUPS: Group[] = [...KNOWN, { id: "more", title: msg("Weitere"), t
  * charts, the decade itself and its genres; a genre's page the genre, its genres and decades. */
 export const SECTIONS: Group[] = [
   { id: "genres", title: msg("Genres"), test: isGenre },
+  { id: "country-music", title: msg("Künstler aus dem Land"), test: isCountryMusic },
   ...KNOWN,
   { id: "decades", title: msg("Jahrzehnte"), test: (a) => a.key.startsWith("decade:") },
   { id: "genre-decades", title: msg("Genre & Jahrzehnt"), test: (a) => a.key.startsWith("genre-decade:") },
@@ -60,9 +73,11 @@ export const SECTIONS: Group[] = [
 
 export type FacetKind = "country" | "decade" | "genre";
 
-/** "de" for a chart of Germany (the lists' country codes are lower case, "uk" for Britain). */
+/** "de" for a chart of Germany or the artists from there (the lists' country codes are lower case,
+ * "uk" for Britain, which the artists' ISO code calls "gb"). */
 export function countryOf(key: string): string | null {
-  return /^chart:nr1-([a-z]{2})-\d{4}s?$/.exec(key)?.[1] ?? null;
+  const code = /^chart:nr1-([a-z]{2})-\d{4}s?$/.exec(key)?.[1] ?? /^country:([a-z]{2})$/.exec(key)?.[1] ?? null;
+  return code === "gb" ? "uk" : code;
 }
 
 /** 1980 for a playlist of the 80s or of a year in them. */

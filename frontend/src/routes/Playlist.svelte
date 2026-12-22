@@ -1,17 +1,19 @@
 <script lang="ts">
-  import { can } from "../lib/source.svelte";
+  import { can, ownCovers } from "../lib/source.svelte";
   import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
-  import { ApiError, del, get, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
+  import "../lib/i18n/en.playlistExport";
+  import { ApiError, del, get, isApp, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import NewPlaylist from "../lib/components/NewPlaylist.svelte";
-  import CoverPicker from "../lib/components/CoverPicker.svelte";
+  import CoverPicker, { drawDesign } from "../lib/components/CoverPicker.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
+  import { backfillDesign, chooseDesign } from "../lib/designCover";
   import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
   import { playlistActions } from "../lib/playlistActions";
+  import { exportAndSay } from "../lib/playlistExport";
   import Icon from "../lib/components/Icon.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
-  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
@@ -22,9 +24,6 @@
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { confirmDialog, openMenu, promptText, toast, ui } from "../lib/ui.svelte";
-  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
-  // The app's only: the constant leaves it out of the web build.
-  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { t } from "../lib/i18n.svelte";
   import { isDemo } from "../lib/session.svelte";
 
@@ -59,6 +58,8 @@
       rememberEntry(`playlist:${id}`, meta);
       loadedVersion = meta.version;
       error = null;
+      // A design chosen before the server kept its image: send it now, so Subsonic apps show it too.
+      void backfillDesign(meta, ownCovers(), isDemo(), drawDesign, (done) => done.id === pid && (meta = done));
     } catch (e) {
       meta = null;
       error = e instanceof ApiError && e.status === 404 ? t("Diese Playlist gibt es nicht (mehr) oder sie ist nicht für dich freigegeben.") : String(e);
@@ -95,6 +96,8 @@
   let editingRule = $state(false);
   let editing = $state(false);
   let pickingCover = $state(false);
+
+  const onDesign = (n: number, image: Blob | null) => changeCover(chooseDesign(pid, n, image));
 
   async function changeCover(request: Promise<Playlist>) {
     const p = await request;
@@ -189,6 +192,8 @@
         canShare: can("users"),
         canFilter: can("analysis"),
         canLeave: !isDemo() && (meta?.role !== "viewer" || meta?.visibility !== "users"),
+        // Needs the server's files and a browser that downloads (the apps' WebViews do not).
+        canExport: can("users") && !isApp && !!meta?.item_count,
       },
       {
         share: () => (ui.share = { playlistId: pid }),
@@ -198,6 +203,8 @@
         describe,
         remove,
         leave,
+        exportM3u8: async () => toast(await exportAndSay(pid, "m3u8")),
+        exportCsv: async () => toast(await exportAndSay(pid, "csv")),
       },
     );
 
@@ -254,8 +261,12 @@
 {:else if meta}
   <VirtualList count={list.total ?? 0} rowHeight={56} onrange={(s, e) => list.ensure(s, e)} label={t("Titel der Playlist")} keep="playlist:{id}">
     {#snippet header()}
-      <!-- Covers are kept by a server; the device's playlists show their first track's. -->
-      <PlaylistHeader name={meta!.name} description={meta!.description} onCover={isOwner && can("users") ? () => (pickingCover = true) : undefined}>
+      <!-- A server keeps the covers; on the device the user sets them (local source). -->
+      <PlaylistHeader
+        name={meta!.name}
+        description={meta!.description}
+        onCover={isOwner && (can("users") || ownCovers()) ? () => (pickingCover = true) : undefined}
+      >
         {#snippet cover()}<PlaylistCover playlist={meta!} />{/snippet}
         {#snippet kind()}
           {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"}
@@ -268,19 +279,15 @@
             {t("· nur ansehen")}{/if}
         {/snippet}
         {#snippet actions()}
-          <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play()} />
-          <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
-          <button
-            class="icon-btn"
-            title={t("Mehr")}
-            aria-label={t("Mehr zu {title}", { title: meta!.name })}
-            aria-haspopup="menu"
-            aria-expanded="false"
-            onclick={(e) => openMenu(e, { kind: "playlist", playlist: meta!, actions: headerActions() }, meta!.name)}
-          >
-            <Icon name="more" size={20} />
-          </button>
-          {#if DownloadStatus}<DownloadStatus subject={{ kind: "playlist", playlist: meta! }} key="playlist:{pid}" />{/if}
+          <HeaderActions
+            ref="playlist:{pid}"
+            title={meta!.name}
+            disabled={!meta!.item_count}
+            play={() => play()}
+            shuffle={() => play(null, true)}
+            download={{ subject: { kind: "playlist", playlist: meta! }, key: `playlist:${pid}` }}
+            openMenu={(e) => openMenu(e, { kind: "playlist", playlist: meta!, actions: headerActions() }, meta!.name)}
+          />
         {/snippet}
       </PlaylistHeader>
       {#if meta!.item_count === 0}
@@ -338,7 +345,9 @@
     preset={meta.cover_preset}
     custom={meta.cover_source !== "auto"}
     resetLabel={t("Cover des ersten Titels")}
-    choosePreset={(n) => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: n }))}
+    note={ownCovers() ? t("Das Bild bleibt auf diesem Gerät.") : undefined}
+    drawn={!ownCovers()}
+    choosePreset={onDesign}
     upload={(image) => changeCover(post<Playlist>(`/playlists/${pid}/cover`, image))}
     reset={() => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: null }))}
     onclose={() => (pickingCover = false)}

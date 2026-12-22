@@ -3,6 +3,7 @@
   import { player } from "../player.svelte";
   import { href } from "../router.svelte";
   import { openMenu } from "../ui.svelte";
+  import { longPressMenu } from "../longPress";
   import CardPlay from "./CardPlay.svelte";
   import Cover from "./Cover.svelte";
   import Icon from "./Icon.svelte";
@@ -23,7 +24,13 @@
 </script>
 
 {#if album}
-  <a class="card" href={href(`/albums/${album.id}`)} title={album.title} oncontextmenu={(e) => album && openMenu(e, { kind: "album", album }, album.title)}>
+  <a
+    class="card"
+    use:longPressMenu
+    href={href(`/albums/${album.id}`)}
+    title={album.title}
+    oncontextmenu={(e) => album && openMenu(e, { kind: "album", album }, album.title)}
+  >
     <div class="art">
       <Cover hash={album.cover} alt="" />
       <CardPlay ref="album:{album.id}" name={album.title} start={play} />

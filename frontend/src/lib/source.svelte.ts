@@ -74,9 +74,21 @@ export function activeSource(): Source {
   return state.active;
 }
 
+/** The source of the server while it is reachable: the server itself, or the mixed library of the
+ * server and the device's music (mixedSource.ts). What the app returns to after the downloads
+ * were played offline. */
+export const online: { source: Source } = { source: serverSource };
+
 /** Switches the source the app plays from (the app's source switch, later). */
 export function useSource(source: Source) {
-  state.active = source;
+  // The server's source stands for the server as the app reaches it: with the device's music too, the mixed library (mixedLibrary.svelte.ts).
+  state.active = source === serverSource ? online.source : source;
+}
+
+/** Whether the user sets covers on the active source themself (the device's own music: albums
+ * and playlists). On a server only an admin sets album covers, and playlist covers are the server's. */
+export function ownCovers(): boolean {
+  return state.active.kind === "local";
 }
 
 /** Whether the active source has a feature: pages leave out what it has not. */

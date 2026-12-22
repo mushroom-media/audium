@@ -55,18 +55,19 @@ export const ui = $state({
   albumCover: null as null | { id: number; title: string; artist: string },
   /** Counts album covers set or removed by hand; the album page loads again when it changes. */
   coverChanged: 0,
-  /** The "Info" dialog of an artist is open. */
-  artistInfo: null as null | { id: number; name: string },
-  /** Counts countries set or taken back by hand; the artist page loads again when it changes. */
+  /** The "Info" dialog of an artist is open, or with `image` the one for its picture (ArtistDialog.svelte). */
+  artistInfo: null as null | { id: number; name: string; image?: boolean },
+  /** Counts countries and pictures set or taken back by hand; the artist page loads again when it changes. */
   artistChanged: 0,
 });
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function toast(text: string) {
+/** `ms`: a longer notice stays longer (a sentence of advice, not just "done"). */
+export function toast(text: string, ms = 2600) {
   clearTimeout(toastTimer);
   ui.toast = { text, id: Date.now() };
-  toastTimer = setTimeout(() => (ui.toast = null), 2600);
+  toastTimer = setTimeout(() => (ui.toast = null), ms);
 }
 
 /** Opens a context menu: at the mouse on a right-click, below the element from the … button or

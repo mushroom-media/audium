@@ -41,7 +41,7 @@ vi.mock("./downloadActions", () => ({ syncFavorites, syncSets: vi.fn() }));
 // startDownloads loads these with a fire-and-forget import(); not under test here. Unmocked, the
 // import could still be loading their dependencies when the file's tests are over, and vitest
 // failed the run with "Cannot load … after the environment was torn down".
-vi.mock("./offlineMode.svelte", () => ({ watchOffline: vi.fn() }));
+vi.mock("./offlineMode.svelte", () => ({ watchOffline: vi.fn(), refreshCatalog: vi.fn() }));
 vi.mock("./offlinePlays", () => ({ sendPlays: vi.fn() }));
 
 let D: typeof import("./downloads.svelte");

@@ -434,7 +434,7 @@ def test_the_version_two_answers_are_asked_for_again_and_fill_the_country(lib, d
     with db.read() as conn:
         assert {r[1] for r in mb.pending(conn, 10)} == {"Alpha", "Beta", "Gamma", "Delta"}
     mb.run_batch(db)
-    assert status_of(db, a["Alpha"])[2] == 2 and country_of(db, a["Alpha"]) == ("DE", "musicbrainz")
+    assert status_of(db, a["Alpha"])[2] == mb.FIELDS_VERSION and country_of(db, a["Alpha"]) == ("DE", "musicbrainz")
 
 
 def test_set_country_refuses_what_is_no_country_and_nobody(db, lib):

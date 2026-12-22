@@ -230,6 +230,11 @@ class ServerSettings(BaseModel):
     app_access: Literal["on", "off"] = Field(description="The audium apps (bearer tokens on /api)")
     model_download: Literal["on", "off"] = Field(description="Download the analysis models")
     musicbrainz_artists: Literal["off", "on"] = Field(description="Ask MusicBrainz for the genres of each artist")
+    listenbrainz_country: Literal["off", "on"] = Field(
+        description="Ask ListenBrainz for the country of artists MusicBrainz names none for"
+    )
+    wikimedia_images: Literal["off", "on"] = Field(description="Fetch the pictures of artists from Wikimedia Commons")
+    wikimedia_images_auto: Literal["off", "on"] = Field(description="Look up new artists by itself, not only by hand")
 
 
 class ServerSettingsUpdate(BaseModel):
@@ -245,6 +250,9 @@ class ServerSettingsUpdate(BaseModel):
     app_access: Literal["on", "off"] | None = None
     model_download: Literal["on", "off"] | None = None
     musicbrainz_artists: Literal["off", "on"] | None = None
+    listenbrainz_country: Literal["off", "on"] | None = None
+    wikimedia_images: Literal["off", "on"] | None = None
+    wikimedia_images_auto: Literal["off", "on"] | None = None
 
 
 class Interfaces(BaseModel):
@@ -257,3 +265,24 @@ class Interfaces(BaseModel):
     musicbrainz_artists_with_genres: int = Field(description="Of them, those with genres")
     musicbrainz_artists_with_country: int = Field(description="Artists with a country, from MusicBrainz or by hand")
     musicbrainz_artists_pending: int = Field(description="Artists still to ask about (while the switch is on)")
+    listenbrainz_country_known: int = Field(description="Artists whose country comes from ListenBrainz")
+    listenbrainz_country_pending: int = Field(description="Artists ListenBrainz is still to be asked about")
+
+
+class ArtistImagesState(BaseModel):
+    """How far the lookup of artist pictures from Wikimedia Commons is (Einstellungen > Schnittstellen)."""
+
+    musicbrainz_on: bool = Field(description="The MusicBrainz connection is on (it tells who the artist is)")
+    wikimedia_on: bool = Field(description="The Wikimedia connection is on")
+    auto: bool = Field(description="New artists are looked up by themselves")
+    running: bool = Field(description="A lookup is running or waiting")
+    found: int = Field(description="Artists with a picture from Wikimedia Commons")
+    none: int = Field(description="Artists without a sure picture (asked again after six months)")
+    error: int = Field(description="Artists whose request failed (asked again the next day)")
+    locked: int = Field(description="Artists whose picture an admin removed")
+    uploaded: int = Field(description="Artists with a picture an admin uploaded")
+    pending: int = Field(description="Artists still to look up")
+
+
+class ArtistImagesScan(BaseModel):
+    full: bool = Field(False, description="Ask again for the artists without a sure picture too")

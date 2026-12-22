@@ -25,13 +25,19 @@ if (system === "mobile") {
 // 2. The copy button of the install commands.
 for (const button of document.querySelectorAll("button[data-copy]")) {
   const label = button.textContent;
+  const status = button.parentElement.querySelector("[data-copy-status]");
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
       button.textContent = button.dataset.done;
+      // The button text alone is not announced reliably: a persistent status region is.
+      if (status) status.textContent = button.dataset.done;
     } catch {
       return;
     }
-    setTimeout(() => (button.textContent = label), 1600);
+    setTimeout(() => {
+      button.textContent = label;
+      if (status) status.textContent = "";
+    }, 1600);
   });
 }

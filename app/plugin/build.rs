@@ -15,8 +15,10 @@ const COMMANDS: &[&str] = &[
     "set_equalizer",
     "preset_covers_version",
     "set_preset_covers",
+    "local_changed",
     "check_permissions",
     "request_permissions",
+    "pick_folder",
 ];
 
 fn main() {

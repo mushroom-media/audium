@@ -6,10 +6,9 @@
   import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
   import { autoPlaylistActions } from "../lib/playlistActions";
   import CoverPicker from "../lib/components/CoverPicker.svelte";
-  import { presetImage } from "../lib/presetImage";
   import Icon from "../lib/components/Icon.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
-  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
+  import SaveHeart from "../lib/components/SaveHeart.svelte";
   import MissingRow from "../lib/components/MissingRow.svelte";
   import Modal from "../lib/components/Modal.svelte";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
@@ -23,9 +22,6 @@
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { isDemo, session } from "../lib/session.svelte";
   import { confirmDialog, openMenu, promptText, toast } from "../lib/ui.svelte";
-  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
-  // The app's only: the constant leaves it out of the web build.
-  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { msg, t } from "../lib/i18n.svelte";
 
   let { id }: { id: string } = $props();
@@ -164,6 +160,9 @@
   // The admin's cover is for everybody and every language. It is an image on the server, also when
   // it is a built-in design: Subsonic apps cannot draw those (presetImage.ts).
   let pickingCover = $state(false);
+  // The picker draws the design (CoverPicker.svelte); the server keeps the image, so that Subsonic apps show it too.
+  const chooseDesign = (n: number, image: Blob | null) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover?preset=${n}`, image!));
+
   async function changeCover(request: Promise<AutoPlaylist>) {
     auto = await request;
     reload++;
@@ -233,35 +232,23 @@
             · {originNote(auto!)}{/if}
         {/snippet}
         {#snippet actions()}
-          <PlayToggle ref="auto:{id}" disabled={!playable.length} start={() => play()} />
-          <ShuffleToggle ref="auto:{id}" disabled={!playable.length} start={() => play(null, true)} />
-          {#if !isDemo() && (saved || playable.length)}
-            <button
-              class="icon-btn save"
-              class:saved
-              aria-pressed={saved}
-              aria-label={t("In deiner Bibliothek speichern")}
-              title={saved ? t("Gespeichert") : t("In deiner Bibliothek speichern")}
-              onclick={toggleSaved}
-            >
-              <span><Icon name={saved ? "check" : "plus"} size={16} /></span>
-            </button>
-          {/if}
-          <button
-            class="icon-btn"
-            title={t("Mehr")}
-            aria-label={t("Mehr zu {title}", { title: auto!.name })}
-            aria-haspopup="menu"
-            aria-expanded="false"
-            disabled={!playable.length && !menuActions.length}
-            onclick={more}
+          <HeaderActions
+            ref="auto:{id}"
+            title={auto!.name}
+            disabled={!playable.length}
+            play={() => play()}
+            shuffle={() => play(null, true)}
+            download={{
+              subject: { kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } },
+              key: `auto:${id}`,
+            }}
+            menuDisabled={!playable.length && !menuActions.length}
+            openMenu={more}
           >
-            <Icon name="more" size={20} />
-          </button>
-          {#if DownloadStatus}<DownloadStatus
-              subject={{ kind: "tracks", tracks: playable, download: { kind: "auto", ref: String(id), name: auto!.name } }}
-              key="auto:{id}"
-            />{/if}
+            {#snippet heart()}
+              {#if !isDemo() && (saved || playable.length)}<SaveHeart {saved} toggle={toggleSaved} />{/if}
+            {/snippet}
+          </HeaderActions>
         {/snippet}
       </PlaylistHeader>
       {#if !items.length}<p class="empty">{t("Gerade passt kein Titel.")}</p>{/if}
@@ -342,7 +329,7 @@
     custom={!!auto.custom_cover}
     resetLabel={t("Cover von audium")}
     note={t("Das Cover gilt für alle Nutzer dieses Servers, in jeder Sprache und in den Apps.")}
-    choosePreset={async (n) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover?preset=${n}`, await presetImage(n)))}
+    choosePreset={chooseDesign}
     upload={(image) => changeCover(post<AutoPlaylist>(`/admin/autoplaylists/${id}/cover`, image))}
     reset={() => changeCover(del<AutoPlaylist>(`/admin/autoplaylists/${id}/cover`))}
     onclose={() => (pickingCover = false)}
@@ -354,19 +341,6 @@
 {/if}
 
 <style>
-  .save span {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-  }
-  .save.saved span {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-contrast);
-  }
   .pad {
     height: 100%;
     padding: 0 16px;

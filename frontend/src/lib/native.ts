@@ -92,6 +92,9 @@ export const native = {
   /** Shuffle as the app has it, for the playlist widget. */
   setPrefs: (shuffle: boolean) => quiet(call("set_prefs", { shuffle })),
   listen: (fn: (s: NativeState) => void) => onNative("state", fn),
+  /** The device's library changed (a playlist, a cover, the folders, a scan): the widgets that play
+   * from the device draw again from the extract the app keeps for them (widgets.rs). */
+  localChanged: () => quiet(call("local_changed")),
   /** The built-in cover designs for the widgets, kept on the device (presetCovers.ts). */
   presetCovers: {
     version: () => call<{ version?: string | null }>("preset_covers_version").then((r) => r.version ?? null),
@@ -190,6 +193,9 @@ export class NativeAudio extends EventTarget {
     if (s.type === "pause") this.paused = true;
     // MediaError: MEDIA_ERR_NETWORK 2, _DECODE 3, _SRC_NOT_SUPPORTED 4 (as <audio> reports a 404).
     if (s.type === "error") this.error = { code: { network: 2, decode: 3, source: 4 }[s.error ?? "network"] };
+    // Which track the service plays, with every event: a queue the service got from elsewhere (a
+    // widget) comes with no "advanced" event, so the player checks it against its own.
+    if (s.id != null && s.type !== "advanced") this.dispatchEvent(new CustomEvent("servicetrack", { detail: { id: s.id } }));
     if (s.type === "advanced") {
       this.dispatchEvent(new CustomEvent("advanced", { detail: { id: s.id, auto: !!s.auto } }));
       return;

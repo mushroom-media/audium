@@ -44,4 +44,12 @@ describe("TrackRow", () => {
     setLanguage("de");
     expect(html(false)).not.toContain("Datei fehlt");
   });
+
+  it("marks a track that lies on the device, quietly and for screen readers too (mixed library)", () => {
+    setLanguage("de");
+    const own = render(TrackRow, { props: { track: { ...track, origin: "device" as const }, onplay: () => {} } }).body;
+    expect(own).toContain("Liegt auf diesem Gerät");
+    expect(own).toContain('role="img"');
+    expect(html(false)).not.toContain("Liegt auf diesem Gerät");
+  });
 });

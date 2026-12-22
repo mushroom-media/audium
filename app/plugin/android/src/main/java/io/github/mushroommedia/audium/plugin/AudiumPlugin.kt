@@ -10,12 +10,16 @@ import android.util.Base64
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResult
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import android.Manifest
@@ -119,8 +123,22 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
         events = PageEvents { js -> main.post { webView.evaluateJavascript(js, null) } }
         opening = activity.intent?.getStringExtra(Widgets.OPEN)
         activity.intent?.removeExtra(Widgets.OPEN)
-        (activity as? ComponentActivity)?.let { backThroughHistory(it, webView) }
+        (activity as? ComponentActivity)?.let {
+            backThroughHistory(it, webView)
+            refreshWidgetsWhenOpened(it)
+        }
         withController({ }) { }
+    }
+
+    /** Whenever the app comes to the front the playlist widgets are drawn again, which reads the
+     * playlists' covers from the server (Widgets.updatePlaylists): a changed cover shows up. */
+    private fun refreshWidgetsWhenOpened(owner: ComponentActivity) {
+        owner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) {
+                val app = owner.applicationContext
+                Widgets.updatePlaylists(app, Widgets.ids(app, PlaylistWidget::class.java))
+            }
+        })
     }
 
     /** Back walks the page's history entry by entry (WebBack). Added after the WebView's own
@@ -152,6 +170,25 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve(JSObject().apply { put("path", path) })
     }
 
+    /** The system's folder dialog: any folder of the internal storage or a memory card, as the path
+     * the scan reads (FolderPath). Answers {path} (absent when the dialog was closed), or fails
+     * with "unsupported:<reason>" for a place without a path (a cloud drive, say). No access is
+     * kept: the app reads the files by path, with READ_MEDIA_AUDIO. */
+    @Command
+    fun pickFolder(invoke: Invoke) {
+        startActivityForResult(invoke, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), "pickedFolder")
+    }
+
+    @ActivityCallback
+    fun pickedFolder(invoke: Invoke, result: ActivityResult) {
+        val uri = result.data?.data
+        if (result.resultCode != Activity.RESULT_OK || uri == null) return invoke.resolve(JSObject())
+        when (val folder = FolderPath.fromTreeUri(uri.toString())) {
+            is FolderPath.Result.Path -> invoke.resolve(JSObject().apply { put("path", folder.path) })
+            is FolderPath.Result.Unsupported -> invoke.reject("unsupported:${folder.reason}")
+        }
+    }
+
     @Command
     fun setPrefs(invoke: Invoke) {
         Store.setShuffle(activity.applicationContext, invoke.parseArgs(PrefsArgs::class.java).shuffle)
@@ -180,6 +217,15 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
             main.post { Widgets.updatePlaylists(app, Widgets.ids(app, PlaylistWidget::class.java)) }
             invoke.resolve()
         }.start()
+    }
+
+    /** The device's library changed (the app keeps an extract of it for the widgets, widgets.rs):
+     * the widgets of the device are drawn again from it. */
+    @Command
+    fun localChanged(invoke: Invoke) {
+        val app = activity.applicationContext
+        main.post { Widgets.localChanged(app) }
+        invoke.resolve()
     }
 
     /** The equalizer (Equalizer.kt): heard at once in what plays, and kept for the next start. */

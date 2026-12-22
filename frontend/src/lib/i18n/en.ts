@@ -61,6 +61,7 @@ export const en: Record<string, string> = {
   "Zu Lieblingssongs": "Add to favorite songs",
   "Konnte Favorit nicht speichern": "Could not save the favorite",
   "Jetzt läuft": "Now playing",
+  Lossless: "Lossless",
   "Schließen": "Close",
   "Schließen (Esc)": "Close (Esc)",
   "· Radio": "· Radio",
@@ -524,6 +525,7 @@ export const en: Record<string, string> = {
   "Meistgehörte Künstler": "Most played artists",
   "Favoriten": "Favorites",
   "Alle ansehen": "See all",
+  "Alle anzeigen": "Show all",
   "Deine Playlists": "Your playlists",
   "Noch keine eigenen Playlists.": "No playlists of your own yet.",
   "Mit dir geteilt": "Shared with you",
@@ -756,8 +758,6 @@ export const en: Record<string, string> = {
   "Lädt einmalig rund 20 MB von essentia.upf.edu für Stilrichtungen und Klang-Fingerabdruck. Aus: Ohne die Modelle erkennt die Analyse Tempo, Tonart und Energie, aber keine Stile und keinen Klang.":
     "Downloads about 20 MB once from essentia.upf.edu for styles and the sound fingerprint. Off: without the models the analysis detects tempo, key and energy, but no styles and no sound.",
   "Abgeschaltet mit AUDIUM_ANALYSIS_DOWNLOAD_MODELS=false.": "Switched off with AUDIUM_ANALYSIS_DOWNLOAD_MODELS=false.",
-  "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover und Künstlerbilder kommen nur aus den Musikordnern.":
-    "Otherwise audium makes no outgoing connections: no telemetry, no update check. Covers and artist pictures come only from the music folders.",
   "Bibliotheks-Scan": "Library scan",
   "Auto-Playlists": "Auto playlists",
   "Genres vereinheitlichen": "Unify genres",
@@ -1235,6 +1235,15 @@ export const en: Record<string, string> = {
   "Herkunftsland": "Country of origin",
   "von Hand gesetzt": "set by hand",
   "laut MusicBrainz": "according to MusicBrainz",
+  "laut ListenBrainz": "according to ListenBrainz",
+  "ListenBrainz: Herkunftsland der Künstler": "ListenBrainz: country of origin of the artists",
+  "Fragt für Künstler, bei denen MusicBrainz kein Land nennt, das Herkunftsland bei listenbrainz.org ab. Es gilt nur, wo sonst keines bekannt ist: ein von Hand gesetztes Land und das von MusicBrainz gehen vor. Gesendet werden nur MusicBrainz-IDs, nie ein Name, nichts über die Nutzer. Mit den Ländern entstehen unter Entdecken > Länder die Playlists „Musik aus …“.":
+    "For artists MusicBrainz names no country for, asks listenbrainz.org for the country of origin. It only counts where no other is known: a country set by hand and the one from MusicBrainz come first. Only MusicBrainz IDs are sent, never a name, nothing about the users. With the countries, the playlists “Music from …” appear under Discover > Countries.",
+  "{n} Künstler haben ihr Land von ListenBrainz.": "{n} artists have their country from ListenBrainz.",
+  "Künstler aus dem Land": "Artists from the country",
+  "Noch keine Playlist mit Künstlern aus diesem Land. Sie entsteht ab 20 Titeln. Die Herkunftsländer kommen von MusicBrainz oder ListenBrainz (Einstellungen > Schnittstellen) oder von Hand auf der Künstlerseite.":
+    "No playlist with artists from this country yet. It appears from 20 tracks. The countries of origin come from MusicBrainz or ListenBrainz (Settings > Interfaces) or are set by hand on the artist page.",
+  "Zu den Schnittstellen": "To the interfaces",
   "Land von Hand setzen": "Set the country by hand",
   "Land wählen …": "Choose a country …",
   "Land gespeichert": "Country saved",
@@ -1260,4 +1269,5 @@ export const en: Record<string, string> = {
   Gespeichert: "Saved",
   "Dein Rückblick": "Your year in review",
   "Deine meistgehörten Titel des Jahres": "Your most played tracks of the year",
+  "Künstlerbild": "Artist picture",
 };

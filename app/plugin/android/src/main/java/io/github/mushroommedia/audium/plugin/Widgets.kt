@@ -36,9 +36,14 @@ import java.util.concurrent.atomic.AtomicInteger
  * The three home screen widgets: the player, a playlist that plays at a tap, and an album of the
  * day. They draw with RemoteViews (no WebView out there) in a layout for each size (WidgetSizes),
  * light or dark with the system. Nothing polls the server: the player widget is updated by the playback
- * service, the album once a day, the playlist when placed. Work that reaches the server runs off
+ * service, the album once a day, the playlist when placed, at every redraw and when the app opens (it asks
+ * the server for the playlist's name and cover then). Work that reaches the server runs off
  * the main thread while the broadcast that asked for it is kept alive (goAsync), and every
  * failure ends in a message on the widget, never in a crash.
+ *
+ * A playlist or album widget has the source it was placed with (MusicSource): the server, or the
+ * music on the device. A device widget reads the app's extract of the library (LocalLibrary) and
+ * the music files; it makes no connection at all, so it works with no server and no network.
  */
 object Widgets {
     const val OPEN = "audium.open" // extra of the app's launch intent: where to go (AudiumPlugin)
@@ -109,10 +114,21 @@ object Widgets {
     fun credentialsChanged(context: Context, loggedOut: Boolean) {
         val app = context.applicationContext
         if (loggedOut) {
-            prefs(app).edit().clear().apply()
+            // Only what came from the server: the music of the device is still there.
+            val p = prefs(app)
+            val edit = p.edit()
+            Library.forgottenAtLogout(p.all).forEach { edit.remove(it) }
+            edit.apply()
             art.forget()
         }
         main.post { updateAll(app) {} }
+    }
+
+    /** The device's library changed (a playlist, a cover, the folders, a scan): the widgets of the
+     * device are drawn anew from the app's extract. */
+    fun localChanged(context: Context) {
+        val app = context.applicationContext
+        updateAll(app) {}
     }
 
     fun updateAll(context: Context, done: () -> Unit) {
@@ -219,43 +235,83 @@ object Widgets {
 
     fun forget(context: Context, widgetIds: IntArray) {
         val edit = prefs(context).edit()
-        widgetIds.forEach { edit.remove("playlist.$it") }
+        widgetIds.forEach { edit.remove("playlist.$it").remove("albumsrc.$it") }
         edit.apply()
     }
+
+    fun saveAlbumSource(context: Context, widgetId: Int, source: MusicSource) {
+        prefs(context).edit().putString("albumsrc.$widgetId", source.code).apply()
+    }
+
+    /** The source an album widget was placed with. One placed before there were two sources, or
+     * with nothing chosen: the only source that is set up, else the server. */
+    fun albumSource(context: Context, widgetId: Int): MusicSource =
+        SourceChoice.forAlbum(prefs(context).getString("albumsrc.$widgetId", null), Store.credentials(context) != null, DeviceState.of(LocalLibrary.read(context)) != DeviceState.NOT_SET_UP)
 
     /** Draws the playlist widgets; `message` below the name of one that could not play. */
     fun updatePlaylists(context: Context, widgetIds: IntArray, message: String? = null, done: () -> Unit = {}) {
         val app = context.applicationContext
         val manager = AppWidgetManager.getInstance(app)
         val server = Store.credentials(app)?.server
+        val local = LocalLibrary.read(app)
         val drawn = all(widgetIds.size, done)
+        // One request for all server widgets of this redraw, off the main thread, and only if one needs it.
+        val withAutos = widgetIds.any { choice(app, it)?.kind == "auto" }
+        val served = lazy { servedChoices(app, withAutos) }
         for (id in widgetIds) {
-            val choice = choice(app, id)
-            if (choice == null) {
+            val kept = choice(app, id)
+            if (kept == null) {
                 // Chosen before a logout, or never: a tap opens the app.
-                drawCover(app, manager, id, app.getString(R.string.widget_playlist_name), app.getString(R.string.widget_logged_out), null, openApp(app, "/", 2), null)
+                val none = if (server == null && DeviceState.of(local) == DeviceState.READY) R.string.widget_choose_again else R.string.widget_logged_out
+                drawCover(app, manager, id, app.getString(R.string.widget_playlist_name), app.getString(none), null, openApp(app, "/", 2), null)
                 drawn()
                 continue
             }
+            // A playlist of the device as it is now (renamed, a new cover), or gone from it.
+            val current = if (kept.source == MusicSource.DEVICE) local?.playlist(kept.id) else null
+            if (kept.source == MusicSource.DEVICE && current == null) {
+                drawCover(app, manager, id, kept.name, app.getString(DeviceState.problem(DeviceState.of(local), found = false)), null, openApp(app, "/", 2), null)
+                drawn()
+                continue
+            }
+            val choice = current?.let { kept.copy(name = it.name, cover = it.cover, preset = it.preset) } ?: kept
+            // Kept as it is now, so the next redraw starts from it (the server's changes follow below).
+            if (choice != kept) saveChoice(app, id, choice)
             val description = app.getString(R.string.widget_play_playlist, choice.name)
             drawCover(app, manager, id, choice.name, message, null, play(app, id), description)
-            val cover = Library.coverOf(server, choice, 256)
-            if (cover == CoverSource.None) {
+            // A line about a failed tap stays as it is; else the server says what the playlist looks like now.
+            val refresh = kept.source == MusicSource.SERVER && message == null && server != null
+            if (Library.coverOf(server, choice, 256, local?.covers) == CoverSource.None && !refresh) {
                 drawn()
                 continue
             }
             io.execute {
-                val bmp = when (cover) {
+                val shown = if (refresh) served.value?.let { Library.refreshed(choice, it) } ?: choice else choice
+                val bmp = when (val cover = Library.coverOf(server, shown, 256, local?.covers)) {
                     is CoverSource.Preset -> PresetCovers.bitmap(app, cover.number, 256)
                     is CoverSource.Image -> Api.bitmap(app, cover.url, 256)
                     CoverSource.None -> null
                 }
                 main.post {
-                    if (bmp != null) drawCover(app, manager, id, choice.name, message, bmp, play(app, id), description)
+                    if (shown != choice && choice(app, id) != null) saveChoice(app, id, shown)
+                    if (bmp != null || shown != choice) {
+                        drawCover(app, manager, id, shown.name, message, bmp, play(app, id), app.getString(R.string.widget_play_playlist, shown.name))
+                    }
                     drawn()
                 }
             }
         }
+    }
+
+    /** The server's playlists as the picker lists them (with the auto-playlists if `withAutos`);
+     * null when the server cannot be reached: the widget keeps what it knows. Off the main thread. */
+    private fun servedChoices(app: Context, withAutos: Boolean): List<Choice>? = try {
+        Library.choices(
+            Api.get(app, "/api/v1/playlists?include=subscriptions"),
+            if (withAutos) Api.get(app, "/api/v1/autoplaylists") else json.createArrayNode(),
+        )
+    } catch (e: ApiException) {
+        null
     }
 
     private fun play(context: Context, widgetId: Int): PendingIntent {
@@ -268,6 +324,7 @@ object Widgets {
     fun playPlaylist(context: Context, widgetId: Int, done: () -> Unit) {
         val app = context.applicationContext
         val choice = choice(app, widgetId) ?: return done()
+        if (choice.source == MusicSource.DEVICE) return playDevice(app, widgetId, choice, done)
         tap.execute {
             val tracks = try {
                 val server = Store.credentials(app)?.server ?: throw ApiException(Problem.LOGGED_OUT)
@@ -277,18 +334,36 @@ object Widgets {
                 main.post { updatePlaylists(app, intArrayOf(widgetId), text, done) }
                 return@execute
             }
-            val list = if (Store.shuffle(app)) tracks.shuffled() else tracks
+            main.post { startPlaying(app, widgetId, tracks, done) }
+        }
+    }
+
+    /** Plays a playlist of the device: its files, from the app's extract, with no connection. A
+     * playlist that is gone, a library with nothing in it or files that are not there (a memory
+     * card taken out) end in a line on the widget. */
+    private fun playDevice(app: Context, widgetId: Int, choice: Choice, done: () -> Unit) {
+        tap.execute {
+            val plan = LocalLibrary.plan(LocalLibrary.read(app), choice.id) { java.io.File(it).isFile }
             main.post {
-                if (list.isEmpty()) return@post updatePlaylists(app, intArrayOf(widgetId), app.getString(R.string.widget_empty), done)
-                withController(app, failed = {
-                    updatePlaylists(app, intArrayOf(widgetId), app.getString(R.string.widget_offline), done)
-                }) { c ->
-                    c.setMediaItems(list.map(Track::toMediaItem), 0, 0)
-                    c.prepare()
-                    c.play()
-                    updatePlaylists(app, intArrayOf(widgetId), done = done)
+                when (plan) {
+                    is PlayPlan.Tracks -> startPlaying(app, widgetId, plan.tracks, done)
+                    is PlayPlan.Problem -> updatePlaylists(app, intArrayOf(widgetId), app.getString(plan.message), done)
                 }
             }
+        }
+    }
+
+    /** Hands the tracks to the playback service (shuffled if shuffle is on in the app) and plays. */
+    private fun startPlaying(app: Context, widgetId: Int, tracks: List<Track>, done: () -> Unit) {
+        val list = if (Store.shuffle(app)) tracks.shuffled() else tracks
+        if (list.isEmpty()) return updatePlaylists(app, intArrayOf(widgetId), app.getString(R.string.widget_empty), done)
+        withController(app, failed = {
+            updatePlaylists(app, intArrayOf(widgetId), app.getString(R.string.widget_offline), done)
+        }) { c ->
+            c.setMediaItems(list.map(Track::toMediaItem), 0, 0)
+            c.prepare()
+            c.play()
+            updatePlaylists(app, intArrayOf(widgetId), done = done)
         }
     }
 
@@ -313,31 +388,61 @@ object Widgets {
         val app = context.applicationContext
         if (widgetIds.isEmpty()) return done()
         scheduleMidnight(app)
+        val sources = widgetIds.associateWith { albumSource(app, it) }
         io.execute {
             val manager = AppWidgetManager.getInstance(app)
-            val result = try {
-                Result.success(albumOfToday(app))
-            } catch (e: ApiException) {
-                // Out of reach (the phone just woke up, say): yesterday's album rather than nothing.
-                cachedAlbum(app)?.let { Result.success(it) } ?: Result.failure(e)
-            }
-            val album = result.getOrNull()
+            // Only what a widget needs: with the device as the only source nothing goes to a server.
+            val fromServer = if (MusicSource.SERVER in sources.values) {
+                try {
+                    Result.success(albumOfToday(app))
+                } catch (e: ApiException) {
+                    // Out of reach (the phone just woke up, say): yesterday's album rather than nothing.
+                    cachedAlbum(app)?.let { Result.success(it) } ?: Result.failure(e)
+                }
+            } else null
+            val album = fromServer?.getOrNull()
             val server = Store.credentials(app)?.server
             val bmp = if (album != null && server != null) Api.bitmap(app, Library.coverUrl(server, album.cover, 600), 400) else null
+            val fromDevice = if (MusicSource.DEVICE in sources.values) deviceAlbum(app) else null
             main.post {
                 for (id in widgetIds) {
-                    val e = result.exceptionOrNull() as ApiException?
                     val name = app.getString(R.string.widget_album_name)
+                    if (sources[id] == MusicSource.DEVICE) {
+                        val d = fromDevice!!
+                        when {
+                            d.album == null -> drawCover(app, manager, id, name, app.getString(d.message), null, openApp(app, "/", 3), null)
+                            else -> drawCover(app, manager, id, d.album.title, d.album.artist, d.cover, openApp(app, "/albums/${d.album.id}?${WidgetOpen.SOURCE}=device", 5), app.getString(R.string.widget_open_album, d.album.title, d.album.artist))
+                        }
+                        continue
+                    }
+                    val e = fromServer?.exceptionOrNull() as ApiException?
                     when {
                         // A tap tries again.
                         e != null -> drawCover(app, manager, id, name, message(app, e.problem), null, retryAlbums(app), null)
                         album == null -> drawCover(app, manager, id, name, app.getString(R.string.widget_no_album), null, openApp(app, "/", 3), null)
-                        else -> drawCover(app, manager, id, album.title, album.artist, bmp, openApp(app, "/albums/${album.id}", 4), app.getString(R.string.widget_open_album, album.title, album.artist))
+                        else -> drawCover(app, manager, id, album.title, album.artist, bmp, openApp(app, "/albums/${album.id}?${WidgetOpen.SOURCE}=server", 4), app.getString(R.string.widget_open_album, album.title, album.artist))
                     }
                 }
                 done()
             }
         }
+    }
+
+    /** What an album widget of the device shows: the album with its cover, or what is missing. */
+    private class DeviceAlbum(val album: Album?, val cover: Bitmap?, val message: Int)
+
+    /** Today's album of the device: the same all day (kept, so a library that grows meanwhile does
+     * not change it). Reads the app's extract and the cover file; no connection. */
+    private fun deviceAlbum(context: Context): DeviceAlbum {
+        val extract = LocalLibrary.read(context)
+        val state = DeviceState.of(extract)
+        if (state != DeviceState.READY || extract == null) return DeviceAlbum(null, null, DeviceState.problem(state, found = true))
+        val day = Library.today()
+        val p = prefs(context)
+        val keep = p.getLong("album.device.id", -1).takeIf { p.getLong("album.device.day", -1) == day && it >= 0 }
+        val album = LocalLibrary.albumOfDay(extract, day, keep) ?: return DeviceAlbum(null, null, R.string.widget_no_album)
+        p.edit().putLong("album.device.day", day).putLong("album.device.id", album.id).apply()
+        return DeviceAlbum(album, Api.bitmap(context, LocalLibrary.coverUrl(extract.covers, album.cover, 600), 400), R.string.widget_no_album)
     }
 
     private fun retryAlbums(context: Context): PendingIntent {
@@ -543,4 +648,6 @@ class AlbumWidget : AppWidgetProvider() {
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
         Widgets.updateAlbums(context, intArrayOf(id))
+
+    override fun onDeleted(context: Context, ids: IntArray) = Widgets.forget(context, ids)
 }

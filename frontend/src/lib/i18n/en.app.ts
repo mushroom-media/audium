@@ -2,6 +2,22 @@
 // en.ts. Apart from en.ts so the web build, which never shows them, does not load them: i18n.svelte.ts
 // adds them only in the app build.
 export const enApp: Record<string, string> = {
+  // The mixed library of the device's music and the server's (mixedSource.ts, ticket "gemeinsame Bibliothek").
+  "Liegt auf diesem Gerät": "Lies on this device",
+  "Alles": "Everything",
+  "Nur dieses Gerät": "This device only",
+  "Lokale Titel liegen nur auf diesem Gerät. Auf anderen Geräten werden sie nicht angezeigt oder gespielt.":
+    "Local tracks lie on this device only. On other devices they are not shown or played.",
+  "In eine Playlist auf diesem Gerät passen nur Titel von diesem Gerät.": "Only tracks of this device fit into a playlist on this device.",
+  "Gerät und Server zusammen zeigen": "Show device and server together",
+  "Bibliothek und Suche zeigen die Musik dieses Geräts und des Servers in einer Liste. Titel vom Gerät gehen nie zum Server; in einer Playlist des Servers steht nur ein Platzhalter ohne Titel und Namen.":
+    "Library and search show this device's music and the server's in one list. Tracks of the device never go to the server; a playlist of the server holds only a placeholder, without title or names.",
+  "Eigenes Bild wählen": "Choose your own picture",
+  "Das Bild bleibt auf diesem Gerät. Deine Musikdateien werden nicht verändert.": "The picture stays on this device. Your music files are not changed.",
+  "Das Bild bleibt auf diesem Gerät.": "The picture stays on this device.",
+  "Das Bild ist zu groß. Wähle eines unter 10 MB.": "The picture is too big. Choose one under 10 MB.",
+  "Diese Datei lässt sich nicht als Bild lesen. Wähle ein JPG-, PNG- oder WebP-Bild.":
+    "This file cannot be read as a picture. Choose a JPG, PNG or WebP picture.",
   "audium darf dein Heimnetz nicht erreichen. Erlaube es in den Android-Einstellungen: Apps › audium › Berechtigungen › Geräte in der Nähe.":
     "audium may not reach your home network. Allow it in the Android settings: Apps › audium › Permissions › Nearby devices.",
   "Ohne Zugriff auf Musik und Audio kann audium deine Musik nicht lesen.": "Without access to music and audio, audium cannot read your music.",
@@ -57,7 +73,9 @@ export const enApp: Record<string, string> = {
   "Der Download ließ sich nicht entfernen.": "The download could not be removed.",
   "{done} von {n} heruntergeladen, {failed} fehlgeschlagen": "{done} of {n} downloaded, {failed} failed",
   "Erneut versuchen ({failed} fehlgeschlagen)": "Try again ({failed} failed)",
-  "Du bist offline – es werden nur heruntergeladene Titel angezeigt.": "You are offline – only downloaded tracks are shown.",
+  "Du bist offline – es werden nur heruntergeladene Titel angezeigt und gespielt.": "You are offline – only downloaded tracks are shown and played.",
+  "Keine heruntergeladenen Titel mehr in der Warteschlange": "No downloaded tracks left in the queue",
+  "Nicht heruntergeladen": "Not downloaded",
   "Das ist nicht heruntergeladen.": "This is not downloaded.",
   "Offline geht das nicht. Versuch es wieder, wenn der Server erreichbar ist.": "This does not work offline. Try again when the server can be reached.",
   "{have} von {n} Titel": "{have} of {n} track",
@@ -83,8 +101,19 @@ export const enApp: Record<string, string> = {
     "You can connect a server later too, without losing the music on this device.",
   "So richtest du einen Server ein": "How to set up a server",
   "audium liest den Ordner nur und ändert nichts an deinen Dateien.": "audium only reads the folder and changes nothing in your files.",
-  "Gleich fragt dich dein Gerät, ob audium Musik und Audio lesen darf. Ohne das kann audium deine Dateien nicht sehen.":
-    "Your device will ask next whether audium may read music and audio. Without it, audium cannot see your files.",
+  "Gleich fragt dich dein Gerät, ob audium Musik und Audio lesen darf. Ohne das kann audium deine Dateien nicht sehen. Danach fragt es nach Bildern: die brauchst du nur für ein cover.jpg im Ordner.":
+    "Your device will ask next whether audium may read music and audio. Without it, audium cannot see your files. Then it asks about pictures: you only need them for a cover.jpg in the folder.",
+  "In diesem Ordner liegen die Downloads von audium. Wähle einen Ordner mit deiner eigenen Musik.":
+    "audium's downloads are kept in this folder. Choose a folder with your own music.",
+  "Diesen Ort kann audium nicht als Ordner lesen. Wähle einen Ordner im internen Speicher oder auf der Speicherkarte.":
+    "audium cannot read this place as a folder. Choose a folder in the internal storage or on the memory card.",
+  "Speicherkarte nicht verfügbar – einstecken und neu scannen": "Memory card not available – insert it and scan again",
+  "Ordner nicht erreichbar – wieder verbinden und neu scannen": "Folder not reachable – connect it again and scan again",
+  "Wenn du einen Ordner hinzufügst, fragt dein Gerät nach Zugriff auf Musik und Audio. Den braucht audium, um deine Dateien zu sehen. Auf Bilder fragt es noch einmal: Die brauchst du nur für ein cover.jpg im Ordner.":
+    "When you add a folder, your device asks for access to music and audio. audium needs it to see your files. It asks about pictures once more: you only need those for a cover.jpg in the folder.",
+  "Ohne Zugriff auf Bilder zeigt audium nur Cover, die in den Musikdateien stehen, kein cover.jpg oder folder.jpg aus den Ordnern.":
+    "Without access to pictures, audium shows only covers inside the music files, no cover.jpg or folder.jpg from the folders.",
+  "Zugriff auf Bilder erlauben": "Allow access to pictures",
   "audium prüft den Zugriff und startet den Scan …": "audium is checking access and starting the scan …",
   "Die Adresse, unter der du audium im Browser öffnest, mit Port, z. B. 192.168.1.5:8091 oder https://musik.example.org.":
     "The address where you open audium in the browser, with the port, e.g. 192.168.1.5:8091 or https://music.example.org.",

@@ -13,15 +13,16 @@
   import PlayerBar from "./lib/components/PlayerBar.svelte";
   import QueuePanel from "./lib/components/QueuePanel.svelte";
   import { queueMustClose } from "./lib/queueOverlay";
-  import DevicePicker from "./lib/components/DevicePicker.svelte";
   import WindowFrame, { frameKind, ownFrame } from "./lib/components/WindowFrame.svelte";
   import { devices } from "./lib/devices.svelte";
   import { startTabs } from "./lib/tabs.svelte";
+  import { discoverActive, searchBack, tabsFor } from "./lib/phoneTabs";
   import { localPlayer, player } from "./lib/player.svelte";
   import { followWidgets, native, nativePlayback } from "./lib/native";
-  import { widgetStep } from "./lib/widgetOpen";
+  import { followWidget, widgetMove } from "./lib/widgetOpen";
   import { defineRoutes, goBack, href, navigate, recallEntry, rememberEntry, router, startRouter } from "./lib/router.svelte";
   import { openMenu, toast } from "./lib/ui.svelte";
+  import { longPressMenu } from "./lib/longPress";
   import { playAuto, playFavorites, playPlaylist } from "./lib/playPlaylist";
   import { disconnectEvents, forgetPlaylists, loadMine, mine, newPlaylistFlow, unsubscribe } from "./lib/mine.svelte";
   import { loadRecentSearches, rememberSearch } from "./lib/recentSearches.svelte";
@@ -42,7 +43,7 @@
   import Home from "./routes/Home.svelte";
   import { lazyRoute, preloadRoutes } from "./lib/lazyRoute.svelte";
   import { initWelcome, welcome } from "./lib/welcome.svelte";
-  import { confirmModal, newPlaylistDialog, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
+  import { confirmModal, devicePickerDialog, newPlaylistDialog, rewindBlock, trackInfoDialog } from "./lib/dialogs.svelte";
   import { msg, t } from "./lib/i18n.svelte";
   import { can } from "./lib/source.svelte";
   import { activeKind, findSources, sources, switchTo } from "./lib/sourceSwitch.svelte";
@@ -63,6 +64,7 @@
     genres: lazyRoute(() => import("./routes/Genres.svelte")),
     library: lazyRoute(() => import("./routes/Library.svelte")),
     playlist: lazyRoute(() => import("./routes/Playlist.svelte")),
+    playlists: lazyRoute(() => import("./routes/Playlists.svelte")),
     profile: lazyRoute(() => import("./routes/Profile.svelte")),
     radio: lazyRoute(() => import("./routes/Radio.svelte")),
     search: lazyRoute(() => import("./routes/Search.svelte")),
@@ -88,6 +90,7 @@
     artists: "/artists",
     artist: "/artists/:id",
     tracks: "/tracks",
+    playlists: "/playlists",
     playlist: "/playlists/:id",
     discover: "/discover",
     genres: "/genres",
@@ -163,6 +166,8 @@
     player.init();
     startTabs(); // several tabs of this browser are one player
     watchLink();
+    // The app looks for the server by itself (the web build leaves it out: its pages ask all the time).
+    if (import.meta.env.VITE_AUDIUM_APP === "1") void import("./lib/linkWatch").then((m) => m.watchServer());
     startSession();
     watchAppUpdate();
     if (import.meta.env.VITE_AUDIUM_APP === "1" && desktopApp) {
@@ -183,14 +188,13 @@
         save: () => localPlayer.saveNow(),
       });
     }
-    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock]);
+    preloadRoutes([...Object.values(pages), authPage, trackInfoDialog, newPlaylistDialog, confirmModal, rewindBlock, devicePickerDialog]);
     if (import.meta.env.VITE_AUDIUM_APP === "1" && nativePlayback) {
       // The Android app: a widget opened it at an album, the start page or the player.
-      followWidgets((path) => {
-        const step = widgetStep(path, (location.pathname.slice(basePath.length) || "/") + location.search);
-        if (step && "nowPlaying" in step) player.nowPlayingOpen = true;
-        else if (step) navigate(step.navigate);
-      });
+      // An album of the other source than the app plays from now (ids mean other albums there):
+      // the app switches to it, and the page starts again at the album.
+      const go = { switchTo, nowPlaying: () => (player.nowPlayingOpen = true), navigate, reload: (path: string) => location.replace(href(path)) };
+      followWidgets((raw) => followWidget(widgetMove(raw, (location.pathname.slice(basePath.length) || "/") + location.search, activeKind()), go));
       // The playlist widget shows the built-in cover designs as the app draws them; well after
       // the start and one by one (presetCovers.ts), so drawing them (once after an install or a
       // changed design) does not slow down the start or what the user does then.
@@ -353,9 +357,14 @@
     phoneQuery.addEventListener("change", update);
     return () => phoneQuery.removeEventListener("change", update);
   });
+  // Phones with a server: search and Entdecken are one tab (the search field at the top of Entdecken
+  // leads to /search, whose back arrow leads back). The device's own music has no Entdecken, so its
+  // tab "Suche" stays.
+  const merged = $derived(phone && can("discover"));
+  const tabs = $derived(tabsFor(nav, merged));
   // Wide windows show the settings sections side by side, so a settings page needs no back
   // button there; on phones /settings is the list and each section a page of its own.
-  const backTo = $derived(router.route.name === "settingsPage" && !phone ? undefined : BACK[router.route.name]);
+  const backTo = $derived(router.route.name === "settingsPage" && !phone ? undefined : (searchBack(router.route.name, merged) ?? BACK[router.route.name]));
   const overlay = $derived(router.route.name !== "search" && router.route.name !== "library");
   let pageScroll = $state(0);
   $effect(() => {
@@ -397,12 +406,21 @@
   const active = (name: string) =>
     router.route.name === name ||
     (name === "library" && (router.route.name === "album" || router.route.name === "artist")) ||
-    (name === "discover" && ["auto", "genres", "neverHeard", "discoverBrowse"].includes(router.route.name)) ||
+    (name === "discover" && discoverActive(router.route.name, merged)) ||
     (name === "profile" && (router.route.name === "favorites" || router.route.name === "favoriteAlbums")) ||
     (name === "settings" && router.route.name === "settingsPage");
 </script>
 
 <svelte:window onkeydown={onKey} />
+
+<!-- A list's name in the sidebar; while that list plays, a speaker marks it (a text for screen readers, not only the picture). -->
+{#snippet pname(name: string, ref: string)}<span class="pl-name">{name}</span>{#if player.playing && player.source?.ref === ref}<span
+      class="pl-shared"
+      role="img"
+      aria-label={t("Spielt")}
+    >
+      <Icon name="volume" size={13} />
+    </span>{/if}{/snippet}
 
 {#snippet loadFailed(page: { retry(): void })}
   <div class="page">
@@ -498,7 +516,9 @@
       <!-- Own playlists and favorites: with a server, or once the device keeps them. -->
       {#if can("playlists")}
         <div class="side-head">
-          <span>{t("Playlists")}</span>
+          <a class="side-title" href={href("/playlists")} class:active={active("playlists")} aria-current={active("playlists") ? "page" : undefined}>
+            {t("Playlists")}
+          </a>
           <span class="side-btns">
             {#if !isDemo()}<button class="icon-btn" title={t("Neue Playlist")} aria-label={t("Neue Playlist")} onclick={newPlaylist}>
                 <Icon name="plus" size={18} />
@@ -516,11 +536,12 @@
             <span class="pl-art fav" style="position:relative">
               <Icon name="heart" size={14} filled />
               {#if pointed.favorites}<CardPlay cover ref="favorites" name={t("Lieblingssongs")} start={playFavorites} />{/if}
-            </span><span class="pl-name">{t("Lieblingssongs")}</span>
+            </span>{@render pname(t("Lieblingssongs"), "favorites")}
           </a>
           {#each mine.playlists as p (p.id)}
             <a
               href={href(`/playlists/${p.id}`)}
+              use:longPressMenu
               oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}
               ondblclick={() => startPlaying(playPlaylist(p))}
               use:peek={(on) => point(`playlist:${p.id}`, on)}
@@ -532,7 +553,7 @@
                 <PlaylistCover playlist={p} size={64} />
                 {#if pointed[`playlist:${p.id}`]}<CardPlay cover ref="playlist:{p.id}" name={p.name} start={() => playPlaylist(p)} />{/if}
               </span>
-              <span class="pl-name">{p.name}</span>
+              {@render pname(p.name, `playlist:${p.id}`)}
               {#if p.role !== "owner"}<span class="pl-shared" aria-label={t("geteilt")}><Icon name="share" size={13} /></span>{/if}
             </a>
           {/each}
@@ -552,7 +573,7 @@
                   <Cover hash={s.cover} size={64} />
                   {#if pointed[s.key]}<CardPlay cover ref="auto:{autoId}" name={s.name} start={() => playAuto(autoId, s.name)} />{/if}
                 </span>
-                <span class="pl-name">{s.name}</span>
+                {@render pname(s.name, `auto:${autoId}`)}
                 <span class="pl-shared" role="img" aria-label={t("gespeicherter Mix von audium")}><Icon name="spark" size={13} /></span>
               </a>
             {:else}
@@ -696,6 +717,7 @@
               section={router.route.params.section}
             />{/if}
         {:else if router.route.name === "playlist"}{@const Playlist = pages.playlist.component}{#if Playlist}<Playlist id={router.route.params.id} />{/if}
+        {:else if router.route.name === "playlists"}{@const Playlists = pages.playlists.component}{#if Playlists}<Playlists />{/if}
         {:else if router.route.name === "favorites"}{@const Favorites = pages.favorites.component}{#if Favorites}<Favorites />{/if}
         {:else if router.route.name === "favoriteAlbums"}{@const FavoriteAlbums = pages.favoriteAlbums.component}{#if FavoriteAlbums}<FavoriteAlbums />{/if}
         {:else if router.route.name === "profile"}{@const Profile = pages.profile.component}{#if Profile}<Profile />{/if}
@@ -724,10 +746,10 @@
     {#if player.nowPlayingOpen}<NowPlaying />{/if}
 
     <Overlays />
-    {#if devices.picker}<DevicePicker />{/if}
+    {#if devices.picker}{@const DevicePicker = devicePickerDialog.component}{#if DevicePicker}<DevicePicker />{/if}{/if}
 
     <nav class="tabs" aria-label={t("Navigation")}>
-      {#each nav as n (n.name)}
+      {#each tabs as n (n.name)}
         <a href={href(n.path)} class:active={active(n.name)} aria-current={active(n.name) ? "page" : undefined}>
           <Icon name={n.icon} /><span>{t(n.label)}</span>
         </a>
@@ -833,6 +855,13 @@
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
+  }
+  /* The heading is the link to all playlists: no row look, like the text it was. */
+  .side .side-head a.side-title {
+    display: inline;
+    padding: 4px 0;
+    background: none;
+    font-weight: inherit;
   }
   .side-lists {
     flex: 1;
@@ -1157,12 +1186,12 @@
     .tabs {
       grid-area: tabs;
       display: grid;
-      /* One column per tab, all of one width: four without Entdecken (no server), five with it. */
+      /* One column per tab, all of one width: four, with Entdecken (a server) and without it. */
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
       background: var(--surface-0);
       border-top: 1px solid var(--line);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding: 0 var(--safe-right, 0px) env(safe-area-inset-bottom) var(--safe-left, 0px);
     }
     .tabs a {
       display: flex;

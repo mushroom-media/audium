@@ -16,8 +16,10 @@
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry, router } from "../lib/router.svelte";
   import { openMenu } from "../lib/ui.svelte";
+  import { longPressMenu } from "../lib/longPress";
   import { t } from "../lib/i18n.svelte";
   import { plural } from "../lib/format";
+  import { searchPlaylists } from "../lib/playlistSearch";
 
   const q = $derived(router.route.query.get("q")?.trim() ?? "");
   let result = $state<SearchResult | null>(untrack(() => recallEntry(`search:${q}`)) ?? null);
@@ -46,7 +48,7 @@
 
   // Playlists are few enough to search here: your own and shared ones (already loaded) and the
   // Discover playlists (genres, decades, mixes, ...), loaded once per visit. Every word must
-  // appear in the name, case and accents ignored, like the Discover filter.
+  // appear in the name or description (name hits first), case and accents ignored.
   let autos = $state<AutoPlaylist[]>([]);
   // Asked once, not "while there are none": an empty answer (no published auto-playlists, the
   // device's own music, offline) would ask again with every answer, endlessly.
@@ -60,13 +62,8 @@
       .catch(() => (autosAsked = false));
     return () => ctrl.abort();
   });
-  const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const matches = (name: string) => {
-    const words = fold(q).split(/\s+/).filter(Boolean);
-    return words.length > 0 && words.every((w) => fold(name).includes(w));
-  };
-  const ownLists = $derived(q.length < 2 ? [] : mine.playlists.filter((p) => matches(p.name)).slice(0, 12));
-  const autoLists = $derived(q.length < 2 ? [] : autos.filter((a) => matches(a.name)).slice(0, 12));
+  const ownLists = $derived(q.length < 2 ? [] : searchPlaylists(mine.playlists, q, 12));
+  const autoLists = $derived(q.length < 2 ? [] : searchPlaylists(autos, q, 12));
 
   const nothing = $derived(result && !result.tracks.length && !result.albums.length && !result.artists.length && !ownLists.length && !autoLists.length);
 
@@ -132,6 +129,7 @@
             class="artist"
             href={href(`/artists/${a.id}`)}
             onclick={() => openedArtist(a)}
+            use:longPressMenu
             oncontextmenu={(e) => openMenu(e, { kind: "artist", artist: a }, a.name)}
           >
             <Cover hash={a.cover} size={256} round />
@@ -144,7 +142,7 @@
       <h2 class="section">{t("Playlists")}</h2>
       <div class="grid">
         {#each ownLists as p (`p:${p.id}`)}
-          <a class="pl" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
+          <a class="pl" href={href(`/playlists/${p.id}`)} use:longPressMenu oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
             <PlaylistCover playlist={p} />
             <span class="name">{p.name}</span>
             <span class="sub">{subLine(byLine(p), p.item_count)}</span>

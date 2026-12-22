@@ -22,6 +22,7 @@ const { default: Overlays } = await import("./components/Overlays.svelte");
 const { rewindBlock, confirmModal } = await import("./dialogs.svelte");
 const { mine } = await import("./mine.svelte");
 const { session } = await import("./session.svelte");
+const { player } = await import("./player.svelte");
 const { confirmDialog, ui } = await import("./ui.svelte");
 
 const playlist = (id: number, more: object = {}) => ({
@@ -111,6 +112,37 @@ describe("the year's Rewind", () => {
     expect(render(Genres).body).toContain('aria-busy="true"');
   });
 
+  it("tells an admin how a country gets the playlist of its artists, and nobody else", () => {
+    const list = (key: string, generator: string) => ({
+      id: key.length,
+      key,
+      generator,
+      origin: "lists",
+      name: key,
+      track_count: 30,
+      cover: null,
+      status: "published",
+    });
+    const charts = [list("chart:nr1-se-1980s", "chart")];
+    const page = () => render(DiscoverBrowse, { props: { kind: "country", value: "se" } }).body;
+    const before = session.user;
+    try {
+      session.user = { role: "admin" } as typeof session.user;
+      entry.values = { "discover:lists": charts };
+      expect(page()).toContain("Noch keine Playlist mit Künstlern aus diesem Land");
+      expect(page()).toContain("/settings/interfaces");
+      entry.values = { "discover:lists": [...charts, list("country:se", "country")] };
+      expect(page()).not.toContain("Noch keine Playlist mit Künstlern");
+      expect(page()).toContain("country:se"); // the playlist is on the page of its country
+      session.user = { role: "user" } as typeof session.user;
+      entry.values = { "discover:lists": charts };
+      expect(page()).not.toContain("Noch keine Playlist mit Künstlern");
+    } finally {
+      session.user = before;
+      entry.values = {};
+    }
+  });
+
   it("shows placeholders on Discover until the answers are in", () => {
     const html = render(Discover).body;
     expect(html).toContain('aria-busy="true"');
@@ -157,6 +189,27 @@ describe("the sidebar", () => {
     expect(html).toContain('href="/playlists/1"');
     expect(html).toContain('href="/discover/3"');
     expect(html).not.toContain("Liste 1 abspielen");
+    mine.subscriptions = [];
+  });
+
+  it("marks the list that plays, and only while it plays", async () => {
+    const { default: App } = await import("../App.svelte");
+    const { session: s } = await import("./session.svelte");
+    s.ready = true;
+    mine.subscriptions = [{ key: "chart:mix-calm", auto_id: 3, name: "Zuhause", cover: null }] as typeof mine.subscriptions;
+    const marks = () => render(App).body.match(/role="img" aria-label="Spielt"/g)?.length ?? 0;
+    const source = (ref: string) => ({ kind: "Playlist", name: "x", path: "/", ref });
+    player.source = source("playlist:1");
+    player.playing = true;
+    expect(marks()).toBe(1);
+    player.source = source("auto:3");
+    expect(marks()).toBe(1);
+    player.source = source("album:3");
+    expect(marks()).toBe(0);
+    player.source = source("playlist:1");
+    player.playing = false;
+    expect(marks()).toBe(0);
+    player.source = null;
     mine.subscriptions = [];
   });
 });

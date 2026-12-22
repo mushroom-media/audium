@@ -9,7 +9,7 @@ from audium.db.schema import albums, artists, covers, library_roots, track_artis
 from audium.scanner import scan as scan_module
 from audium.scanner.covers import SIZES
 from audium.scanner.fallback import from_path, split_disc
-from audium.scanner.tags import parse_number, parse_year, read_track, split_featured
+from audium.scanner.tags import normalize_release_type, parse_number, parse_year, read_track, split_featured
 from audium.services import roots as root_service
 from audium.util import now_ms
 from tests.conftest import USER_PW, cover_bytes, create_user, login, tags
@@ -899,3 +899,75 @@ def test_unknown_container_falls_back_to_ffmpeg(tmp_path, monkeypatch, with_ffpr
     assert 1900 <= meta.duration_ms <= 2200
     assert meta.channels == 2
     assert (meta.title, meta.artists, meta.album) == ("Matroska Song", ["Mkv Artist"], "Containers")
+
+
+# --- MusicBrainz release type ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("fmt", ["mp3", "flac", "ogg", "opus", "m4a", "wma"])
+def test_reads_the_release_type_of_every_format(library, fmt):
+    path = library.add(f"x/song.{fmt}", tags("T", release_type="Album/Live"), fmt=fmt)
+    assert read_track(str(path)).release_type == "album; live"
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (["album"], "album"),
+        (["Album/Live"], "album; live"),
+        (["album; compilation"], "album; compilation"),
+        (["Live", "album", "LIVE"], "album; live"),
+        (["album,remix"], "album; remix"),
+        ([" ", ""], ""),
+        ([], ""),
+    ],
+)
+def test_release_type_is_normalised(values, expected):
+    assert normalize_release_type(values) == expected
+
+
+def _release_types(db):
+    with db.read() as conn:
+        return [r.release_type for r in conn.execute(select(albums.c.release_type).order_by(albums.c.id))]
+
+
+def test_scan_stores_the_release_type_of_the_album(library, db):
+    library.add("A/1.mp3", tags("One", album="Live Album", release_type="album; live"))
+    library.add("B/1.mp3", tags("Two", album="Studio"))
+    library.scan()
+    assert sorted(_release_types(db)) == ["", "album; live"]
+
+
+def test_an_album_without_release_type_is_read_once_after_the_migration(library, db, monkeypatch):
+    library.add("A/1.mp3", tags("One", release_type="album; compilation"))
+    library.add("B/1.mp3", tags("Two", album="Studio"))
+    library.scan()
+    # what an album looks like right after migration 0029: NULL
+    with db.write() as conn:
+        conn.execute(update(albums).values(release_type=None))
+    assert library.scan().updated == 2
+    assert sorted(_release_types(db)) == ["", "album; compilation"]
+    # read now, so a plain scan reads nothing again
+    library.settings.scan_workers = 1
+    monkeypatch.setattr(scan_module, "read_file", lambda *a: pytest.fail("re-read"))
+    stats = library.scan()
+    assert (stats.unchanged, stats.updated) == (2, 0)
+
+
+def test_a_tagged_release_type_is_kept_when_another_track_has_none(library, db):
+    library.add("A/1.mp3", tags("One", release_type="album; live"))
+    library.add("A/2.mp3", tags("Two", track=2))
+    library.scan(force=True)
+    assert _release_types(db) == ["album; live"]
+
+
+def test_a_tagged_release_type_is_found_when_the_first_track_has_none(library, db):
+    library.add("A/1.mp3", tags("One"))
+    library.add("A/2.mp3", tags("Two", track=2, release_type="album; live"))
+    library.scan()
+    assert _release_types(db) == ["album; live"]
+    # also for an album that exists already without a type (NULL, as after the migration)
+    with db.write() as conn:
+        conn.execute(update(albums).values(release_type=None))
+    library.scan()
+    assert _release_types(db) == ["album; live"]

@@ -14,6 +14,7 @@ from audium.api import (
     admin_library,
     admin_users,
     album_covers,
+    artist_images,
     auth,
     devices,
     discover,
@@ -111,6 +112,7 @@ def create_app(settings: Settings, db: Database | None = None) -> FastAPI:
         admin_users.router,
         admin_library.router,
         album_covers.router,
+        artist_images.router,
         setup.router,
     )
     for r in routers:

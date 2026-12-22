@@ -5,7 +5,7 @@
 
 import { ApiError, isApp, type Params } from "./api";
 import { msg } from "./i18n.svelte";
-import { nativePlayback } from "./native";
+import { native, nativePlayback } from "./native";
 import type { Source } from "./source.svelte";
 
 declare global {
@@ -42,7 +42,20 @@ const tauri = () => {
 
 /** A command of the local library (app/src-tauri/src/local/mod.rs). */
 export function local<T>(command: string, args?: Record<string, unknown>): Promise<T> {
-  return tauri().invoke(`local_${command}`, args) as Promise<T>;
+  const answer = tauri().invoke(`local_${command}`, args) as Promise<T>;
+  // A folder taken away: the widgets of the device show what is left (the app kept a new extract).
+  return command === "remove_root" ? answer.then((v) => (widgetsChanged(), v)) : answer;
+}
+
+/** Whether a request changes what the widgets of the device show: playlists (their tracks, names,
+ * covers) and pictures set by hand. Rust's `widgets::affects` is the same rule. */
+export function affectsWidgets(method: string, path: string): boolean {
+  return method !== "GET" && (path.startsWith("/playlists") || path.includes("/cover"));
+}
+
+/** Tells the Android widgets that the library changed; they read the app's extract again. */
+function widgetsChanged() {
+  if (nativePlayback) native.localChanged();
 }
 
 export interface LocalStatus {
@@ -85,6 +98,26 @@ export function localMediaUrl(path: string): string {
   return "";
 }
 
+/** As the library accepts (usercover.rs MAX_BYTES, the server's limit for a cover). */
+const MAX_PICTURE_BYTES = 10_000_000;
+
+/** What went wrong with a picture for a cover, as a text to translate (t()). */
+function pictureError(code: string): string | null {
+  if (code === "too_large") return msg("Das Bild ist zu groß. Wähle eines unter 10 MB.");
+  if (code === "bad_image") return msg("Diese Datei lässt sich nicht als Bild lesen. Wähle ein JPG-, PNG- oder WebP-Bild.");
+  return null;
+}
+
+/** A picture (the cover chosen in the system's file dialog) as the library takes it: in the
+ * request's JSON, as base64. */
+async function pictureBody(blob: Blob): Promise<{ image: string }> {
+  if (blob.size > MAX_PICTURE_BYTES) throw new ApiError(413, "too_large", "the image is too big");
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { image: btoa(binary) };
+}
+
 export const localSource: Source = {
   kind: "local",
   // A device on its own has its library, search, playlists, favorites and queue; nothing of a
@@ -92,15 +125,19 @@ export const localSource: Source = {
   can: { analysis: false, discover: false, radio: false, users: false, remote: false, admin: false, transcode: false, playlists: true, edit: true },
   async handle(method, path, params, body) {
     try {
+      if (body instanceof Blob) body = await pictureBody(body);
       const answer = await local<unknown>("request", { method, path, params: (params ?? {}) as Params, body: body ?? null });
       notePaths(answer);
+      if (affectsWidgets(method, path)) widgetsChanged();
       return answer;
     } catch (e) {
       const err = e as { status?: number; code?: string; message?: string };
-      throw new ApiError(err?.status ?? 500, err?.code ?? "error", err?.message ?? String(e));
+      const code = err?.code ?? "error";
+      throw new ApiError(err?.status ?? 500, code, pictureError(code) ?? err?.message ?? String(e));
     }
   },
   mediaUrl: (path) => localMediaUrl(path),
+  coverFile: (hash) => (coversDir ? "file://" + `${coversDir}/${hash}_600.jpg`.split("/").map(encodeURIComponent).join("/") : undefined),
 };
 
 /** Android: may the app read the device's music? Asks once (the system's dialog). Elsewhere true.
@@ -115,6 +152,52 @@ export async function mayReadMusic(): Promise<boolean> {
   if ((await ask("request_permissions", { permissions: ["audio", "images"] })).audio === "granted") return true;
   // An older Android knows only the storage permission (the manifest limits it to those).
   return (await ask("request_permissions", { permissions: ["storage"] })).storage === "granted";
+}
+
+/** What the app may read of the device: the audio files (needed) and the pictures (only for a
+ * cover.jpg or folder.jpg in a folder; the covers inside the music files need nothing). Null
+ * outside the Android app, which asks for nothing. Before Android 13 one storage permission
+ * covers both. */
+export interface MusicAccess {
+  audio: boolean;
+  images: boolean;
+}
+
+export async function musicAccess(): Promise<MusicAccess | null> {
+  if (!nativePlayback) return null;
+  const status = (await tauri()
+    .invoke("plugin:audium|check_permissions")
+    .catch(() => ({}))) as Record<string, string>;
+  const storage = status.storage === "granted";
+  return { audio: status.audio === "granted" || storage, images: status.images === "granted" || storage };
+}
+
+/** Asks for the pictures (the system's dialog, once or twice). True when they may be read now. */
+export async function askForImages(): Promise<boolean> {
+  if (!nativePlayback) return true;
+  await tauri()
+    .invoke("plugin:audium|request_permissions", { permissions: ["images"] })
+    .catch(() => ({}));
+  return (await musicAccess())?.images ?? true;
+}
+
+/** A folder the user picks: Android's own folder dialog through the audium plugin (a path of the
+ * internal storage or a memory card, FolderPath.kt; rejects with "unsupported:…" for a place
+ * without one), the system's dialog of the desktop elsewhere. Null when it was closed. */
+export async function pickFolder(): Promise<string | null> {
+  if (nativePlayback) {
+    const answer = (await tauri().invoke("plugin:audium|pick_folder")) as { path?: string | null } | null;
+    return answer?.path ?? null;
+  }
+  return local<string | null>("pick_folder");
+}
+
+/** Why the tracks of a folder do not play now: a memory card (a storage other than the internal
+ * one, /storage/<id>) is out, or the folder is not there for another reason. Their tracks stay in
+ * the library, so the text says what to do. A text to translate (t()). */
+export function unreachableHint(path: string): string {
+  if (/^\/storage\/(?!emulated\/|self\/)[^/]+/.test(path)) return msg("Speicherkarte nicht verfügbar – einstecken und neu scannen");
+  return msg("Ordner nicht erreichbar – wieder verbinden und neu scannen");
 }
 
 interface ScanEvent {
@@ -132,7 +215,10 @@ export function onLibraryChanged(changed: () => void) {
   listening = true;
   const t = tauri() as ReturnType<typeof tauri> & { transformCallback(cb: (e: { payload: ScanEvent }) => void): number };
   const handler = t.transformCallback(({ payload: p }) => {
-    if (p.done && p.summary && p.summary.added + p.summary.updated + p.summary.removed > 0) changed();
+    if (p.done && p.summary && p.summary.added + p.summary.updated + p.summary.removed > 0) {
+      widgetsChanged();
+      changed();
+    }
   });
   void t.invoke("plugin:event|listen", { event: "local-scan", target: { kind: "Any" }, handler }).catch(() => (listening = false));
 }
@@ -142,6 +228,9 @@ export function onLibraryChanged(changed: () => void) {
 export function folderError(e: unknown): string {
   const text = String(e);
   if (text.startsWith("overlaps:")) return msg("Dieser Ordner liegt in einem anderen oder enthält einen, die du schon hast.");
+  if (text.startsWith("downloads:")) return msg("In diesem Ordner liegen die Downloads von audium. Wähle einen Ordner mit deiner eigenen Musik.");
+  if (text.includes("unsupported:"))
+    return msg("Diesen Ort kann audium nicht als Ordner lesen. Wähle einen Ordner im internen Speicher oder auf der Speicherkarte.");
   if (text === "scanning") return msg("Gerade läuft ein Scan. Versuch es danach noch einmal.");
   return msg("Dieser Ordner lässt sich nicht lesen.");
 }

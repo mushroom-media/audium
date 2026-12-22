@@ -155,7 +155,14 @@
       {#if showCover}<div class="thumb"><Cover hash={track.cover} size={64} /></div>{/if}
       <div class="main">
         <div class="title">
-          {track.title}{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img">
+          {track.title}{#if track.origin === "device"}<span
+              class="auto"
+              title={t("Liegt auf diesem Gerät")}
+              aria-label={t("Liegt auf diesem Gerät")}
+              role="img"
+            >
+              <Icon name="phone" size={13} />
+            </span>{/if}{#if auto}<span class="auto" title={t("Automatisch hinzugefügt")} aria-label={t("Automatisch hinzugefügt")} role="img">
               <Icon name="spark" size={13} />
             </span>{/if}
         </div>

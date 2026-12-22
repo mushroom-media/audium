@@ -178,12 +178,22 @@ def refresh_genre_counts(conn: Connection) -> None:
     )
 
 
-_ARTIST_AGG = """
+# The artist's own picture: an admin's upload, else artist.jpg (image_id), else the one from
+# Wikimedia; none at all once an admin removed it (services/artist_images.py).
+_OWN_COVER = """CASE WHEN EXISTS (SELECT 1 FROM artist_images ai WHERE ai.artist_id = artists.id AND ai.locked)
+                  THEN NULL
+                  ELSE coalesce((SELECT ai.upload_cover_id FROM artist_images ai WHERE ai.artist_id = artists.id),
+                                artists.image_id,
+                                (SELECT ai.web_cover_id FROM artist_images ai WHERE ai.artist_id = artists.id))
+             END"""
+
+_ARTIST_AGG = f"""
     UPDATE artists SET
       track_count = (SELECT count(*) FROM track_artists ta JOIN tracks t ON t.id = ta.track_id
                      WHERE ta.artist_id = artists.id AND t.missing_since IS NULL),
       album_count = (SELECT count(*) FROM albums a WHERE a.album_artist_id = artists.id AND a.track_count > 0),
-      cover_id = coalesce(image_id, CASE WHEN :album_covers = 1 THEN (SELECT a.cover_id FROM albums a
+      own_cover_id = {_OWN_COVER},
+      cover_id = coalesce({_OWN_COVER}, CASE WHEN :album_covers = 1 THEN (SELECT a.cover_id FROM albums a
                   WHERE a.album_artist_id = artists.id AND a.cover_id IS NOT NULL AND a.track_count > 0
                   ORDER BY a.year DESC, a.id DESC LIMIT 1) END)
 """
@@ -289,6 +299,7 @@ class Scanner:
         self.stats = ScanStats()
         self._artist_ids: dict[str, int] = {}
         self._album_ids: dict[str, int] = {}
+        self._album_types: dict[int, str | None] = {}  # album id -> release type as stored
         self._cover_ids: dict[str, int] = {}
         self._genre_ids: dict[str, int] = {}
         self._root_paths: dict[int, str] = {}
@@ -375,7 +386,9 @@ class Scanner:
                 ex = existing.get(rel)
                 if ex is not None:
                     seen.add(ex.id)
-                    if not force and ex.size == size and ex.mtime_ns == mtime_ns:
+                    # An album with no release type yet (NULL, from before 0029) is read once more. (An album
+                    # over several folders and batches may be settled by the first one; rare, accepted.)
+                    if not force and ex.size == size and ex.mtime_ns == mtime_ns and ex.release_type is not None:
                         self.stats.unchanged += 1
                         if ex.missing_since is not None:
                             restore.append(ex.id)
@@ -425,7 +438,10 @@ class Scanner:
                         tracks.c.size,
                         tracks.c.mtime_ns,
                         tracks.c.missing_since,
-                    ).where(tracks.c.root_id == root_id, tracks.c.rel_path.in_(chunk))
+                        albums.c.release_type,
+                    )
+                    .join(albums, albums.c.id == tracks.c.album_id)
+                    .where(tracks.c.root_id == root_id, tracks.c.rel_path.in_(chunk))
                 )
                 out.update({r.rel_path: r for r in rows})
         return out
@@ -933,6 +949,7 @@ class Scanner:
             "year": meta.year or pi.album_year,
             "compilation": meta.compilation or album_artist == VARIOUS_ARTISTS,
             "mb_release_id": meta.mb_release_id,
+            "release_type": meta.release_type,
             "mb_artist_id": meta.mb_artist_id,
             "mb_album_artist_id": meta.mb_album_artist_id,
             "tag_status": status,
@@ -966,10 +983,18 @@ class Scanner:
         key = r["group_key"]
         cached = self._album_ids.get(key)
         if cached is not None:
+            # A later track of the album may carry the type the first one lacked.
+            if r["release_type"] and self._album_types.get(cached) != r["release_type"]:
+                self._set_release_type(conn, cached, r["release_type"])
             return cached
-        row = conn.execute(select(albums.c.id).where(albums.c.group_key == key)).first()
+        row = conn.execute(select(albums.c.id, albums.c.release_type).where(albums.c.group_key == key)).first()
         if row is not None:
             album_id = row.id
+            self._album_types[album_id] = row.release_type
+            # A tagged type wins; otherwise only "not read yet" (NULL) becomes "read, none" ("").
+            new_type = r["release_type"] or (row.release_type if row.release_type is not None else "")
+            if new_type != row.release_type:
+                self._set_release_type(conn, album_id, new_type)
         else:
             album_id = conn.execute(
                 albums.insert().values(
@@ -981,13 +1006,19 @@ class Scanner:
                     year=r["year"] or 0,
                     compilation=r["compilation"],
                     mb_release_id=r["mb_release_id"],
+                    release_type=r["release_type"],
                     added_at=ts,
                     created_at=ts,
                 )
             ).inserted_primary_key[0]
             search.index_album(conn, album_id, r["album"], album_artist)
+            self._album_types[album_id] = r["release_type"]
         self._album_ids[key] = album_id
         return album_id
+
+    def _set_release_type(self, conn: Connection, album_id: int, release_type: str) -> None:
+        conn.execute(update(albums).where(albums.c.id == album_id).values(release_type=release_type))
+        self._album_types[album_id] = release_type
 
     def _cover_id(self, conn: Connection, cover: tuple[str, int, int], source: str) -> int:
         digest, width, height = cover
@@ -1009,7 +1040,7 @@ class Scanner:
 
     _PLAYLIST_AGG = """
         UPDATE playlists SET
-          item_count = (SELECT count(*) FROM playlist_items i WHERE i.playlist_id = playlists.id),
+          item_count = (SELECT count(i.track_id) FROM playlist_items i WHERE i.playlist_id = playlists.id),
           duration_ms = (SELECT coalesce(sum(t.duration_ms), 0) FROM playlist_items i
                          JOIN tracks t ON t.id = i.track_id WHERE i.playlist_id = playlists.id),
           version = version + 1
@@ -1102,6 +1133,8 @@ class Scanner:
                     " UNION SELECT custom_cover_id FROM albums WHERE custom_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM artists WHERE cover_id IS NOT NULL"
                     " UNION SELECT image_id FROM artists WHERE image_id IS NOT NULL"
+                    " UNION SELECT web_cover_id FROM artist_images WHERE web_cover_id IS NOT NULL"
+                    " UNION SELECT upload_cover_id FROM artist_images WHERE upload_cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM playlists WHERE cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM auto_playlist_custom_covers)"
                 )
@@ -1119,4 +1152,5 @@ class Scanner:
                 conn.exec_driver_sql("PRAGMA optimize")
         self._artist_ids.clear()
         self._album_ids.clear()
+        self._album_types.clear()
         self._cover_ids.clear()

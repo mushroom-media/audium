@@ -20,6 +20,16 @@
     <string name="widget_playlist_gone">Diese Playlist gibt es nicht mehr. Richte das Widget neu ein.</string>
     <string name="widget_empty">Hier gibt es nichts zu spielen</string>
     <string name="widget_no_album">Noch kein Album mit Cover</string>
+    <string name="widget_device_gone">Kein Musikordner mehr auf diesem Gerät. Öffne audium.</string>
+    <string name="widget_device_empty">Noch keine Musik auf diesem Gerät</string>
+    <string name="widget_device_files">Musikdateien nicht verfügbar. Steckt die Speicherkarte?</string>
+    <string name="widget_choose_again">Keine Playlist gewählt. Füge das Widget noch einmal hinzu.</string>
+    <string name="widget_pick_source">Welche Musik?</string>
+    <string name="source_device">Dieses Gerät</string>
+    <string name="source_device_hint">Musik auf diesem Gerät</string>
+    <string name="source_server">Server</string>
+    <string name="source_server_hint">Musik von deinem audium-Server</string>
+    <string name="picker_empty_device">Noch keine Playlists auf diesem Gerät. Lege in audium eine an und füge das Widget dann noch einmal hinzu.</string>
     <string name="widget_pick_title">Welche Playlist?</string>
     <string name="widget_loading">Wird geladen …</string>
     <string name="picker_close">Schließen</string>

@@ -186,6 +186,31 @@ class LibraryTest {
         assertEquals(Album(2, "Mit", "B", "abc"), Library.firstWithCover(page))
         assertNull(Library.firstWithCover(json.readTree("""{"items":[{"id":1,"title":"Ohne","cover":null}]}""")))
     }
+
+    @Test
+    fun aKeptPlaylistTakesTheCoverTheServerHasNow() {
+        val kept = Choice("playlist", 1, "Sommer", "alt", Owner.You)
+        // A new image.
+        val image = Library.refreshed(kept, listOf(Choice("playlist", 1, "Sommer", "neu", Owner.You)))
+        assertEquals("neu", image.cover)
+        assertEquals(Library.encodeChoice(image), Library.encodeChoice(Choice("playlist", 1, "Sommer", "neu", Owner.You)))
+        // A design instead of the image, and the other way round.
+        val design = Library.refreshed(kept, listOf(Choice("playlist", 1, "Sommer", "alt", Owner.You, preset = 7)))
+        assertEquals(7, design.preset)
+        assertEquals(CoverSource.Preset(7), Library.coverOf("https://s", design, 256))
+        assertNull(Library.refreshed(design, listOf(Choice("playlist", 1, "Sommer", "alt", Owner.You))).preset)
+        // The name follows, the kind and the source stay.
+        assertEquals("Winter", Library.refreshed(kept, listOf(Choice("playlist", 1, "Winter", "alt"))).name)
+        assertEquals(kept.source, Library.refreshed(kept, listOf(Choice("playlist", 1, "Sommer", "neu"))).source)
+    }
+
+    @Test
+    fun aPlaylistTheServerDoesNotListStaysAsKept() {
+        val kept = Choice("playlist", 1, "Sommer", "alt")
+        assertEquals(kept, Library.refreshed(kept, emptyList()))
+        // Same id, other kind: another playlist.
+        assertEquals(kept, Library.refreshed(kept, listOf(Choice("auto", 1, "Mix", "x"))))
+    }
 }
 
 class ApiTest {

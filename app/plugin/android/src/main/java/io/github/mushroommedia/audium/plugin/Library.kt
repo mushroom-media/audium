@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import java.util.TimeZone
 
 /** Something to play from a widget: a playlist of the user's, a saved auto-playlist or mix
- * ("subscription"), or an auto-playlist or mix of the server ("auto"). `by`: whose playlist it
+ * ("subscription"), or an auto-playlist or mix of the server ("auto"), or a playlist of the
+ * device ("local", `source` DEVICE: it plays from the files, with no server). `by`: whose playlist it
  * is: you, someone else (the name), or audium itself (auto-playlists and mixes), as in the app
  * (owner.ts). `preset`: the playlist's built-in cover
  * design (`cover_preset`, 1-25), which the app draws instead of `cover`. */
@@ -16,6 +17,7 @@ data class Choice(
     val cover: String?,
     val by: Owner = Owner.Audium,
     val preset: Int? = null,
+    val source: MusicSource = MusicSource.SERVER,
 ) {
     /** Saved: the user's playlists (own and shared) and the auto-playlists they saved. */
     val section: Section get() = if (kind == "auto") Section.MORE else Section.SAVED
@@ -28,15 +30,19 @@ data class Choice(
 sealed class Owner {
     object You : Owner()
     object Audium : Owner()
+    /** Music on this device: its playlists have no owner to name. */
+    object Device : Owner()
     data class Other(val name: String) : Owner()
 }
 
 /** The two parts of the playlist widget's picker, in this order. */
 enum class Section { SAVED, MORE }
 
-/** A line of the picker: a section's heading or a playlist. */
+/** A line of the picker: a section's heading, a playlist, or (when the device and the server are
+ * both set up) a source to choose. */
 sealed class PickerRow {
     data class Header(val section: Section) : PickerRow()
+    data class Source(val source: MusicSource) : PickerRow()
     data class Item(val choice: Choice) : PickerRow()
 }
 
@@ -70,9 +76,13 @@ object Library {
         hash?.let { "${server.trimEnd('/')}/api/v1/covers/$it/$size" }
 
     /** A playlist's cover as the app shows it (PlaylistCover.svelte): its design first, which
-     * needs no server, else its image, else none. */
-    fun coverOf(server: String?, choice: Choice, size: Int): CoverSource {
+     * needs no server, else its image, else none. One of the device is a file of the library's
+     * covers (`covers`: their folder), never a request. */
+    fun coverOf(server: String?, choice: Choice, size: Int, covers: String? = null): CoverSource {
         choice.preset?.let { return CoverSource.Preset(it) }
+        if (choice.source == MusicSource.DEVICE) {
+            return covers?.let { LocalLibrary.coverUrl(it, choice.cover, size) }?.let { CoverSource.Image(it) } ?: CoverSource.None
+        }
         val url = server?.let { coverUrl(it, choice.cover, size) } ?: return CoverSource.None
         return CoverSource.Image(url)
     }
@@ -80,12 +90,13 @@ object Library {
     /** A widget's playlist as it is kept on the device (Widgets.saveChoice). */
     fun encodeChoice(choice: Choice): String = json.writeValueAsString(mapOf(
         "kind" to choice.kind, "id" to choice.id, "name" to choice.name, "cover" to choice.cover, "preset" to choice.preset,
+        "source" to choice.source.code,
     ))
 
     /** A kept playlist again; null if it cannot be read. Kept before there were designs: none. */
     fun decodeChoice(kept: String): Choice? = try {
         val n = json.readTree(kept)
-        Choice(n.path("kind").asText(), n.path("id").asLong(), n.path("name").asText(), n.text("cover"), preset = n.preset("preset"))
+        Choice(n.path("kind").asText(), n.path("id").asLong(), n.path("name").asText(), n.text("cover"), preset = n.preset("preset"), source = MusicSource.of(n.text("source")))
     } catch (e: Exception) {
         null
     }
@@ -115,12 +126,33 @@ object Library {
         return out
     }
 
+    /** What a widget forgets when the app logs out of the server: the last track, the server's
+     * album, the playlists chosen from the server. What belongs to the device stays (its playlists,
+     * the source of an album widget). `entries`: the widgets' kept values by key. */
+    fun forgottenAtLogout(entries: Map<String, Any?>): List<String> = entries.filter { (key, value) ->
+        when {
+            key == "player" || key == "album" || key == "album.day" -> true
+            key.startsWith("playlist.") -> (value as? String)?.let(::decodeChoice)?.source != MusicSource.DEVICE
+            else -> false
+        }
+    }.keys.toList()
+
     /** The picker's lines: the saved playlists under their heading first, then the others under
      * theirs, each in the server's order (as in the app). A section without playlists has no
      * heading either. */
     fun rows(choices: List<Choice>): List<PickerRow> = Section.values().flatMap { section ->
         val items = choices.filter { it.section == section }
         if (items.isEmpty()) emptyList() else listOf(PickerRow.Header(section)) + items.map { PickerRow.Item(it) }
+    }
+
+    /** The line of a source in the picker: first the server, then the device. */
+    fun sourceRows(available: List<MusicSource>): List<PickerRow> = available.map { PickerRow.Source(it) }
+
+    /** A kept playlist with the name, cover and design it has now (`now`: the server's choices), so
+     * a changed cover reaches the widget. Not in the list: as kept. */
+    fun refreshed(kept: Choice, now: List<Choice>): Choice {
+        val n = now.firstOrNull { it.kind == kept.kind && it.id == kept.id } ?: return kept
+        return kept.copy(name = n.name, cover = n.cover, preset = n.preset)
     }
 
     /** The tracks of a playlist's or auto-playlist's items, without missing ones. */

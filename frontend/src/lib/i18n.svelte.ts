@@ -12,7 +12,9 @@ import { en as enAll } from "./i18n/en";
 import { enApp } from "./i18n/en.app";
 
 // The app's own texts only in the app build (the constant: the web build leaves them out).
-const en = import.meta.env.VITE_AUDIUM_APP === "1" ? { ...enAll, ...enApp } : enAll;
+// Screens that load later add theirs to it when they load (i18n/en.artistImages.ts).
+const en = enAll;
+if (import.meta.env.VITE_AUDIUM_APP === "1") Object.assign(en, enApp);
 
 export type Lang = "de" | "en";
 export const LANGUAGES: Record<Lang, string> = { de: "Deutsch", en: "English" };

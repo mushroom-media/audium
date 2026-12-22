@@ -2,6 +2,7 @@
   // "Gerät steuern": this user's open players. Picking one steers it from here (a remote
   // control only: this device keeps playing what it plays); "Dieses Gerät" goes back.
   import { controlDevice, deviceId, devices, stopControl, type Device } from "../devices.svelte";
+  import Cover from "./Cover.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
   import Modal from "./Modal.svelte";
   import { t } from "../i18n.svelte";
@@ -36,7 +37,12 @@
             <strong>{d.id === deviceId ? t("Dieses Gerät") : d.name}</strong>
             <small>{d.id === deviceId ? d.name : line(d)}</small>
           </span>
-          {#if d.status?.playing && d.online}<span class="eq" aria-label={t("spielt")}><Icon name="wave" size={18} /></span>{/if}
+          {#if d.status?.playing && d.online}
+            <!-- The cover is decorative (alt ""): "spielt" is announced once, by the wrapper. -->
+            <span class="eq" class:art={!!d.status.track?.cover} role="img" aria-label={t("spielt")}>
+              {#if d.status.track?.cover}<Cover hash={d.status.track.cover} size={64} round />{:else}<Icon name="wave" size={18} />{/if}
+            </span>
+          {/if}
         </button>
       </li>
     {:else}
@@ -114,6 +120,11 @@
   .eq {
     color: var(--accent);
     display: grid;
+  }
+  .eq.art {
+    flex: none;
+    width: 36px;
+    height: 36px;
   }
   .empty {
     padding: 8px;
