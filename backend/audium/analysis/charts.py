@@ -372,6 +372,25 @@ def match(library: Library, chart: ChartList) -> tuple[list[tuple[int, int, str 
     return found, missing
 
 
+def spec_of(chart: ChartList, found: list, missing: list) -> dict:
+    """The playlist spec (autoplaylists._store) of a list and what the library has of it."""
+    return {
+        "key": f"chart:{chart.id}",
+        "generator": "chart",
+        "name": chart.name,
+        "name_en": chart.name_en,
+        "description": chart.description,
+        "description_en": chart.description_en,
+        "items": [(t, note) for _pos, t, note in found],
+        # A curated list lists only what the library has, numbered without gaps (rank = place in items).
+        "positions": {t: pos for pos, t, _note in found} if chart.show_missing else {},
+        "missing": [(pos, e["artist"], e["title"], e.get("note")) for pos, e in missing] if chart.show_missing else [],
+        "list_size": len(chart.entries) if chart.show_missing else None,
+        "size": len(found),  # the whole list, also beyond autoplaylists.MAX_ITEMS
+        "status": "published",
+    }
+
+
 def specs(conn: Connection, directory: Path | None = None, library: Library | None = None) -> list[dict]:
     lists = load(directory)
     if not lists:
@@ -382,23 +401,5 @@ def specs(conn: Connection, directory: Path | None = None, library: Library | No
         found, missing = match(library, chart)
         if len(found) < chart.min_found:
             continue
-        out.append(
-            {
-                "key": f"chart:{chart.id}",
-                "generator": "chart",
-                "name": chart.name,
-                "name_en": chart.name_en,
-                "description": chart.description,
-                "description_en": chart.description_en,
-                "items": [(t, note) for _pos, t, note in found],
-                # A mix lists only what the library has, numbered without gaps (rank = place in items).
-                "positions": {t: pos for pos, t, _note in found} if chart.show_missing else {},
-                "missing": [(pos, e["artist"], e["title"], e.get("note")) for pos, e in missing]
-                if chart.show_missing
-                else [],
-                "list_size": len(chart.entries) if chart.show_missing else None,
-                "size": len(found),  # the whole list, also beyond autoplaylists.MAX_ITEMS
-                "status": "published",
-            }
-        )
+        out.append(spec_of(chart, found, missing))
     return out

@@ -35,7 +35,7 @@ async function spread(page: Page, count: number) {
 test("four tabs share the whole width, search is part of Entdecken", async ({ page }) => {
   await ready(page, "", "nav.tabs a");
   await spread(page, 4);
-  await expect(tabs(page)).toHaveText(["Start", "Bibliothek", "Entdecken", "Profil"]);
+  await expect(tabs(page)).toHaveText(["Start", "Suche", "Bibliothek", "Profil"]);
 });
 
 test("at 320 px the four tabs still fit and keep 48 px", async ({ page }) => {

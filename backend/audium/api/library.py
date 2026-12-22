@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
 
 from audium.analysis import chart_covers
+from audium.analysis.tasks import enqueue_autoplaylists
 from audium.api.deps import current_user, get_db, get_settings, media_user, require_admin, viewer
 from audium.api.library_models import (
     AlbumDetail,
@@ -261,6 +262,7 @@ def set_artist_country(
     with db.write() as conn:
         if not artist_musicbrainz.set_country(conn, artist_id, body.country):
             raise NotFound("artist not found")
+        enqueue_autoplaylists(conn)  # the playlists "Musik aus <Land>" follow the country
         return lib.get_artist_info(conn, artist_id)
 
 

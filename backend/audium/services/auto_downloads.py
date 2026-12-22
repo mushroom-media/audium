@@ -71,7 +71,7 @@ def _mix_pools(conn: Connection, user: User, recent: Counter[int], seed: str) ->
         a
         for a in auto_service.list_auto(conn, user)
         if a.get("status", "published") == "published"
-        and (a["key"].startswith("sound:") or a["generator"] in ("cluster", "listmix"))
+        and (a["key"].startswith("sound:") or a["generator"] == "cluster")
     ]
     pools = []
     for mix in mixes:

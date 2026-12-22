@@ -23,11 +23,20 @@ function switched() {
   player.sourceChanged();
 }
 
+/** The downloaded tracks as they are now: they play from their files, also while the server
+ * answers (api.ts, streamUrl). Again whenever the downloads changed (refreshDownloads). */
+export async function refreshCatalog() {
+  const server = currentConnection()?.server;
+  if (!server) return;
+  const catalog = await dl<Catalog>("catalog", { server });
+  if (server === currentConnection()?.server) useCatalog(catalog);
+}
+
 /** Offline now: the downloads of the server answer, if there are any. */
 export async function goOffline() {
   const server = currentConnection()?.server;
   if (!server || activeSource().kind !== "server") return;
-  useCatalog(await dl<Catalog>("catalog", { server }));
+  await refreshCatalog();
   if (!hasDownloads() || !link.offline) return;
   useSource(offlineSource);
   switched();

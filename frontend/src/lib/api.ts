@@ -324,7 +324,7 @@ export interface Artist {
   genres?: ArtistGenre[];
   /** Where the artist comes from ("DE"), only on the artist page; null when not known. */
   country?: string | null;
-  country_source?: "musicbrainz" | "manual" | null;
+  country_source?: "musicbrainz" | "listenbrainz" | "manual" | null;
   /** Set when the picture shown comes from Wikimedia Commons: who made it, and under which licence. */
   image_credit?: ImageCredit | null;
 }
@@ -368,7 +368,7 @@ export interface ArtistImagesProgress {
 /** What the info dialog of an artist shows (GET /artists/{id}/info). */
 export interface ArtistInfo {
   country: string | null;
-  country_source: "musicbrainz" | "manual" | null;
+  country_source: "musicbrainz" | "listenbrainz" | "manual" | null;
   genres: ArtistGenre[];
   /** Why the country may be missing: the switch is off, not asked yet, MusicBrainz names none, no sure match, request failed. */
   lookup: "off" | "waiting" | "ok" | "no_mbid" | "error";
@@ -609,7 +609,21 @@ export function flagUrl(country: string): string {
   return mediaUrl(`/flags/${country}`);
 }
 
+/** The files of the downloaded tracks (the app only, set by offlineSource.ts; the web build never
+ * sets it): `rev` counts the times the downloads changed. */
+export const downloaded: { file: ((trackId: number) => string | undefined) | null; rev: number } = { file: null, rev: 0 };
+
+/** The file of a downloaded track, while the server is the source (the device's own music has
+ * other ids; offline the source itself answers with the files). */
+export function downloadedFile(trackId: number): string | undefined {
+  return activeSource().kind === "server" ? downloaded.file?.(trackId) : undefined;
+}
+
 export function streamUrl(trackId: number, format: "raw" | "opus" | "aac" | "mp3", kbps?: number, start = 0) {
+  // A downloaded track plays from its file, also at home: no stream that breaks when the phone
+  // leaves the network.
+  const file = downloadedFile(trackId);
+  if (file) return file;
   return mediaUrl(`/tracks/${trackId}/stream`, {
     format,
     bitrate: format === "raw" ? undefined : kbps,
@@ -704,7 +718,7 @@ export interface RuleField {
 export interface AutoPlaylist {
   id: number;
   key: string;
-  generator: "family" | "tag" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
+  generator: "family" | "tag" | "country" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
   /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition ·
    * lists: a published list (charts, awards) · custom: own rule */
   origin: "tags" | "features" | "styles" | "lists" | "custom";
