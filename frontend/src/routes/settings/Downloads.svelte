@@ -8,6 +8,7 @@
   import { mine } from "../../lib/mine.svelte";
   import { locale, msg, t } from "../../lib/i18n.svelte";
   import { confirmDialog } from "../../lib/ui.svelte";
+  import { AUTO_GB, applyAutoSettings, autoSettings, clearAutoDownloads } from "../../lib/autoDownloads";
 
   const QUALITIES: Record<DownloadQuality, string> = {
     original: msg("Original"),
@@ -19,6 +20,7 @@
   const FORMAT = { opus: "Opus", aac: "AAC", mp3: "MP3" }[transcodeTarget(browserCanPlay())];
 
   let settings = $state(downloadSettings());
+  let auto = $state(autoSettings());
   /** A text to translate (kept untranslated, so it follows a change of the language). */
   let message = $state("");
 
@@ -44,6 +46,25 @@
       message = msg("Die Downloads ließen sich nicht löschen.");
     }
     await refreshDownloads().catch(() => {});
+  }
+
+  async function changeAuto(changes: Parameters<typeof applyAutoSettings>[0]) {
+    auto = { ...auto, ...changes };
+    const result = await applyAutoSettings(changes);
+    auto = autoSettings();
+    if (changes.enabled === false) {
+      message =
+        result === "off"
+          ? msg("Die automatischen Downloads sind aus und gelöscht.")
+          : msg("Die automatischen Downloads sind aus. Die geladenen Titel werden gelöscht, sobald der Server erreichbar ist.");
+    }
+  }
+
+  async function emptyAuto() {
+    const emptied = await clearAutoDownloads();
+    message = emptied
+      ? msg("Die automatischen Downloads sind geleert. Sie füllen sich mit dem nächsten Wochentausch wieder.")
+      : msg("Die automatischen Downloads ließen sich nicht leeren.");
   }
 
   void refreshDownloads().catch(() => {});
@@ -94,6 +115,40 @@
         </span>
         <input type="checkbox" class="toggle" checked={settings.wifiOnly} onchange={(e) => save({ wifiOnly: e.currentTarget.checked })} />
       </label>
+    {/if}
+  </div>
+</section>
+
+<section class="set-group">
+  <h2>{t("Automatische Downloads")}</h2>
+  <div class="set-card">
+    <label class="set-row">
+      <span class="set-label">
+        <strong>{t("Musik automatisch laden")}</strong>
+        <small>
+          {t(
+            "audium füllt den Platz im Hintergrund mit Musik, die dir wahrscheinlich gefällt, damit offline immer etwas da ist. Einmal pro Woche wird getauscht.",
+          )}
+        </small>
+      </span>
+      <input type="checkbox" class="toggle" checked={auto.enabled} onchange={(e) => changeAuto({ enabled: e.currentTarget.checked })} />
+    </label>
+    {#if auto.enabled}
+      <div class="set-row">
+        <div class="set-label">
+          <strong>{t("Speicher dafür")}</strong><small>{t("Zählt nicht zu deinen eigenen Downloads, die nie gelöscht werden.")}</small>
+        </div>
+        <select aria-label={t("Speicher dafür")} value={auto.gb} onchange={(e) => changeAuto({ gb: Number(e.currentTarget.value) })}>
+          {#each AUTO_GB as gb (gb)}<option value={gb}>{t("{gb} GB", { gb })}</option>{/each}
+        </select>
+      </div>
+      <div class="set-row">
+        <span class="set-label">
+          <strong>{t("Belegt: {size} von {limit}", { size: size(downloads.autoBytes), limit: size(auto.gb * 1e9) })}</strong>
+          <small>{t("Schon Gehörtes wird zuerst ersetzt. Geladen wird unter den Bedingungen der Einstellungen für neue Downloads.")}</small>
+        </span>
+        <button class="btn" disabled={!downloads.sets["autodl:tracks"]} onclick={emptyAuto}>{t("Leeren")}</button>
+      </div>
     {/if}
   </div>
 </section>

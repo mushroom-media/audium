@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Added
+- Apps: automatic downloads (Settings > Downloads > Automatic downloads, per device, off by default). You choose a space of 1, 2, 5 or 10 GB; the app fills it in the background with tracks you will probably like, about 70 % familiar (mixes, radios to what you play most) and 30 % to discover, so there is always music offline. Tracks you already have downloaded are never loaded twice, and your own downloads and downloaded favorites are never touched or counted against the space. Once a week the tracks you have played are swapped for new ones; the app does this while it runs. Offline they are simply part of the library. A button empties them. The server picks the tracks (`POST /api/v1/discover/auto-downloads`). The app's own database gets a small migration (7) that remembers which of them were played; it is backed up first as always.
+
 ## [0.2.13] - 2026-12-22
 
 ### Updating from 0.2.12
