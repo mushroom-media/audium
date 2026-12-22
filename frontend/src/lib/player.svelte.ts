@@ -1100,6 +1100,8 @@ class Player {
       if (!this.playing || this.#listened < Math.min(SCROBBLE_AFTER_S, half)) return;
     }
     this.#reported = true;
+    // Played from the automatic downloads: the weekly exchange replaces it first.
+    if (import.meta.env.VITE_AUDIUM_APP === "1") void import("./autoDownloads").then((a) => a.markHeard(t.id)).catch(() => {});
     this.#playId = post<{ id: number }>("/history", {
       track_id: t.id,
       played_ms: Math.round(this.position * 1000),
