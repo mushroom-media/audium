@@ -6,6 +6,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-22
+
 ### Updating from 0.2.12
 - `docker compose pull && docker compose up -d` as usual. A small database migration (0032) adds one column to the artists (when ListenBrainz was asked for the country); a second one (0033) merges the mixes of the mood playlists into the playlists (see Changed): what you saved or took out under a mix moves to its playlist. audium saves a copy of the database in `data/backups/` first. Nothing is asked or sent until you switch on a connection.
 
