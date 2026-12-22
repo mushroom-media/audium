@@ -166,11 +166,11 @@ BUILTIN_RULES: dict[str, tuple[str, str, dict, tuple[str, ...]]] = {
     "evening": (
         "Abends", "Zur Ruhe kommen: warm, gleichmäßig und nicht zu schnell.",
         {"match": "all", "conditions": [
+            # No tempo condition: calm music often has no BPM (see "chill").
             {"field": "energy", "op": "<=", "value": 0.5},
-            {"field": "bpm", "op": "<=", "value": 110},
             {"field": "brightness", "op": "<=", "value": 0.5},
         ]},
-        ("energy", "bpm", "brightness"),
+        ("energy", "brightness"),
     ),
     "happy": ("Fröhlich", "", {"match": "all", "conditions": [{"field": "mood_happy", "op": ">=", "value": 0.6}]},
               ("mood_happy", "bpm")),
