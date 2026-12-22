@@ -9,8 +9,7 @@ const { default: PopularityLine } = await import("./PopularityLine.svelte");
 const { setLanguage } = await import("../../lib/i18n.svelte");
 
 // Without the comment markers Svelte puts between the parts of a text.
-const html = (known: number, pending: number) =>
-  render(PopularityLine, { props: { known, pending } }).body.replace(/<!--.*?-->/g, "");
+const html = (known: number, pending: number) => render(PopularityLine, { props: { known, pending } }).body.replace(/<!--.*?-->/g, "");
 
 afterEach(() => setLanguage("de"));
 
