@@ -1791,7 +1791,7 @@ Connection: close
         assert!(!s.dir.exists());
         assert_eq!(
             state(&s),
-            serde_json::json!({ "sets": [], "tracks": {}, "bytes": 0 })
+            serde_json::json!({ "sets": [], "tracks": {}, "bytes": 0, "auto_bytes": 0 })
         );
     }
 
@@ -2090,6 +2090,120 @@ Connection: close
         );
     }
 
+    fn auto_set(s: &Setup, ids: &[i64]) {
+        let tracks: Vec<_> = ids.iter().map(|i| track(*i)).collect();
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            downloads::AUTO_KIND,
+            downloads::AUTO_REF,
+            &serde_json::json!({}),
+            &tracks,
+            "format=raw",
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn the_automatic_space_does_not_count_what_an_own_download_holds_too() {
+        let s = setup();
+        auto_set(&s, &[1, 2]);
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "album",
+            "7",
+            &serde_json::json!({}),
+            &[track(2)],
+            "format=raw",
+        )
+        .unwrap();
+        load_all(&s, "good");
+        let st = state(&s);
+        assert_eq!(st["bytes"], 2000);
+        assert_eq!(st["auto_bytes"], 1000, "track 2 is the album's as well");
+        let auto = downloads::auto_state(&s.conn, &s.server).unwrap();
+        let owned: Vec<(i64, bool)> = auto["tracks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| (t["id"].as_i64().unwrap(), t["owned"].as_bool().unwrap()))
+            .collect();
+        assert_eq!(owned, vec![(1, false), (2, true)]);
+        assert_eq!(auto["known"], serde_json::json!([1, 2]));
+        assert_eq!(auto["tracks"][0]["state"], "done");
+        assert_eq!(auto["tracks"][0]["bytes"], 1000);
+        assert_eq!(auto["tracks"][0]["track"]["title"], "T1");
+    }
+
+    #[test]
+    fn an_exchange_keeps_own_downloads_and_forgets_what_it_lets_go() {
+        let s = setup();
+        auto_set(&s, &[1, 2, 3]);
+        downloads::add_set(
+            &s.conn,
+            &s.server,
+            "playlist",
+            "3",
+            &serde_json::json!({}),
+            &[track(3)],
+            "format=raw",
+        )
+        .unwrap();
+        load_all(&s, "good");
+        downloads::mark_heard(&s.conn, &s.server, 1).unwrap();
+        downloads::mark_heard(&s.conn, &s.server, 3).unwrap();
+        // Not in the set: not noted.
+        downloads::mark_heard(&s.conn, &s.server, 99).unwrap();
+        let heard = |s: &Setup| -> Vec<i64> {
+            let auto = downloads::auto_state(&s.conn, &s.server).unwrap();
+            auto["tracks"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|t| t["heard"].as_bool().unwrap())
+                .map(|t| t["id"].as_i64().unwrap())
+                .collect()
+        };
+        assert_eq!(heard(&s), vec![1, 3]);
+        let noted: i64 = s
+            .conn
+            .query_row("SELECT count(*) FROM auto_heard", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(noted, 2);
+        let file_1 = file_of(&s, 1).unwrap();
+        let file_3 = file_of(&s, 3).unwrap();
+        // The exchange: the set without the heard tracks.
+        auto_set(&s, &[2]);
+        downloads::prune(&s.conn, &s.dir).unwrap();
+        assert!(!file_1.exists(), "a heard track goes");
+        assert!(file_3.exists(), "the playlist still holds track 3");
+        let left: Vec<i64> = s
+            .conn
+            .prepare("SELECT track_id FROM auto_heard")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        assert_eq!(left, vec![3], "only what is still downloaded is remembered");
+        // Emptying the automatic downloads leaves the playlist's track.
+        downloads::remove_set(
+            &s.conn,
+            &s.dir,
+            &s.server,
+            downloads::AUTO_KIND,
+            downloads::AUTO_REF,
+        )
+        .unwrap();
+        assert_eq!(state(&s)["tracks"], serde_json::json!({ "3": "done" }));
+        downloads::clear(&s.conn, &s.dir).unwrap();
+        let noted: i64 = s
+            .conn
+            .query_row("SELECT count(*) FROM auto_heard", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(noted, 0);
+    }
     #[test]
     fn a_revoked_server_leaves_nothing_of_its_downloads() {
         let s = setup();
@@ -2117,7 +2231,7 @@ Connection: close
         downloads::forget_server(&s.conn, &s.dir, &s.server).unwrap();
         assert_eq!(
             state(&s),
-            serde_json::json!({ "sets": [], "tracks": {}, "bytes": 0 })
+            serde_json::json!({ "sets": [], "tracks": {}, "bytes": 0, "auto_bytes": 0 })
         );
         let other: i64 = s
             .conn

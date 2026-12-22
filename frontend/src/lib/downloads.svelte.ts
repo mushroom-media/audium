@@ -72,12 +72,15 @@ export function dl<T>(command: string, args?: Record<string, unknown>): Promise<
 export async function refreshDownloads() {
   const server = currentConnection()?.server;
   if (!server) return;
-  const s = await dl<{ tracks: Record<string, string>; bytes: number; sets: { kind: string; ref: string; tracks: number; done: number; failed: number }[] }>(
-    "state",
-    { server },
-  );
+  const s = await dl<{
+    tracks: Record<string, string>;
+    bytes: number;
+    auto_bytes?: number;
+    sets: { kind: string; ref: string; tracks: number; done: number; failed: number }[];
+  }>("state", { server });
   downloads.tracks = s.tracks;
   downloads.bytes = s.bytes;
+  downloads.autoBytes = s.auto_bytes ?? 0;
   downloads.sets = Object.fromEntries(s.sets.map((x) => [`${x.kind}:${x.ref}`, { tracks: x.tracks, done: x.done, failed: x.failed }]));
   // The tracks done play from their files from now on, also at home (offlineMode.svelte.ts).
   await import("./offlineMode.svelte").then((m) => m.refreshCatalog()).catch(() => {});
@@ -96,6 +99,8 @@ function applyNetwork() {
 }
 
 let started = false;
+/** How often a running app looks whether the weekly exchange of the automatic downloads is due. */
+const AUTO_CHECK_MS = 3600_000;
 
 /** The favorite songs' downloads follow the hearts, a moment after the last change (several
  * hearts in a row are one sync). Not before the server said which they are: offline at the
@@ -148,6 +153,8 @@ export async function startDownloads() {
     });
     void t.invoke("plugin:event|listen", { event: "download-unauthorized", target: { kind: "Any" }, handler: revoked }).catch(() => {});
     network()?.addEventListener("change", applyNetwork);
+    // The automatic downloads are exchanged once a week; the app may run for longer than that.
+    setInterval(() => void import("./autoDownloads").then((a) => a.syncAutoDownloads()).catch(() => {}), AUTO_CHECK_MS);
     // Favorite songs offline by themselves: after each change, a moment later (several hearts in
     // a row are one sync).
     $effect.root(() => {
@@ -166,6 +173,7 @@ export async function startDownloads() {
 export async function catchUp() {
   await import("./offlinePlays").then((p) => p.sendPlays()).catch(() => {});
   await import("./downloadActions").then((a) => a.syncSets()).catch(() => {});
+  await import("./autoDownloads").then((a) => a.syncAutoDownloads()).catch(() => {});
 }
 
 /** A 401 that means "this app's password was revoked": the token went with it, and it was not
