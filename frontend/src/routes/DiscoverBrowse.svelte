@@ -16,6 +16,7 @@
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { locale, t, tn } from "../lib/i18n.svelte";
+  import { session } from "../lib/session.svelte";
 
   let { kind, value }: { kind: string; value: string } = $props();
   // The same list as Entdecken: coming from there, the page is there at once.
@@ -51,6 +52,9 @@
   const families = $derived(genres?.families ?? []);
   const title = $derived(facetTitle(kind, value, offered ?? [], locale(), families));
   const found = $derived(offered ? facetLists(kind, value, offered, families) : []);
+  // A country without the playlist of its artists: the admin is told how it comes to be (it needs the
+  // artists' countries, switched on under Schnittstellen, or set by hand).
+  const noArtists = $derived(kind === "country" && session.user?.role === "admin" && lists !== null && !found.some((a) => a.key.startsWith("country:")));
   // By section (a decade: its charts, the decade, its genres); a section's page is one.
   const sections = $derived(
     kind === "group" ? [{ id: value, title: "", items: found }] : SECTIONS.map((g) => ({ id: g.id, title: g.title, items: found.filter(g.test) })),
@@ -86,6 +90,14 @@
           </Section>
         {/if}
       {/each}
+      {#if noArtists}
+        <p class="empty">
+          {t(
+            "Noch keine Playlist mit Künstlern aus diesem Land. Sie entsteht ab 20 Titeln. Die Herkunftsländer kommen von MusicBrainz oder ListenBrainz (Einstellungen > Schnittstellen) oder von Hand auf der Künstlerseite.",
+          )}
+          <a href={href("/settings/interfaces")}>{t("Zu den Schnittstellen")}</a>
+        </p>
+      {/if}
     {/if}
   {/if}
 </div>

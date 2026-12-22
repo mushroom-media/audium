@@ -1235,6 +1235,15 @@ export const en: Record<string, string> = {
   "Herkunftsland": "Country of origin",
   "von Hand gesetzt": "set by hand",
   "laut MusicBrainz": "according to MusicBrainz",
+  "laut ListenBrainz": "according to ListenBrainz",
+  "ListenBrainz: Herkunftsland der Künstler": "ListenBrainz: country of origin of the artists",
+  "Fragt für Künstler, bei denen MusicBrainz kein Land nennt, das Herkunftsland bei listenbrainz.org ab. Es gilt nur, wo sonst keines bekannt ist: ein von Hand gesetztes Land und das von MusicBrainz gehen vor. Gesendet werden nur MusicBrainz-IDs, nie ein Name, nichts über die Nutzer. Mit den Ländern entstehen unter Entdecken > Länder die Playlists „Musik aus …“.":
+    "For artists MusicBrainz names no country for, asks listenbrainz.org for the country of origin. It only counts where no other is known: a country set by hand and the one from MusicBrainz come first. Only MusicBrainz IDs are sent, never a name, nothing about the users. With the countries, the playlists “Music from …” appear under Discover > Countries.",
+  "{n} Künstler haben ihr Land von ListenBrainz.": "{n} artists have their country from ListenBrainz.",
+  "Künstler aus dem Land": "Artists from the country",
+  "Noch keine Playlist mit Künstlern aus diesem Land. Sie entsteht ab 20 Titeln. Die Herkunftsländer kommen von MusicBrainz oder ListenBrainz (Einstellungen > Schnittstellen) oder von Hand auf der Künstlerseite.":
+    "No playlist with artists from this country yet. It appears from 20 tracks. The countries of origin come from MusicBrainz or ListenBrainz (Settings > Interfaces) or are set by hand on the artist page.",
+  "Zu den Schnittstellen": "To the interfaces",
   "Land von Hand setzen": "Set the country by hand",
   "Land wählen …": "Choose a country …",
   "Land gespeichert": "Country saved",

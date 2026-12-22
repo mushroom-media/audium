@@ -19,7 +19,7 @@
         ? t(LOCAL_NETWORK_HINT)
         : // The app with downloads plays them meanwhile (lib/offlineMode.svelte.ts).
           activeSource().kind === "offline"
-          ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt.")
+          ? t("Du bist offline – es werden nur heruntergeladene Titel angezeigt und gespielt.")
           : t("Keine Verbindung zum Server. audium versucht es weiter …"),
   );
 

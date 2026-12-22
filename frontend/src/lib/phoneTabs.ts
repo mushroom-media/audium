@@ -4,9 +4,16 @@
 
 const DISCOVER_PAGES = ["auto", "genres", "neverHeard", "discoverBrowse"];
 
-/** The tabs of the bar: without "Suche" when search and Entdecken are one. */
-export function tabsFor<T extends { name: string }>(nav: readonly T[], merged: boolean): T[] {
-  return merged ? nav.filter((n) => n.name !== "search") : [...nav];
+/** The tabs of the bar. When search and Entdecken are one, that tab is called "Suche" (its label and
+ * icon) and sits in the second place, where the search tab was, but leads to Entdecken. */
+export function tabsFor<T extends { name: string; path: string }>(nav: readonly T[], merged: boolean): T[] {
+  if (!merged) return [...nav];
+  const discover = nav.find((n) => n.name === "discover");
+  return nav.flatMap((n) => {
+    if (n.name === "discover") return [];
+    if (n.name === "search" && discover) return [{ ...n, name: discover.name, path: discover.path }];
+    return [n];
+  });
 }
 
 /** Whether the tab Entdecken is the current one: its pages, and the search when it is part of it. */
