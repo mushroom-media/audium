@@ -13,10 +13,20 @@ const SCREENS = [
 const API = { headers: { "X-Requested-With": "audium" } };
 
 // axe reads the colours as they are drawn: stop the view's transitions and wait until the running
-// ones are over (CI is slower than a laptop). Only this view's: the page has endless animations.
+// ones are over (CI is slower than a laptop). Only this view's, and only those that end: the view
+// itself has endless ones (the buffering ring while the stream is never answered, the drifting
+// backdrop while it "plays"), which change no colour.
 async function settled(page: Page) {
   await page.addStyleTag({ content: ".np, .np *, .np *::before, .np *::after { transition: none !important; }" });
-  await expect.poll(() => page.locator(".np").evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length)).toBe(0);
+  await expect
+    .poll(() =>
+      page
+        .locator(".np")
+        .evaluate(
+          (el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity).length,
+        ),
+    )
+    .toBe(0);
 }
 
 async function openNowPlaying(page: Page) {
