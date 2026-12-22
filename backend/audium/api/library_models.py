@@ -90,6 +90,56 @@ class ArtistOut(BaseModel):
     )
 
 
+class ArtistGenreOut(BaseModel):
+    name: str = Field(description="As MusicBrainz names it, in capitals")
+    votes: int = Field(description="Votes at MusicBrainz")
+    auto_id: int | None = Field(None, description="The genre's page (auto-playlist), if audium has one")
+
+
+class ImageCreditOut(BaseModel):
+    """Who made a picture from Wikimedia Commons and under which licence: it has to be shown with it."""
+
+    author: str | None
+    license: str = Field(description="Short name of the licence, e.g. CC BY-SA 4.0")
+    license_url: str | None
+    page_url: str | None = Field(description="The file on Wikimedia Commons")
+
+
+class ArtistDetailOut(ArtistOut):
+    image_credit: ImageCreditOut | None = Field(
+        None, description="Set when the picture shown is one from Wikimedia Commons: its author and licence"
+    )
+    genres: list[ArtistGenreOut] = Field(
+        default_factory=list, description="The most voted genres at MusicBrainz (only if asked for, see Schnittstellen)"
+    )
+    country: str | None = Field(
+        None, description='Where the artist comes from, two capital letters ("DE"); null: not known'
+    )
+    country_source: Literal["musicbrainz", "listenbrainz", "manual"] | None = Field(
+        None,
+        description="musicbrainz or listenbrainz: fetched; manual: set by an admin (the fetch never overwrites it)",
+    )
+
+
+class ArtistInfoOut(BaseModel):
+    """What the info dialog of an artist shows."""
+
+    country: str | None
+    country_source: Literal["musicbrainz", "listenbrainz", "manual"] | None
+    genres: list[ArtistGenreOut] = Field(description="Up to ten, the most voted first")
+    lookup: Literal["off", "waiting", "ok", "no_mbid", "error"] = Field(
+        description="Why the country may be missing: off (the switch is off), waiting (not asked yet), "
+        "ok (MusicBrainz names none), no_mbid (no sure match), error (the last request failed)"
+    )
+    has_mbid: bool = Field(description="The artist has a MusicBrainz id (from its tags or an earlier lookup)")
+
+
+class ArtistCountryIn(BaseModel):
+    country: str | None = Field(
+        pattern=r"^[A-Za-z]{2}$", description="Two letters (ISO 3166-1); null takes the country set by hand back"
+    )
+
+
 class SearchOut(BaseModel):
     tracks: list[TrackOut]
     albums: list[AlbumOut]

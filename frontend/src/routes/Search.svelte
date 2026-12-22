@@ -16,11 +16,16 @@
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry, router } from "../lib/router.svelte";
   import { openMenu } from "../lib/ui.svelte";
+  import { longPressMenu } from "../lib/longPress";
   import { t } from "../lib/i18n.svelte";
+  import { plural } from "../lib/format";
+  import { searchPlaylists } from "../lib/playlistSearch";
 
   const q = $derived(router.route.query.get("q")?.trim() ?? "");
   let result = $state<SearchResult | null>(untrack(() => recallEntry(`search:${q}`)) ?? null);
   let loading = $state(false);
+  // Which query `result` answers. Not `loading`: the aborted request before clears it too early.
+  let answered = $state(untrack(() => (result ? q : "")));
 
   $effect(() => {
     const query = q;
@@ -33,6 +38,7 @@
     get<SearchResult>("/search", { q: query, limit: 24 }, ctrl.signal)
       .then((r) => {
         result = r;
+        answered = query;
         rememberEntry(`search:${query}`, r);
       })
       .catch(() => {})
@@ -42,7 +48,7 @@
 
   // Playlists are few enough to search here: your own and shared ones (already loaded) and the
   // Discover playlists (genres, decades, mixes, ...), loaded once per visit. Every word must
-  // appear in the name, case and accents ignored, like the Discover filter.
+  // appear in the name or description (name hits first), case and accents ignored.
   let autos = $state<AutoPlaylist[]>([]);
   // Asked once, not "while there are none": an empty answer (no published auto-playlists, the
   // device's own music, offline) would ask again with every answer, endlessly.
@@ -56,15 +62,17 @@
       .catch(() => (autosAsked = false));
     return () => ctrl.abort();
   });
-  const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const matches = (name: string) => {
-    const words = fold(q).split(/\s+/).filter(Boolean);
-    return words.length > 0 && words.every((w) => fold(name).includes(w));
-  };
-  const ownLists = $derived(q.length < 2 ? [] : mine.playlists.filter((p) => matches(p.name)).slice(0, 12));
-  const autoLists = $derived(q.length < 2 ? [] : autos.filter((a) => matches(a.name)).slice(0, 12));
+  const ownLists = $derived(q.length < 2 ? [] : searchPlaylists(mine.playlists, q, 12));
+  const autoLists = $derived(q.length < 2 ? [] : searchPlaylists(autos, q, 12));
 
   const nothing = $derived(result && !result.tracks.length && !result.albums.length && !result.artists.length && !ownLists.length && !autoLists.length);
+
+  // What screen readers hear once the answer to this query is here: the page changes silently.
+  const ALBUMS_SHOWN = 12;
+  const hits = $derived(
+    result ? result.artists.length + Math.min(result.albums.length, ALBUMS_SHOWN) + result.tracks.length + ownLists.length + autoLists.length : 0,
+  );
+  const status = $derived(q.length < 2 || !result || answered !== q ? "" : hits ? plural(hits, "Treffer", "Treffer") : t("Nichts gefunden."));
 
   // Opening an artist or album remembers that; playing a title remembers the query.
   const openedArtist = (a: Artist) => rememberSearch({ kind: "artist", id: a.id, name: a.name, cover: a.cover });
@@ -79,6 +87,7 @@
 
 <div class="page" use:keepScroll>
   <div class="toolbar"><h1>{q ? t("„{filter}“", { filter: q }) : t("Suche")}</h1></div>
+  <p class="sr-only" role="status">{status}</p>
   {#if q.length < 2}
     {#if recentSearches.items.length}
       <div class="recent-head">
@@ -120,6 +129,7 @@
             class="artist"
             href={href(`/artists/${a.id}`)}
             onclick={() => openedArtist(a)}
+            use:longPressMenu
             oncontextmenu={(e) => openMenu(e, { kind: "artist", artist: a }, a.name)}
           >
             <Cover hash={a.cover} size={256} round />
@@ -132,7 +142,7 @@
       <h2 class="section">{t("Playlists")}</h2>
       <div class="grid">
         {#each ownLists as p (`p:${p.id}`)}
-          <a class="pl" href={href(`/playlists/${p.id}`)} oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
+          <a class="pl" href={href(`/playlists/${p.id}`)} use:longPressMenu oncontextmenu={(e) => openMenu(e, { kind: "playlist", playlist: p }, p.name)}>
             <PlaylistCover playlist={p} />
             <span class="name">{p.name}</span>
             <span class="sub">{subLine(byLine(p), p.item_count)}</span>
@@ -146,7 +156,7 @@
     {#if result.albums.length}
       <h2 class="section">{t("Alben")}</h2>
       <div class="grid">
-        {#each result.albums.slice(0, 12) as album (album.id)}
+        {#each result.albums.slice(0, ALBUMS_SHOWN) as album (album.id)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div onclick={() => openedAlbum(album)}><AlbumCard {album} /></div>
         {/each}

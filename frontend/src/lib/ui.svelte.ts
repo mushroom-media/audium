@@ -1,17 +1,32 @@
 // App-wide UI state: the track context menu, the text prompt, short notifications.
 
+import type { IconName } from "./components/Icon.svelte";
 import type { Album, Artist, Playlist, Track } from "./api";
 import { menuAnchor, openedByKeyboard, type Anchor } from "./contextMenu";
 import { t } from "./i18n.svelte";
+
+/** An entry of its own that a page's "…" button adds to the menu (playlistActions.ts). */
+export interface MenuAction {
+  icon: IconName;
+  label: string;
+  run: () => void;
+}
 
 /** What a context menu is about; each kind has its own entries (see ContextMenu.svelte). */
 export type MenuSubject =
   /** `dislike`: radio stations, the track doesn't fit. `remove`: take it out of the queue.
    * `download`: the list is a set of its own to download (an auto-playlist or mix). */
-  | { kind: "tracks"; tracks: Track[]; dislike?: () => void; remove?: () => void; download?: { kind: "auto"; ref: string; name: string } }
+  | {
+      kind: "tracks";
+      tracks: Track[];
+      dislike?: () => void;
+      remove?: () => void;
+      download?: { kind: "auto"; ref: string; name: string };
+      actions?: MenuAction[];
+    }
   | { kind: "album"; album: Album }
   | { kind: "artist"; artist: Artist }
-  | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset"> };
+  | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset">; actions?: MenuAction[] };
 
 export interface Menu {
   anchor: Anchor;
@@ -28,6 +43,8 @@ export interface Menu {
 export const ui = $state({
   menu: null as null | Menu,
   prompt: null as null | { title: string; value: string; confirm: string; resolve: (v: string | null) => void },
+  /** A question before something is removed (confirmDialog); audium's own, not the browser's. */
+  confirm: null as null | { title: string; message: string; confirm: string; resolve: (ok: boolean) => void },
   toast: null as null | { text: string; id: number },
   share: null as null | { playlistId: number },
   /** The "Info" dialog of a track is open. */
@@ -38,14 +55,19 @@ export const ui = $state({
   albumCover: null as null | { id: number; title: string; artist: string },
   /** Counts album covers set or removed by hand; the album page loads again when it changes. */
   coverChanged: 0,
+  /** The "Info" dialog of an artist is open, or with `image` the one for its picture (ArtistDialog.svelte). */
+  artistInfo: null as null | { id: number; name: string; image?: boolean },
+  /** Counts countries and pictures set or taken back by hand; the artist page loads again when it changes. */
+  artistChanged: 0,
 });
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function toast(text: string) {
+/** `ms`: a longer notice stays longer (a sentence of advice, not just "done"). */
+export function toast(text: string, ms = 2600) {
   clearTimeout(toastTimer);
   ui.toast = { text, id: Date.now() };
-  toastTimer = setTimeout(() => (ui.toast = null), 2600);
+  toastTimer = setTimeout(() => (ui.toast = null), ms);
 }
 
 /** Opens a context menu: at the mouse on a right-click, below the element from the … button or
@@ -67,13 +89,20 @@ export function openMenu(e: MouseEvent, subject: MenuSubject, label: string) {
 }
 
 /** The menu for one or more tracks. */
-export function openTrackMenu(e: MouseEvent, tracks: Track[], label = "", dislike?: () => void, remove?: () => void) {
+export function openTrackMenu(e: MouseEvent, tracks: Track[], label = "", dislike?: () => void, remove?: () => void, actions?: MenuAction[]) {
   const name = label || (tracks.length === 1 ? tracks[0].title : t("{n} Titel", { n: tracks.length }));
-  openMenu(e, { kind: "tracks", tracks, dislike, remove }, name);
+  openMenu(e, { kind: "tracks", tracks, dislike, remove, actions }, name);
 }
 
 export function promptText(title: string, value = "", confirm = "OK"): Promise<string | null> {
   return new Promise((resolve) => {
     ui.prompt = { title, value, confirm, resolve };
+  });
+}
+
+/** Asks before doing it; false when cancelled or closed. `confirm`: the button that goes ahead. */
+export function confirmDialog(title: string, message: string, confirm: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    ui.confirm = { title, message, confirm, resolve };
   });
 }

@@ -85,6 +85,10 @@ export class RemotePlayer implements Controls {
   get source() {
     return this.#s?.source ?? null;
   }
+  /** The other device does not report what was put in by hand: its source is named as before. */
+  get playsFromSource() {
+    return true;
+  }
   get current() {
     return this.#s?.track ?? null;
   }
@@ -138,6 +142,9 @@ export class RemotePlayer implements Controls {
   }
   remove(orderPos: number) {
     this.send("remove", { pos: this.offset() + orderPos });
+  }
+  move(from: number, to: number) {
+    this.send("move", { pos: this.offset() + from, to: this.offset() + to });
   }
   toggle() {
     if (!this.current) return;

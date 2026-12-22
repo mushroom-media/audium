@@ -5,7 +5,7 @@
   import { toast, ui } from "../ui.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import { albumCoverDialog, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
+  import { albumCoverDialog, artistInfoDialog, confirmModal, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
   // Their styles now, their code when opened (see dialogs.css).
   import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
@@ -117,6 +117,11 @@
 <ContextMenu />
 {#if ui.info}{@const TrackInfo = trackInfoDialog.component}{#if TrackInfo}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}{/if}
 
+{#if ui.artistInfo}{@const ArtistInfo = artistInfoDialog.component}{#if ArtistInfo}<ArtistInfo
+      artist={ui.artistInfo}
+      onclose={() => (ui.artistInfo = null)}
+    />{/if}{/if}
+
 {#if ui.albumCover}{@const AlbumCover = albumCoverDialog.component}{#if AlbumCover}<AlbumCover
       album={ui.albumCover}
       onclose={() => (ui.albumCover = null)}
@@ -151,6 +156,8 @@
     </form>
   </Modal>
 {/if}
+
+{#if ui.confirm}{@const ConfirmDialog = confirmModal.component}{#if ConfirmDialog}<ConfirmDialog />{/if}{/if}
 
 {#if ui.share && playlist}
   <Modal title={t("„{name}“ teilen", { name: playlist.name })} width={520} onclose={() => (ui.share = null)}>

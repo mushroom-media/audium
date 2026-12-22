@@ -1,28 +1,29 @@
 <script lang="ts">
-  import { can } from "../lib/source.svelte";
+  import { can, ownCovers } from "../lib/source.svelte";
   import { byLine } from "../lib/owner";
   import { untrack } from "svelte";
-  import { ApiError, del, get, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
+  import "../lib/i18n/en.playlistExport";
+  import { ApiError, del, get, isApp, patch, post, put, type Page, type Playlist, type PlaylistItem, type Rule } from "../lib/api";
   import RuleEditor from "../lib/components/RuleEditor.svelte";
   import NewPlaylist from "../lib/components/NewPlaylist.svelte";
-  import CoverPicker from "../lib/components/CoverPicker.svelte";
+  import CoverPicker, { drawDesign } from "../lib/components/CoverPicker.svelte";
   import PlaylistCover from "../lib/components/PlaylistCover.svelte";
+  import { backfillDesign, chooseDesign } from "../lib/designCover";
+  import PlaylistHeader from "../lib/components/PlaylistHeader.svelte";
+  import { playlistActions } from "../lib/playlistActions";
+  import { exportAndSay } from "../lib/playlistExport";
   import Icon from "../lib/components/Icon.svelte";
-  import { pageTitle } from "../lib/headerTitle.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
-  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
   import { longDuration, plural } from "../lib/format";
+  import { focusMoved, moveInPlaylist, reorderActions } from "../lib/reorder";
   import { hasFixedTracks, loadPlaylists, mine } from "../lib/mine.svelte";
   import { keptList } from "../lib/paged.svelte";
   import { player } from "../lib/player.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
-  import { openMenu, promptText, toast, ui } from "../lib/ui.svelte";
-  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
-  // The app's only: the constant leaves it out of the web build.
-  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
+  import { confirmDialog, openMenu, promptText, toast, ui } from "../lib/ui.svelte";
   import { t } from "../lib/i18n.svelte";
   import { isDemo } from "../lib/session.svelte";
 
@@ -57,6 +58,8 @@
       rememberEntry(`playlist:${id}`, meta);
       loadedVersion = meta.version;
       error = null;
+      // A design chosen before the server kept its image: send it now, so Subsonic apps show it too.
+      void backfillDesign(meta, ownCovers(), isDemo(), drawDesign, (done) => done.id === pid && (meta = done));
     } catch (e) {
       meta = null;
       error = e instanceof ApiError && e.status === 404 ? t("Diese Playlist gibt es nicht (mehr) oder sie ist nicht für dich freigegeben.") : String(e);
@@ -93,6 +96,8 @@
   let editingRule = $state(false);
   let editing = $state(false);
   let pickingCover = $state(false);
+
+  const onDesign = (n: number, image: Blob | null) => changeCover(chooseDesign(pid, n, image));
 
   async function changeCover(request: Promise<Playlist>) {
     const p = await request;
@@ -156,9 +161,11 @@
   }
 
   async function remove() {
-    if (!confirm(t("„{name}“ wirklich löschen? Das kann nicht rückgängig gemacht werden.", { name: meta?.name ?? "" }))) return;
+    const target = pid; // the page can change while the question is open
+    const question = t("„{name}“ wirklich löschen? Das kann nicht rückgängig gemacht werden.", { name: meta?.name ?? "" });
+    if (!(await confirmDialog(t("Playlist löschen"), question, t("Löschen")))) return;
     try {
-      await del(`/playlists/${pid}`);
+      await del(`/playlists/${target}`);
       await loadPlaylists();
       navigate("/", { replace: true });
       toast(t("Playlist gelöscht"));
@@ -174,6 +181,45 @@
   }
 
   const removeItem = (item: PlaylistItem) => act(() => post(`/playlists/${pid}/items/remove`, { item_ids: [item.item_id] }), "Entfernt");
+
+  // What the header's "…" menu offers beyond playing and queueing.
+  const headerActions = () =>
+    playlistActions(
+      {
+        isOwner,
+        isSmart,
+        isFixed,
+        canShare: can("users"),
+        canFilter: can("analysis"),
+        canLeave: !isDemo() && (meta?.role !== "viewer" || meta?.visibility !== "users"),
+        // Needs the server's files and a browser that downloads (the apps' WebViews do not).
+        canExport: can("users") && !isApp && !!meta?.item_count,
+      },
+      {
+        share: () => (ui.share = { playlistId: pid }),
+        rule: () => (editingRule = true),
+        edit: () => (editing = true),
+        rename,
+        describe,
+        remove,
+        leave,
+        exportM3u8: async () => toast(await exportAndSay(pid, "m3u8")),
+        exportCsv: async () => toast(await exportAndSay(pid, "csv")),
+      },
+    );
+
+  // --- reordering from the menu (editors), the alternative to dragging ---------------------------
+
+  const moveTo = async (from: number, to: number) => {
+    const moved = await moveInPlaylist({
+      from,
+      to,
+      get: (i) => list.get(i),
+      slice: (start, count) => list.slice(start, count),
+      send: (id, after, said) => act(() => post(`/playlists/${pid}/items/${id}/move`, { after_item_id: after }), said),
+    });
+    if (moved) await focusMoved(`[data-row="${to}"] [aria-haspopup="menu"]`);
+  };
 
   // --- drag & drop reordering (editors) -------------------------------------------------------
 
@@ -215,68 +261,35 @@
 {:else if meta}
   <VirtualList count={list.total ?? 0} rowHeight={56} onrange={(s, e) => list.ensure(s, e)} label={t("Titel der Playlist")} keep="playlist:{id}">
     {#snippet header()}
-      <header class="hero">
-        <!-- Covers are kept by a server; the device's playlists show their first track's. -->
-        {#if isOwner && can("users")}
-          <button class="art edit" onclick={() => (pickingCover = true)} aria-label={t("Cover ändern")} title={t("Cover ändern")}>
-            <PlaylistCover playlist={meta!} />
-            <span class="edit-badge" aria-hidden="true"><Icon name="image" size={18} /></span>
-          </button>
-        {:else}
-          <div class="art"><PlaylistCover playlist={meta!} /></div>
-        {/if}
-        <div class="info">
-          <p class="kind">
-            {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"}
-              {t("· für alle sichtbar")}{/if} · {byLine(meta!)}
-          </p>
-          <h1 use:pageTitle={meta!.name}>{meta!.name}</h1>
-          {#if meta!.description}<p class="desc">{meta!.description}</p>{/if}
-          <p class="by">
-            {plural(meta!.item_count, "Titel", "Titel")}{#if meta!.duration_ms}, {longDuration(meta!.duration_ms)}{/if}
-            {#if meta!.role === "editor"}
-              {t("· du kannst bearbeiten")}{:else if meta!.role === "viewer"}
-              {t("· nur ansehen")}{/if}
-          </p>
-          <div class="actions">
-            <PlayToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play()} />
-            <ShuffleToggle ref="playlist:{pid}" disabled={!meta!.item_count} start={() => play(null, true)} />
-            <button
-              class="icon-btn"
-              title={t("Mehr")}
-              aria-label={t("Mehr zu {title}", { title: meta!.name })}
-              aria-haspopup="menu"
-              aria-expanded="false"
-              onclick={(e) => openMenu(e, { kind: "playlist", playlist: meta! }, meta!.name)}
-            >
-              <Icon name="more" size={20} />
-            </button>
-            {#if DownloadStatus}<DownloadStatus subject={{ kind: "playlist", playlist: meta! }} key="playlist:{pid}" />{/if}
-            {#if isOwner}
-              {#if can("users")}<button class="btn ghost" onclick={() => (ui.share = { playlistId: pid })}>
-                  <Icon name="share" size={18} />
-                  {t("Teilen")}
-                </button>{/if}
-              {#if isSmart}<button class="btn ghost" onclick={() => (editingRule = true)}><Icon name="spark" size={18} /> {t("Regel")}</button>{/if}
-              <!-- Filling with filters needs the server's rules: on the device, renaming only. -->
-              {#if isFixed || !can("analysis")}
-                <button class="icon-btn" title={t("Umbenennen")} aria-label={t("Umbenennen")} onclick={rename}><Icon name="edit" size={18} /></button>
-              {:else}
-                <!-- Name and, for a playlist filled automatically, its filters (fill it anew). -->
-                <button class="icon-btn" title={t("Bearbeiten")} aria-label={t("Playlist bearbeiten")} onclick={() => (editing = true)}>
-                  <Icon name="edit" size={18} />
-                </button>
-              {/if}
-              <button class="icon-btn" title={t("Beschreibung")} aria-label={t("Beschreibung bearbeiten")} onclick={describe}>
-                <Icon name="list" size={18} />
-              </button>
-              <button class="icon-btn" title={t("Löschen")} aria-label={t("Playlist löschen")} onclick={remove}><Icon name="trash" size={18} /></button>
-            {:else if !isDemo() && (meta!.role !== "viewer" || meta!.visibility !== "users")}
-              <button class="btn ghost" onclick={leave}>{t("Aus meiner Liste entfernen")}</button>
-            {/if}
-          </div>
-        </div>
-      </header>
+      <!-- A server keeps the covers; on the device the user sets them (local source). -->
+      <PlaylistHeader
+        name={meta!.name}
+        description={meta!.description}
+        onCover={isOwner && (can("users") || ownCovers()) ? () => (pickingCover = true) : undefined}
+      >
+        {#snippet cover()}<PlaylistCover playlist={meta!} />{/snippet}
+        {#snippet kind()}
+          {isSmart ? t("Smart-Playlist") : t("Playlist")}{#if meta!.visibility === "users"}
+            {t("· für alle sichtbar")}{/if} · {byLine(meta!)}
+        {/snippet}
+        {#snippet by()}
+          {plural(meta!.item_count, "Titel", "Titel")}{#if meta!.duration_ms}, {longDuration(meta!.duration_ms)}{/if}
+          {#if meta!.role === "editor"}
+            {t("· du kannst bearbeiten")}{:else if meta!.role === "viewer"}
+            {t("· nur ansehen")}{/if}
+        {/snippet}
+        {#snippet actions()}
+          <HeaderActions
+            ref="playlist:{pid}"
+            title={meta!.name}
+            disabled={!meta!.item_count}
+            play={() => play()}
+            shuffle={() => play(null, true)}
+            download={{ subject: { kind: "playlist", playlist: meta! }, key: `playlist:${pid}` }}
+            openMenu={(e) => openMenu(e, { kind: "playlist", playlist: meta!, actions: headerActions() }, meta!.name)}
+          />
+        {/snippet}
+      </PlaylistHeader>
       {#if meta!.item_count === 0}
         <p class="empty">
           {t("Noch leer. Füge Titel über das")}
@@ -294,6 +307,7 @@
       {@const item = list.get(i)}
       <div
         class="pad"
+        data-row={i}
         class:drop-above={dropAt?.index === i && !dropAt.below}
         class:drop-below={dropAt?.index === i && dropAt.below}
         class:dragging={dragFrom === i}
@@ -316,6 +330,7 @@
             auto={!isFixed && !!item?.auto}
             onplay={() => play(i)}
             onremove={canEdit && item ? () => removeItem(item) : undefined}
+            menuActions={canEdit && item && (list.total ?? 0) > 1 ? () => reorderActions(i, list.total ?? 0, (to) => moveTo(i, to)) : undefined}
           />
         </div>
       </div>
@@ -330,7 +345,9 @@
     preset={meta.cover_preset}
     custom={meta.cover_source !== "auto"}
     resetLabel={t("Cover des ersten Titels")}
-    choosePreset={(n) => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: n }))}
+    note={ownCovers() ? t("Das Bild bleibt auf diesem Gerät.") : undefined}
+    drawn={!ownCovers()}
+    choosePreset={onDesign}
     upload={(image) => changeCover(post<Playlist>(`/playlists/${pid}/cover`, image))}
     reset={() => changeCover(put<Playlist>(`/playlists/${pid}/cover`, { preset: null }))}
     onclose={() => (pickingCover = false)}
@@ -361,79 +378,6 @@
 {/if}
 
 <style>
-  .hero {
-    display: flex;
-    gap: 28px;
-    align-items: flex-end;
-    padding: 32px 24px 20px;
-  }
-  .art {
-    width: min(220px, 36vw);
-    flex: none;
-    box-shadow: 0 18px 44px rgb(0 0 0 / 0.3);
-    border-radius: var(--radius-sm);
-  }
-  .art.edit {
-    position: relative;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  .edit-badge {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: rgb(0 0 0 / 0.6);
-    color: #fff;
-    opacity: 0;
-    transition: opacity 0.15s;
-  }
-  .art.edit:hover .edit-badge,
-  .art.edit:focus-visible .edit-badge {
-    opacity: 1;
-  }
-  @media (hover: none) {
-    .edit-badge {
-      opacity: 1;
-    }
-  }
-  .info {
-    min-width: 0;
-  }
-  .kind {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  h1 {
-    font-size: clamp(1.6rem, 4vw, 2.8rem);
-    line-height: 1.1;
-    margin: 6px 0 8px;
-    letter-spacing: -0.02em;
-    word-break: break-word;
-  }
-  .desc {
-    margin: 0 0 8px;
-    color: var(--text-muted);
-  }
-  .by {
-    color: var(--text-muted);
-    margin: 0 0 18px;
-  }
-  .actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
   .pad {
     position: relative;
     display: flex;
@@ -472,15 +416,5 @@
   }
   .drop-below::after {
     bottom: 0;
-  }
-  @media (max-width: 640px) {
-    .hero {
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 20px 16px 12px;
-    }
-    .art {
-      width: min(200px, 60vw);
-    }
   }
 </style>

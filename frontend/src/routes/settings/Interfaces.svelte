@@ -6,13 +6,21 @@
   import { session } from "../../lib/session.svelte";
   import { toast } from "../../lib/ui.svelte";
   import { t } from "../../lib/i18n.svelte";
+  import ArtistImages from "./ArtistImages.svelte";
+  import MusicBrainzArtists from "./MusicBrainzArtists.svelte";
 
-  type Key = "subsonic_api" | "app_access" | "model_download";
+  type Key = "subsonic_api" | "app_access" | "model_download" | "musicbrainz_artists" | "listenbrainz_country" | "wikimedia_images" | "wikimedia_images_auto";
   type ServerSettings = Record<Key, "on" | "off">;
   interface Env {
     subsonic_available: boolean;
     model_download_available: boolean;
     app_origins: string[];
+    musicbrainz_artists_known: number;
+    musicbrainz_artists_with_genres: number;
+    musicbrainz_artists_with_country: number;
+    musicbrainz_artists_pending: number;
+    listenbrainz_country_known: number;
+    listenbrainz_country_pending: number;
   }
   interface Sources {
     sources: { artists: { on: boolean } };
@@ -35,6 +43,7 @@
     try {
       server = await patch<ServerSettings>("/admin/settings", { [key]: on ? "on" : "off" });
       if (key === "subsonic_api") session.settings = { ...session.settings, subsonic_api: server.subsonic_api };
+      if (key === "musicbrainz_artists" || key === "listenbrainz_country") get<Env>("/admin/interfaces").then((e) => (env = e));
     } catch (e) {
       server = before;
       toast(e instanceof ApiError ? e.message : t("Speichern fehlgeschlagen"));
@@ -104,6 +113,24 @@
         </span>
         <input type="checkbox" class="toggle" checked={radio.sources.artists.on} onchange={(e) => saveListenBrainz(e.currentTarget.checked)} />
       </label>
+      <MusicBrainzArtists
+        on={server.musicbrainz_artists === "on"}
+        known={env.musicbrainz_artists_known}
+        withGenres={env.musicbrainz_artists_with_genres}
+        withCountry={env.musicbrainz_artists_with_country}
+        pending={env.musicbrainz_artists_pending}
+        onchange={(on) => saveServer("musicbrainz_artists", on)}
+        lbOn={server.listenbrainz_country === "on"}
+        lbKnown={env.listenbrainz_country_known}
+        lbPending={env.listenbrainz_country_pending}
+        onlbchange={(on) => saveServer("listenbrainz_country", on)}
+      />
+      <ArtistImages
+        on={server.wikimedia_images === "on"}
+        auto={server.wikimedia_images_auto === "on"}
+        musicbrainz={server.musicbrainz_artists === "on"}
+        onchange={(key, on) => saveServer(key, on)}
+      />
       <label class="set-row">
         <span class="set-label">
           <strong>{t("Modelle für die Audioanalyse laden")}</strong>
@@ -125,7 +152,7 @@
     </div>
     <p class="set-note">
       {t(
-        "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover und Künstlerbilder kommen nur aus den Musikordnern.",
+        "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover kommen nur aus den Musikordnern, Künstlerbilder auf Wunsch auch von Wikimedia Commons.",
       )}
     </p>
   </section>

@@ -47,6 +47,7 @@ class TrackMeta:
     mb_release_id: str | None = None
     mb_artist_id: str | None = None
     mb_album_artist_id: str | None = None
+    release_type: str = ""  # "album; live", see normalize_release_type
     rg_track_gain: float | None = None
     rg_track_peak: float | None = None
     rg_album_gain: float | None = None
@@ -72,6 +73,8 @@ _COMMON = {
     "musicbrainz_albumid": "mb_release_id",
     "musicbrainz_artistid": "mb_artist_id",
     "musicbrainz_albumartistid": "mb_albumartist_id",
+    "releasetype": "release_type",
+    "musicbrainz_albumtype": "release_type",
     "replaygain_track_gain": "rg_track_gain",
     "replaygain_track_peak": "rg_track_peak",
     "replaygain_album_gain": "rg_album_gain",
@@ -125,6 +128,7 @@ _ID3_TXXX = {
     "musicbrainz release track id": "mb_track_id",
     "musicbrainz artist id": "mb_artist_id",
     "musicbrainz album artist id": "mb_albumartist_id",
+    "musicbrainz album type": "release_type",
     "artists": "artists",
     "replaygain_track_gain": "rg_track_gain",
     "replaygain_track_peak": "rg_track_peak",
@@ -146,6 +150,7 @@ _MP4_FREEFORM = {
     "musicbrainz album id": "mb_release_id",
     "musicbrainz artist id": "mb_artist_id",
     "musicbrainz album artist id": "mb_albumartist_id",
+    "musicbrainz album type": "release_type",
     "artists": "artists",
     "replaygain_track_gain": "rg_track_gain",
     "replaygain_track_peak": "rg_track_peak",
@@ -168,6 +173,7 @@ _ASF = {
     "musicbrainz/album id": "mb_release_id",
     "musicbrainz/artist id": "mb_artist_id",
     "musicbrainz/album artist id": "mb_albumartist_id",
+    "musicbrainz/album type": "release_type",
     **{k: v for k, v in _COMMON.items() if k.startswith("replaygain")},
 }
 
@@ -400,6 +406,16 @@ def parse_float(value: str | None) -> float | None:
     return float(m.group(1)) if m else None
 
 
+_RELEASE_TYPE_SPLIT = re.compile(r"[;/,]")
+
+
+def normalize_release_type(values: list[str]) -> str:
+    """Picard writes "Album/Live" in ID3 and several values in Vorbis; both become "album; live"
+    (lower case, each entry once, sorted)."""
+    parts = {p.strip().lower() for v in values for p in _RELEASE_TYPE_SPLIT.split(v)}
+    return "; ".join(sorted(p for p in parts if p))
+
+
 def _apply(raw: Raw, meta: TrackMeta) -> None:
     meta.has_tags = any(raw.get(k) for k in ("title", "artist", "album", "albumartist"))
     main: list[str] = []
@@ -426,6 +442,7 @@ def _apply(raw: Raw, meta: TrackMeta) -> None:
     for key in ("mb_recording_id", "mb_track_id", "mb_release_id", "mb_artist_id"):
         setattr(meta, key, _first(raw, key))
     meta.mb_album_artist_id = _first(raw, "mb_albumartist_id")
+    meta.release_type = normalize_release_type(_many(raw, "release_type"))
     for key in ("rg_track_gain", "rg_track_peak", "rg_album_gain", "rg_album_peak"):
         setattr(meta, key, parse_float(_first(raw, key)))
 

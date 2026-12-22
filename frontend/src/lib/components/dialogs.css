@@ -275,6 +275,34 @@
   justify-content: flex-end;
   margin-top: 20px;
 }
+/* ArtistInfo.svelte (under .artist-info, next to the styles of .track-info it shares) */
+.artist-info .country {
+  margin: 0;
+}
+.artist-info .country small {
+  color: var(--text-muted);
+}
+.artist-info .edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.artist-info .edit label {
+  flex: 1 0 100%;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.artist-info .edit select {
+  flex: 1;
+  min-width: 0;
+}
+.artist-info ul.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 /* ChipInput.svelte (under .chip-input) */
 .chip-input {
   display: flex;

@@ -2,12 +2,14 @@
   import { untrack } from "svelte";
   import { get, type Track } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
-  import Icon from "../lib/components/Icon.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import { radioPath } from "../lib/radio";
   import { player } from "../lib/player.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { pageTitle } from "../lib/headerTitle.svelte";
+  import { can } from "../lib/source.svelte";
+  import { openMenu, type MenuAction } from "../lib/ui.svelte";
   import { navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { t } from "../lib/i18n.svelte";
 
@@ -28,7 +30,11 @@
     return () => ctrl.abort();
   });
 
-  const similarSource = (track: Track) => ({ kind: t("Ähnlich wie"), name: track.title, path: `/tracks/${track.id}/similar` });
+  const similarSource = (track: Track) => ({ kind: t("Ähnlich wie"), name: track.title, path: `/tracks/${track.id}/similar`, ref: `similar:${track.id}` });
+
+  // Radio is not a button of its own: the "…" menu is the last button of every list page.
+  const menuActions = (track: Track): MenuAction[] =>
+    can("radio") ? [{ icon: "radio", label: t("Zum Radio"), run: () => navigate(radioPath("track", track.id)) }] : [];
 </script>
 
 <div class="page" use:keepScroll>
@@ -40,15 +46,15 @@
         <h1 use:pageTitle={seed.title}>{seed.title}</h1>
         <p class="by">{seed.artist}</p>
         <div class="actions">
-          <button class="btn primary" onclick={() => seed && navigate(radioPath("track", seed.id))}><Icon name="radio" size={18} /> {t("Zum Radio")}</button>
-          <button
-            class="btn"
+          <HeaderActions
+            ref="similar:{seed.id}"
+            title={seed.title}
             disabled={!tracks?.length}
-            onclick={() => seed && tracks && player.playTracks([seed, ...tracks], 0, undefined, similarSource(seed))}
-          >
-            <Icon name="play" size={18} />
-            {t("Alle abspielen")}
-          </button>
+            play={() => seed && tracks && player.playTracks([seed, ...tracks], 0, undefined, similarSource(seed))}
+            shuffle={() => seed && tracks && player.playTracks([seed, ...tracks], null, true, similarSource(seed))}
+            menuDisabled={!tracks?.length}
+            openMenu={(e) => seed && tracks && openMenu(e, { kind: "tracks", tracks: [seed, ...tracks], actions: menuActions(seed) }, seed.title)}
+          />
         </div>
       </div>
     </header>

@@ -9,10 +9,11 @@ from sqlalchemy import Connection, exists, func, select
 from audium.db import search
 from audium.db.counts import CountCache
 from audium.db.pagination import Sort, fetch_ordered, page_ids
-from audium.db.schema import albums, artists, covers, favorites, library_roots, track_artists, tracks
+from audium.db.schema import albums, artist_images, artists, covers, favorites, library_roots, track_artists, tracks
 from audium.errors import BadRequest, NotFound
 from audium.scanner.fallback import disc_title, split_disc
-from audium.services import view_prefs
+from audium.services import artist_images as pictures
+from audium.services import artist_musicbrainz, view_prefs
 
 TRACK_SORTS = {
     "title": Sort("title", (tracks.c.title_sort, tracks.c.id)),
@@ -71,6 +72,11 @@ def _artist_credits():
     )
 
 
+# The cover a track shows: the one an admin set for its album comes before the track's own
+# (from the file or its folder). The query has to join `albums`.
+track_cover_id = func.coalesce(albums.c.custom_cover_id, tracks.c.cover_id)
+
+
 def track_select():
     return (
         select(
@@ -94,7 +100,7 @@ def track_select():
             covers.c.hash.label("cover"),
         )
         .join(albums, albums.c.id == tracks.c.album_id)
-        .outerjoin(covers, covers.c.id == tracks.c.cover_id)
+        .outerjoin(covers, covers.c.id == track_cover_id)
     )
 
 
@@ -238,7 +244,7 @@ def get_track(conn: Connection, track_id: int) -> dict:
         )
         .join(albums, albums.c.id == tracks.c.album_id)
         .join(library_roots, library_roots.c.id == tracks.c.root_id)
-        .outerjoin(covers, covers.c.id == tracks.c.cover_id)
+        .outerjoin(covers, covers.c.id == track_cover_id)
         .where(tracks.c.id == track_id, tracks.c.missing_since.is_(None))
     ).first()
     if row is None:
@@ -402,7 +408,7 @@ def _discs(conn: Connection, album_id: int) -> list[dict]:
 
 def artist_cover_column():
     """The artist's own picture, or, if the viewer wants it, the newest album cover (cover_id)."""
-    return artists.c.image_id if view_prefs.artist_album_covers.get() is False else artists.c.cover_id
+    return artists.c.own_cover_id if view_prefs.artist_album_covers.get() is False else artists.c.cover_id
 
 
 def artist_select():
@@ -460,12 +466,53 @@ def _artist_role(role: str):
 
 
 def get_artist(conn: Connection, artist_id: int) -> dict:
+    # The genres come in the same statement: the artist page has no room for another one.
     row = conn.execute(
-        artist_select().where(artists.c.id == artist_id, (artists.c.track_count > 0) | (artists.c.album_count > 0))
+        artist_select()
+        .outerjoin(artist_images, artist_images.c.artist_id == artists.c.id)
+        .add_columns(
+            artist_musicbrainz.genres_column().label("genres"),
+            artists.c.country,
+            artists.c.country_source,
+            artists.c.image_id,
+            artist_images.c.upload_cover_id,
+            artist_images.c.web_cover_id,
+            artist_images.c.locked,
+            artist_images.c.credit_author,
+            artist_images.c.credit_license,
+            artist_images.c.credit_license_url,
+            artist_images.c.credit_url,
+        )
+        .where(artists.c.id == artist_id, (artists.c.track_count > 0) | (artists.c.album_count > 0))
     ).first()
     if row is None:
         raise NotFound("artist not found")
-    return artist_item(row)
+    return {
+        **artist_item(row),
+        "genres": artist_musicbrainz.top_genres(row.genres),
+        "country": row.country,
+        "country_source": row.country_source,
+        "image_credit": pictures.picture_credit(row),
+    }
+
+
+def get_artist_info(conn: Connection, artist_id: int) -> dict:
+    """The info dialog: country (and why there may be none) and the genres, up to ten."""
+    row = conn.execute(
+        select(artists.c.country, artists.c.country_source, artist_musicbrainz.genres_column().label("genres")).where(
+            artists.c.id == artist_id
+        )
+    ).first()
+    if row is None:
+        raise NotFound("artist not found")
+    lookup, has_mbid = artist_musicbrainz.lookup_state(conn, artist_id)
+    return {
+        "country": row.country,
+        "country_source": row.country_source,
+        "genres": artist_musicbrainz.top_genres(row.genres, 10),
+        "lookup": lookup,
+        "has_mbid": has_mbid,
+    }
 
 
 # --- A-Z index -----------------------------------------------------------------------------

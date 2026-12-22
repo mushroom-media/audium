@@ -882,3 +882,22 @@ def test_admin_can_turn_the_api_off(alice, admin_client, alice_web):
     assert alice_web.get("/api/v1/auth/me/settings").json()["subsonic_api"] == "off"
     admin_client.patch("/api/v1/admin/settings", json={"subsonic_api": "on"})
     assert alice.get("ping")["status"] == "ok"
+
+
+def test_subsonic_apps_never_see_placeholders_and_never_destroy_them(world):
+    """Placeholders (tracks on one device of the user) are invisible to Subsonic: not listed, not
+    counted, not shifting the indexes of removals, and kept when an app replaces the tracks."""
+    web, alice, pid = world["web"], world["people"]["alice"], f"pl-{world['pl']}"
+    web.post(f"/api/v1/playlists/{world['pl']}/items", json={"local_refs": ["dev.1"], "position": "start"})
+    detail = alice.get("getPlaylist", {"id": pid})["playlist"]
+    assert [e["title"] for e in detail["entry"]] == ["Come Together", "Something", "Help!"]
+    assert detail["songCount"] == 3
+    assert alice.get("getPlaylists")["playlists"]["playlist"][0]["songCount"] == 3
+    # Index 0 is the first track the app saw, not the placeholder before it.
+    alice.get("updatePlaylist", {"playlistId": pid, "songIndexToRemove": 0})
+    assert _titles(world) == ["Something", "Help!"]
+    # Replacing all tracks (createPlaylist with playlistId) leaves the placeholder alone.
+    alice.get("createPlaylist", {"playlistId": pid, "songId": f"tr-{world['t']['1999']}"})
+    assert _titles(world) == ["1999"]
+    mine = web.get(f"/api/v1/playlists/{world['pl']}/items", params={"placeholders": "true"}).json()
+    assert [i["local_ref"] for i in mine["items"]][0] == "dev.1"

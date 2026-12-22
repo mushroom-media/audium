@@ -7,12 +7,16 @@
   // genres belong to a broad one from /discover/genres; there is no endpoint of its own.
   import { get, type AutoPlaylist, type GenreOverview } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
+  import CardGrid from "../lib/components/CardGrid.svelte";
+  import Section from "../lib/components/Section.svelte";
+  import DiscoverSkeleton from "../lib/components/DiscoverSkeleton.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
   import { SECTIONS, facetLists, facetTitle, suggested } from "../lib/discoverGroups";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { locale, t, tn } from "../lib/i18n.svelte";
+  import { session } from "../lib/session.svelte";
 
   let { kind, value }: { kind: string; value: string } = $props();
   // The same list as Entdecken: coming from there, the page is there at once.
@@ -48,6 +52,9 @@
   const families = $derived(genres?.families ?? []);
   const title = $derived(facetTitle(kind, value, offered ?? [], locale(), families));
   const found = $derived(offered ? facetLists(kind, value, offered, families) : []);
+  // A country without the playlist of its artists: the admin is told how it comes to be (it needs the
+  // artists' countries, switched on under Schnittstellen, or set by hand).
+  const noArtists = $derived(kind === "country" && session.user?.role === "admin" && lists !== null && !found.some((a) => a.key.startsWith("country:")));
   // By section (a decade: its charts, the decade, its genres); a section's page is one.
   const sections = $derived(
     kind === "group" ? [{ id: value, title: "", items: found }] : SECTIONS.map((g) => ({ id: g.id, title: g.title, items: found.filter(g.test) })),
@@ -64,24 +71,33 @@
         {#if lists}<p class="count">{tn(found.length, "{n} Playlist", "{n} Playlists")}</p>{/if}
       </div>
     </div>
-    {#if lists === null}
-      <p class="empty">{failed ? t("Diese Seite konnte nicht geladen werden.") : t("Lädt …")}</p>
+    {#if lists === null && !failed}
+      <DiscoverSkeleton />
+    {:else if lists === null}
+      <p class="empty">{t("Diese Seite konnte nicht geladen werden.")}</p>
     {:else if !found.length}
       <p class="empty">{t("Hier gibt es gerade keine Playlists.")} <a href={href("/discover")}>{t("Zu Entdecken")}</a></p>
     {:else}
       {#each sections as s (s.id)}
         {#if s.items.length}
-          <section>
-            {#if s.title && sections.filter((x) => x.items.length).length > 1}<h2>{t(s.title)}</h2>{/if}
-            <div class="grid">
+          <Section title={s.title && sections.filter((x) => x.items.length).length > 1 ? t(s.title) : ""}>
+            <CardGrid start wide sideways="phone">
               {#each s.items as a (a.id)}
                 <!-- A broad genre as a whole, as under "Alle Genres": apart from its genre of the same name. -->
                 {#if a.key.startsWith("family:")}<GenreTile playlist={a} label={t("Alles aus {name}", { name: a.name })} />{:else}<AutoCard playlist={a} />{/if}
               {/each}
-            </div>
-          </section>
+            </CardGrid>
+          </Section>
         {/if}
       {/each}
+      {#if noArtists}
+        <p class="empty">
+          {t(
+            "Noch keine Playlist mit Künstlern aus diesem Land. Sie entsteht ab 20 Titeln. Die Herkunftsländer kommen von MusicBrainz oder ListenBrainz (Einstellungen > Schnittstellen) oder von Hand auf der Künstlerseite.",
+          )}
+          <a href={href("/settings/interfaces")}>{t("Zu den Schnittstellen")}</a>
+        </p>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -89,36 +105,5 @@
 <style>
   .page {
     padding-bottom: 32px;
-  }
-  h2 {
-    font-size: 1.05rem;
-    margin: 24px 24px 12px;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 20px;
-    padding: 0 24px;
-    align-items: start;
-  }
-  /* A broad genre spans two columns, as wide as it is tall as two covers (as under "Alle Genres"). */
-  .grid :global(.tile) {
-    grid-column: span 2;
-  }
-  /* On a phone: one row per section that scrolls sideways (room below for the scrollbar: in the
-     Linux app, WebKitGTK, it lies over the content). */
-  @media (max-width: 560px) {
-    h2 {
-      margin: 20px 16px 10px;
-    }
-    .grid {
-      grid-template-columns: none;
-      grid-auto-flow: column;
-      grid-auto-columns: 42%;
-      gap: 14px;
-      padding: 0 16px 6px;
-      overflow-x: auto;
-      scrollbar-width: thin;
-    }
   }
 </style>

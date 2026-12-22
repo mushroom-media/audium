@@ -61,10 +61,25 @@ const DIALOGS: Dialog[] = [
     menu: true,
   },
   {
+    // The artist's page has the "…" button too (its menu has the entry "Info").
+    ...pagePath("artist"),
+    name: "artist-menu",
+    opener: (page) => page.locator("main").getByRole("button", { name: /^Mehr zu / }),
+    dialog: "[role=menu]",
+    menu: true,
+  },
+  {
     ...pagePath("home"),
     name: "new-playlist",
     // the start page's button: the one in the sidebar is not there on phones
     opener: (page) => page.locator("main").getByRole("button", { name: "Neu", exact: true }),
+    dialog: "dialog[open]",
+  },
+  {
+    // Its second step (the review of a file) is in import-playlist.e2e.ts.
+    ...pagePath("playlists"),
+    name: "import-playlist",
+    opener: (page) => page.locator("main").getByRole("button", { name: "Importieren", exact: true }),
     dialog: "dialog[open]",
   },
   {

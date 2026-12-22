@@ -30,26 +30,40 @@ async function spread(page: Page, count: number) {
   }
 }
 
-test("five tabs share the whole width", async ({ page }) => {
+// With a server, search is part of Entdecken (search-entry.e2e.ts): there is no tab of its own.
+// Without one (the app's local music) the tab "Suche" stays: tabbar.android.ts checks that bar.
+test("four tabs share the whole width, search is part of Entdecken", async ({ page }) => {
   await ready(page, "", "nav.tabs a");
-  await spread(page, 5);
-  await expect(tabs(page).last()).toHaveText("Profil");
-});
-
-test("four tabs without Entdecken share the whole width", async ({ page }) => {
-  await ready(page, "", "nav.tabs a");
-  // The web build always talks to a server, which can discover; the app's sources without it
-  // (local music, offline) do not run in a browser. The bar then holds the same links less this
-  // one, so the test takes it out of the page: the layout is what is tested here.
-  await tabs(page)
-    .filter({ hasText: "Entdecken" })
-    .evaluate((a) => a.remove());
   await spread(page, 4);
-  await expect(tabs(page).last()).toHaveText("Profil");
+  await expect(tabs(page)).toHaveText(["Start", "Suche", "Bibliothek", "Profil"]);
 });
 
-test("at 320 px the five tabs still fit and keep 48 px", async ({ page }) => {
+test("at 320 px the four tabs still fit and keep 48 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await ready(page, "", "nav.tabs a");
-  await spread(page, 5);
+  await spread(page, 4);
+});
+
+test("in landscape no tab lies under a side system bar or a notch", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 360 });
+  await ready(page, "", "nav.tabs a");
+  // A browser cannot fake env(safe-area-inset-*): the page reads it through these variables.
+  const left = 48;
+  const right = 32;
+  await page.evaluate(
+    ([l, r]) => {
+      document.documentElement.style.setProperty("--safe-left", `${l}px`);
+      document.documentElement.style.setProperty("--safe-right", `${r}px`);
+    },
+    [left, right],
+  );
+  const boxes = await tabs(page).evaluateAll((links) =>
+    links.map((a) => {
+      const r = a.getBoundingClientRect();
+      return { x: r.x, right: r.right, width: r.width };
+    }),
+  );
+  expect(boxes[0].x, "the first tab starts after the left bar").toBeGreaterThanOrEqual(left);
+  expect(boxes[boxes.length - 1].right, "the last tab ends before the right bar").toBeLessThanOrEqual(800 - right);
+  for (const box of boxes) expect(box.width).toBeGreaterThanOrEqual(48);
 });

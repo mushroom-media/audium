@@ -45,7 +45,7 @@ from audium.db.schema import (
     tracks,
 )
 from audium.db.schema import styles as styles_table
-from audium.db.state import get_state, set_state
+from audium.db.state import set_state
 from audium.devtools.gen_testlib import generate_db
 from audium.errors import BadRequest
 from audium.jobs import queue as jobq
@@ -1128,6 +1128,8 @@ def test_playlists_from_lists(analysed, db, users, tmp_path, monkeypatch):
 
 
 def test_mixes_list_only_what_the_library_has(analysed, db, users, tmp_path, monkeypatch):
+    # This is about the gaps; the additions have tests of their own.
+    monkeypatch.setattr(list_mixes, "MIN_SEEDS", 10**6)
     with db.read() as conn:
         rows = conn.execute(
             select(tracks.c.id, tracks.c.title, tracks.c.artist_name).order_by(tracks.c.id).limit(12)
@@ -1223,38 +1225,36 @@ def _songs(db, ids):
         return {r.id: (charts.norm_artist(r.artist_name)[1], charts.norm_title(r.title)) for r in rows}
 
 
-def test_curated_lists_get_a_mix_next_to_the_unchanged_playlist(analysed, db, users, tmp_path, monkeypatch):
+def test_curated_lists_hold_the_fixed_tracks_and_additions_in_one_playlist(analysed, db, users, tmp_path, monkeypatch):
     quiet = _quiet_tracks(db, 30)
     entries = [{"artist": r.artist_name, "title": r.title} for r in quiet]
     _write_lists(
         tmp_path,
         monkeypatch,
         {"id": "mix-calm", "name": "Ruhig", "name_en": "Calm", "show_missing": False, "entries": entries},
-        {"id": "nr1-de-1980s", "name": "Nr. 1", "entries": entries},  # a chart: no mix
+        {"id": "nr1-de-1980s", "name": "Nr. 1", "entries": entries},  # a chart: no additions
     )
-    monkeypatch.setattr(charts, "today", lambda: date(2026, 12, 8))
     with db.write() as conn:
         autoplaylists.generate(conn)
     with db.read() as conn:
         made = {r.key: r for r in conn.execute(select(auto_playlists))}
-        week = get_state(conn, autoplaylists.WEEK_STATE)
-    assert "listmix:nr1-de-1980s" not in made and week == "2026-W50"
-    playlist, mixed = made["chart:mix-calm"], made["listmix:mix-calm"]
-    # The playlist stays as it was: the list's tracks in its order.
-    assert playlist.generator == "chart" and _auto_items(db, playlist.id) == [r.id for r in quiet]
-    assert (mixed.generator, mixed.status, mixed.name, mixed.name_en) == (
-        "listmix",
+    # One playlist per list, no mix next to it; a chart stays what it was.
+    assert not [k for k in made if k.startswith("listmix:")]
+    assert _auto_items(db, made["chart:nr1-de-1980s"].id) == [r.id for r in quiet]
+    playlist = made["chart:mix-calm"]
+    assert (playlist.generator, playlist.status, playlist.name, playlist.name_en) == (
+        "chart",
         "published",
-        "Ruhig Mix",
-        "Calm Mix",
+        "Ruhig",
+        "Calm",
     )
 
-    items = _auto_items(db, mixed.id)
-    own = [t for t in items if t in {r.id for r in quiet}]
-    added = [t for t in items if t not in set(own)]
-    # Half of it the list (all 30 fit), the rest similar tracks; the list's tracks spread over it.
-    assert len(own) == 30 and len(added) >= list_mixes.MIN_ADDED and items[0] in own
-    assert max(items.index(t) for t in own) > len(items) // 2
+    items = _auto_items(db, playlist.id)
+    fixed = {r.id for r in quiet}
+    added = [t for t in items if t not in fixed]
+    # Every fixed track stays, filled up to about SIZE; the fixed ones spread over the playlist.
+    assert fixed <= set(items) and items[0] in fixed and len(items) == list_mixes.SIZE
+    assert max(items.index(t) for t in fixed) > len(items) // 2
     # No track and no song twice, no artist more than ARTIST_CAP times.
     songs = _songs(db, items)
     assert len(set(items)) == len(items) and len(set(songs.values())) == len(items)
@@ -1262,36 +1262,39 @@ def test_curated_lists_get_a_mix_next_to_the_unchanged_playlist(analysed, db, us
         artists = Counter(conn.execute(select(tracks.c.artist_id).where(tracks.c.id.in_(items))).scalars())
         energy = dict(conn.execute(select(track_features.c.track_id, track_features.c.energy)).all())
     assert max(artists.values()) <= list_mixes.ARTIST_CAP
-    # The added tracks are close to the list: calm, not a cross-section of the library (mean 0.5).
+    # The additions are close to the list: calm, not a cross-section of the library (mean 0.5).
     assert np.mean([energy[t] for t in added]) < 0.35
-
-    # Seen by everybody, from the lists, a mix's cover.
-    out = users["bob"][1].get(f"/api/v1/autoplaylists/{mixed.id}").json()
-    assert out["generator"] == "listmix" and out["origin"] == "lists"
-    from audium.analysis import auto_covers
-
-    assert auto_covers.kind_of(mixed.key, mixed.generator) == "mix"
+    # Nothing tells fixed and added apart, and no note while there are additions.
+    out = users["bob"][1].get(f"/api/v1/autoplaylists/{playlist.id}").json()
+    assert out["generator"] == "chart" and out["origin"] == "lists"
+    assert list_mixes.NO_ADDITIONS[:20] not in (out["description"] or "")
 
 
-def test_list_mixes_change_with_the_week(analysed, db, tmp_path, monkeypatch):
-    entries = [{"artist": r.artist_name, "title": r.title} for r in _quiet_tracks(db, 30)]
+def test_the_additions_stay_when_the_playlist_is_generated_again(analysed, db, tmp_path, monkeypatch):
+    quiet = _quiet_tracks(db, 30)
+    entries = [{"artist": r.artist_name, "title": r.title} for r in quiet]
     _write_lists(tmp_path, monkeypatch, {"id": "mix-calm", "name": "Ruhig", "show_missing": False, "entries": entries})
 
-    def mix_on(day):
-        monkeypatch.setattr(charts, "today", lambda: day)
+    def generate():
         with db.write() as conn:
             autoplaylists.generate(conn)
-            auto_id = conn.execute(
-                select(auto_playlists.c.id).where(auto_playlists.c.key == "listmix:mix-calm")
-            ).scalar()
-        return _auto_items(db, auto_id)
+            return conn.execute(select(auto_playlists.c.id).where(auto_playlists.c.key == "chart:mix-calm")).scalar()
 
-    monday = mix_on(date(2026, 12, 7))
-    assert mix_on(date(2026, 12, 13)) == monday  # the same week: the same mix
-    assert mix_on(date(2026, 12, 14)) != monday  # a new week: put together anew
+    first = _auto_items(db, generate())
+    # No rotating: other days, another run, the same playlist.
+    monkeypatch.setattr(charts, "today", lambda: date(2027, 1, 20))
+    assert _auto_items(db, generate()) == first
+    # An admin takes a track out: it stays out; the rest stays.
+    taken = next(t for t in first if t not in {r.id for r in quiet})
+    with db.write() as conn:
+        auto_id = conn.execute(select(auto_playlists.c.id).where(auto_playlists.c.key == "chart:mix-calm")).scalar()
+        autoplaylists.exclude(conn, auto_id, taken)
+        autoplaylists.generate(conn)
+    again = _auto_items(db, auto_id)
+    assert taken not in again and set(first) - set(again) == {taken}
 
 
-def test_list_mixes_without_a_playlist_and_with_too_little(analysed, db, tmp_path, monkeypatch):
+def test_a_list_with_too_few_tracks_still_gets_a_playlist_with_additions(analysed, db, tmp_path, monkeypatch):
     with db.write() as conn:
         # One track each of 12 artists (the artist cap would keep a few of one artist out).
         rows = conn.execute(select(func.min(tracks.c.id)).group_by(tracks.c.artist_id).limit(12)).scalars().all()
@@ -1303,30 +1306,45 @@ def test_list_mixes_without_a_playlist_and_with_too_little(analysed, db, tmp_pat
     _write_lists(
         tmp_path,
         monkeypatch,
-        # 12 of 40 found: too few for the playlist (min_found 20), enough for the mix.
+        # 12 of 40 found: too few for the list's own playlist (min_found 20), enough for the additions.
         {"id": "mix-a", "name": "A", "show_missing": False, "min_found": 20,
          "entries": [entry(t) for t in rows] + [{"artist": "X", "title": f"Gone {i}"} for i in range(28)]},
-        # 9 starting points: neither.
+        # 9 starting points: the playlist of the 9, no additions.
         {"id": "mix-b", "name": "B", "show_missing": False, "min_found": 5, "entries": [entry(t) for t in rows[:9]]},
     )  # fmt: skip
     with db.write() as conn:
         autoplaylists.generate(conn)
         made = {r.key: r for r in conn.execute(select(auto_playlists))}
-    assert "chart:mix-a" not in made and "listmix:mix-a" in made
-    assert "chart:mix-b" in made and "listmix:mix-b" not in made
-    items = _auto_items(db, made["listmix:mix-a"].id)
-    # Mostly similar tracks then: all 12 of the list (fewer than half) and the rest added.
-    assert len(set(items) & set(rows)) == 12 and len(items) > 24
+    assert not [k for k in made if k.startswith("listmix:")]
+    items = _auto_items(db, made["chart:mix-a"].id)
+    assert set(rows) <= set(items) and len(items) >= 12 + list_mixes.MIN_ADDED
+    # Without additions the playlist is the list, with a note instead of an error.
+    assert set(_auto_items(db, made["chart:mix-b"].id)) == set(rows[:9])
+    assert list_mixes.NO_ADDITIONS[:30] in made["chart:mix-b"].description
+    assert "audio analysis" in made["chart:mix-b"].description_en
+
+    # With enough tracks of the list (3 more found) the additions come, and the note goes.
+    _write_lists(
+        tmp_path,
+        monkeypatch,
+        {"id": "mix-b", "name": "B", "show_missing": False, "min_found": 5, "entries": [entry(t) for t in rows]},
+    )
+    charts._cache.clear()
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+        row = conn.execute(select(auto_playlists).where(auto_playlists.c.key == "chart:mix-b")).one()
+    assert len(_auto_items(db, row.id)) >= 12 + list_mixes.MIN_ADDED
+    assert list_mixes.NO_ADDITIONS[:30] not in (row.description or "")
 
 
-def test_list_mixes_without_analysis_use_genre_and_year(analysed, db, tmp_path, monkeypatch):
+def test_the_additions_without_analysis_use_genre_and_year(analysed, db, tmp_path, monkeypatch):
     quiet = _quiet_tracks(db, 20)
     entries = [{"artist": r.artist_name, "title": r.title} for r in quiet]
     _write_lists(tmp_path, monkeypatch, {"id": "mix-calm", "name": "Ruhig", "show_missing": False, "entries": entries})
     with db.write() as conn:
         conn.execute(delete(track_features))
         autoplaylists.generate(conn)
-        auto_id = conn.execute(select(auto_playlists.c.id).where(auto_playlists.c.key == "listmix:mix-calm")).scalar()
+        auto_id = conn.execute(select(auto_playlists.c.id).where(auto_playlists.c.key == "chart:mix-calm")).scalar()
     assert auto_id is not None
     items = _auto_items(db, auto_id)
     assert len(set(_songs(db, items).values())) == len(items) >= 20 + list_mixes.MIN_ADDED
@@ -1371,42 +1389,7 @@ def test_list_mix_picks_no_song_twice_and_caps_artists():
     # A song already in the mix (from the list) is not added again.
     assert not set(lm._pick([1, 2, 3], 5, info, Counter(), {("a", "song")}, np.random.default_rng(1)))
     assert lm._spread([1, 2], [5, 6, 7, 8]) == [1, 5, 6, 2, 7, 8]
-
-
-def test_a_new_week_regenerates_the_list_mixes(db, settings, monkeypatch):
-    from audium.analysis.tasks import AnalysisScheduler
-
-    with db.write() as conn:
-        auth_service.finish_setup(conn)
-    from audium.db.state import RESET_STATE
-
-    def queued():
-        with db.read() as conn:
-            return [j.type for j in conn.execute(select(jobq.jobs.c.type))]
-
-    with db.write() as conn:
-        set_state(conn, RESET_STATE, "r0")
-    scheduler = AnalysisScheduler(db, settings)
-    scheduler()  # first tick: the usual start-up work
-    monkeypatch.setattr(charts, "today", lambda: date(2026, 12, 8))
-    monkeypatch.setattr(analysis_tasks, "_WEEK_CHECK_S", 0)
-    with db.write() as conn:
-        conn.execute(jobq.jobs.delete())
-    scheduler()
-    assert queued() == []  # never generated yet: the start-up's run comes first
-    with db.write() as conn:
-        set_state(conn, autoplaylists.WEEK_STATE, "2026-W50")
-    scheduler()
-    assert queued() == []  # the same week
-    monkeypatch.setattr(charts, "today", lambda: date(2026, 12, 14))
-    with db.write() as conn:
-        set_state(conn, RESET_STATE, "r1")
-    scheduler()
-    assert queued() == []  # reset to factory settings: the first-run dialog first
-    with db.write() as conn:
-        set_state(conn, RESET_STATE, "r0")  # (a test shortcut: really the scheduler starts anew)
-    scheduler()
-    assert queued() == ["autoplaylists"]
+    assert lm._spread([], [5, 6]) == [5, 6]
 
 
 def test_playlists_from_lists_with_a_season(analysed, db, users, tmp_path, monkeypatch):
@@ -2106,3 +2089,95 @@ def test_radio_avoids_tempo_jumps(analysed, db, users):
     assert r.json()["options"]["smooth_tempo"] is False
     with db.read() as conn:
         assert sources.options(conn)["smooth_tempo"] is False
+
+
+def test_only_unranked_lists_spread_their_artists(analysed, db, tmp_path, monkeypatch):
+    monkeypatch.setattr(list_mixes, "MIN_SEEDS", 10**6)  # the spreading is about the list alone
+    with db.read() as conn:
+        rows = conn.execute(
+            select(tracks.c.title, tracks.c.artist_name, tracks.c.artist_id).order_by(tracks.c.artist_id, tracks.c.id)
+        ).all()
+    per_artist: dict[int, list] = {}
+    for r in rows:
+        per_artist.setdefault(r.artist_id, []).append(r)
+    blocks = [group[:3] for group in per_artist.values() if len(group) >= 3][:4]
+    assert len(blocks) == 4
+    entries = [{"artist": r.artist_name, "title": r.title} for block in blocks for r in block]
+    _write_lists(
+        tmp_path,
+        monkeypatch,
+        {"id": "mix-a", "name": "Mix", "show_missing": False, "entries": entries},
+        {"id": "ranked", "name": "Ranked", "entries": entries},
+    )
+    with db.write() as conn:
+        autoplaylists.generate(conn)
+
+    def artists(key: str) -> list[int]:
+        with db.read() as conn:
+            auto_id = conn.execute(select(auto_playlists.c.id).where(auto_playlists.c.key == key)).scalar_one()
+            by_id = dict(conn.execute(select(tracks.c.id, tracks.c.artist_id)).all())
+        return [by_id[t] for t in _auto_items(db, auto_id)]
+
+    spread, ranked = artists("chart:mix-a"), artists("chart:ranked")
+    assert sorted(spread) == sorted(ranked) and len(spread) == 12
+    assert all(a != b for a, b in zip(spread, spread[1:], strict=False))
+    assert sum(a == b for a, b in zip(ranked, ranked[1:], strict=False)) == 8  # the list's own order
+
+
+def _typed_library(*versions: tuple) -> charts.Library:
+    """A library of (id, title, album, year, release_type) tracks, all by the same artist."""
+    rows = [
+        SimpleNamespace(
+            id=i,
+            title=title,
+            artist_name="Queen",
+            mb_recording_id=None,
+            year=year,
+            album=album,
+            compilation=False,
+            release_type=release_type,
+        )
+        for i, title, album, year, release_type in versions
+    ]
+    return charts.Library.of(rows)
+
+
+@pytest.mark.parametrize("release_type", ["album; live", "album; remix", "album; demo"])
+def test_charts_skip_albums_the_tags_call_live_remix_or_demo(release_type):
+    # the names say nothing; the closer year and the first id would win without the release type
+    lib = _typed_library(
+        (1, "Bohemian Rhapsody", "Odeon", 1975, release_type),
+        (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, "album"),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody", year=1975) == 2
+
+
+def test_charts_skip_albums_the_tags_call_a_compilation():
+    lib = _typed_library(
+        (1, "Bohemian Rhapsody", "Odeon", 1975, "album; compilation"),
+        (2, "Bohemian Rhapsody", "A Night at the Opera", 1980, ""),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody", year=1975) == 2
+
+
+def test_charts_still_take_a_tagged_live_album_when_it_is_the_only_one():
+    lib = _typed_library((1, "Bohemian Rhapsody", "Odeon", 1975, "album; live"))
+    assert lib.find("Queen", "Bohemian Rhapsody") == 1
+
+
+def test_charts_keep_a_live_version_the_list_names_itself():
+    lib = _typed_library(
+        (1, "Bohemian Rhapsody (Live)", "Odeon", 1975, "album; live"),
+        (2, "Bohemian Rhapsody", "A Night at the Opera", 1975, "album"),
+    )
+    assert lib.find("Queen", "Bohemian Rhapsody (Live)", year=1975) == 1
+
+
+@pytest.mark.parametrize("key", ["morning", "evening"])
+def test_time_of_day_rules_are_valid_and_translated(key):
+    from audium.i18n import tr
+
+    name, description, rule, fields = autoplaylists.BUILTIN_RULES[key]
+    assert rules.validate({**rule, "limit": 10, "order": "random"})
+    assert tr("en", name) != name and tr("en", description) != description
+    assert fields

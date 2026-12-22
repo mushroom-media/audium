@@ -2,7 +2,7 @@ import json
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import Connection, func, select
+from sqlalchemy import select
 
 from audium.analysis.tasks import analysis_blocked, enqueue_analysis
 from audium.api.deps import get_db, get_settings, require_admin
@@ -17,16 +17,24 @@ from audium.api.library_models import (
     RootUpdate,
     ScanRequest,
 )
-from audium.api.models import Interfaces, Ok, Page, ServerSettings, ServerSettingsUpdate
+from audium.api.models import (
+    ArtistImagesScan,
+    ArtistImagesState,
+    Interfaces,
+    Ok,
+    Page,
+    ServerSettings,
+    ServerSettingsUpdate,
+)
 from audium.config import Settings
-from audium.db.counts import CountCache
 from audium.db.engine import Database
 from audium.db.pagination import Sort, fetch_ordered, page_ids
-from audium.db.schema import albums, artists, jobs, tracks
+from audium.db.schema import jobs
 from audium.db.state import bump_library_generation
-from audium.errors import NotFound
+from audium.errors import BadRequest, NotFound
 from audium.jobs import queue as jobq
 from audium.scanner.tasks import enqueue_scan
+from audium.services import artist_country_lb, artist_images, artist_musicbrainz, library_stats
 from audium.services import roots as root_service
 from audium.services import server_settings as server_settings_service
 from audium.services.users import User
@@ -186,48 +194,70 @@ def update_server_settings(
             enqueue_scan(conn)  # picks the artist pictures anew (unchanged tracks are skipped)
         if any(k.startswith("analysis_") for k in changed) and analysis_blocked(conn) is None:
             enqueue_analysis(conn)  # resumes at once (a running analysis picks up the new settings itself)
+        if "musicbrainz_artists" in changed and artist_musicbrainz.enabled(conn):
+            artist_musicbrainz.enqueue(conn)  # starts at once, also for the artists asked before the switch was off
+        if "listenbrainz_country" in changed and artist_country_lb.enabled(conn):
+            artist_country_lb.enqueue(conn)
+        if changed & {"musicbrainz_artists", "wikimedia_images", "wikimedia_images_auto"}:
+            if not artist_images.enabled(conn):
+                artist_images.stop(conn)  # an old request of an admin must not start by itself later
+            elif artist_images.active(conn):
+                artist_images.enqueue(conn)
     return merged
 
 
+def _artist_images_state(conn) -> ArtistImagesState:
+    return ArtistImagesState(
+        musicbrainz_on=artist_musicbrainz.enabled(conn),
+        wikimedia_on=server_settings_service.server_setting(conn, artist_images.SETTING) == "on",
+        auto=artist_images.auto_on(conn),
+        running=artist_images.running(conn),
+        **artist_images.counts(conn),
+    )
+
+
+@router.get("/artist-images", response_model=ArtistImagesState, summary="Pictures of artists from Wikimedia Commons")
+def artist_images_state(_admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.read() as conn:
+        return _artist_images_state(conn)
+
+
+@router.post(
+    "/artist-images/scan",
+    response_model=ArtistImagesState,
+    summary="Look up the pictures of the artists now (needs the MusicBrainz and the Wikimedia connection)",
+)
+def start_artist_images(body: ArtistImagesScan, _admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        if not artist_images.enabled(conn):
+            raise BadRequest("switch on the MusicBrainz and the Wikimedia connection first")
+        artist_images.start(conn, body.full)
+        return _artist_images_state(conn)
+
+
 @router.get("/interfaces", response_model=Interfaces, summary="What the environment allows of the interfaces")
-def interfaces(_admin: User = Depends(require_admin), settings: Settings = Depends(get_settings)):
+def interfaces(
+    _admin: User = Depends(require_admin), settings: Settings = Depends(get_settings), db: Database = Depends(get_db)
+):
+    with db.read() as conn:
+        known = artist_musicbrainz.counts(conn)
+        pending = artist_musicbrainz.count_pending(conn) if artist_musicbrainz.enabled(conn) else 0
+        lb_known = artist_country_lb.counts(conn)
+        lb_pending = artist_country_lb.count_pending(conn) if artist_country_lb.enabled(conn) else 0
     return Interfaces(
+        musicbrainz_artists_known=known["asked"],
+        musicbrainz_artists_with_genres=known["with_genres"],
+        musicbrainz_artists_with_country=known["with_country"],
+        musicbrainz_artists_pending=pending,
+        listenbrainz_country_known=lb_known,
+        listenbrainz_country_pending=lb_pending,
         subsonic_available=settings.subsonic_enabled,
         model_download_available=settings.analysis_download_models,
         app_origins=settings.app_origin_list,
     )
 
 
-# The counts change only with the library (scan, folder on/off, purge), and each of those bumps the
-# library generation: until then they come from memory instead of several passes over all tracks.
-_stats_cache = CountCache()
-
-
-def _count_stats(conn: Connection) -> LibraryStats:
-    present = tracks.c.missing_since.is_(None)
-    track_count, duration = conn.execute(
-        select(func.count(), func.coalesce(func.sum(tracks.c.duration_ms), 0)).where(present)
-    ).one()
-    missing = conn.execute(select(func.count()).where(tracks.c.missing_since.is_not(None))).scalar_one()
-    album_count = conn.execute(select(func.count()).where(albums.c.track_count > 0)).scalar_one()
-    artist_count = conn.execute(
-        select(func.count()).where((artists.c.track_count > 0) | (artists.c.album_count > 0))
-    ).scalar_one()
-    status_rows = conn.execute(
-        select(tracks.c.tag_status, func.count()).where(present).group_by(tracks.c.tag_status)
-    ).all()
-    return LibraryStats(
-        tracks=track_count,
-        albums=album_count,
-        artists=artist_count,
-        missing_tracks=missing,
-        duration_ms=duration,
-        tag_status={s: n for s, n in status_rows},
-    )
-
-
 @router.get("/stats", response_model=LibraryStats)
 def stats(_admin: User = Depends(require_admin), db: Database = Depends(get_db)):
-    with db.read() as conn:
-        cached: LibraryStats = _stats_cache.remember(conn, "admin.stats", lambda: _count_stats(conn))
-    return cached.model_copy(deep=True)
+    # Stored with the library generation and counted anew at the end of a scan (services/library_stats).
+    return library_stats.current(db)

@@ -2,10 +2,11 @@
   // The first-run dialog: the admin account exists already (Auth.svelte or
   // AUDIUM_ADMIN_*); this page finds the music and asks what audium may do. Written for people who
   // do not know Docker: plain words first, the technical detail folded away.
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { ApiError, get, patch, post } from "../lib/api";
   import Icon from "../lib/components/Icon.svelte";
   import Modal from "../lib/components/Modal.svelte";
+  import { focusHeading } from "../lib/focusHeading";
   import ScanProgress from "../lib/components/ScanProgress.svelte";
   import { plural } from "../lib/format";
   import { href, navigate } from "../lib/router.svelte";
@@ -291,6 +292,8 @@
     step = to;
     if (to === "features" && !server) loadFeatures();
     document.querySelector(".wizard")?.scrollTo(0, 0);
+    // The button just pressed is gone with its step: the new heading takes the focus.
+    tick().then(() => focusHeading(document.querySelector<HTMLElement>(".wizard h1")));
   }
 
   let chose = $state(false);
@@ -1039,12 +1042,18 @@
     flex-wrap: wrap;
     justify-content: flex-end;
   }
+  /* Little room: only the current step shows its name, screen readers still hear them all. */
   @media (max-width: 560px) {
-    .name {
-      display: none;
+    header li {
+      position: relative;
     }
-    .now .name {
-      display: inline;
+    header li:not(.now) .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
   }
 </style>

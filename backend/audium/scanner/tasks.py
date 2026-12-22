@@ -13,9 +13,9 @@ from audium.jobs.worker import JobContext
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
+from audium.services import artist_country_lb, artist_images, artist_musicbrainz, library_stats, rewind, similar_artists
 from audium.services import auth as auth_service
 from audium.services import playlists as playlist_service
-from audium.services import rewind, similar_artists
 from audium.services import roots as root_service
 from audium.util import now_ms
 
@@ -38,12 +38,21 @@ def enqueue_scan(conn, root_ids: list[int] | None = None, force: bool = False) -
     )
 
 
+def _countries_changed(conn) -> None:
+    """The artists' countries are in (the end of a run of questions): the playlists "Musik aus
+    <Land>" are made anew. Not after every batch: for a big library a run takes hours."""
+    from audium.analysis.tasks import enqueue_autoplaylists
+
+    enqueue_autoplaylists(conn)
+
+
 def make_handlers(db: Database, settings: Settings):
     cover_store = CoverStore(settings.covers_dir)
 
     def scan(ctx: JobContext, payload: dict) -> dict:
         stats = Scanner(db, settings, cover_store, ctx).run(payload.get("root_ids"), bool(payload.get("force")))
         ctx.check()  # report a cancelled / interrupted scan as such
+        library_stats.refresh(db)  # the admin page finds the totals ready
         if stats.added or stats.updated or stats.moved or stats.missing or stats.purged or stats.restored:
             # New or changed files: analyse them, then refresh the auto-playlists.
             from audium.analysis.tasks import enqueue_analysis, enqueue_autoplaylists
@@ -68,7 +77,60 @@ def make_handlers(db: Database, settings: Settings):
                     similar_artists.enqueue(conn, delay_ms=1000)
         return stats
 
-    return {"scan": scan, similar_artists.JOB_TYPE: similar}
+    def musicbrainz(ctx: JobContext, payload: dict) -> dict:
+        with db.read() as conn:
+            if not artist_musicbrainz.enabled(conn):
+                return {"artists": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Künstlerdaten werden von MusicBrainz geholt"))
+        stats = artist_musicbrainz.run_batch(db)
+        with db.write() as conn:
+            if stats["left"]:
+                if artist_musicbrainz.enabled(conn):
+                    artist_musicbrainz.enqueue(conn, delay_ms=1000, follow_up=True)
+            elif stats["artists"]:
+                _countries_changed(conn)
+        return stats
+
+    def country_lb(ctx: JobContext, payload: dict) -> dict:
+        with db.read() as conn:
+            if not artist_country_lb.enabled(conn):
+                return {"artists": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Herkunftsländer werden von ListenBrainz geholt"))
+        stats = artist_country_lb.run_batch(db)
+        with db.write() as conn:
+            if stats["left"]:
+                if artist_country_lb.enabled(conn):
+                    artist_country_lb.enqueue(conn, delay_ms=1000, follow_up=True)
+            elif stats["artists"]:
+                _countries_changed(conn)
+        return stats
+
+    def images(ctx: JobContext, payload: dict) -> dict:
+        # One artist asked for on its page, or small batches of the run an admin started (or of the new artists)
+        only = payload.get("only")
+        with db.read() as conn:
+            if not (artist_images.enabled(conn) if only is not None else artist_images.active(conn)):
+                return {"artists": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Künstlerbilder werden gesucht"))
+        stats = artist_images.run_batch(db, cover_store, only=only)
+        if only is None:
+            with db.write() as conn:
+                if not stats["left"]:
+                    artist_images.stop(conn)  # the run is done; the scheduler goes on for new artists if automatic
+                elif artist_images.active(conn):
+                    artist_images.enqueue(conn, delay_ms=1000, follow_up=True)
+        return stats
+
+    return {
+        "scan": scan,
+        similar_artists.JOB_TYPE: similar,
+        artist_musicbrainz.JOB_TYPE: musicbrainz,
+        artist_country_lb.JOB_TYPE: country_lb,
+        artist_images.JOB_TYPE: images,
+    }
 
 
 class ScanScheduler:
@@ -129,6 +191,24 @@ class ScanScheduler:
                 and similar_artists.pending(conn, 1)
             ):
                 similar_artists.enqueue(conn)  # new artists, or answers due for a refresh
+            if (
+                artist_musicbrainz.enabled(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, artist_musicbrainz.JOB_TYPE)
+                and artist_musicbrainz.pending(conn, 1)
+            ):
+                artist_musicbrainz.enqueue(conn)  # new artists, answers due for a refresh, new fields
+            if (
+                artist_country_lb.enabled(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, artist_country_lb.JOB_TYPE)
+                and artist_country_lb.pending(conn, 1)
+            ):
+                artist_country_lb.enqueue(conn)  # new artists, or ones MusicBrainz found an id for
+            if (
+                artist_images.active(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, artist_images.JOB_TYPE)
+                and artist_images.pending(conn, 1)
+            ):
+                artist_images.enqueue(conn)  # new artists, "none" asked again after six months
             last_maintenance = int(get_state(conn, _LAST_MAINTENANCE) or 0)
             if now - last_maintenance >= _DAY_MS:
                 auth_service.prune_sessions(conn)

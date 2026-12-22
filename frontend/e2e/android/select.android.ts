@@ -1,19 +1,43 @@
 // A long press marks no text in the Android app (ticket "Mobile App: Texte lassen sich nicht
 // markieren"), except in text fields and in what people have to copy. What a finger held on the
 // screen does is up to the WebView, so it is tried here, with Android's own touch.
-import type { Page } from "@playwright/test";
+import type { AndroidDevice, Locator, Page } from "@playwright/test";
 import { expect, go, login, longPress, test } from "./app";
 
 /** The marked text of the page. */
 const marked = (page: Page) => page.evaluate(() => getSelection()!.toString());
+
+/** Holds a finger on `target` and waits for audium's menu. If it stays away, the error lists the pointer, touch,
+ * drag and contextmenu events the page got and the elements it showed, so a failure in the
+ * emulator can be told apart (no event: Android took the press for something else). */
+async function pressForMenu(device: AndroidDevice, page: Page, target: Locator) {
+  const events = ["pointerdown", "pointermove", "pointerup", "pointercancel", "touchstart", "touchcancel", "dragstart", "contextmenu", "click"];
+  await page.evaluate((names) => {
+    const w = window as unknown as { e2eSeen?: string[]; e2eOn?: boolean };
+    w.e2eSeen = [];
+    if (w.e2eOn) return;
+    w.e2eOn = true;
+    for (const n of names) addEventListener(n, (e) => w.e2eSeen!.push(`${n}:${(e.target as Element).tagName}`), true);
+  }, events);
+  await longPress(device, target);
+  try {
+    await expect(page.getByRole("menu")).toBeVisible();
+  } catch (e) {
+    const seen = await page.evaluate(() => {
+      const all = (window as unknown as { e2eSeen: string[] }).e2eSeen;
+      const counts = all.reduce<Record<string, number>>((n, x) => ((n[x] = (n[x] ?? 0) + 1), n), {});
+      return `events: ${JSON.stringify(counts)}; cards: ${[...document.querySelectorAll("main a.card")].map((c) => c.getAttribute("title")).join(" | ")}`;
+    });
+    throw new Error(`no menu after the long press (${seen})`, { cause: e });
+  }
+}
 
 test("a long press marks no text, and still opens audium's menu", async ({ device, app: { page } }) => {
   await login(page);
   await go(page, "/library?tab=tracks");
   const title = page.locator("[role=listitem] .row .title").first();
   await expect(title).toHaveCSS("user-select", "none");
-  await longPress(device, title);
-  await expect(page.getByRole("menu")).toBeVisible();
+  await pressForMenu(device, page, title);
   expect(await marked(page)).toBe("");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
@@ -21,8 +45,7 @@ test("a long press marks no text, and still opens audium's menu", async ({ devic
   await go(page, "/library?tab=albums");
   const card = page.locator("main a.card").first();
   await expect(card).toHaveCSS("user-select", "none");
-  await longPress(device, card);
-  await expect(page.getByRole("menu")).toBeVisible();
+  await pressForMenu(device, page, card);
   expect(await marked(page)).toBe("");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);

@@ -55,6 +55,20 @@ test.describe("album cover, admin", () => {
     await expect.poll(() => coverSrc(page)).toBe(scanned);
   });
 
+  test("a new cover shows at once on the playing track", async ({ page }) => {
+    const id = await openAlbum(page);
+    await page.request.delete(`/api/v1/albums/${id}/cover`, { headers: API });
+    await page.locator("main .row .title").first().dblclick();
+    const playing = page.locator(".now .slide:not([inert]) .art img");
+    const before = (await playing.count()) ? await playing.getAttribute("src") : null;
+
+    const dialog = await openDialog(page);
+    await dialog.locator("input[type=file]").setInputFiles("public/icon-512.png");
+    await expect(dialog).toBeHidden();
+    await expect.poll(async () => (await playing.getAttribute("src"))?.replace(/\/\d+$/, "")).not.toBe(before?.replace(/\/\d+$/, ""));
+    await page.request.delete(`/api/v1/albums/${id}/cover`, { headers: API });
+  });
+
   test("search online: only on the click, stored only on 'Übernehmen', another search if nothing is found", async ({ page }) => {
     const asked: Record<string, string>[] = [];
     let stored: unknown = null;

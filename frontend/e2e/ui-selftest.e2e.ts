@@ -48,3 +48,21 @@ test("the UI checks find planted faults", async ({ page }) => {
   expect(logged).toContainEqual(expect.stringContaining("planted error"));
   expect(logged).toContainEqual(expect.stringMatching(/^HTTP 404: GET .*no-such-thing/));
 });
+
+test("layout is measured at rest, not in the step before a page has caught up with itself", async ({ page }) => {
+  await ready(page, "./", ".page h1");
+  // the heading comes before the buttons; plant the head only once a button is there to measure
+  await expect(page.locator(".page button").first()).toBeVisible();
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>(".page button")!;
+    const box = button.getBoundingClientRect();
+    const head = document.createElement("div");
+    // only as wide as the button, so links beside it are not covered by the planted head
+    head.style.cssText = `position: fixed; left: ${box.left}px; top: ${box.top - 2}px; width: ${box.width}px; height: 60px; z-index: 9; background: #fff`;
+    document.body.append(head);
+    // the page makes room below the head a rendering step later (a spacer that follows what a
+    // ResizeObserver reports), pushing the button out from under it
+    requestAnimationFrame(() => requestAnimationFrame(() => (button.style.marginTop = "80px")));
+  });
+  expect(await layout(page)).toEqual([]);
+});

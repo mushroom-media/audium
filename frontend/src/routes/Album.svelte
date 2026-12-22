@@ -1,24 +1,18 @@
 <script lang="ts">
-  import { can } from "../lib/source.svelte";
   import { untrack } from "svelte";
   import { get, type AlbumDetail } from "../lib/api";
   import Cover from "../lib/components/Cover.svelte";
   import Heart from "../lib/components/Heart.svelte";
   import Icon from "../lib/components/Icon.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
-  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import { openMenu, ui } from "../lib/ui.svelte";
-  import DownloadStatusImpl from "../lib/components/DownloadStatus.svelte";
-  // The app's only: the constant leaves it out of the web build.
-  const DownloadStatus = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadStatusImpl : null;
   import { longDuration, plural } from "../lib/format";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { player } from "../lib/player.svelte";
-  import { radioPath } from "../lib/radio";
   import { keepScroll } from "../lib/keepScroll";
-  import { href, navigate, recallEntry, rememberEntry } from "../lib/router.svelte";
+  import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { t } from "../lib/i18n.svelte";
 
   let { id }: { id: string } = $props();
@@ -62,26 +56,17 @@
           {#if discCount > 1}<span> · {t("{n} CDs", { n: discCount })}</span>{/if}
           <span> · {plural(album.track_count, "Titel", "Titel")}, {longDuration(album.duration_ms)}</span>
         </p>
-        <div class="actions">
-          <PlayToggle ref="album:{album.id}" start={() => play(0, false)} />
-          <ShuffleToggle ref="album:{album.id}" start={() => play(null, true)} />
-          {#if can("radio")}<button class="btn" onclick={() => album && navigate(radioPath("album", album.id))}>
-              <Icon name="radio" size={18} />
-              {t("Radio")}
-            </button>{/if}
-          <Heart kind="album" id={album.id} size={22} />
-          <button
-            class="icon-btn"
-            title={t("Mehr")}
-            aria-label={t("Mehr zu {title}", { title: album.title })}
-            aria-haspopup="menu"
-            aria-expanded="false"
-            onclick={(e) => album && openMenu(e, { kind: "album", album }, album.title)}
-          >
-            <Icon name="more" size={20} />
-          </button>
-          {#if DownloadStatus}<DownloadStatus subject={{ kind: "album", album }} key="album:{album.id}" />{/if}
-        </div>
+        <HeaderActions
+          ref="album:{album.id}"
+          title={album.title}
+          play={() => play(0, false)}
+          shuffle={() => play(null, true)}
+          shuffleFollowsPref={false}
+          download={{ subject: { kind: "album", album }, key: `album:${album.id}` }}
+          openMenu={(e) => album && openMenu(e, { kind: "album", album }, album.title)}
+        >
+          {#snippet heart()}<Heart kind="album" id={album!.id} size={22} />{/snippet}
+        </HeaderActions>
       </div>
     </header>
     <div class="tracks">
@@ -168,11 +153,6 @@
   }
   .by a:hover {
     text-decoration: underline;
-  }
-  .actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
   }
   .tracks {
     padding: 0 16px 32px;

@@ -44,22 +44,26 @@ class LibraryTest {
     }
 
     @Test
-    fun aPlaylistSaysWhoseItIsAndAudiumsOwnSayNobody() {
+    fun aPlaylistSaysByYouForOwnByNameForSharedAndAudiumForItsOwn() {
         val playlists = json.readTree(
             """[
-              {"kind":"manual","id":1,"name":"Sommer","cover":null,"owner":{"id":1,"username":"jo","display_name":"Jo"}},
-              {"kind":"smart","id":2,"name":"Neu","cover":null,"owner":{"id":2,"username":"sam","display_name":""}},
+              {"kind":"manual","id":1,"name":"Sommer","cover":null,"role":"owner","owner":{"id":1,"username":"admin","display_name":""}},
+              {"kind":"smart","id":2,"name":"Neu","cover":null,"role":"viewer","owner":{"id":2,"username":"sam","display_name":""}},
+              {"kind":"manual","id":3,"name":"Geteilt","cover":null,"role":"editor","owner":{"id":3,"username":"jo","display_name":"Jo"}},
               {"kind":"subscription","key":"rule:workout","auto_id":7,"available":true,"name":"Workout","cover":"w"}
             ]"""
         )
         val autos = json.readTree("""[{"id":8,"name":"90er Rock","track_count":31,"cover":"r"}]""")
-        assertEquals(listOf("Jo", "sam", null, null), Library.choices(playlists, autos).map { it.owner })
+        assertEquals(
+            listOf(Owner.You, Owner.Other("sam"), Owner.Other("Jo"), Owner.Audium, Owner.Audium),
+            Library.choices(playlists, autos).map { it.by },
+        )
     }
 
     @Test
     fun thePickerShowsTheSavedPlaylistsFirstThenTheOthersEachUnderItsHeading() {
-        val own = Choice("playlist", 1, "Sommer", "c1", "Jo")
-        val shared = Choice("playlist", 2, "Party", null, "Sam")
+        val own = Choice("playlist", 1, "Sommer", "c1", Owner.Other("Jo"))
+        val shared = Choice("playlist", 2, "Party", null, Owner.Other("Sam"))
         val saved = Choice("subscription", 7, "Workout", "w")
         val rock = Choice("auto", 8, "90er Rock", "r")
         val jazz = Choice("auto", 9, "Jazz", null)
@@ -90,7 +94,7 @@ class LibraryTest {
     /** As the app (PlaylistCover.svelte): the design first, else the image, else the placeholder. */
     @Test
     fun theCoverIsTheDesignElseTheImageElseNone() {
-        val design = Choice("playlist", 1, "Sommer", "c1", "Jo", preset = 3)
+        val design = Choice("playlist", 1, "Sommer", "c1", Owner.Other("Jo"), preset = 3)
         assertEquals(CoverSource.Preset(3), Library.coverOf(server, design, 256))
         assertEquals(CoverSource.Preset(3), Library.coverOf(null, design, 256))
         assertEquals(
@@ -117,7 +121,7 @@ class LibraryTest {
 
     @Test
     fun aSectionWithoutPlaylistsHasNoHeading() {
-        val own = Choice("playlist", 1, "Sommer", null, "Jo")
+        val own = Choice("playlist", 1, "Sommer", null, Owner.Other("Jo"))
         val rock = Choice("auto", 8, "90er Rock", "r")
         assertEquals(listOf(PickerRow.Header(Section.SAVED), PickerRow.Item(own)), Library.rows(listOf(own)))
         assertEquals(listOf(PickerRow.Header(Section.MORE), PickerRow.Item(rock)), Library.rows(listOf(rock)))
@@ -181,6 +185,31 @@ class LibraryTest {
         )
         assertEquals(Album(2, "Mit", "B", "abc"), Library.firstWithCover(page))
         assertNull(Library.firstWithCover(json.readTree("""{"items":[{"id":1,"title":"Ohne","cover":null}]}""")))
+    }
+
+    @Test
+    fun aKeptPlaylistTakesTheCoverTheServerHasNow() {
+        val kept = Choice("playlist", 1, "Sommer", "alt", Owner.You)
+        // A new image.
+        val image = Library.refreshed(kept, listOf(Choice("playlist", 1, "Sommer", "neu", Owner.You)))
+        assertEquals("neu", image.cover)
+        assertEquals(Library.encodeChoice(image), Library.encodeChoice(Choice("playlist", 1, "Sommer", "neu", Owner.You)))
+        // A design instead of the image, and the other way round.
+        val design = Library.refreshed(kept, listOf(Choice("playlist", 1, "Sommer", "alt", Owner.You, preset = 7)))
+        assertEquals(7, design.preset)
+        assertEquals(CoverSource.Preset(7), Library.coverOf("https://s", design, 256))
+        assertNull(Library.refreshed(design, listOf(Choice("playlist", 1, "Sommer", "alt", Owner.You))).preset)
+        // The name follows, the kind and the source stay.
+        assertEquals("Winter", Library.refreshed(kept, listOf(Choice("playlist", 1, "Winter", "alt"))).name)
+        assertEquals(kept.source, Library.refreshed(kept, listOf(Choice("playlist", 1, "Sommer", "neu"))).source)
+    }
+
+    @Test
+    fun aPlaylistTheServerDoesNotListStaysAsKept() {
+        val kept = Choice("playlist", 1, "Sommer", "alt")
+        assertEquals(kept, Library.refreshed(kept, emptyList()))
+        // Same id, other kind: another playlist.
+        assertEquals(kept, Library.refreshed(kept, listOf(Choice("auto", 1, "Mix", "x"))))
     }
 }
 

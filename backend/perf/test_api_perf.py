@@ -63,6 +63,9 @@ def perf():
         tracks_total = client.get(f"{api}/tracks", params={"limit": 1}).json()["total"]
         created = client.post(f"{api}/auth/app-passwords", json={"name": "perf"}).json()
         ids = {"artist": artist, "album": album, "big": lists["Perf 20000"], "tracks": tracks_total}
+        # a playlist file of 5,000 tracks of the library for the import (its own CSV export, so every line is a match)
+        export = client.get(f"{api}/playlists/{ids['big']}/export", params={"format": "csv"}).content
+        ids["import_file"] = b"\n".join(export.splitlines()[:5001])
         # the light counterparts (a library made with --scenarios, scripts/perf-local.sh)
         solo = client.get(f"{api}/artists", params={"q": SOLO_ARTIST, "limit": 1}).json()["items"]
         box = client.get(f"{api}/albums", params={"q": BOX_ALBUM, "limit": 1}).json()["items"]
@@ -111,12 +114,35 @@ SCENARIOS = {
     "playlist": (150, lambda i: (f"{API}/playlists/{i['big']}", {})),
     "playlist-first": (200, lambda i: (f"{API}/playlists/{i['big']}/items", {"limit": 100})),
     "playlist-end": (200, lambda i: (f"{API}/playlists/{i['big']}/items", {"offset": 19_900, "limit": 100})),
+    # the apps' mixed library (ticket "gemeinsame Bibliothek"): the same pages with the user's own
+    # placeholders (a playlist item without a track). Statements stay at what they are plus the
+    # one that reads the items apart from their tracks.
+    "playlist-placeholders": (150, lambda i: (f"{API}/playlists/{i['big']}", {"placeholders": "true"})),
+    "playlist-placeholders-first": (
+        200,
+        lambda i: (f"{API}/playlists/{i['big']}/items", {"limit": 100, "placeholders": "true"}),
+    ),
+    "playlist-placeholders-end": (
+        200,
+        lambda i: (f"{API}/playlists/{i['big']}/items", {"offset": 19_900, "limit": 100, "placeholders": "true"}),
+    ),
+    "playlists-placeholders-sidebar": (
+        150,
+        lambda i: (f"{API}/playlists", {"include": "subscriptions", "placeholders": "true"}),
+    ),
+    # playlists as files: the whole playlist of 20,000 tracks out; a file of 5,000 tracks matched with
+    # the library of 100,000 (nothing is saved)
+    "playlist-export-m3u8": (1500, lambda i: (f"{API}/playlists/{i['big']}/export", {"format": "m3u8"})),
+    "playlist-export-csv": (1500, lambda i: (f"{API}/playlists/{i['big']}/export", {"format": "csv"})),
+    "playlist-import-preview": (8000, lambda i: (f"{API}/playlists/import/preview", {"filename": "perf.csv"})),
     # search as you type, home, discover
     "search": (200, lambda i: (f"{API}/search", {"q": "heavy al", "limit": 20})),
     "search-short": (200, lambda i: (f"{API}/search", {"q": "ka", "limit": 20})),
     "home-albums": (150, lambda i: (f"{API}/albums", {"sort": "added", "limit": 12})),
     "discover": (250, lambda i: (f"{API}/autoplaylists", {})),
     "discover-never-heard": (250, lambda i: (f"{API}/discover/never-heard", {})),
+    # the apps' automatic downloads: a list for 2 GB (a POST: the body names the downloads)
+    "discover-auto-downloads": (600, lambda i: (f"{API}/discover/auto-downloads", {"limit_mb": 2000})),
     # Settings > Library folders: the library counts (kept until the library changes)
     "admin-stats": (100, lambda i: (f"{API}/admin/stats", {})),
     # the sidebar: own playlists with the saved auto-playlists (one request on every page)
@@ -153,6 +179,8 @@ SCENARIOS |= {
     "search-unique": (200, lambda i: (f"{API}/search", {"q": "zyxwvut", "limit": 20})),
 }
 NEEDS_SCENARIOS = {"solo", "single", "box", "tiny"}
+POSTS = {"discover-auto-downloads"}  # sent as POST with the parameters as JSON body
+FILE_POSTS = {"playlist-import-preview": "import_file"}  # a file as the body, the parameters in the URL
 
 results: dict[str, dict] = {}
 
@@ -174,7 +202,12 @@ def test_request(perf, name):
     for run in range(RUNS + 1):  # the first run warms the caches and does not count
         counter.n = 0
         started = time.perf_counter()
-        res = client.get(path, params=params)
+        if name in FILE_POSTS:
+            res = client.post(path, params=params, content=ids[FILE_POSTS[name]])
+        elif name in POSTS:
+            res = client.post(path, json=params)
+        else:
+            res = client.get(path, params=params)
         elapsed = (time.perf_counter() - started) * 1000
         assert res.status_code == 200, res.text[:300]
         if run:

@@ -20,7 +20,7 @@ test("own playlists are by you, generated ones by audium", async ({ page }) => {
   const autos = await apiJson<{ id: number; track_count: number }[]>(page, "/autoplaylists");
   const auto = autos.find((a) => a.track_count > 0)!;
   await ready(page, `discover/${auto.id}`, "main .row .title");
-  await expect(page.locator("main .by")).toContainText("von audium");
+  await expect(page.locator("main .hero .kind")).toContainText("von audium");
 
   // The cards of an overview page (Entdecken itself may show only tiles: genres, decades).
   await ready(page, "discover/decade/1980", "main a.card");

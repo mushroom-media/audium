@@ -7,6 +7,7 @@
   import { browserCanPlay, transcodeTarget } from "../../lib/playback";
   import { mine } from "../../lib/mine.svelte";
   import { locale, msg, t } from "../../lib/i18n.svelte";
+  import { confirmDialog } from "../../lib/ui.svelte";
 
   const QUALITIES: Record<DownloadQuality, string> = {
     original: msg("Original"),
@@ -34,7 +35,8 @@
   }
 
   async function clearAll() {
-    if (!confirm(t("Alle Downloads löschen? Sie lassen sich danach wieder herunterladen."))) return;
+    const question = t("Alle Downloads löschen? Sie lassen sich danach wieder herunterladen.");
+    if (!(await confirmDialog(t("Downloads löschen"), question, t("Löschen")))) return;
     try {
       await dl("clear");
       message = msg("Alle Downloads sind gelöscht.");

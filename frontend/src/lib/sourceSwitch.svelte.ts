@@ -1,7 +1,8 @@
-// The app's two sources side by side (product decision of 2026-11-03, ticket assumption 1): the
-// device's own music and an audium server, one at a time, switched at the top. Not a mixed
-// library: each keeps its own playlists, favorites and history, and nothing of the device's goes
-// to the server.
+// The app's two sources (product decision of 2026-11-03, ticket assumption 1): the device's own
+// music and an audium server. With a server and music on the device they were switched at the
+// top, one at a time; since the ticket "gemeinsame Bibliothek" the server's mode shows both
+// together (mixedLibrary.svelte.ts), unless the user switches that off. Playing the device's music
+// without a server stays as it was: no account, no server.
 
 import { currentConnection, isApp } from "./api";
 import { local, setUsesDevice, usesDevice } from "./localSource";
@@ -20,6 +21,19 @@ export async function findSources() {
     sources.device = (await local<unknown[]>("roots")).length > 0;
   } catch {
     sources.device = false;
+  }
+  await syncMixed();
+}
+
+/** The mixed library is on when there is a server to be logged in to and music on the device. */
+async function syncMixed() {
+  const { disableMixed, enableMixed, mixedWanted } = await import("./mixedLibrary.svelte");
+  try {
+    if (sources.device && sources.server && !usesDevice() && mixedWanted()) await enableMixed();
+    else disableMixed();
+  } catch {
+    // The device's library does not answer: the server alone, as before.
+    disableMixed();
   }
 }
 

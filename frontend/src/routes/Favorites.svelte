@@ -1,8 +1,8 @@
 <script lang="ts">
   import { get, type Page, type Track } from "../lib/api";
   import Icon from "../lib/components/Icon.svelte";
-  import PlayToggle from "../lib/components/PlayToggle.svelte";
-  import ShuffleToggle from "../lib/components/ShuffleToggle.svelte";
+  import HeaderActions from "../lib/components/HeaderActions.svelte";
+  import { openMenu } from "../lib/ui.svelte";
   import TrackRow from "../lib/components/TrackRow.svelte";
   import TrackListHead from "../lib/components/TrackListHead.svelte";
   import VirtualList from "../lib/components/VirtualList.svelte";
@@ -18,6 +18,18 @@
   const list = $derived.by(() => {
     void mine.favoriteTracks.size;
     return keptList<Track>("favorites", (offset, limit, signal) => get<Page<Track>>("/favorites/track", { offset, limit }, signal));
+  });
+
+  // What the "…" menu queues: the same window as playing (the list is paged, the menu needs the tracks).
+  let menuTracks = $state<Track[]>([]);
+  $effect(() => {
+    if (!list.total) {
+      menuTracks = [];
+      return;
+    }
+    let current = true;
+    list.slice(0, QUEUE_WINDOW).then((tracks) => current && (menuTracks = tracks));
+    return () => (current = false);
   });
 
   /** `index` null: the whole list, no particular track first. */
@@ -36,8 +48,15 @@
         <h1 use:pageTitle={"Lieblingssongs"}>{t("Lieblingssongs")}</h1>
         {#if list.total !== null}<p class="count">{plural(list.total, "Titel", "Titel")}</p>{/if}
         <div class="actions">
-          <PlayToggle ref="favorites" disabled={!list.total} start={() => playFrom(null)} />
-          <ShuffleToggle ref="favorites" disabled={!list.total} start={() => playFrom(null, true)} />
+          <HeaderActions
+            ref="favorites"
+            title={t("Lieblingssongs")}
+            disabled={!list.total}
+            play={() => playFrom(null)}
+            shuffle={() => playFrom(null, true)}
+            menuDisabled={!menuTracks.length}
+            openMenu={(e) => openMenu(e, { kind: "tracks", tracks: menuTracks }, t("Lieblingssongs"))}
+          />
         </div>
       </div>
     </header>

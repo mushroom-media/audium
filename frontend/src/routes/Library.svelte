@@ -15,6 +15,7 @@
   import { libraryAlbumParams } from "../lib/offlineAlbums";
   import { keptList } from "../lib/paged.svelte";
   import { activeSource } from "../lib/source.svelte";
+  import { scope, setDeviceOnly } from "../lib/mixedScope.svelte";
   import { player } from "../lib/player.svelte";
   import { href, navigate, router } from "../lib/router.svelte";
   import { saveSettings, session } from "../lib/session.svelte";
@@ -96,9 +97,11 @@
   const artistRole = $derived<ArtistRole>(session.settings.artist_role);
   const keep = (changes: Parameters<typeof saveSettings>[0]) => saveSettings(changes).catch(() => {});
 
+  // The lists differ with the filter "this device only" (mixedLibrary.svelte.ts), so do their kept copies.
+  const scopeKey = $derived(scope.mixed ? (scope.deviceOnly ? ":device" : ":mixed") : "");
   const tracks = $derived(
     tab === "tracks"
-      ? keptList<Track>(`library:tracks:${trackSort}:${filter}`, (offset, limit, signal) =>
+      ? keptList<Track>(`library:tracks:${trackSort}:${filter}${scopeKey}`, (offset, limit, signal) =>
           get<Page<Track>>("/tracks", { sort: trackSort, q: filter, offset, limit }, signal),
         )
       : null,
@@ -108,19 +111,21 @@
   const albumParams = $derived(libraryAlbumParams(albumSort, filter, offline));
   const albums = $derived(
     tab === "albums"
-      ? keptList<Album>(`library:albums:${albumSort}:${filter}${albumParams.complete ? ":complete" : ""}`, (offset, limit, signal) =>
+      ? keptList<Album>(`library:albums:${albumSort}:${filter}${albumParams.complete ? ":complete" : ""}${scopeKey}`, (offset, limit, signal) =>
           get<Page<Album>>("/albums", { ...albumParams, offset, limit }, signal),
         )
       : null,
   );
   const artists = $derived(
     tab === "artists"
-      ? keptList<Artist>(`library:artists:${artistRole}:${filter}`, (offset, limit, signal) =>
+      ? keptList<Artist>(`library:artists:${artistRole}:${filter}${scopeKey}`, (offset, limit, signal) =>
           get<Page<Artist>>("/artists", { role: artistRole, q: filter, offset, limit }, signal),
         )
       : null,
   );
   const total = $derived((tracks ?? albums ?? artists)?.total ?? null);
+  // What screen readers hear while filtering: how much is left, or that nothing is.
+  const status = $derived(!filter || total === null ? "" : total ? countLabel(tab, total) : t(NONE_FOR[tab], { filter }));
 
   // The A-Z index only makes sense for the alphabetical sorts.
   let letters = $state<Letter[] | null>(null);
@@ -214,6 +219,7 @@
 {#snippet spacer()}<div style:height="{topHeight}px"></div>{/snippet}
 
 <div class="lib">
+  <p class="sr-only" role="status">{status}</p>
   <div class="top" class:float={phone} style:transform={phone && lift ? `translateY(${-lift}px)` : undefined} bind:clientHeight={topHeight}>
     {#if phone}
       <div class="brand">
@@ -273,6 +279,12 @@
           {/if}
         </label>
       </div>
+      {#if scope.mixed}
+        <div class="scope segmented" role="group" aria-label={t("Quelle")}>
+          <button class:on={!scope.deviceOnly} aria-pressed={!scope.deviceOnly} onclick={() => setDeviceOnly(false)}>{t("Alles")}</button>
+          <button class:on={scope.deviceOnly} aria-pressed={scope.deviceOnly} onclick={() => setDeviceOnly(true)}>{t("Nur dieses Gerät")}</button>
+        </div>
+      {/if}
       {#if also.length}
         <div class="also">
           <span class="also-label">{t("Auch gefunden:")}</span>
@@ -303,7 +315,7 @@
           label={t("Titel")}
           {letters}
           header={phone ? spacer : undefined}
-          keep="library:tracks:{trackSort}:{filter}"
+          keep="library:tracks:{trackSort}:{filter}{scopeKey}"
         >
           {#snippet columns()}
             <TrackListHead inset="0 16px" />
@@ -330,7 +342,7 @@
           onrange={(s, e) => albums.ensure(s, e)}
           {letters}
           header={phone ? spacer : undefined}
-          keep="library:albums:{albumSort}:{filter}"
+          keep="library:albums:{albumSort}:{filter}{scopeKey}"
         >
           {#snippet cell(i)}
             <AlbumCard album={albums.get(i)} showYear={albumSort === "year"} />
@@ -344,7 +356,7 @@
           onrange={(s, e) => artists.ensure(s, e)}
           {letters}
           header={phone ? spacer : undefined}
-          keep="library:artists:{artistRole}:{filter}"
+          keep="library:artists:{artistRole}:{filter}{scopeKey}"
         >
           {#snippet cell(i)}
             <ArtistCard artist={artists.get(i)} />
@@ -488,7 +500,7 @@
     .head {
       display: grid;
       grid-template-columns: auto minmax(160px, 1fr) auto;
-      grid-template-areas: "title title title" "tabs filter sort" "also also also";
+      grid-template-areas: "title title title" "tabs filter sort" "scope scope scope" "also also also";
       align-items: center;
       gap: 10px 16px;
       padding: 14px 24px 10px;
@@ -507,6 +519,10 @@
     }
     .sort {
       grid-area: sort;
+    }
+    .scope {
+      grid-area: scope;
+      justify-self: start;
     }
     .also {
       grid-area: also;

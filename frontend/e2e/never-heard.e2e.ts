@@ -6,11 +6,11 @@ import { ready } from "./axe";
 test.describe("Noch nie gehört", () => {
   test("the card on Entdecken opens this week's playlist", async ({ page }) => {
     await ready(page, "discover", "h1");
-    const card = page.locator("a.weekly");
+    const card = page.locator("a.feature");
     await expect(card).toContainText("Noch nie gehört: ");
     await expect(card.locator(".kicker")).toHaveText("Jeden Montag neu");
     await expect(card).toContainText("30 Titel, die du noch nie gehört hast");
-    const name = (await card.locator(".weekly-name").textContent())!.trim();
+    const name = (await card.locator(".name").textContent())!.trim();
 
     await card.click();
     await expect(page).toHaveURL(/\/discover\/never-heard$/);

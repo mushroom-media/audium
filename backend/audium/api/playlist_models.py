@@ -29,8 +29,11 @@ class PlaylistOut(BaseModel):
     owner: UserRef
     role: Literal["owner", "editor", "viewer"] = Field(description="Your role on this playlist")
     version: int = Field(description="Increases with every change; send as If-Match to detect conflicts")
-    item_count: int
+    item_count: int = Field(description="Tracks the server knows: placeholders of local tracks are not counted")
     duration_ms: int
+    own_placeholders: int = Field(
+        0, description="How many placeholders for tracks of your own devices you put in (apps add the ones they know)"
+    )
     cover: str | None = Field(description="Cover hash: the uploaded image, else the first track's cover")
     cover_preset: int | None = Field(None, description="Built-in cover design (1-25), drawn by the client")
     cover_source: Literal["auto", "preset", "upload"] = "auto"
@@ -57,6 +60,9 @@ class PlaylistCreate(BaseModel):
     description: str | None = Field(None, max_length=2000)
     visibility: Visibility = "private"
     track_ids: list[int] = Field(default_factory=list, max_length=5000)
+    local_refs: list[str] = Field(
+        default_factory=list, max_length=5000, description="Placeholders for tracks that lie on your device only"
+    )
     rule: dict | None = Field(None, description="Makes a smart playlist; see GET /rules/fields")
     fill_rule: dict | None = Field(None, description="Manual playlist: the filters that picked track_ids")
 
@@ -82,7 +88,12 @@ class PlaylistItemOut(BaseModel):
     added_at: int
     auto: bool = Field(description="Picked automatically (smart playlist, fill automatically), not by hand")
     available: bool = Field(description="False while the file is missing from the library")
-    track: TrackOut
+    track: TrackOut | None = Field(
+        None, description="Null for a placeholder (only with placeholders=true, and only your own)"
+    )
+    local_ref: str | None = Field(
+        None, description="Placeholder: the opaque reference of a track on one of your devices; no metadata is kept"
+    )
 
 
 class PlaylistItemsPage(BaseModel):
@@ -92,7 +103,15 @@ class PlaylistItemsPage(BaseModel):
 
 
 class ItemsAdd(BaseModel):
-    track_ids: list[int] = Field(min_length=1, max_length=5000)
+    track_ids: list[int] = Field(default_factory=list, max_length=5000)
+    local_refs: list[str] = Field(
+        default_factory=list,
+        max_length=5000,
+        description=(
+            "Placeholders for tracks that lie on your device only, added after the tracks: the server keeps only "
+            "the place and this reference (letters, digits, dot, dash, underscore; at most 64)"
+        ),
+    )
     position: Literal["end", "start", "after"] = "end"
     after_item_id: int | None = Field(None, description="Required with position=after")
 
@@ -195,3 +214,36 @@ class HistoryEntry(BaseModel):
     played_at: int
     client: str | None = Field(None, description="App that played it (Subsonic clients); null = web UI")
     track: TrackOut
+
+
+class ImportTrack(BaseModel):
+    id: int
+    title: str
+    artist: str
+    album: str
+    duration_ms: int
+
+
+class ImportEntry(BaseModel):
+    artist: str = Field(description="As the file says it; empty when it names only a file")
+    title: str
+    status: Literal["found", "unsure", "missing"] = Field(
+        description="unsure: a track was found, but the file's spelling differs (Remastered, feat., another format)"
+    )
+    track: ImportTrack | None = Field(description="The library's track; null when missing")
+
+
+class ImportPreview(BaseModel):
+    format: Literal["m3u", "csv", "xspf"]
+    name: str = Field(description="The playlist's name from the file, else the file's name; may be empty")
+    total: int
+    found: int
+    unsure: int
+    missing: int
+    entries: list[ImportEntry] = Field(description="In the file's order")
+
+
+class PlaylistImport(BaseModel):
+    name: str = Field(max_length=200)
+    description: str | None = Field(None, max_length=2000)
+    track_ids: list[int] = Field(min_length=1, max_length=20_000, description="The tracks to keep, in order")

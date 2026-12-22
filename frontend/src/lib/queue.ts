@@ -138,6 +138,20 @@ export function remove(q: Queue, orderPos: number): Queue {
   return { ...q, order, pos: orderPos < q.pos ? q.pos - 1 : q.pos, queuedUntil };
 }
 
+/** Move the upcoming entry at `from` so that it ends up at `to` (both after the current track).
+ * Hand-queued tracks stay a block right after the current one: the entry joins or leaves it
+ * depending on where it lands. */
+export function move(q: Queue, from: number, to: number): Queue {
+  const last = q.order.length - 1;
+  if (from === to || from <= q.pos || from > last || to <= q.pos || to > last) return q;
+  const end = queuedEnd(q);
+  const order = q.order.slice();
+  const [entry] = order.splice(from, 1);
+  order.splice(to, 0, entry);
+  const queuedUntil = end + (to < end ? 1 : 0) - (from < end ? 1 : 0);
+  return { ...q, order, queuedUntil };
+}
+
 /** Keep what has played, the current track and what was queued by hand, replace the rest with `add`. */
 export function replaceUpcoming(q: Queue, add: Track[]): Queue {
   if (!q.order.length) return create(add, 0, q);

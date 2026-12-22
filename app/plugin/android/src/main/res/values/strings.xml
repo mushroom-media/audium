@@ -20,13 +20,25 @@
     <string name="widget_playlist_gone">This playlist is gone. Set up the widget again.</string>
     <string name="widget_empty">Nothing to play here</string>
     <string name="widget_no_album">No album with a cover yet</string>
+    <string name="widget_device_gone">No music folder on this device any more. Open audium.</string>
+    <string name="widget_device_empty">No music on this device yet</string>
+    <string name="widget_device_files">Music files not available. Is the memory card in?</string>
+    <string name="widget_choose_again">No playlist chosen. Add the widget again.</string>
+    <string name="widget_pick_source">Which music?</string>
+    <string name="source_device">This device</string>
+    <string name="source_device_hint">Music on this device</string>
+    <string name="source_server">Server</string>
+    <string name="source_server_hint">Music from your audium server</string>
+    <string name="picker_empty_device">No playlists on this device yet. Create one in audium, then add the widget again.</string>
     <string name="widget_pick_title">Which playlist?</string>
     <string name="widget_loading">Loading…</string>
     <string name="picker_close">Close</string>
     <string name="picker_saved">Saved playlists</string>
     <string name="picker_more">More playlists</string>
     <string name="picker_audium" translatable="false">audium</string>
-    <string name="picker_row">%1$s, by %2$s</string>
+    <string name="picker_by_you">by you</string>
+    <string name="picker_by">by %1$s</string>
+    <string name="picker_row">%1$s, %2$s</string>
     <string name="picker_offline">Server not reachable. Check the connection and try again.</string>
     <string name="picker_empty">No playlists yet. Create one in audium or save a mix, then add the widget again.</string>
     <string name="picker_retry">Try again</string>

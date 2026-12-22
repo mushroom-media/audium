@@ -141,7 +141,13 @@ export async function refreshMediaToken() {
   const mt = await get<{ token: string; expires_at: number }>("/auth/media-token");
   mediaToken = mt.token;
   const delay = Math.max(60_000, mt.expires_at - Date.now() - MEDIA_REFRESH_BEFORE_MS);
-  mediaTimer = setTimeout(() => refreshMediaToken().catch(() => {}), delay);
+  mediaTimer = setTimeout(renewMediaToken, delay);
+}
+
+/** Tried again while it fails (no network just now): an expired token would end the live
+ * connection and the covers. */
+function renewMediaToken() {
+  refreshMediaToken().catch(() => (mediaTimer = setTimeout(renewMediaToken, 60_000)));
 }
 
 /** A URL of a media endpoint, with the media token when the app uses one. */
@@ -184,6 +190,8 @@ export interface Track {
   replaygain?: ReplayGain | null;
   /** Admins only, in radio stations and similar tracks: why the track is in there. */
   reason?: string | null;
+  /** The app's mixed library only (mixedSource.ts): the track lies on this device, not on the server. */
+  origin?: "device";
 }
 
 /** Everything known about one track (GET /tracks/{id}/info), for the "Info" dialog. */
@@ -296,6 +304,13 @@ export interface RecentItem {
   cover_preset: number | null;
 }
 
+/** `auto_id`: the genre's page (an auto-playlist), if audium has one. */
+export interface ArtistGenre {
+  name: string;
+  votes: number;
+  auto_id: number | null;
+}
+
 export interface Artist {
   id: number;
   name: string;
@@ -305,6 +320,59 @@ export interface Artist {
   cover: string | null;
   /** Own picture, else the newest album cover, whatever the setting: for radios. */
   fallback_cover?: string | null;
+  /** The most voted genres at MusicBrainz, only on the artist page and only once asked for. */
+  genres?: ArtistGenre[];
+  /** Where the artist comes from ("DE"), only on the artist page; null when not known. */
+  country?: string | null;
+  country_source?: "musicbrainz" | "listenbrainz" | "manual" | null;
+  /** Set when the picture shown comes from Wikimedia Commons: who made it, and under which licence. */
+  image_credit?: ImageCredit | null;
+}
+
+/** The credit of a picture from Wikimedia Commons: it has to be shown with the picture. */
+export interface ImageCredit {
+  author: string | null;
+  license: string;
+  license_url: string | null;
+  page_url: string | null;
+}
+
+/** Where an artist's picture comes from, for the admin's dialog (GET /artists/{id}/image). */
+export interface ArtistImageState {
+  /** The artist's own picture (hash), null: none, the album cover shows. */
+  cover: string | null;
+  source: "upload" | "folder" | "wikimedia" | null;
+  /** An admin removed the picture: nothing is looked up for the artist. */
+  locked: boolean;
+  status: "found" | "none" | "error" | null;
+  reason: "no_mbid" | "no_wikidata" | "no_image" | "unusable" | null;
+  credit: ImageCredit | null;
+  /** The lookup is switched on (MusicBrainz and Wikimedia). */
+  search_on: boolean;
+}
+
+/** How far the lookup of artist pictures from Wikimedia Commons is (GET /admin/artist-images). */
+export interface ArtistImagesProgress {
+  musicbrainz_on: boolean;
+  wikimedia_on: boolean;
+  auto: boolean;
+  running: boolean;
+  found: number;
+  none: number;
+  error: number;
+  locked: number;
+  uploaded: number;
+  pending: number;
+}
+
+/** What the info dialog of an artist shows (GET /artists/{id}/info). */
+export interface ArtistInfo {
+  country: string | null;
+  country_source: "musicbrainz" | "listenbrainz" | "manual" | null;
+  genres: ArtistGenre[];
+  /** Why the country may be missing: the switch is off, not asked yet, MusicBrainz names none, no sure match, request failed. */
+  lookup: "off" | "waiting" | "ok" | "no_mbid" | "error";
+  has_mbid: boolean;
 }
 
 /** A-Z index entry: where entries with this initial start in an alphabetical list. */
@@ -464,11 +532,12 @@ export async function request<T>(
   method: string,
   path: string,
   // keepalive: the request outlives the page (sent while the tab closes).
-  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean } = {},
+  // direct: to the server, whatever the source (the mixed library asks it for its part, mixedSource.ts).
+  options: { params?: Params; body?: unknown; signal?: AbortSignal; keepalive?: boolean; direct?: boolean } = {},
 ): Promise<T> {
   // A source of its own (the device's music) answers in the API's shapes; else the server.
   const source = activeSource();
-  if (source.handle && !source.passes?.(path)) {
+  if (source.handle && !source.passes?.(path) && !options.direct) {
     const answer = await source.handle(method, path, options.params, options.body, options.signal);
     // A page that went on meanwhile must not get a late answer (as fetch does on its own).
     options.signal?.throwIfAborted();
@@ -540,7 +609,21 @@ export function flagUrl(country: string): string {
   return mediaUrl(`/flags/${country}`);
 }
 
+/** The files of the downloaded tracks (the app only, set by offlineSource.ts; the web build never
+ * sets it): `rev` counts the times the downloads changed. */
+export const downloaded: { file: ((trackId: number) => string | undefined) | null; rev: number } = { file: null, rev: 0 };
+
+/** The file of a downloaded track, while the server is the source (the device's own music has
+ * other ids; offline the source itself answers with the files). */
+export function downloadedFile(trackId: number): string | undefined {
+  return activeSource().kind === "server" ? downloaded.file?.(trackId) : undefined;
+}
+
 export function streamUrl(trackId: number, format: "raw" | "opus" | "aac" | "mp3", kbps?: number, start = 0) {
+  // A downloaded track plays from its file, also at home: no stream that breaks when the phone
+  // leaves the network.
+  const file = downloadedFile(trackId);
+  if (file) return file;
   return mediaUrl(`/tracks/${trackId}/stream`, {
     format,
     bitrate: format === "raw" ? undefined : kbps,
@@ -635,7 +718,7 @@ export interface RuleField {
 export interface AutoPlaylist {
   id: number;
   key: string;
-  generator: "family" | "tag" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
+  generator: "family" | "tag" | "country" | "rule" | "cluster" | "listmix" | "sound" | "chart" | "custom";
   /** tags: genre/year tags · features: measured tempo, energy … · styles: sound recognition ·
    * lists: a published list (charts, awards) · custom: own rule */
   origin: "tags" | "features" | "styles" | "lists" | "custom";

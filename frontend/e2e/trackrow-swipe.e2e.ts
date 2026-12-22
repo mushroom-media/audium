@@ -31,7 +31,8 @@ async function recordVibrations(page: Page) {
     Object.defineProperty(Navigator.prototype, "vibrate", { configurable: true, value: (p: unknown) => (calls.push(p), true) });
   });
 }
-/** The toast shows in the same frame as the end of the swipe: one frame later is enough to know there is none. */
+/** The toast shows in the same frame as the end of the swipe: one frame later is enough to know there is none.
+ * Then count once: `toHaveCount(0)` retries until a wrong toast has gone again (2.6 s) and passes. */
 const nextFrame = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
 const vibrations = (page: Page) => page.evaluate(() => (window as unknown as { vibrations: unknown[] }).vibrations.length);
 
@@ -90,7 +91,7 @@ for (const [name, touchScreen, hoverNone] of [
       await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
       await cdp.detach();
       await nextFrame(page);
-      await expect(added(page)).toHaveCount(0);
+      expect(await added(page).count()).toBe(0);
       await expect(page.locator(".to-queue.past")).toHaveCount(0);
     });
 
@@ -106,7 +107,7 @@ for (const [name, touchScreen, hoverNone] of [
       await drag(page, { x, y: y + 300 }, { x: x - 40, y: y - 100 });
       await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(before);
       await nextFrame(page); // a toast would show at once
-      await expect(added(page)).toHaveCount(0);
+      expect(await added(page).count()).toBe(0);
     });
   });
 }
@@ -119,5 +120,5 @@ test("with a mouse a drag does not put the track into the queue", async ({ page 
   await page.mouse.move(x - 300, y, { steps: 12 });
   await page.mouse.up();
   await nextFrame(page);
-  await expect(added(page)).toHaveCount(0);
+  expect(await added(page).count()).toBe(0);
 });

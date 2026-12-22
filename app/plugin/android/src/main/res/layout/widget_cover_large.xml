@@ -5,23 +5,25 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:orientation="vertical">
 
     <ImageView
         android:id="@+id/cover"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:adjustViewBounds="true"
+        android:background="@drawable/widget_cover_clip_top"
+        android:clipToOutline="true"
         android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
+        android:outlineProvider="background"
+        android:scaleType="centerCrop"
         android:src="@drawable/widget_no_cover" />
 
     <TextView
         android:id="@+id/title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
         android:layout_marginTop="8dp"
         android:ellipsize="end"
         android:importantForAccessibility="no"
@@ -34,6 +36,8 @@
         android:id="@+id/subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="12dp"
         android:ellipsize="end"
         android:importantForAccessibility="no"
         android:maxLines="2"

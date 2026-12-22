@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { can } from "../source.svelte";
+  import { can, ownCovers } from "../source.svelte";
   import DownloadMenuEntry from "./DownloadMenuEntry.svelte";
   // Downloads are the app's: the constant leaves the entry (and what it loads) out of the web build.
   const DownloadEntry = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadMenuEntry : null;
@@ -18,7 +18,7 @@
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
   import { navigate } from "../router.svelte";
-  import { promptText, toast, ui, type MenuSubject } from "../ui.svelte";
+  import { promptText, toast, ui, type MenuAction, type MenuSubject } from "../ui.svelte";
   import Cover from "./Cover.svelte";
   import Icon from "./Icon.svelte";
   import PlaylistCover from "./PlaylistCover.svelte";
@@ -27,6 +27,8 @@
   const phone = typeof matchMedia === "function" ? matchMedia("(max-width: 860px)") : null;
   const reducedMotion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   // A sheet pulled down this far, or flicked down this fast (px/ms), closes.
+  // Admins only (the server checks it again): the others do not even see the entries for it.
+  const isAdmin = () => can("admin") && session.user?.role === "admin" && !isDemo();
   const CLOSE_DRAG_PX = 90;
   const CLOSE_VELOCITY = 0.5;
 
@@ -321,6 +323,25 @@
   {/if}
 {/snippet}
 
+<!-- What the page adds, below a line: each closes the menu first, so a dialog it opens gets the focus. -->
+{#snippet actionEntries(actions: MenuAction[] | undefined, size: number)}
+  {#if actions?.length}
+    <hr />
+    {#each actions as action (action.label)}
+      <button
+        role="menuitem"
+        onclick={async () => {
+          await done();
+          action.run();
+        }}
+      >
+        <Icon name={action.icon} {size} />
+        {action.label}
+      </button>
+    {/each}
+  {/if}
+{/snippet}
+
 {#snippet items(m: NonNullable<typeof menu>, size: number)}
   {@const s = m.subject}
   {#if sub}
@@ -336,7 +357,8 @@
       {/each}
     </div>
   {:else if s.kind === "tracks"}
-    {@render queueEntries(size)}
+    <!-- A list without a track to play (the "…" of an empty mix) has only its own entries. -->
+    {#if s.tracks.length}{@render queueEntries(size)}{/if}
     {#if s.dislike}
       {@const dislike = s.dislike}
       <button
@@ -418,7 +440,8 @@
         </button>
       {/if}
     {/if}
-    {#if s.download}{@render downloadEntry(size, `${s.download.kind}:${s.download.ref}`)}{/if}
+    {#if s.download && s.tracks.length}{@render downloadEntry(size, `${s.download.kind}:${s.download.ref}`)}{/if}
+    {@render actionEntries(s.actions, size)}
   {:else if s.kind === "album"}
     {@const album = s.album}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
@@ -446,7 +469,7 @@
         {mine.favoriteAlbums.has(album.id) ? t("Aus Lieblingsalben entfernen") : t("Zu Lieblingsalben")}
       </button>
     {/if}
-    {#if can("admin") && session.user?.role === "admin" && !isDemo()}
+    {#if isAdmin() || ownCovers()}
       <button
         role="menuitem"
         onclick={async () => {
@@ -468,10 +491,39 @@
         {t("Zum Radio")}
       </button>
     {/if}
+    <!-- The country and genres come from the server's MusicBrainz data: the device's own music and
+         the downloads have none, and the dialog would only fail. -->
+    {#if can("discover")}
+      <button
+        role="menuitem"
+        onclick={async () => {
+          const { id, name } = artist;
+          await done();
+          ui.artistInfo = { id, name };
+        }}
+      >
+        <Icon name="info" {size} />
+        {t("Info")}
+      </button>
+      {#if isAdmin()}
+        <button
+          role="menuitem"
+          onclick={async () => {
+            const { id, name } = artist;
+            await done();
+            ui.artistInfo = { id, name, image: true };
+          }}
+        >
+          <Icon name="image" {size} />
+          {t("Künstlerbild")}
+        </button>
+      {/if}
+    {/if}
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}
     {@render downloadEntry(size, `playlist:${s.playlist.id}`)}
+    {@render actionEntries(s.actions, size)}
   {/if}
 {/snippet}
 
@@ -539,6 +591,9 @@
     position: fixed;
     z-index: 50;
     width: 260px;
+    /* A long menu (an admin's mix) on a low window scrolls. */
+    max-height: 85dvh;
+    overflow-y: auto;
     padding: 6px;
     border-radius: 12px;
     background: var(--surface-1);

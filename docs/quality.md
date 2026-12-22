@@ -14,10 +14,11 @@ of the UI: one artist with 400 albums who also appears on 300 albums of others, 
 
 | Check | Where | Gate |
 |---|---|---|
-| API requests of the heavy pages and of Subsonic apps: artist, its albums and "appears on", library pages and jumps, A–Z index, playlist start and end, search, discover and "Noch nie gehört", the library counts of Settings > Library folders, the sidebar's playlists with the saved mixes, `getArtists`, a sync page | `backend/perf/test_api_perf.py` | SQL statements per request ≤ `backend/perf/baseline.json`; median time ≤ the request's budget |
+| API requests of the heavy pages and of Subsonic apps: artist, its albums and "appears on", library pages and jumps, A–Z index, playlist start and end, a playlist of 20,000 tracks as an M3U8 and a CSV file, a file of 5,000 tracks matched with the library for the import, search, discover and "Noch nie gehört", the library counts of Settings > Library folders, the sidebar's playlists with the saved mixes, `getArtists`, a sync page | `backend/perf/test_api_perf.py` | SQL statements per request ≤ `backend/perf/baseline.json`; median time ≤ the request's budget |
 | Load time in the browser: start page, library (tracks, albums, artists, jump far down), artist with 400 albums, its "appears on", album, playlist with 20,000 tracks (start and end), playlist with 2,000, search as you type, discover, a decade's overview, "Noch nie gehört" (with fixed tracks, on discover also a fixed picture for its card: the real ones change every week), Settings > Library folders (until the scan button is ready) | `frontend/e2e/perf.e2e.ts` | time ≤ budget; API requests, covers loaded, DOM elements (in `<body>`: the `<link>`s in `<head>` come and go with lazily loaded pages) ≤ `frontend/e2e/baseline.json` |
 | Accessibility (axe, WCAG 2.2 A and AA plus best practices): every page logged in, on desktop light, desktop dark and phone; the login page; the website (en, de) | `frontend/e2e/a11y.e2e.ts` | no rule broken on more elements than in the baseline. The baseline is empty, so no violation at all is allowed |
 | What a person used to check by hand after each UI change (below): console and network, structure, keyboard and focus, layout at 320 px, reduced motion; every page on desktop light, desktop dark, phone and 320 px, and the important dialogs and menus | `frontend/e2e/ui.e2e.ts`, `ui-dialogs.e2e.ts` (checks in `ui.ts`) | no finding at all: the test fails and names the element |
+| The apps' mixed library (device and server in one list): a library of 100,000 server and 50,000 device tracks, as one list in the server's order; requests per page (the device's library is read once, the server is asked for a few pages around the place), and the same pages of a playlist with the user's own placeholders | `frontend/src/lib/mixedGate.test.ts` (Vitest, counted requests), `backend/perf/test_api_perf.py` (`playlist-placeholders*`) | requests at most what is measured (written in the test, never raised); SQL statements ≤ `backend/perf/baseline.json`. The plain web pages did not get a statement more: the placeholders cost an extra query only when the app asks for them |
 | Size of the web UI (JS and CSS, gzip): at start (`dist/index.html` and its static imports, what a phone loads first) and all files (pages loaded later with `import()` included) | `frontend/e2e/bundle.mjs`, `gate.mjs` | at start ≤ baseline +5 % (a normal feature fits, a heavy new library does not); all files ≤ baseline +15 % (a new page adds code, but loaded later it does not slow the start down) |
 
 Times have absolute budgets. CI machines are slower or faster than yours, so a time baseline would
@@ -49,6 +50,7 @@ have their own list, `DIALOGS` in `ui-dialogs.e2e.ts`; an entry runs on every sc
 | Skip link, live region, page title in the tab | `keyboard.e2e.ts` | |
 | Settings > Library folders while a scan runs (queued, running, total unknown): the progress bar has a name, axe finds nothing | `settings-scan.e2e.ts` | the scan job is a fixed answer (`scan.ts`) |
 | The last step of the first-run dialog while the first scan runs (queued, running): the progress bar has a name, axe finds nothing | `setup-scan.e2e.ts` | the answers of the setup and the scan job are fixed (`scan.ts`); nothing real is completed or scanned |
+| The apps' welcome assistant (first start): every screen on both ways passes axe, keyboard, focus, layout and motion checks on desktop light and dark, phone and 320 px; the way back, skipping, "seen", the error for a server that does not answer, English | `welcome.e2e.ts` | the assistant is only in the apps, so the test serves the app build (`npm run build:app`, `dist-app`) from a server of its own and needs no audium server; no finding at all. The Android app's own run is `e2e/android/welcome.android.ts` ([development.md](development.md#tests-in-the-android-app)) |
 | No sideways scrolling at 320 px (1.4.10) | `ui.e2e.ts` (screen `narrow`) | the document and no scroll area is wider than it may be; a row made to scroll sideways (a shelf of covers) may |
 | Nothing cut off or covered; landmarks apart (player, queue, navigation, page) | `ui.e2e.ts` (each screen), `ui-dialogs.e2e.ts` | `layout()`: no control or heading cut off by a container that does not scroll (text shortened with "…" is fine), none outside the window sideways, the middle of each control in view belongs to it, the landmarks do not overlap |
 | The window itself never scrolls (app and web) | `frame.e2e.ts` | |
@@ -74,7 +76,7 @@ measure the layout instead.
 VoiceOver, TalkBack: order, announcements, whether the names make sense), whether it looks right as
 a whole (alignment, spacing, consistency, texts), contrast over pictures (text and focus ring on
 covers; the checks skip a colour behind which lies an image), behaviour on real touch devices, and
-the native clients (Tauri, Android), which these tests do not run.
+the native clients (Tauri, Android), which these tests do not run (the welcome assistant is opened in the app build in a browser, not in the real shell).
 
 ## Running it locally
 
@@ -170,3 +172,8 @@ Windows run it in Git Bash. Remove a library with `docker volume rm audium-perf-
   header above the rows holds headings and buttons.
 - Text colours meet 4.5:1 in both themes. `--text-faint` is for text too, not only decoration.
 - Links in lists have a hit area of at least 24 px in height (WCAG 2.5.8).
+- The layout check (`layout` in `e2e/ui.ts`) measures at rest: it waits until the geometry of the page
+  has not changed in three checks 30 ms apart (not with requestAnimationFrame: a test with a paused fake clock has none). A page that sizes one part by what it measures of another (the
+  spacer under the floating head of the library on phones, which a ResizeObserver reports) is one
+  rendering step behind right after its data arrives; a script running in that moment saw rows under
+  the head that nobody sees painted, and failed the check now and then on slow CI machines.

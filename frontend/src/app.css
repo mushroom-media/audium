@@ -119,6 +119,12 @@ body {
 :root {
   --frame-top: env(safe-area-inset-top, 0px);
 }
+/* The sides: in landscape a side navigation bar or a notch covers the edge (the tab bar keeps
+   clear of it). Variables, so a test can set them: a browser cannot fake env(). */
+:root {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
 #app {
   padding-top: var(--frame-top, 0px);
 }
