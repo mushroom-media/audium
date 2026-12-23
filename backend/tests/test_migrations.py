@@ -843,3 +843,33 @@ def test_upgrade_from_0033_makes_everything_music_and_marks_m4b_for_a_second_rea
     assert "chapters" not in set(inspect(engine).get_table_names())
     assert "kind" not in {c["name"] for c in inspect(engine).get_columns("albums")}
     engine.dispose()
+
+
+def test_bookmarks_table_from_empty_and_from_the_previous_version(tmp_path):
+    """0037: a new table; users and playlists of the previous version stay untouched."""
+    from sqlalchemy import create_engine, text
+
+    fresh = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(fresh, tmp_path / "backups")
+    assert "bookmarks" in inspect(create_engine(fresh)).get_table_names()
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0036")
+    engine = create_engine(url)
+    assert "bookmarks" not in inspect(engine).get_table_names()
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO users (id, username, display_name, password_hash, role, status, created_at, updated_at) "
+                "VALUES (1, 'u', 'U', 'x', 'user', 'active', 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT username FROM users")).scalar() == "u"
+        assert conn.execute(text("SELECT count(*) FROM bookmarks")).scalar() == 0
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0036")
+    assert "bookmarks" not in inspect(create_engine(url)).get_table_names()

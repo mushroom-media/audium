@@ -6,6 +6,7 @@ Another set of routers over the same services as /api/v1; no domain logic here.
 # Importing the endpoint modules registers their handlers.
 from audium.api.subsonic import (  # noqa: F401
     annotation,
+    bookmarks,
     browsing,
     lists,
     media,

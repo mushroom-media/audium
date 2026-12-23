@@ -918,3 +918,29 @@ def test_the_weekly_mix_is_read_only_for_apps(world, db):
     got = alice.get("getPlaylists")["playlists"]["playlist"]
     assert [p["readonly"] for p in got if p["id"] == f"pl-{mix}"] == [True]
     assert len(alice.get("getPlaylist", {"id": f"pl-{mix}"})["playlist"]["entry"]) == 4
+
+
+def test_bookmarks(lib):
+    sub = lib["sub"]
+    assert sub.get("getBookmarks") == {**sub.get("ping"), "bookmarks": {"bookmark": []}}
+    a, b = f"tr-{lib['t']['Help!']}", f"tr-{lib['t']['Something']}"
+    sub.get("createBookmark", {"id": a, "position": 5000, "comment": "chapter 2"})
+    sub.get("createBookmark", {"id": b, "position": 100})
+    sub.get("createBookmark", {"id": a, "position": 9000, "comment": "chapter 3"})  # saving again moves it
+    marks = sub.get("getBookmarks")["bookmarks"]["bookmark"]
+    assert [(m["entry"]["id"], m["position"]) for m in marks] == [(a, 9000), (b, 100)]
+    assert marks[0]["username"] == "alice" and marks[0]["created"].endswith("Z") and marks[0]["comment"] == "chapter 3"
+    assert "comment" not in marks[1]
+    sub.get("deleteBookmark", {"id": a})
+    sub.get("deleteBookmark", {"id": a})  # already gone: no error
+    assert [m["entry"]["id"] for m in sub.get("getBookmarks")["bookmarks"]["bookmark"]] == [b]
+    assert sub.code("createBookmark", {"id": "tr-999999", "position": 1}) == 70
+    assert sub.code("createBookmark", {"position": 1}) == 10
+
+
+def test_bookmarks_belong_to_their_user(world):
+    alice, bob = world["people"]["alice"], world["people"]["bob"]
+    track = alice.get("getRandomSongs", {"size": 1})["randomSongs"]["song"][0]["id"]
+    alice.get("createBookmark", {"id": track, "position": 7})
+    assert bob.get("getBookmarks")["bookmarks"]["bookmark"] == []
+    assert len(alice.get("getBookmarks")["bookmarks"]["bookmark"]) == 1

@@ -671,6 +671,19 @@ play_queue = Table(
     Column("updated_at", BigInteger, nullable=False),
 )
 
+# A place a user wants to continue from in a track, mostly an audiobook (Subsonic bookmarks).
+# One per user and track; saving again moves it.
+bookmarks = Table(
+    "bookmarks",
+    metadata,
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("track_id", Integer, ForeignKey("tracks.id", ondelete="CASCADE"), primary_key=True),
+    Column("position_ms", BigInteger, nullable=False),
+    Column("comment", Text),
+    Column("created_at", BigInteger, nullable=False),
+    Column("updated_at", BigInteger, nullable=False),
+)
+
 # Artists whose fans also listen to an artist, from ListenBrainz (services/similar_artists.py),
 # only pairs where both are in the library. `score`: 0..1, 1 = the closest one of that artist.
 artist_similar = Table(

@@ -8,7 +8,6 @@ _EMPTY_LISTS = {
     "getNewestPodcasts": "newestPodcasts",
     "getInternetRadioStations": "internetRadioStations",
     "getShares": "shares",
-    "getBookmarks": "bookmarks",
     "getVideos": "videos",
     "getChatMessages": "chatMessages",
 }

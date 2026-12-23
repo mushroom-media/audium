@@ -7,7 +7,10 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Updating
-- `docker compose pull && docker compose up -d` as usual. A database migration (0036) adds the column `saved` to playlists and renames existing Mix der Woche playlists; audium saves a copy of the database in `data/backups/` first.
+- `docker compose pull && docker compose up -d` as usual. Database migrations: 0036 adds the column `saved` to playlists and renames existing Mix der Woche playlists, 0037 adds the table `bookmarks`; audium saves a copy of the database in `data/backups/` first.
+
+### Added
+- Bookmarks in the Subsonic API (`createBookmark`, `getBookmarks`, `deleteBookmark`): apps can save the place in an audiobook and continue from it on another device. One bookmark per user and track.
 
 ### Changed
 - Audiobooks stay out of the music features: mixes (Mix der Woche, Noch nie gehört), radio suggestions, "Wieder reinhören", auto-playlists, charts and their matching, listening statistics, Rewind, the Subsonic album lists "recent" and "frequent", and what audium learns about your taste. They are no longer analysed (tempo, mood, sound fingerprint), and analysis the book already has is no longer used. No database change.
