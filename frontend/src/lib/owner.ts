@@ -7,8 +7,12 @@ import { t } from "./i18n.svelte";
 
 export const AUDIUM = "audium";
 
-/** "von dir" / "von Anna". */
-export function byLine(p: { role: string; owner: { display_name: string } }): string {
+/** Playlists audium makes for a user, though they are rows of the user's own: the Rewind, the Mix der Woche. */
+export const madeByAudium = (p: { kind?: string }) => p.kind === "rewind" || p.kind === "weekly_mix";
+
+/** "von dir" / "von Anna" / "von audium". */
+export function byLine(p: { role: string; kind?: string; owner: { display_name: string } }): string {
+  if (madeByAudium(p)) return byAudium();
   return p.role === "owner" ? t("von dir") : t("von {name}", { name: p.owner.display_name });
 }
 

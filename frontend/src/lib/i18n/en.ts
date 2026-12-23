@@ -473,6 +473,16 @@ export const en: Record<string, string> = {
   "Neu": "New",
   "von {name}": "by {name}",
   "von dir": "by you",
+  "Aus den Playlists entfernen": "Remove from playlists",
+  "Zu den Playlists hinzufügen": "Add to playlists",
+  "Einige Titel sind schon in „{name}“": "Some tracks are already in “{name}”",
+  "{n} von {total} Titeln sind schon in dieser Playlist. Trotzdem noch einmal hinzufügen oder die doppelten überspringen?":
+    "{n} of {total} tracks are already in this playlist. Add them again anyway, or skip the duplicates?",
+  "Dieser Titel ist schon in „{name}“": "This track is already in “{name}”",
+  "Dieser Titel ist schon in dieser Playlist. Trotzdem noch einmal hinzufügen?": "This track is already in this playlist. Add it again anyway?",
+  "Trotzdem hinzufügen": "Add anyway",
+  "Doppelte überspringen": "Skip duplicates",
+  "Alle waren schon in „{name}“": "All were already in “{name}”",
   "Alle Alben": "All albums",
   "Deine Bibliothek ist noch leer. Der erste Scan läuft im Hintergrund – den Fortschritt siehst du in den Einstellungen.":
     "Your library is still empty. The first scan runs in the background – you can see its progress in the settings.",

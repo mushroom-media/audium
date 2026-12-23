@@ -194,6 +194,7 @@ def playlist_out(conn: Connection, row, role: str, placeholders: int = 0) -> dic
         "cover": cover,
         "cover_preset": row.cover_preset,
         "cover_source": source,
+        "saved": bool(row.saved),
         "created_at": row.created_at,
         "updated_at": row.updated_at,
     }
@@ -548,6 +549,16 @@ def save_weekly_mix(conn: Connection, user: User, name: str, description: str, t
     _event(conn, _touch(conn, row.id, items_changed=True), "items", user)
 
 
+def set_saved(conn: Connection, user: User, playlist_id: int, saved: bool) -> None:
+    """Hearts the Mix der Woche (or takes the heart back): only a saved one shows in the playlist list."""
+    row = conn.execute(select(playlists).where(playlists.c.id == playlist_id, playlists.c.owner_id == user.id)).first()
+    if row is None:
+        raise NotFound("playlist not found")
+    if row.kind != "weekly_mix":
+        raise BadRequest("only the Mix der Woche can be saved this way")
+    conn.execute(update(playlists).where(playlists.c.id == row.id).values(saved=saved))
+
+
 def uploaded_cover_id(conn: Connection, rendered: tuple[str, int, int]) -> int:
     """The covers row of an uploaded image (already rendered by the cover store: hash, width,
     height), made if it is new. Also for the admin's covers of auto-playlists (services/auto.py)."""
@@ -670,6 +681,23 @@ def _insert_items(
     return [r.id for r in result]
 
 
+def existing_tracks(conn: Connection, user: User, playlist_id: int, track_ids: list[int]) -> list[int]:
+    """Those of the tracks that are in the playlist already (each once, in the given order)."""
+    require_playlist(conn, user, playlist_id, "edit")
+    wanted = list(dict.fromkeys(track_ids))
+    if not wanted:
+        return []
+    held = {
+        r[0]
+        for r in conn.execute(
+            select(playlist_items.c.track_id).where(
+                playlist_items.c.playlist_id == playlist_id, playlist_items.c.track_id.in_(wanted)
+            )
+        )
+    }
+    return [t for t in wanted if t in held]
+
+
 def add_items(
     conn: Connection,
     user: User,
@@ -680,6 +708,7 @@ def add_items(
     at_end: bool = True,
     if_version: int | None = None,
     local_refs: list[str] | None = None,
+    skip_duplicates: bool = False,
 ):
     local_refs = local_refs or []
     if not track_ids and not local_refs:
@@ -689,6 +718,12 @@ def add_items(
     row, _ = require_playlist(conn, user, playlist_id, "edit")
     _not_fixed(row)
     _check_version(row, if_version)
+    if skip_duplicates:
+        # Also the same track twice in this request counts once.
+        known = set(existing_tracks(conn, user, playlist_id, track_ids))
+        track_ids = [t for t in dict.fromkeys(track_ids) if t not in known]
+        if not track_ids and not local_refs:
+            return [], row.version, None
     item_ids = _insert_items(conn, playlist_id, user, track_ids, after_item_id, at_end, local_refs=local_refs)
     if not item_ids:
         raise BadRequest("none of the tracks exist")

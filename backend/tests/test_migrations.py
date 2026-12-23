@@ -706,6 +706,38 @@ def test_mood_playlists_and_their_mixes_become_one_playlist_from_empty_and_from_
     command.downgrade(alembic_config(url), "0032")
 
 
+def test_weekly_mix_saved_flag_and_plain_name(tmp_path):
+    """0036: playlists get a "saved" flag (off); a mix named with its style is renamed."""
+    from sqlalchemy import create_engine, text
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0035")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO users (id, username, display_name, password_hash, role, status, created_at, updated_at) "
+                "VALUES (1, 'u', 'U', 'x', 'user', 'active', 1, 1)"
+            )
+        )
+        for pid, kind, name in [(1, "weekly_mix", "Mix der Woche: Rock"), (2, "manual", "Mix der Woche: mine")]:
+            conn.execute(
+                text(
+                    "INSERT INTO playlists (id, owner_id, name, visibility, kind, version, item_count, duration_ms, "
+                    "created_at, updated_at) VALUES (:i, 1, :n, 'private', :k, 1, 0, 0, 1, 1)"
+                ),
+                {"i": pid, "n": name, "k": kind},
+            )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        rows = {r[0]: tuple(r[1:]) for r in conn.execute(text("SELECT id, name, saved FROM playlists"))}
+    assert rows == {1: ("Mix der Woche", 0), 2: ("Mix der Woche: mine", 0)}  # only the made mix is renamed
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0035")
+
+
 def test_track_popularity_table_from_empty_and_from_the_previous_version(tmp_path):
     """0035: a new table; tracks of the previous version stay and have no popularity yet."""
     from sqlalchemy import create_engine, text

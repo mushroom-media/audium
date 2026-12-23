@@ -23,7 +23,7 @@ const { rewindBlock, confirmModal } = await import("./dialogs.svelte");
 const { mine } = await import("./mine.svelte");
 const { session } = await import("./session.svelte");
 const { player } = await import("./player.svelte");
-const { confirmDialog, ui } = await import("./ui.svelte");
+const { answerConfirm, choiceDialog, confirmDialog, ui } = await import("./ui.svelte");
 
 const playlist = (id: number, more: object = {}) => ({
   id,
@@ -297,6 +297,19 @@ describe("the sidebar", () => {
     mine.subscriptions = [];
   });
 
+  it("shows the list the player is in in bold and the highlight colour, also while paused", async () => {
+    const { default: App } = await import("../App.svelte");
+    const { session: s } = await import("./session.svelte");
+    s.ready = true;
+    const now = () => render(App).body.match(/class="pl[^"]*\bnow\b[^"]*"/g)?.length ?? 0;
+    player.source = { kind: "Playlist", name: "x", path: "/", ref: "playlist:1" };
+    player.playing = false;
+    expect(now()).toBe(1);
+    player.source = { kind: "Album", name: "x", path: "/", ref: "album:3" };
+    expect(now()).toBe(0);
+    player.source = null;
+  });
+
   it("marks the list that plays, and only while it plays", async () => {
     const { default: App } = await import("../App.svelte");
     const { session: s } = await import("./session.svelte");
@@ -316,5 +329,60 @@ describe("the sidebar", () => {
     expect(marks()).toBe(0);
     player.source = null;
     mine.subscriptions = [];
+  });
+});
+
+describe("the Mix der Woche", () => {
+  const mix = (saved: boolean) => playlist(7, { name: "Mix der Woche", kind: "weekly_mix", saved });
+  const discoverEntries = () => {
+    entry.values = {
+      "discover:never-heard": { theme: null, tracks: [] },
+      "discover:rediscover": [],
+      "discover:genres": { families: [], others: [] },
+      "discover:lists": [],
+    };
+  };
+
+  it("is on Discover, by audium, with a heart that says whether it is in the playlists", () => {
+    discoverEntries();
+    mine.weeklyMix = mix(false) as unknown as typeof mine.weeklyMix;
+    let html = render(Discover).body;
+    expect(html).toContain("Mix der Woche");
+    expect(html).toContain("von audium");
+    expect(html).toContain("Zu den Playlists hinzufügen");
+    expect(html).toContain('aria-pressed="false"');
+    mine.weeklyMix = mix(true) as unknown as typeof mine.weeklyMix;
+    html = render(Discover).body;
+    expect(html).toContain("Aus den Playlists entfernen");
+    expect(html).toContain('aria-pressed="true"');
+    mine.weeklyMix = null;
+  });
+
+  it("is not on Discover without one", () => {
+    discoverEntries();
+    mine.weeklyMix = null;
+    expect(render(Discover).body).not.toContain("Mix der Woche");
+  });
+});
+
+describe("a question with two ways ahead", () => {
+  it("shows both buttons and answers with the chosen one", async () => {
+    const answer = choiceDialog("Doppelt", "Schon drin.", "Trotzdem", "Überspringen");
+    await confirmModal.load();
+    const html = render(Overlays).body;
+    expect(html).toContain("Trotzdem");
+    expect(html).toContain("Überspringen");
+    answerConfirm("alt");
+    expect(await answer).toBe("alt");
+    expect(ui.confirm).toBeNull();
+
+    const other = choiceDialog("Doppelt", "Schon drin.", "Trotzdem", "Überspringen");
+    answerConfirm(true);
+    expect(await other).toBe("confirm");
+
+    const cancelled = choiceDialog("Doppelt", "Schon drin.", "Trotzdem", "Überspringen");
+    answerConfirm(false);
+    expect(await cancelled).toBeNull();
+    ui.confirm = null;
   });
 });

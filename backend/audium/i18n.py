@@ -157,14 +157,8 @@ EN: dict[str, str] = {
     "Foto: {author}, {license}, Wikimedia Commons": "Photo: {author}, {license}, Wikimedia Commons",
     "Foto: {license}, Wikimedia Commons": "Photo: {license}, Wikimedia Commons",
     # the Mix der Woche (services/weekly_mix.py)
-    "Mix der Woche: {style}": "Mix of the week: {style}",
-    "{genre}, {tempo}": "{genre}, {tempo}",
-    "ruhiges Tempo": "slow tempo",
-    "mittleres Tempo": "medium tempo",
-    "schnelles Tempo": "fast tempo",
-    "Jede Woche neu aus deinem Geschmack: {style}. Ein paar bekannte Titel, die meisten selten oder nie gehört.": (
-        "New every week, from your taste: {style}. A few tracks you know, most of them rarely or never played."
-    ),
+    "Mix der Woche": "Mix of the week",
+    "Jede Woche ein neuer Mix nach deinem Geschmack.": "A new mix every week, based on your taste.",
     # demo mode (services/demo.py), for Subsonic apps
     "In der Demo ist das nicht möglich.": "Not possible in the demo.",
     # devices (api/devices.py)

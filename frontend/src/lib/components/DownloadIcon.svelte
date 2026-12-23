@@ -3,21 +3,30 @@
   // circle turns into a ring that fills as far as the download is; when it is through, a tick
   // draws itself in the circle and the symbol takes the highlight colour. Styled inline: only the
   // apps have it, the web's stylesheet stays as it is. Reduced motion is handled in app.css.
-  import { RING_LENGTH, downloadIconPhase, type DownloadIconPhase } from "../downloadProgress";
+  import { RING_LENGTH, RING_WIDTH, downloadIconPhase, type DownloadIconPhase } from "../downloadProgress";
 
   let { phase, percent = 0 }: { phase: DownloadIconPhase; percent?: number } = $props();
   const view = $derived(downloadIconPhase(phase, percent));
 </script>
 
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="display: block; overflow: visible">
-  <circle cx="12" cy="12" r="10" fill="none" stroke={view.done ? "var(--accent)" : "currentColor"} stroke-width="1.5" style="transition: stroke 0.3s" />
+  <!-- One line width for the circle and the ring in every phase (RING_WIDTH): a thin ring hid the progress, and a circle that got thicker when through looked like a jump. While loading the circle is only the track the ring runs on. -->
+  <circle
+    cx="12"
+    cy="12"
+    r="10"
+    fill="none"
+    stroke={view.done ? "var(--accent)" : "currentColor"}
+    stroke-width={RING_WIDTH}
+    style="opacity: {view.ringShown && !view.done ? 0.35 : 1}; transition: stroke 0.3s, opacity 0.3s"
+  />
   <circle
     cx="12"
     cy="12"
     r="10"
     fill="none"
     stroke="var(--accent)"
-    stroke-width="1.5"
+    stroke-width={RING_WIDTH}
     stroke-linecap="round"
     transform="rotate(-90 12 12)"
     stroke-dasharray={RING_LENGTH}
@@ -29,7 +38,7 @@
     d="M12 7v8M8.5 11.5L12 15l3.5-3.5"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.5"
+    stroke-width="1.8"
     stroke-linecap="round"
     stroke-linejoin="round"
     style="opacity: {view.arrow ? 1 : 0}; transition: opacity 0.2s {view.arrow ? '0.2s' : '0s'}"
@@ -38,7 +47,7 @@
     d="M8 12.5l3 3 5-6"
     fill="none"
     stroke="var(--accent)"
-    stroke-width="1.8"
+    stroke-width="2.2"
     stroke-linecap="round"
     stroke-linejoin="round"
     stroke-dasharray="16"

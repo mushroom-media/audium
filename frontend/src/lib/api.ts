@@ -657,6 +657,8 @@ export interface Playlist {
   /** Built-in design (see coverPresets.ts); takes precedence over `cover`. */
   cover_preset: number | null;
   cover_source: "auto" | "preset" | "upload";
+  /** Mix der Woche only: hearted, so it shows in the playlist list. */
+  saved?: boolean;
   created_at: number;
   updated_at: number;
 }

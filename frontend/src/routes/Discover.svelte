@@ -19,6 +19,7 @@
   import RewindCard from "../lib/components/RewindCard.svelte";
   import { mine } from "../lib/mine.svelte";
   import { featuredRewind } from "../lib/rewindFeature";
+  import WeeklyMixCard from "../lib/components/WeeklyMixCard.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
   import { GROUPS, SECTION_LIMIT, facets, familySlug, fitsHour, inSeason, isGenre, suggested } from "../lib/discoverGroups";
@@ -129,9 +130,10 @@
   {#if !ready}
     <DiscoverSkeleton full />
   {:else}
-    {#if now.length || rewind}
+    {#if now.length || rewind || mine.weeklyMix}
       <Section title={t("Gerade passend")}>
         <CardGrid>
+          {#if mine.weeklyMix}<WeeklyMixCard playlist={mine.weeklyMix} />{/if}
           {#if rewind}<RewindCard playlist={rewind} />{/if}
           {#each now as a (a.id)}<AutoCard playlist={a} />{/each}
         </CardGrid>

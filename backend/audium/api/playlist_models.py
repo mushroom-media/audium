@@ -37,6 +37,7 @@ class PlaylistOut(BaseModel):
     cover: str | None = Field(description="Cover hash: the uploaded image, else the first track's cover")
     cover_preset: int | None = Field(None, description="Built-in cover design (1-25), drawn by the client")
     cover_source: Literal["auto", "preset", "upload"] = "auto"
+    saved: bool = Field(False, description="Mix der Woche only: hearted by its owner, so it shows in the playlist list")
     created_at: int
     updated_at: int
 
@@ -114,6 +115,17 @@ class ItemsAdd(BaseModel):
     )
     position: Literal["end", "start", "after"] = "end"
     after_item_id: int | None = Field(None, description="Required with position=after")
+    duplicates: Literal["allow", "skip"] = Field(
+        "allow", description="skip: tracks that are in the playlist already (or twice in the request) are left out"
+    )
+
+
+class DuplicatesCheck(BaseModel):
+    track_ids: list[int] = Field(min_length=1, max_length=5000)
+
+
+class DuplicatesOut(BaseModel):
+    track_ids: list[int] = Field(description="Those of the tracks that are in the playlist already")
 
 
 class ItemsRemove(BaseModel):
