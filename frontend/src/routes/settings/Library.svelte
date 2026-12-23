@@ -9,7 +9,7 @@
   import { locale, t, tn } from "../../lib/i18n.svelte";
   import { readLast, writeLast } from "../../lib/lastKnown";
   import RootKindSelect from "../../lib/components/RootKindSelect.svelte";
-  import type { RootKind } from "../../lib/rootKind";
+  import { rootBody, type RootKind } from "../../lib/rootKind";
 
   interface Root {
     id: number;
@@ -165,8 +165,11 @@
     browsing = await get<Browse>("/admin/browse", { path });
   }
 
+  const setNewKind = (kind: RootKind) => (newKind = kind);
+  const saveKind = (id: number) => (kind: RootKind) => guard(() => patch(`/admin/roots/${id}`, { kind }), t("Gespeichert"));
+
   async function addRoot(path: string) {
-    await guard(() => post("/admin/roots", { path, kind: newKind }), t("Ordner hinzugefügt – der Scan startet"));
+    await guard(() => post("/admin/roots", rootBody(path, newKind)), t("Ordner hinzugefügt – der Scan startet"));
     browsing = null;
   }
 
@@ -337,11 +340,7 @@
           <button class="btn small ghost" title={t("Nur diesen Ordner scannen")} onclick={() => scan({ root_ids: [r.id] }, t("Scan gestartet"))}>
             {t("Scannen")}
           </button>
-          <RootKindSelect
-            label={t("Inhalt von {path}", { path: r.path })}
-            value={r.kind}
-            onpick={(kind) => guard(() => patch(`/admin/roots/${r.id}`, { kind }), t("Gespeichert"))}
-          />
+          <RootKindSelect label={t("Inhalt von {path}", { path: r.path })} value={r.kind} onpick={saveKind(r.id)} />
           <label class="switch">
             <input
               type="checkbox"
@@ -394,10 +393,7 @@
         <li class="set-note">{t("Keine Unterordner.")}</li>
       {/each}
     </ul>
-    <label class="kind-pick">
-      <span>{t("Dieser Ordner enthält")}</span>
-      <RootKindSelect value={newKind} onpick={(kind) => (newKind = kind)} />
-    </label>
+    <RootKindSelect caption={t("Dieser Ordner enthält")} value={newKind} onpick={setNewKind} />
     <div class="modal-buttons">
       <button class="btn ghost" onclick={() => (browsing = null)}>{t("Abbrechen")}</button>
       <button class="btn primary" disabled={!!browsing.root_id} onclick={() => addRoot(browsing!.path)}>
@@ -487,12 +483,6 @@
   }
   .scan .set-progress {
     margin-top: 10px;
-  }
-  .kind-pick {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 12px 0 4px;
   }
   .btns {
     display: flex;

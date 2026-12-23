@@ -14,7 +14,7 @@
   import { toast } from "../lib/ui.svelte";
   import type { Job } from "./settings/common";
   import RootKindSelect from "../lib/components/RootKindSelect.svelte";
-  import { chosenAudiobooks, withKind } from "../lib/rootKind";
+  import { setupBody, withKind } from "../lib/rootKind";
   import { i18n, type Lang, LANGUAGES, msg, num, setLanguage, t, tn } from "../lib/i18n.svelte";
 
   interface Mount {
@@ -308,7 +308,7 @@
     busy = true;
     try {
       const roots = canGoOn ? [...selected] : null;
-      await post("/admin/setup/complete", { roots, audiobooks: chosenAudiobooks(audiobooks, selected) });
+      await post("/admin/setup/complete", setupBody(roots, audiobooks));
       chose = roots !== null;
       session.setupPending = false;
       go("done");
@@ -958,12 +958,6 @@
   }
   .command button {
     flex: none;
-  }
-  .kind-pick {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 16px 12px;
   }
   .folders {
     display: flex;

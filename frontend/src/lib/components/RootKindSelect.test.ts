@@ -20,3 +20,10 @@ describe("RootKindSelect", () => {
     expect(body).toMatch(/<option value="music" selected/);
   });
 });
+
+describe("RootKindSelect with a caption", () => {
+  it("is a label around the caption and the select", () => {
+    const body = render(RootKindSelect, { props: { value: "music", onpick: () => {}, caption: "Dieser Ordner enthält" } }).body;
+    expect(body).toMatch(/<label[^>]*><span>Dieser Ordner enthält<\/span>.*<select/);
+  });
+});
