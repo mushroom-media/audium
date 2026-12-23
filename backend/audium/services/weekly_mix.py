@@ -10,7 +10,7 @@ that it was made, so a Mix the user deleted stays away until next Monday.
 One style per mix keeps it harmonious: a broad genre the user plays (drawn by how much they play
 it, not the one of the week before) and, where the audio analysis has measured the tempo of the
 tracks, the tempo band the user hears most in that genre. Without audio analysis (arm64) it is the
-genre alone. The name says the style.
+genre alone. The name is always the same; the genre only steers the choice.
 
 Known: favourites and tracks played KNOWN_PLAYS times or more. Rare: played RARE_PLAYS times or
 less, never played ones first; artists the user plays are likelier. Plays from the running week
@@ -288,17 +288,11 @@ def _update_one(db: Database, user_id: int, start: int, families: dict[str, list
         lang = user_language(conn, user_id)
     with db.write() as conn:
         if mix is not None:
-            style = tr(lang, "{genre}, {tempo}", genre=mix.genre, tempo=tr(lang, mix.tempo)) if mix.tempo else mix.genre
             playlist_service.save_weekly_mix(
                 conn,
                 user,
-                tr(lang, "Mix der Woche: {style}", style=style),
-                tr(
-                    lang,
-                    "Jede Woche neu aus deinem Geschmack: {style}. "
-                    "Ein paar bekannte Titel, die meisten selten oder nie gehört.",
-                    style=style,
-                ),
+                tr(lang, "Mix der Woche"),
+                tr(lang, "Jede Woche ein neuer Mix nach deinem Geschmack."),
                 mix.track_ids,
             )
         set_state(

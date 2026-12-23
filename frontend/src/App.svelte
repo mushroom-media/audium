@@ -255,6 +255,8 @@
   // Each on its own: the focus can be on one and the pointer on another.
   let pointed = $state<Record<string, boolean>>({});
   const point = (key: string, on: boolean) => (pointed[key] = on);
+  /** The list entry the player is playing from (also while paused): bold, in the highlight colour. */
+  const isNow = (ref: string) => player.source?.ref === ref;
   const startPlaying = (started: Promise<unknown>) => started.catch(() => toast(t("Fehlgeschlagen")));
 
   async function newPlaylist() {
@@ -531,6 +533,7 @@
             href={href("/favorites")}
             class:active={active("favorites")}
             class="pl"
+            class:now={isNow("favorites")}
             use:peek={(on) => point("favorites", on)}
             ondblclick={() => startPlaying(playFavorites())}
           >
@@ -547,6 +550,7 @@
               ondblclick={() => startPlaying(playPlaylist(p))}
               use:peek={(on) => point(`playlist:${p.id}`, on)}
               class="pl"
+              class:now={isNow(`playlist:${p.id}`)}
               class:active={router.route.name === "playlist" && router.route.params.id === String(p.id)}
               title="{p.name} · {byLine(p)}"
             >
@@ -565,6 +569,7 @@
               <a
                 href={href(`/discover/${autoId}`)}
                 class="pl"
+                class:now={isNow(`auto:${autoId}`)}
                 use:peek={(on) => point(s.key, on)}
                 ondblclick={() => startPlaying(playAuto(autoId, s.name))}
                 class:active={router.route.name === "auto" && router.route.params.id === String(s.auto_id)}
@@ -914,6 +919,12 @@
     padding: 6px 8px;
     gap: 10px;
     font-weight: 450;
+  }
+  /* The playlist that is playing (or paused in) now: bold and in the highlight colour. */
+  .side .pl.now,
+  .side .pl.now .pl-name {
+    font-weight: 700;
+    color: var(--accent);
   }
   .pl-art {
     width: 32px;

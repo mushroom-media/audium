@@ -4,10 +4,14 @@ import { currentConnection, del, eventsUrl, get, post, put, refreshMediaToken, t
 import { deviceParams, unwireDevices, wireDevices } from "./devices.svelte";
 import { onRole, ready } from "./tabs.svelte";
 import { can } from "./source.svelte";
-import { ui } from "./ui.svelte";
+import { t } from "./i18n.svelte";
+import { choiceDialog, toast, ui } from "./ui.svelte";
 
 export const mine = $state({
+  /** The playlists of the list (sidebar, Playlists): the Mix der Woche only once it is hearted. */
   playlists: [] as Playlist[],
+  /** This week's Mix der Woche, hearted or not (it is on Entdecken either way). */
+  weeklyMix: null as Playlist | null,
   /** Saved auto-playlists and mixes (they follow audium's playlist, see services/subscriptions.py). */
   subscriptions: [] as Subscription[],
   /** The playlists came from the server at least once; until then the start page shows placeholders. */
@@ -30,11 +34,39 @@ export const hasFixedTracks = (p: { kind: string }) => p.kind === "smart" || p.k
 /** The playlists tracks can be added to (smart ones are listed too; the server says why not). */
 export const editable = () => mine.playlists.filter((p) => p.role !== "viewer" && p.kind !== "rewind" && p.kind !== "weekly_mix");
 
+/** In the playlist list: all but a Mix der Woche nobody hearted (it is on Entdecken first). */
+export const isListed = (p: { kind: string; saved?: boolean }) => p.kind !== "weekly_mix" || !!p.saved;
+
+/** Adds the tracks (asking about duplicates) and says what came of it. */
+export async function addToPlaylistAndSay(playlistId: number, name: string, trackIds: number[]) {
+  const result = await addToPlaylist(playlistId, trackIds, name);
+  if (result === "added") toast(t("Zu „{name}“ hinzugefügt", { name }));
+  else if (result === "none") toast(t("Alle waren schon in „{name}“", { name }));
+}
+
+/** The heart of the Mix der Woche: saves or takes it out of the playlists; says so when it fails. */
+export async function toggleMixSaved(mix: { id: number; saved?: boolean }) {
+  try {
+    await setMixSaved(mix.id, !mix.saved);
+  } catch {
+    toast(t("Fehlgeschlagen"));
+  }
+}
+
+/** Hearts the Mix der Woche (it joins the playlist list) or takes the heart back. */
+export async function setMixSaved(playlistId: number, saved: boolean) {
+  if (saved) await put(`/playlists/${playlistId}/saved`);
+  else await del(`/playlists/${playlistId}/saved`);
+  await loadPlaylists();
+}
+
 export async function loadPlaylists() {
   try {
     // The saved auto-playlists come with the same request (no extra one on every page).
     const all = await get<(Playlist | Subscription)[]>("/playlists", { include: "subscriptions" });
-    mine.playlists = all.filter((p): p is Playlist => p.kind !== "subscription");
+    const own = all.filter((p): p is Playlist => p.kind !== "subscription");
+    mine.weeklyMix = own.find((p) => p.kind === "weekly_mix" && p.role === "owner") ?? null;
+    mine.playlists = own.filter(isListed);
     mine.subscriptions = all.filter((p): p is Subscription => p.kind === "subscription");
   } finally {
     // Also on failure: then no placeholders that never fill.
@@ -46,6 +78,7 @@ export async function loadPlaylists() {
 export function forgetPlaylists() {
   userEpoch++;
   mine.playlists = [];
+  mine.weeklyMix = null;
   mine.subscriptions = [];
   mine.playlistsLoaded = false;
   mine.favoritesLoaded = false;
@@ -104,8 +137,38 @@ export async function unsubscribe(key: string) {
   await loadPlaylists();
 }
 
-export async function addToPlaylist(playlistId: number, trackIds: number[]) {
-  await post(`/playlists/${playlistId}/items`, { track_ids: trackIds });
+/** "added": tracks went in; "none": all were in it already and the user chose to skip them;
+ * "cancelled": the user backed out when told about the duplicates. */
+export type AddResult = "added" | "none" | "cancelled";
+
+/** Adds tracks. Tracks the playlist holds already are told to the user first: add them again on
+ * purpose, or skip them. */
+export async function addToPlaylist(playlistId: number, trackIds: number[], name = ""): Promise<AddResult> {
+  const { track_ids: held } = await post<{ track_ids: number[] }>(`/playlists/${playlistId}/items/duplicates`, { track_ids: trackIds });
+  let duplicates: "allow" | "skip" = "allow";
+  if (held.length) {
+    const known = new Set(held);
+    const n = trackIds.filter((id) => known.has(id)).length;
+    const single = trackIds.length === 1;
+    const choice = await choiceDialog(
+      single ? t("Dieser Titel ist schon in „{name}“", { name }) : t("Einige Titel sind schon in „{name}“", { name }),
+      single
+        ? t("Dieser Titel ist schon in dieser Playlist. Trotzdem noch einmal hinzufügen?")
+        : t("{n} von {total} Titeln sind schon in dieser Playlist. Trotzdem noch einmal hinzufügen oder die doppelten überspringen?", {
+            n,
+            total: trackIds.length,
+          }),
+      t("Trotzdem hinzufügen"),
+      t("Doppelte überspringen"),
+    );
+    if (choice === null) return "cancelled";
+    if (choice === "alt") {
+      if (n === trackIds.length) return "none";
+      duplicates = "skip";
+    }
+  }
+  await post(`/playlists/${playlistId}/items`, { track_ids: trackIds, duplicates });
+  return "added";
 }
 
 // --- live updates ----------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render } from "svelte/server";
-import { RING_LENGTH, downloadIconPhase, downloadPercent, downloadPhase } from "./downloadProgress";
+import { RING_LENGTH, RING_WIDTH, downloadIconPhase, downloadPercent, downloadPhase } from "./downloadProgress";
 import DownloadIcon from "./components/DownloadIcon.svelte";
 
 describe("download progress", () => {
@@ -52,6 +52,11 @@ describe("download symbol", () => {
     const body = html("loading", 25);
     expect(body).toContain(`stroke-dashoffset="${RING_LENGTH * 0.75}"`);
     expect(body).toContain("opacity: 0; transition: opacity 0.2s 0s");
+  });
+
+  it("draws the circle and the ring with the same line width", () => {
+    const body = html("loading", 50);
+    expect(body.match(new RegExp(`stroke-width="${RING_WIDTH}"`, "g"))).toHaveLength(3); // circle, ring and tick
   });
 
   it("draws the tick and the full ring when done", () => {

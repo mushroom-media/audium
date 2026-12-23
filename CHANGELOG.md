@@ -6,6 +6,16 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Updating
+- `docker compose pull && docker compose up -d` as usual. A database migration (0036) adds the column `saved` to playlists and renames existing Mix der Woche playlists; audium saves a copy of the database in `data/backups/` first.
+
+### Changed
+- "Mix der Woche" is called just that, with a general description ("Jede Woche ein neuer Mix nach deinem Geschmack"), no longer with its genre. The mix is on Entdecken first and joins the playlist list only when you tap its heart (tap again to take it out). The mixes that exist now were hidden from the list by the update; heart them to bring them back.
+- Playlists that audium makes for you (Rewind, Mix der Woche) say "von audium" instead of "von dir".
+- Adding tracks to a playlist: when some are in it already, audium asks whether to add them again anyway or to skip the duplicates. The API takes `duplicates: "skip"` on `POST /playlists/{id}/items` and answers `POST /playlists/{id}/items/duplicates`; without it nothing changes for apps.
+- Wide screens: in the sidebar the playlist that is playing is bold and in the highlight colour.
+- Apps: the ring of the download symbol is thicker, so the progress can be seen, and keeps its width when the download is through.
+
 ## [0.2.14] - 2026-12-23
 
 ### Updating from 0.2.13

@@ -911,7 +911,7 @@ def test_the_weekly_mix_is_read_only_for_apps(world, db):
     with db.write() as conn:
         user = user_service.get_user(conn, entry_owner(db, "alice"))
         track_ids = list(world["t"].values())[:4]
-        playlist_service.save_weekly_mix(conn, user, "Mix der Woche: Rock", "x", track_ids)
+        playlist_service.save_weekly_mix(conn, user, "Mix der Woche", "x", track_ids)
         mix = playlist_service.find_weekly_mix(conn, user.id).id
     add = {"playlistId": f"pl-{mix}", "songIdToAdd": f"tr-{world['t']['Dancing Queen']}"}
     assert body(alice.raw("updatePlaylist", add))["status"] == "failed"

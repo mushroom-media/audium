@@ -362,6 +362,8 @@ playlists = Table(
     # Chosen by the owner (migration 0004): an uploaded image or one of the built-in designs.
     Column("cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
     Column("cover_preset", Integer),
+    # Mix der Woche only (migration 0036): the user hearted it, so it shows in the playlist list.
+    Column("saved", Boolean, nullable=False, default=False, server_default=false()),
     Column("created_at", BigInteger, nullable=False),
     Column("updated_at", BigInteger, nullable=False),
     Index(None, "owner_id"),

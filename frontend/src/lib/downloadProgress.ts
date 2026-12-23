@@ -3,6 +3,9 @@
 /** Circumference of the ring in the download symbol (radius 10 in a 24 px box). */
 export const RING_LENGTH = 2 * Math.PI * 10;
 
+/** Line width of the circle and the ring, the same in every phase (24 px box). */
+export const RING_WIDTH = 2.2;
+
 export type DownloadIconPhase = "idle" | "loading" | "done";
 
 /** The symbol's phase for a set: nothing yet is idle, a running set loads, a finished one is done.

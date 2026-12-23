@@ -44,7 +44,14 @@ export const ui = $state({
   menu: null as null | Menu,
   prompt: null as null | { title: string; value: string; confirm: string; resolve: (v: string | null) => void },
   /** A question before something is removed (confirmDialog); audium's own, not the browser's. */
-  confirm: null as null | { title: string; message: string; confirm: string; resolve: (ok: boolean) => void },
+  confirm: null as null | {
+    title: string;
+    message: string;
+    confirm: string;
+    resolve: (ok: boolean) => void;
+    /** A second way ahead (choiceDialog): its button and what it resolves. */
+    alt?: { label: string; resolve: () => void };
+  },
   toast: null as null | { text: string; id: number },
   share: null as null | { playlistId: number },
   /** The "Info" dialog of a track is open. */
@@ -97,6 +104,21 @@ export function openTrackMenu(e: MouseEvent, tracks: Track[], label = "", dislik
 export function promptText(title: string, value = "", confirm = "OK"): Promise<string | null> {
   return new Promise((resolve) => {
     ui.prompt = { title, value, confirm, resolve };
+  });
+}
+
+/** The user's answer to the open question: true (go ahead), false (cancel) or "alt" (the second way). */
+export function answerConfirm(answer: boolean | "alt") {
+  const c = ui.confirm;
+  ui.confirm = null;
+  if (answer === "alt") c?.alt?.resolve();
+  else c?.resolve(answer);
+}
+
+/** Asks with two ways ahead: "confirm" or "alt"; null when cancelled or closed. */
+export function choiceDialog(title: string, message: string, confirm: string, alt: string): Promise<"confirm" | "alt" | null> {
+  return new Promise((resolve) => {
+    ui.confirm = { title, message, confirm, resolve: (ok) => resolve(ok ? "confirm" : null), alt: { label: alt, resolve: () => resolve("alt") } };
   });
 }
 

@@ -8,6 +8,8 @@ from audium.api.deps import current_user, get_db, get_settings
 from audium.api.models import Ok
 from audium.api.playlist_models import (
     CoverChoice,
+    DuplicatesCheck,
+    DuplicatesOut,
     ImportPreview,
     ItemMove,
     ItemsAdd,
@@ -243,9 +245,35 @@ def add_items(
             at_end=body.position == "end",
             if_version=_version(if_match),
             local_refs=body.local_refs,
+            skip_duplicates=body.duplicates == "skip",
         )
-    _publish(request, event)
+    if event is not None:
+        _publish(request, event)
     return {"version": version, "item_ids": item_ids}
+
+
+@router.post(
+    "/{playlist_id}/items/duplicates",
+    response_model=DuplicatesOut,
+    summary="Which of these tracks are in the playlist already (owner, editor)",
+)
+def check_duplicates(
+    playlist_id: int, body: DuplicatesCheck, user: User = Depends(current_user), db: Database = Depends(get_db)
+):
+    with db.read() as conn:
+        return {"track_ids": svc.existing_tracks(conn, user, playlist_id, body.track_ids)}
+
+
+@router.put("/{playlist_id}/saved", status_code=204, summary="Heart the Mix der Woche (owner)")
+def save_mix(playlist_id: int, user: User = Depends(current_user), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        svc.set_saved(conn, user, playlist_id, True)
+
+
+@router.delete("/{playlist_id}/saved", status_code=204, summary="Take the heart back (owner)")
+def unsave_mix(playlist_id: int, user: User = Depends(current_user), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        svc.set_saved(conn, user, playlist_id, False)
 
 
 @router.post("/{playlist_id}/items/remove", response_model=ItemsChanged, summary="Remove items (owner, editor)")

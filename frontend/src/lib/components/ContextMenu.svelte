@@ -13,7 +13,7 @@
   import { moveFocus, placeMenu } from "../contextMenu";
   import { inModal } from "../modalFocus";
   import { tracksOf } from "../menuTracks";
-  import { addToPlaylist, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
+  import { addToPlaylistAndSay, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
   import { isDemo, session } from "../session.svelte";
   import { player } from "../player.svelte";
   import { radioPath } from "../radio";
@@ -209,12 +209,12 @@
     done();
     try {
       const list = await tracksOf(s);
-      if (!list.length) return;
-      await addToPlaylist(
-        id,
-        list.map((t) => t.id),
-      );
-      toast(t("Zu „{name}“ hinzugefügt", { name }));
+      if (list.length)
+        await addToPlaylistAndSay(
+          id,
+          name,
+          list.map((t) => t.id),
+        );
     } catch {
       toast(t("Hinzufügen fehlgeschlagen"));
     }

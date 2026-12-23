@@ -266,8 +266,8 @@ def test_one_playlist_a_user_replaced_every_week(lib, fan):
     user_id = fan["user"].id
     assert weekly_mix.update(lib, MONDAY, CET) == {"made": 1, "failed": 0}
     ((row, first),) = weekly_playlists(lib, user_id)
-    assert row.name == f"Mix der Woche: {fan['family']}" and row.visibility == "private"
-    assert fan["family"] in row.description and "selten oder nie" in row.description
+    assert row.name == "Mix der Woche" and row.visibility == "private"
+    assert row.description == "Jede Woche ein neuer Mix nach deinem Geschmack." and not row.saved
     assert row.item_count == len(first) == weekly_mix.SIZE
 
     assert weekly_mix.update(lib, MONDAY + DAY_MS, CET) == {"made": 0, "failed": 0}  # the same week: nothing changes
@@ -323,17 +323,17 @@ def test_the_language_of_the_user_decides_the_name(lib, fan):
         update_settings(conn, fan["user"].id, {"language": "en"})
     weekly_mix.update(lib, MONDAY, CET)
     ((row, _),) = weekly_playlists(lib, fan["user"].id)
-    assert row.name == f"Mix of the week: {fan['family']}"
-    assert "New every week" in row.description
+    assert row.name == "Mix of the week"
+    assert row.description == "A new mix every week, based on your taste."
 
 
-def test_with_tempo_the_name_says_it(lib, fan):
+def test_the_name_stays_plain_also_with_a_tempo(lib, fan):
     with lib.write() as conn:
         _features(conn, dict.fromkeys(fan["ids"], 150.0))
         update_settings(conn, fan["user"].id, {"language": "en"})
     weekly_mix.update(lib, MONDAY, CET)
     ((row, _),) = weekly_playlists(lib, fan["user"].id)
-    assert row.name == f"Mix of the week: {fan['family']}, fast tempo"
+    assert row.name == "Mix of the week"
 
 
 def test_the_tracks_cannot_be_changed_by_hand(lib, fan, make_client):

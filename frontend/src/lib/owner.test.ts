@@ -15,6 +15,13 @@ describe("who a playlist is by", () => {
     expect(subLine(byAudium(), 50)).toBe("von audium · 50 Titel");
   });
 
+  it("says audium for the Rewind and the Mix der Woche, though they are one's own rows", () => {
+    setLanguage("de");
+    expect(byLine({ ...own, kind: "weekly_mix" })).toBe("von audium");
+    expect(byLine({ ...own, kind: "rewind" })).toBe("von audium");
+    expect(byLine({ ...own, kind: "manual" })).toBe("von dir");
+  });
+
   it("and in English, without translating audium", () => {
     setLanguage("en");
     expect(byLine(own)).toBe("by you");

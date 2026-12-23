@@ -634,3 +634,63 @@ def test_a_design_with_its_image_shows_in_subsonic_apps(world, app):
     assert alice.post(url, params={"preset": 26}, content=cover_bytes(), headers=upload).status_code == 422
     pl = alice.put(url, json={}).json()
     assert (pl["cover_source"], pl["cover_preset"], pl["cover"]) == ("auto", None, None)
+
+
+# --- duplicates and the saved Mix der Woche -------------------------------------------------
+
+
+def test_duplicates_are_reported_and_can_be_skipped(world):
+    alice, pl, ids = client_of(world, "alice"), world["pl"], world["tracks"]
+    # the playlist holds tracks 0..2
+    got = alice.post(f"/api/v1/playlists/{pl}/items/duplicates", json={"track_ids": [ids[1], ids[4], ids[1]]})
+    assert got.status_code == 200 and got.json() == {"track_ids": [ids[1]]}
+
+    r = alice.post(f"/api/v1/playlists/{pl}/items", json={"track_ids": [ids[1], ids[4], ids[4]], "duplicates": "skip"})
+    assert r.status_code == 200 and len(r.json()["item_ids"]) == 1
+    assert titles(world)[-1] == "Song 5" and len(titles(world)) == 4
+
+    # nothing new left: nothing is added and nothing fails
+    r = alice.post(f"/api/v1/playlists/{pl}/items", json={"track_ids": [ids[0]], "duplicates": "skip"})
+    assert r.status_code == 200 and r.json()["item_ids"] == []
+    assert len(titles(world)) == 4
+
+    # without the choice the track is added twice, as before
+    alice.post(f"/api/v1/playlists/{pl}/items", json={"track_ids": [ids[0]]})
+    assert titles(world).count("Song 1") == 2
+
+
+def test_only_editors_can_ask_for_duplicates(world):
+    body = {"track_ids": [world["tracks"][0]]}
+    url = f"/api/v1/playlists/{world['pl']}/items/duplicates"
+    assert client_of(world, "bob").post(url, json=body).status_code == 200
+    assert client_of(world, "carol").post(url, json=body).status_code == 403
+
+
+def test_the_weekly_mix_is_saved_by_a_heart(world, db):
+    from audium.services import users as user_service
+
+    alice = client_of(world, "alice")
+    with db.write() as conn:
+        user = user_service.get_user(conn, uid(world, "alice"))
+        svc.save_weekly_mix(conn, user, "Mix der Woche", "x", world["tracks"][:3])
+        mix = svc.find_weekly_mix(conn, user.id).id
+    assert alice.get(f"/api/v1/playlists/{mix}").json()["saved"] is False
+    assert alice.put(f"/api/v1/playlists/{mix}/saved").status_code == 204
+    assert alice.get(f"/api/v1/playlists/{mix}").json()["saved"] is True
+    # a new week replaces the tracks, the heart stays
+    with db.write() as conn:
+        svc.save_weekly_mix(conn, user, "Mix der Woche", "x", world["tracks"][3:6])
+    assert alice.get(f"/api/v1/playlists/{mix}").json()["saved"] is True
+    assert alice.delete(f"/api/v1/playlists/{mix}/saved").status_code == 204
+    assert alice.get(f"/api/v1/playlists/{mix}").json()["saved"] is False
+
+
+def test_only_the_owner_can_save_and_only_the_mix(world, db):
+    from audium.services import users as user_service
+
+    with db.write() as conn:
+        user = user_service.get_user(conn, uid(world, "alice"))
+        svc.save_weekly_mix(conn, user, "Mix der Woche", "x", world["tracks"][:3])
+        mix = svc.find_weekly_mix(conn, user.id).id
+    assert client_of(world, "bob").put(f"/api/v1/playlists/{mix}/saved").status_code == 404
+    assert client_of(world, "alice").put(f"/api/v1/playlists/{world['pl']}/saved").status_code == 400
