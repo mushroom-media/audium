@@ -98,6 +98,11 @@ export function watchAppUpdate() {
     });
 }
 
+/** Tries again after a failed check by hand: GitHub often does not answer on the first try. The
+ * wait before try n+1 is 2 s, 4 s, 8 s, ...; "Searching ..." stays on screen meanwhile. */
+export const CHECK_RETRIES = 5;
+export const CHECK_RETRY_BASE_MS = 2000;
+
 /** "Check for updates": asks GitHub now and downloads a newer version right away. */
 export async function checkForAppUpdate() {
   if (import.meta.env.VITE_AUDIUM_APP !== "1" || appUpdate.checking || appUpdate.version || appUpdate.mode === "manual") return;
@@ -105,9 +110,17 @@ export async function checkForAppUpdate() {
   appUpdate.result = null;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
-    const version = await invoke<string | null>("update_check");
-    if (version) appUpdate.version = version;
-    else appUpdate.result = "latest";
+    for (let retry = 0; ; retry++) {
+      try {
+        const version = await invoke<string | null>("update_check");
+        if (version) appUpdate.version = version;
+        else appUpdate.result = "latest";
+        break;
+      } catch (err) {
+        if (retry >= CHECK_RETRIES) throw err;
+        await new Promise((r) => setTimeout(r, CHECK_RETRY_BASE_MS * 2 ** retry));
+      }
+    }
   } catch {
     appUpdate.result = "failed";
   } finally {
