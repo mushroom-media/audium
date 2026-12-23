@@ -101,7 +101,8 @@ def _embeddings_select():
         .where(
             track_embeddings.c.model == EMBEDDING_MODEL,
             track_embeddings.c.vector.is_not(None),
-            tracks.c.missing_since.is_(None), not_audiobook(),
+            tracks.c.missing_since.is_(None),
+            not_audiobook(),
         )
         .order_by(track_embeddings.c.track_id)
     )
@@ -441,7 +442,8 @@ def fallback_similar(conn: Connection, track_id: int, k: int) -> list[int]:
         .outerjoin(shared, shared.c.track_id == tracks.c.id)
         .where(
             tracks.c.id != track_id,
-            tracks.c.missing_since.is_(None), not_audiobook(),
+            tracks.c.missing_since.is_(None),
+            not_audiobook(),
             (shared.c.n.is_not(None)) | (tracks.c.artist_id == me.artist_id),
         )
         .order_by(
@@ -480,7 +482,8 @@ def fallback_group(conn: Connection, track_ids: Collection[int], k: int) -> list
         select(tracks.c.id)
         .where(
             tracks.c.id.not_in(track_ids),
-            tracks.c.missing_since.is_(None), not_audiobook(),
+            tracks.c.missing_since.is_(None),
+            not_audiobook(),
             (score > 0) | tracks.c.artist_id.in_(group_artists),
         )
         .order_by(score.desc(), year_gap, (tracks.c.id * 2654435761) % 4294967296)

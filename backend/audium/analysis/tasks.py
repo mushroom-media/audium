@@ -115,7 +115,8 @@ def analysis_stats(conn: Connection) -> dict:
         .where(
             track_embeddings.c.model == features.EMBEDDING_MODEL,
             track_embeddings.c.vector.is_not(None),
-            tracks.c.missing_since.is_(None), not_audiobook(),
+            tracks.c.missing_since.is_(None),
+            not_audiobook(),
         )
     )
     with_styles = (

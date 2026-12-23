@@ -75,7 +75,11 @@ def _taste(conn: Connection, user: User, start: int) -> tuple[Counter[int], set[
     played = set(
         conn.execute(
             select(play_history.c.track_id)
-            .where(play_history.c.user_id == user.id, play_history.c.played_at < start, track_not_audiobook(play_history.c.track_id))
+            .where(
+                play_history.c.user_id == user.id,
+                play_history.c.played_at < start,
+                track_not_audiobook(play_history.c.track_id),
+            )
             .distinct()
         ).scalars()
     )
@@ -122,7 +126,9 @@ def _playlist_themes(conn: Connection, user: User, start: int, recent: Counter[i
     for auto_id, track_id, artist_id in conn.execute(
         select(auto_playlist_items.c.auto_playlist_id, tracks.c.id, tracks.c.artist_id)
         .join(tracks, tracks.c.id == auto_playlist_items.c.track_id)
-        .where(auto_playlist_items.c.auto_playlist_id.in_(list(by_id)), tracks.c.missing_since.is_(None), not_audiobook())
+        .where(
+            auto_playlist_items.c.auto_playlist_id.in_(list(by_id)), tracks.c.missing_since.is_(None), not_audiobook()
+        )
     ):
         members.setdefault(auto_id, []).append((track_id, artist_id))
 

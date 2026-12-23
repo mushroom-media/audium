@@ -109,14 +109,23 @@ def test_no_audio_analysis_for_audiobooks(db, world):
         for t in world["music"] + world["books"]:
             conn.execute(
                 track_features.insert().values(
-                    track_id=t, analyzer="x", analyzer_version=analysis_tasks.features.ANALYZER_VERSION,
-                    status="ok", fingerprint="f", analyzed_at=1, bpm=100.0, mode="major", energy=0.5,
+                    track_id=t,
+                    analyzer="x",
+                    analyzer_version=analysis_tasks.features.ANALYZER_VERSION,
+                    status="ok",
+                    fingerprint="f",
+                    analyzed_at=1,
+                    bpm=100.0,
+                    mode="major",
+                    energy=0.5,
                 )  # fmt: skip
             )
         ids, _matrix, _names = similarity.feature_matrix(conn)
         assert set(ids.tolist()) == set(world["music"])
         pending = conn.execute(
-            select(tracks.c.id).select_from(analysis_tasks._pending_base()).where(analysis_tasks._pending_condition(False))
+            select(tracks.c.id)
+            .select_from(analysis_tasks._pending_base())
+            .where(analysis_tasks._pending_condition(False))
         )
         assert not set(pending.scalars()) & set(world["books"])
         stats = analysis_tasks.analysis_stats(conn)
