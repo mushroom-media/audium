@@ -6,7 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
-### Updating
+## [0.2.14] - 2026-12-23
+
+### Updating from 0.2.13
 - `docker compose pull && docker compose up -d` as usual. A database migration (0035) adds one empty table (`track_popularity`); audium saves a copy of the database in `data/backups/` first. Nothing is asked or sent unless the source "Ähnliche Künstler (ListenBrainz)" is on.
 
 ### Changed
