@@ -22,7 +22,9 @@ from sqlalchemy import (
     Table,
     Text,
     UniqueConstraint,
+    exists,
     false,
+    select,
 )
 
 metadata = MetaData(
@@ -791,3 +793,19 @@ devices = Table(
     Column("last_seen", BigInteger, nullable=False),
     PrimaryKeyConstraint("user_id", "device_id"),
 )
+
+
+def not_audiobook():
+    """WHERE term for queries over `tracks`: the track's album is not an audiobook. Audiobooks stay
+    out of mixes, radio, auto-playlists, charts, statistics, rewind, taste and the audio analysis."""
+    return ~exists().where(albums.c.id == tracks.c.album_id, albums.c.kind == "audiobook").correlate(tracks)
+
+
+def track_not_audiobook(track_id):
+    """Like `not_audiobook`, for a query that has only a track id (a play, a favorite) and not `tracks`."""
+    book = (
+        select(tracks.c.id)
+        .join(albums, albums.c.id == tracks.c.album_id)
+        .where(tracks.c.id == track_id, albums.c.kind == "audiobook")
+    )
+    return ~exists(book)

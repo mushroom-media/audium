@@ -19,7 +19,7 @@ from sqlalchemy import Connection, func, or_, select
 from audium.analysis import charts
 from audium.analysis.cover_text import background, draw_text, text_lines
 from audium.db.engine import Database
-from audium.db.schema import play_history, tracks, users
+from audium.db.schema import not_audiobook, play_history, tracks, users
 from audium.db.state import get_state, set_state
 from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
@@ -55,6 +55,7 @@ def top_tracks(conn: Connection, user_id: int, year: int) -> list[int]:
             play_history.c.user_id == user_id,
             play_history.c.played_at >= year_start_ms(year),
             play_history.c.played_at < year_start_ms(year + 1),
+            not_audiobook(),
             or_(play_history.c.listened_ms.is_(None), play_history.c.listened_ms * 2 >= tracks.c.duration_ms),
         )
         .group_by(play_history.c.track_id)

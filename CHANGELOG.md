@@ -10,6 +10,8 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - `docker compose pull && docker compose up -d` as usual. A database migration (0036) adds the column `saved` to playlists and renames existing Mix der Woche playlists; audium saves a copy of the database in `data/backups/` first.
 
 ### Changed
+- Audiobooks stay out of the music features: mixes (Mix der Woche, Noch nie gehört), radio suggestions, "Wieder reinhören", auto-playlists, charts and their matching, listening statistics, Rewind, the Subsonic album lists "recent" and "frequent", and what audium learns about your taste. They are no longer analysed (tempo, mood, sound fingerprint), and analysis the book already has is no longer used. No database change.
+- Settings > Bibliothek: each library folder has a choice "Musik" or "Hörbücher", when you add it and afterwards. The welcome assistant offers it for every folder it adds (`audiobooks` on `POST /admin/setup/complete`). No database change.
 - "Mix der Woche" is called just that, with a general description ("Jede Woche ein neuer Mix nach deinem Geschmack"), no longer with its genre. The mix is on Entdecken first and joins the playlist list only when you tap its heart (tap again to take it out). The mixes that exist now were hidden from the list by the update; heart them to bring them back.
 - Playlists that audium makes for you (Rewind, Mix der Woche) say "von audium" instead of "von dir".
 - Adding tracks to a playlist: when some are in it already, audium asks whether to add them again anyway or to skip the duplicates. The API takes `duplicates: "skip"` on `POST /playlists/{id}/items` and answers `POST /playlists/{id}/items/duplicates`; without it nothing changes for apps.

@@ -33,7 +33,7 @@ from pathlib import Path
 
 from sqlalchemy import Connection, select
 
-from audium.db.schema import albums, tracks
+from audium.db.schema import albums, not_audiobook, tracks
 from audium.logging import get_logger
 
 log = get_logger(__name__)
@@ -285,7 +285,7 @@ class Library:
                     albums.c.release_type,
                 )
                 .join(albums, albums.c.id == tracks.c.album_id)
-                .where(tracks.c.missing_since.is_(None))
+                .where(tracks.c.missing_since.is_(None), not_audiobook())
                 .order_by(tracks.c.id)
             )
         )

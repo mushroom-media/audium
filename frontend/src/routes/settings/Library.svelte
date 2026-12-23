@@ -8,6 +8,8 @@
   import { fmtDate, type Job } from "./common";
   import { locale, t, tn } from "../../lib/i18n.svelte";
   import { readLast, writeLast } from "../../lib/lastKnown";
+  import RootKindSelect from "../../lib/components/RootKindSelect.svelte";
+  import { rootBody, type RootKind } from "../../lib/rootKind";
 
   interface Root {
     id: number;
@@ -18,6 +20,7 @@
     track_count: number;
     last_scan_at: number | null;
     exclude_count: number;
+    kind: RootKind;
   }
   interface Exclude {
     id: number;
@@ -50,6 +53,7 @@
   let analysis = $state<AnalysisStatus | null>(null);
   let similarOn = $state(false);
   let browsing = $state<Browse | null>(null);
+  let newKind = $state<RootKind>("music"); // what the folder being added holds
   let reload = $state(0);
 
   const jobActive = $derived(!!job && (job.status === "running" || job.status === "queued"));
@@ -161,8 +165,11 @@
     browsing = await get<Browse>("/admin/browse", { path });
   }
 
+  const setNewKind = (kind: RootKind) => (newKind = kind);
+  const saveKind = (id: number) => (kind: RootKind) => guard(() => patch(`/admin/roots/${id}`, { kind }), t("Gespeichert"));
+
   async function addRoot(path: string) {
-    await guard(() => post("/admin/roots", { path }), t("Ordner hinzugefügt – der Scan startet"));
+    await guard(() => post("/admin/roots", rootBody(path, newKind)), t("Ordner hinzugefügt – der Scan startet"));
     browsing = null;
   }
 
@@ -333,6 +340,7 @@
           <button class="btn small ghost" title={t("Nur diesen Ordner scannen")} onclick={() => scan({ root_ids: [r.id] }, t("Scan gestartet"))}>
             {t("Scannen")}
           </button>
+          <RootKindSelect label={t("Inhalt von {path}", { path: r.path })} value={r.kind} onpick={saveKind(r.id)} />
           <label class="switch">
             <input
               type="checkbox"
@@ -348,7 +356,16 @@
       {#if roots}<div class="set-row"><span class="set-label"><small>{t("Noch keine Bibliotheksordner.")}</small></span></div>{/if}
     {/each}
     <div class="set-row">
-      <button class="btn" onclick={() => browse()}><Icon name="plus" size={16} /> {t("Ordner hinzufügen")}</button>
+      <button
+        class="btn"
+        onclick={() => {
+          newKind = "music";
+          browse();
+        }}
+      >
+        <Icon name="plus" size={16} />
+        {t("Ordner hinzufügen")}
+      </button>
     </div>
   </div>
   <p class="set-note">
@@ -376,6 +393,7 @@
         <li class="set-note">{t("Keine Unterordner.")}</li>
       {/each}
     </ul>
+    <RootKindSelect caption={t("Dieser Ordner enthält")} value={newKind} onpick={setNewKind} />
     <div class="modal-buttons">
       <button class="btn ghost" onclick={() => (browsing = null)}>{t("Abbrechen")}</button>
       <button class="btn primary" disabled={!!browsing.root_id} onclick={() => addRoot(browsing!.path)}>

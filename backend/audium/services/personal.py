@@ -5,7 +5,7 @@ from sqlalchemy import Connection, delete, func, select, update
 from audium.analysis import charts
 from audium.db.dialect import insert_for
 from audium.db.pagination import fetch_ordered
-from audium.db.schema import albums, artists, favorites, play_history, tracks
+from audium.db.schema import albums, artists, favorites, not_audiobook, play_history, tracks
 from audium.errors import BadRequest, Forbidden, NotFound
 from audium.i18n import tr, user_language
 from audium.services import auto as auto_service
@@ -169,7 +169,7 @@ def listening_stats(conn: Connection, user_id: int, since: int | None, limit: in
     The time is what the plays really sounded (listened_ms, measured by the web player without
     pauses, buffering or skipped parts); plays without a measurement (from before migration 0013,
     Subsonic apps) count with the track's length, as all plays did before."""
-    cond = [play_history.c.user_id == user_id]
+    cond = [play_history.c.user_id == user_id, not_audiobook()]
     if since is not None:
         cond.append(play_history.c.played_at >= since)
     listened = func.coalesce(play_history.c.listened_ms, tracks.c.duration_ms).label("listened_ms")
@@ -203,7 +203,7 @@ def recent_albums(conn: Connection, user_id: int, limit: int) -> list[dict]:
     recent = (
         select(tracks.c.album_id, func.max(play_history.c.played_at).label("last"))
         .join(tracks, tracks.c.id == play_history.c.track_id)
-        .where(play_history.c.user_id == user_id)
+        .where(play_history.c.user_id == user_id, not_audiobook())
         .group_by(tracks.c.album_id)
         .order_by(func.max(play_history.c.played_at).desc())
         .limit(limit)
@@ -249,7 +249,7 @@ def _source(conn: Connection, user: User, key: str) -> dict | None:
         return None
     if kind == "album" or radio_of == "album":
         row = conn.execute(album_select().where(albums.c.id == ref)).first()
-        if row is None:
+        if row is None or row.kind == "audiobook":
             return None
         return item | {"name": row.title, "subtitle": "Radio" if radio_of else row.artist_name, "cover": row.cover}
     if kind == "playlist":

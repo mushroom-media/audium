@@ -39,7 +39,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-from sqlalchemy import Connection, delete, func, insert, or_, select, update
+from sqlalchemy import Connection, and_, delete, func, insert, or_, select, update
 
 from audium.analysis import auto_covers, chart_covers, charts, explain, list_mixes, rules, sources
 from audium.analysis import genres as genre_norm
@@ -54,6 +54,7 @@ from audium.db.schema import (
     auto_playlists,
     covers,
     genres,
+    not_audiobook,
     playlist_items,
     playlists,
     styles,
@@ -233,7 +234,7 @@ def _both(de: str, **params) -> tuple[str, str]:
 
 
 def _present():
-    return tracks.c.missing_since.is_(None)
+    return and_(tracks.c.missing_since.is_(None), not_audiobook())
 
 
 def _shuffled(stmt, key: str):
