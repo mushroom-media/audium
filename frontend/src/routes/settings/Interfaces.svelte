@@ -106,7 +106,7 @@
           <strong>{t("ListenBrainz und MusicBrainz")}</strong>
           <small>
             {t(
-              "Holt ähnliche Künstler für Radios und Mixe. Gesendet wird nur die MusicBrainz-ID oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.",
+              "Holt ähnliche Künstler für Radios und Mixe und die weltweite Beliebtheit der Titel. Gesendet werden nur MusicBrainz-IDs oder der Name eines Künstlers, nichts über die Nutzer. Dasselbe wie die Quelle „Ähnliche Künstler“ unter „Radio & Mixe“.",
             )}
             {#if radio.artists_known}{t("Bisher für {n} Künstler geholt.", { n: radio.artists_known })}{/if}
           </small>

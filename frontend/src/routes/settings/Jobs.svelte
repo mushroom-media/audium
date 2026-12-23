@@ -10,6 +10,7 @@
     autoplaylists: msg("Auto-Playlists"),
     genres: msg("Genres vereinheitlichen"),
     similar_artists: msg("Ähnliche Künstler (ListenBrainz)"),
+    track_popularity: msg("Beliebtheit der Titel (ListenBrainz)"),
     artist_musicbrainz: msg("Künstlerdaten (MusicBrainz)"),
   };
   const RESULT_LABELS: Record<string, string> = {

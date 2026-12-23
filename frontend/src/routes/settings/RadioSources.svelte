@@ -4,6 +4,7 @@
   import { ApiError, get, patch } from "../../lib/api";
   import { toast } from "../../lib/ui.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
+  import PopularityLine from "./PopularityLine.svelte";
 
   type Name = "sound" | "features" | "genre" | "artists" | "taste";
   interface Source {
@@ -14,6 +15,8 @@
     sources: Record<Name, Source>;
     artists_pending: number;
     artists_known: number;
+    popularity_known_percent: number;
+    popularity_pending: number;
     options: { smooth_tempo: boolean };
   }
 
@@ -111,12 +114,13 @@
           {#if i.name === "artists"}
             <p class="hint">
               {t(
-                "Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Was die Nutzer hören, bleibt auf dem Server.",
+                "Beim Einschalten schickt audium die Namen bzw. MusicBrainz-IDs der Künstler deiner Bibliothek an ListenBrainz, für Künstler ohne ID in den Tags auch an MusicBrainz. Außerdem fragt es mit den MusicBrainz-IDs der Titel ab, wie beliebt sie weltweit sind (nur IDs, nie Namen). Was die Nutzer hören, bleibt auf dem Server.",
               )}
               {#if s.on}<br />{t("{n} Künstler mit Ergebnis", { n: data.artists_known })}{#if data.artists_pending}, {t(
                     "{n} noch nicht abgefragt (etwa ein Künstler pro Sekunde)",
                     { n: data.artists_pending },
                   )}{/if}.{/if}
+              {#if s.on}<br /><PopularityLine known={data.popularity_known_percent} pending={data.popularity_pending} />{/if}
             </p>
           {/if}
         </div>

@@ -6,6 +6,9 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ## [Unreleased]
 
+### Updating
+- `docker compose pull && docker compose up -d` as usual. A database migration (0035) adds one empty table (`track_popularity`); audium saves a copy of the database in `data/backups/` first. Nothing is asked or sent unless the source "Ähnliche Künstler (ListenBrainz)" is on.
+
 ### Changed
 - Entdecken has a new order: "Gerade passend" first, then "Für dich erstellt" (replaces "Diese Woche"; it holds "Noch nie gehört" and "Wieder reinhören"), then genres, countries, decades and the other sections. Each of them shows at most six entries, on phones and on wide screens alike, with "Alle anzeigen" when there are more. Countries and decades have a page with all entries. No database change.
 
@@ -14,6 +17,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Audiobooks, first part (server only, nothing shows in the web UI yet). The scan now decides for every album whether it is an audiobook: it lies in a library folder marked as audiobooks, it has an `.m4b` file, or its genre is Audiobook (also "Hörbuch"). An admin can mark a library folder (`kind` on `POST` and `PATCH /api/v1/admin/roots`) and correct a single album by hand (`PUT /api/v1/albums/{id}/kind`; the scan then leaves it alone). Albums carry `kind` in the API. The scan reads the chapter marks of `.m4b` files; `GET /api/v1/tracks/{id}/chapters` lists them. Audiobooks still appear everywhere music does; keeping them out of mixes, charts and statistics, remembering where you stopped, and the pages for them follow in the next versions. Existing `.m4b` files are read once more at the next scan to find their chapters. Database migration 0034 adds the columns `kind` (library folders, albums), `kind_manual` (albums) and `chapter_count` (tracks) and the table `chapters`; everything that exists is music until the scan says otherwise.
 
 - Apps: automatic downloads (Settings > Downloads > Automatic downloads, per device, off by default). You choose a space of 1, 2, 5 or 10 GB; the app fills it in the background with tracks you will probably like, about 70 % familiar (mixes, radios to what you play most) and 30 % to discover, so there is always music offline. Tracks you already have downloaded are never loaded twice, and your own downloads and downloaded favorites are never touched or counted against the space. Once a week the tracks you have played are swapped for new ones; the app does this while it runs. Offline they are simply part of the library. A button empties them. The server picks the tracks (`POST /api/v1/discover/auto-downloads`). The app's own database gets a small migration (7) that remembers which of them were played; it is backed up first as always.
+- Popularity of every track from ListenBrainz (plays and listeners), stored for later features such as top songs of an artist, quiz and radio. It uses the switch of the similar artists (Einstellungen > Radio & Mixe), runs in the background and sends only MusicBrainz ids, never names. Einstellungen > Radio & Mixe shows how many percent of the tracks have a value.
 
 ## [0.2.13] - 2026-12-22
 
