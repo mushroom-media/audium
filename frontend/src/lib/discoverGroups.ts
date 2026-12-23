@@ -7,9 +7,8 @@
 import type { AutoPlaylist, GenreFamily } from "./api";
 import { msg, t } from "./i18n.svelte";
 
-/** Entries per section on Entdecken; the rest is behind "Alle anzeigen". */
-export const SECTION_LIMIT = 8;
-export const SECTION_LIMIT_PHONE = 4;
+/** Entries per overview on Entdecken (phone and desktop alike); the rest is behind "Alle anzeigen". */
+export const SECTION_LIMIT = 6;
 
 /** Genre playlists live in the genre tiles and under "Alle Genres", not in these sections. */
 export const isGenre = (a: AutoPlaylist) => a.key.startsWith("genre:") || a.key.startsWith("family:");
@@ -162,6 +161,8 @@ export function facetTitle(kind: string, value: string, lists: AutoPlaylist[], l
     const group = SECTIONS.find((g) => g.id === value);
     return group ? t(group.title) : null;
   }
+  // All countries or all decades ("/discover/all/country").
+  if (kind === "all") return value === "country" ? t("Länder") : value === "decade" ? t("Jahrzehnte") : null;
   return null;
 }
 

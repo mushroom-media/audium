@@ -5,13 +5,14 @@
   // as Brit-Rock, and their decades). By section, each a grid, on a phone a row that scrolls
   // sideways. Which playlists belong where comes from their keys (lib/discoverGroups.ts), which
   // genres belong to a broad one from /discover/genres; there is no endpoint of its own.
-  import { get, type AutoPlaylist, type GenreOverview } from "../lib/api";
+  import { coverUrl, flagUrl, get, type AutoPlaylist, type GenreOverview } from "../lib/api";
   import AutoCard from "../lib/components/AutoCard.svelte";
   import CardGrid from "../lib/components/CardGrid.svelte";
   import Section from "../lib/components/Section.svelte";
   import DiscoverSkeleton from "../lib/components/DiscoverSkeleton.svelte";
   import GenreTile from "../lib/components/GenreTile.svelte";
-  import { SECTIONS, facetLists, facetTitle, suggested } from "../lib/discoverGroups";
+  import CategoryTile from "../lib/components/CategoryTile.svelte";
+  import { SECTIONS, facetLists, facetTitle, facets, suggested } from "../lib/discoverGroups";
   import { pageTitle } from "../lib/headerTitle.svelte";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
@@ -55,6 +56,8 @@
   // A country without the playlist of its artists: the admin is told how it comes to be (it needs the
   // artists' countries, switched on under Schnittstellen, or set by hand).
   const noArtists = $derived(kind === "country" && session.user?.role === "admin" && lists !== null && !found.some((a) => a.key.startsWith("country:")));
+  // "/discover/all/country" and ".../decade": every country or decade as a tile, as on Entdecken.
+  const all = $derived(kind === "all" && offered && (value === "country" || value === "decade") ? facets(offered, locale())[value] : null);
   // By section (a decade: its charts, the decade, its genres); a section's page is one.
   const sections = $derived(
     kind === "group" ? [{ id: value, title: "", items: found }] : SECTIONS.map((g) => ({ id: g.id, title: g.title, items: found.filter(g.test) })),
@@ -68,13 +71,26 @@
     <div class="toolbar">
       <div>
         <h1 use:pageTitle={title}>{title}</h1>
-        {#if lists}<p class="count">{tn(found.length, "{n} Playlist", "{n} Playlists")}</p>{/if}
+        {#if lists}<p class="count">{all ? tn(all.length, "{n} Eintrag", "{n} Einträge") : tn(found.length, "{n} Playlist", "{n} Playlists")}</p>{/if}
       </div>
     </div>
     {#if lists === null && !failed}
       <DiscoverSkeleton />
     {:else if lists === null}
       <p class="empty">{t("Diese Seite konnte nicht geladen werden.")}</p>
+    {:else if all?.length}
+      <Section>
+        <CardGrid min={200} gap={14} phoneGap={10}>
+          {#each all as f (f.value)}
+            <CategoryTile
+              href={href(`/discover/${value}/${f.value}`)}
+              label={f.label}
+              sub={tn(f.count, "{n} Playlist", "{n} Playlists")}
+              image={value === "country" ? flagUrl(f.value) : coverUrl(f.cover, 256)}
+            />
+          {/each}
+        </CardGrid>
+      </Section>
     {:else if !found.length}
       <p class="empty">{t("Hier gibt es gerade keine Playlists.")} <a href={href("/discover")}>{t("Zu Entdecken")}</a></p>
     {:else}

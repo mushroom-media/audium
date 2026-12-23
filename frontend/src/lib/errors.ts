@@ -25,6 +25,7 @@ const RULES: Rule[] = [
   [/^smart playlists fill themselves/, () => t("Smart-Playlists füllen sich selbst – ändere stattdessen die Regel.")],
   // playlists
   [/^the tracks of a Rewind/, () => t("Die Titel eines Rewind kommen aus deinem Hörverlauf und lassen sich nicht ändern.")],
+  [/^the tracks of the Mix der Woche/, () => t("Die Titel des Mix der Woche wählt audium aus und tauscht sie jede Woche aus.")],
   [/^name must not be empty$/, () => t("Bitte einen Namen angeben.")],
   [/^a playlist can hold at most (\d+) tracks$/, (m) => t("Eine Playlist kann höchstens {n} Titel enthalten.", { n: Number(m[1]) })],
   [/^at most (\d+) tracks per request$/, (m) => t("Höchstens {n} Titel auf einmal.", { n: Number(m[1]) })],

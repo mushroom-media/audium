@@ -901,3 +901,20 @@ def test_subsonic_apps_never_see_placeholders_and_never_destroy_them(world):
     assert _titles(world) == ["1999"]
     mine = web.get(f"/api/v1/playlists/{world['pl']}/items", params={"placeholders": "true"}).json()
     assert [i["local_ref"] for i in mine["items"]][0] == "dev.1"
+
+
+def test_the_weekly_mix_is_read_only_for_apps(world, db):
+    from audium.services import playlists as playlist_service
+    from audium.services import users as user_service
+
+    alice = world["people"]["alice"]
+    with db.write() as conn:
+        user = user_service.get_user(conn, entry_owner(db, "alice"))
+        track_ids = list(world["t"].values())[:4]
+        playlist_service.save_weekly_mix(conn, user, "Mix der Woche: Rock", "x", track_ids)
+        mix = playlist_service.find_weekly_mix(conn, user.id).id
+    add = {"playlistId": f"pl-{mix}", "songIdToAdd": f"tr-{world['t']['Dancing Queen']}"}
+    assert body(alice.raw("updatePlaylist", add))["status"] == "failed"
+    got = alice.get("getPlaylists")["playlists"]["playlist"]
+    assert [p["readonly"] for p in got if p["id"] == f"pl-{mix}"] == [True]
+    assert len(alice.get("getPlaylist", {"id": f"pl-{mix}"})["playlist"]["entry"]) == 4
