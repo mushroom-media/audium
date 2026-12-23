@@ -13,6 +13,7 @@
   import { session } from "../lib/session.svelte";
   import { toast } from "../lib/ui.svelte";
   import type { Job } from "./settings/common";
+  import { asKind, chosenAudiobooks, withKind } from "../lib/rootKind";
   import { i18n, type Lang, LANGUAGES, msg, num, setLanguage, t, tn } from "../lib/i18n.svelte";
 
   interface Mount {
@@ -99,6 +100,7 @@
   let probeErrors = $state<Record<string, string | undefined>>({});
   let probing = $state(0);
   let selected = $state<string[]>([]);
+  let audiobooks = $state<string[]>([]); // chosen folders that hold audiobooks, not music
   let touched: string[] = []; // the admin decided about these; a new check must not undo that
   let hostPath = $state("");
   let browsing = $state<Browse | null>(null);
@@ -305,7 +307,7 @@
     busy = true;
     try {
       const roots = canGoOn ? [...selected] : null;
-      await post("/admin/setup/complete", { roots });
+      await post("/admin/setup/complete", { roots, audiobooks: chosenAudiobooks(audiobooks, selected) });
       chose = roots !== null;
       session.setupPending = false;
       go("done");
@@ -513,6 +515,18 @@
                   {/if}
                 </div>
               </div>
+              {#if !isRoot(path) && p?.readable && selected.includes(path)}
+                <label class="kind-pick">
+                  <span>{t("Dieser Ordner enthält")}</span>
+                  <select
+                    value={audiobooks.includes(path) ? "audiobook" : "music"}
+                    onchange={(e) => (audiobooks = withKind(audiobooks, path, asKind(e.currentTarget.value)))}
+                  >
+                    <option value="music">{t("Musik")}</option>
+                    <option value="audiobook">{t("Hörbücher")}</option>
+                  </select>
+                </label>
+              {/if}
               {#if p?.warnings.length || (mount && (mount.network || !mount.read_only))}
                 <ul class="warnings">
                   {#each p?.warnings ?? [] as w (w)}<li class="set-warn">{WARNINGS[w] ? t(WARNINGS[w]) : w}</li>{/each}
@@ -946,6 +960,12 @@
   }
   .command button {
     flex: none;
+  }
+  .kind-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 12px;
   }
   .folders {
     display: flex;

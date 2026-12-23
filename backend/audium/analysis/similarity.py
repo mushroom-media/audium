@@ -37,7 +37,14 @@ from sqlalchemy import Connection, case, func, literal, select
 from audium.analysis import sources, taste
 from audium.analysis.features import EMBEDDING_MODEL
 from audium.db.engine import Database
-from audium.db.schema import track_artists, track_embeddings, track_features, track_genres, tracks
+from audium.db.schema import (
+    not_audiobook,
+    track_artists,
+    track_embeddings,
+    track_features,
+    track_genres,
+    tracks,
+)
 from audium.db.state import get_state
 from audium.logging import get_logger
 
@@ -66,7 +73,7 @@ def feature_matrix(conn: Connection) -> tuple[np.ndarray, np.ndarray, list[str]]
     rows = conn.execute(
         select(track_features.c.track_id, track_features.c.mode, *cols)
         .join(tracks, tracks.c.id == track_features.c.track_id)
-        .where(track_features.c.status == "ok", tracks.c.missing_since.is_(None))
+        .where(track_features.c.status == "ok", tracks.c.missing_since.is_(None), not_audiobook())
         .order_by(track_features.c.track_id)
     ).all()
     if not rows:
@@ -94,7 +101,7 @@ def _embeddings_select():
         .where(
             track_embeddings.c.model == EMBEDDING_MODEL,
             track_embeddings.c.vector.is_not(None),
-            tracks.c.missing_since.is_(None),
+            tracks.c.missing_since.is_(None), not_audiobook(),
         )
         .order_by(track_embeddings.c.track_id)
     )
@@ -434,7 +441,7 @@ def fallback_similar(conn: Connection, track_id: int, k: int) -> list[int]:
         .outerjoin(shared, shared.c.track_id == tracks.c.id)
         .where(
             tracks.c.id != track_id,
-            tracks.c.missing_since.is_(None),
+            tracks.c.missing_since.is_(None), not_audiobook(),
             (shared.c.n.is_not(None)) | (tracks.c.artist_id == me.artist_id),
         )
         .order_by(
@@ -473,7 +480,7 @@ def fallback_group(conn: Connection, track_ids: Collection[int], k: int) -> list
         select(tracks.c.id)
         .where(
             tracks.c.id.not_in(track_ids),
-            tracks.c.missing_since.is_(None),
+            tracks.c.missing_since.is_(None), not_audiobook(),
             (score > 0) | tracks.c.artist_id.in_(group_artists),
         )
         .order_by(score.desc(), year_gap, (tracks.c.id * 2654435761) % 4294967296)
@@ -524,7 +531,7 @@ def _artist_candidates(conn: Connection, seeds: list[int], k: int) -> tuple[list
             conn.execute(
                 select(tracks.c.id)
                 .join(track_artists, track_artists.c.track_id == tracks.c.id)
-                .where(track_artists.c.artist_id == artist_id, tracks.c.missing_since.is_(None))
+                .where(track_artists.c.artist_id == artist_id, tracks.c.missing_since.is_(None), not_audiobook())
                 .order_by((tracks.c.id * 2654435761) % 4294967296)
                 .limit(_PER_ARTIST)
             ).scalars()

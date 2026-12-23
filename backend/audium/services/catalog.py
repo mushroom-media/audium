@@ -20,6 +20,7 @@ from audium.db.schema import (
     favorites,
     genres,
     library_roots,
+    not_audiobook,
     play_history,
     track_artists,
     track_genres,
@@ -416,7 +417,7 @@ def album_list(
                 func.max(play_history.c.played_at).label("last"),
             )
             .join(tracks, tracks.c.id == play_history.c.track_id)
-            .where(play_history.c.user_id == user_id)
+            .where(play_history.c.user_id == user_id, not_audiobook())
             .group_by(tracks.c.album_id)
             .subquery()
         )

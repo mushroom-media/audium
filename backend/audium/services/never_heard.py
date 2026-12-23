@@ -24,7 +24,15 @@ from datetime import datetime, time, timedelta, tzinfo
 from sqlalchemy import Connection, func, select
 
 from audium.db.pagination import fetch_ordered
-from audium.db.schema import artist_similar, artists, auto_playlist_items, play_history, tracks
+from audium.db.schema import (
+    artist_similar,
+    artists,
+    auto_playlist_items,
+    not_audiobook,
+    play_history,
+    track_not_audiobook,
+    tracks,
+)
 from audium.i18n import tr, user_language
 from audium.services import auto as auto_service
 from audium.services import similar_artists
@@ -67,7 +75,7 @@ def _taste(conn: Connection, user: User, start: int) -> tuple[Counter[int], set[
     played = set(
         conn.execute(
             select(play_history.c.track_id)
-            .where(play_history.c.user_id == user.id, play_history.c.played_at < start)
+            .where(play_history.c.user_id == user.id, play_history.c.played_at < start, track_not_audiobook(play_history.c.track_id))
             .distinct()
         ).scalars()
     )
@@ -79,6 +87,7 @@ def _taste(conn: Connection, user: User, start: int) -> tuple[Counter[int], set[
                     play_history.c.user_id == user.id,
                     play_history.c.played_at >= start - TASTE_DAYS * DAY_MS,
                     play_history.c.played_at < start,
+                    track_not_audiobook(play_history.c.track_id),
                 )
                 .group_by(play_history.c.track_id)
             ).all()
@@ -113,7 +122,7 @@ def _playlist_themes(conn: Connection, user: User, start: int, recent: Counter[i
     for auto_id, track_id, artist_id in conn.execute(
         select(auto_playlist_items.c.auto_playlist_id, tracks.c.id, tracks.c.artist_id)
         .join(tracks, tracks.c.id == auto_playlist_items.c.track_id)
-        .where(auto_playlist_items.c.auto_playlist_id.in_(list(by_id)), tracks.c.missing_since.is_(None))
+        .where(auto_playlist_items.c.auto_playlist_id.in_(list(by_id)), tracks.c.missing_since.is_(None), not_audiobook())
     ):
         members.setdefault(auto_id, []).append((track_id, artist_id))
 
@@ -159,7 +168,7 @@ def _similar_themes(conn: Connection, user: User, recent: Counter[int], played: 
             (t, a)
             for t, a in conn.execute(
                 select(tracks.c.id, tracks.c.artist_id).where(
-                    tracks.c.artist_id.in_(similar), tracks.c.missing_since.is_(None)
+                    tracks.c.artist_id.in_(similar), tracks.c.missing_since.is_(None), not_audiobook()
                 )
             )
             if t not in played

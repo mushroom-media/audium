@@ -71,6 +71,9 @@ class ProbeOut(BaseModel):
 
 class SetupComplete(BaseModel):
     roots: list[str] | None = Field(None, description="Library folders to add. Null: skip, use what is found")
+    audiobooks: list[str] = Field(
+        default_factory=list, description="Those of `roots` that hold audiobooks instead of music"
+    )
 
 
 class SetupCompleted(BaseModel):

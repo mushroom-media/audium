@@ -17,7 +17,16 @@ import re
 
 from sqlalchemy import Connection, delete, func, insert, or_, select
 
-from audium.db.schema import albums, artist_similar, favorites, play_history, radio_skips, track_artists, tracks
+from audium.db.schema import (
+    albums,
+    artist_similar,
+    favorites,
+    not_audiobook,
+    play_history,
+    radio_skips,
+    track_artists,
+    tracks,
+)
 from audium.util import now_ms
 
 _DAY_MS = 86_400_000
@@ -45,7 +54,10 @@ def affinity(conn: Connection, user_id: int, track_ids: list[int]) -> dict[int, 
     """track -> how much the user likes it (> 0), for those of `track_ids` they like at all."""
     if not track_ids:
         return {}
-    info = {r.id: r for r in conn.execute(select(tracks.c.id, tracks.c.album_id).where(tracks.c.id.in_(track_ids)))}
+    info = {
+        r.id: r
+        for r in conn.execute(select(tracks.c.id, tracks.c.album_id).where(tracks.c.id.in_(track_ids), not_audiobook()))
+    }  # an audiobook never counts as liked: it does not shape the taste
     artists_of: dict[int, set[int]] = {}
     for t, a in conn.execute(
         select(track_artists.c.track_id, track_artists.c.artist_id).where(track_artists.c.track_id.in_(track_ids))
@@ -65,6 +77,8 @@ def affinity(conn: Connection, user_id: int, track_ids: list[int]) -> dict[int, 
     )
     out: dict[int, float] = {}
     for t in track_ids:
+        if t not in info:
+            continue
         score = 0.0
         if t in favs["track"]:
             score += _FAV_TRACK

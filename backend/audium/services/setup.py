@@ -208,14 +208,17 @@ def _owner(target: Path) -> dict:
     }
 
 
-def complete(conn: Connection, settings: Settings, paths: list[str] | None) -> int | None:
+def complete(
+    conn: Connection, settings: Settings, paths: list[str] | None, audiobooks: list[str] | None = None
+) -> int | None:
     """Ends the dialog: adds the chosen folders and starts the scan. Returns its job. Without a
     choice (`None`: skipped), the scan worker adds the folders it finds, as it always did."""
     auth_service.finish_setup(conn)
     if paths is None:
         return None
     existing = {r.path for r in root_service.list_roots(conn)}
+    books = set(audiobooks or [])
     for path in paths:
         if str(root_service.resolve_inside_music(settings, path)) not in existing:
-            root_service.add_root(conn, settings, path)
+            root_service.add_root(conn, settings, path, "audiobook" if path in books else "music")
     return enqueue_scan(conn)
