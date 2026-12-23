@@ -15,6 +15,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Adding tracks to a playlist: when some are in it already, audium asks whether to add them again anyway or to skip the duplicates. The API takes `duplicates: "skip"` on `POST /playlists/{id}/items` and answers `POST /playlists/{id}/items/duplicates`; without it nothing changes for apps.
 - Wide screens: in the sidebar the playlist that is playing is bold and in the highlight colour.
 - Apps: the ring of the download symbol is thicker, so the progress can be seen, and keeps its width when the download is through.
+- Apps: the pictures of the artists of downloaded tracks are downloaded too (in the background, with the covers), so the artist pages show them offline. An artist without a picture of its own keeps showing the newest album cover. No server change.
 
 ## [0.2.14] - 2026-12-23
 
