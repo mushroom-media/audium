@@ -62,7 +62,7 @@ def _clean_name(name: str) -> str:
 
 
 # Their tracks cannot be added, removed or moved by hand.
-FIXED_KINDS = ("smart", "rewind")
+FIXED_KINDS = ("smart", "rewind", "weekly_mix")
 
 
 def _not_fixed(row) -> None:
@@ -70,6 +70,8 @@ def _not_fixed(row) -> None:
         raise BadRequest("smart playlists fill themselves from their rule; edit the rule instead")
     if row.kind == "rewind":
         raise BadRequest("the tracks of a Rewind come from your listening history")
+    if row.kind == "weekly_mix":
+        raise BadRequest("the tracks of the Mix der Woche are chosen by audium and replaced every week")
 
 
 def _check_version(row, if_version: int | None) -> None:
@@ -509,6 +511,41 @@ def refill_rewind(conn: Connection, user: User, row, track_ids: list[int]) -> bo
     _insert_items(conn, row.id, user, track_ids, after_item_id=None, at_end=True, auto=True)
     _event(conn, _touch(conn, row.id, items_changed=True), "items", user)
     return True
+
+
+# --- Mix der Woche (services/weekly_mix.py): made and replaced weekly by audium ---------------
+
+
+def find_weekly_mix(conn: Connection, user_id: int):
+    return conn.execute(
+        select(playlists).where(playlists.c.owner_id == user_id, playlists.c.kind == "weekly_mix")
+    ).first()
+
+
+def save_weekly_mix(conn: Connection, user: User, name: str, description: str, track_ids: list[int]) -> None:
+    """The user's Mix der Woche with these tracks: made, or the old one's tracks, name and description replaced."""
+    row = find_weekly_mix(conn, user.id)
+    if row is None:
+        ts = now_ms()
+        playlist_id = conn.execute(
+            insert(playlists).values(
+                owner_id=user.id,
+                name=name,
+                description=description,
+                visibility="private",
+                kind="weekly_mix",
+                version=1,
+                created_at=ts,
+                updated_at=ts,
+            )
+        ).inserted_primary_key[0]
+        _insert_items(conn, playlist_id, user, track_ids, after_item_id=None, at_end=True, auto=True)
+        _event(conn, _touch(conn, playlist_id, items_changed=True), "created", user)
+        return
+    conn.execute(update(playlists).where(playlists.c.id == row.id).values(name=name, description=description))
+    conn.execute(delete(playlist_items).where(playlist_items.c.playlist_id == row.id))
+    _insert_items(conn, row.id, user, track_ids, after_item_id=None, at_end=True, auto=True)
+    _event(conn, _touch(conn, row.id, items_changed=True), "items", user)
 
 
 def uploaded_cover_id(conn: Connection, rendered: tuple[str, int, int]) -> int:

@@ -21,7 +21,7 @@ class PlaylistOut(BaseModel):
     name: str
     description: str | None
     visibility: Visibility = Field(description="users = visible to everybody on this server")
-    kind: str = Field(description="manual | smart | frozen_auto | rewind")
+    kind: str = Field(description="manual | smart | frozen_auto | rewind | weekly_mix")
     rule: dict | None = Field(None, description="Rule of a smart playlist")
     fill_rule: dict | None = Field(
         None, description='Manual playlist filled with "fill automatically": the filters used, to fill it anew'

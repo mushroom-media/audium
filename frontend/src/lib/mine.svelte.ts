@@ -25,10 +25,10 @@ export const mine = $state({
 });
 
 /** Filled by audium (smart playlist, Rewind): no tracks are added, removed or moved by hand. */
-export const hasFixedTracks = (p: { kind: string }) => p.kind === "smart" || p.kind === "rewind";
+export const hasFixedTracks = (p: { kind: string }) => p.kind === "smart" || p.kind === "rewind" || p.kind === "weekly_mix";
 
 /** The playlists tracks can be added to (smart ones are listed too; the server says why not). */
-export const editable = () => mine.playlists.filter((p) => p.role !== "viewer" && p.kind !== "rewind");
+export const editable = () => mine.playlists.filter((p) => p.role !== "viewer" && p.kind !== "rewind" && p.kind !== "weekly_mix");
 
 export async function loadPlaylists() {
   try {

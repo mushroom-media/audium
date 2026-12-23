@@ -17,6 +17,12 @@ describe("uiMessage", () => {
     i18n.lang = "en";
     expect(uiMessage("password must be 8-256 characters")).toBe("The password must be 8 to 256 characters long.");
   });
+  it("explains why the Mix der Woche cannot be edited by hand", () => {
+    const message = "the tracks of the Mix der Woche are chosen by audium and replaced every week";
+    expect(uiMessage(message)).toBe("Die Titel des Mix der Woche wählt audium aus und tauscht sie jede Woche aus.");
+    i18n.lang = "en";
+    expect(uiMessage(message)).toBe("audium chooses the tracks of the Mix der Woche and replaces them every week.");
+  });
   it("passes unknown messages through", () => {
     expect(uiMessage("something new")).toBe("something new");
   });
