@@ -13,7 +13,8 @@
   import { session } from "../lib/session.svelte";
   import { toast } from "../lib/ui.svelte";
   import type { Job } from "./settings/common";
-  import { asKind, chosenAudiobooks, withKind } from "../lib/rootKind";
+  import RootKindSelect from "../lib/components/RootKindSelect.svelte";
+  import { chosenAudiobooks, withKind } from "../lib/rootKind";
   import { i18n, type Lang, LANGUAGES, msg, num, setLanguage, t, tn } from "../lib/i18n.svelte";
 
   interface Mount {
@@ -518,13 +519,10 @@
               {#if !isRoot(path) && p?.readable && selected.includes(path)}
                 <label class="kind-pick">
                   <span>{t("Dieser Ordner enthält")}</span>
-                  <select
+                  <RootKindSelect
                     value={audiobooks.includes(path) ? "audiobook" : "music"}
-                    onchange={(e) => (audiobooks = withKind(audiobooks, path, asKind(e.currentTarget.value)))}
-                  >
-                    <option value="music">{t("Musik")}</option>
-                    <option value="audiobook">{t("Hörbücher")}</option>
-                  </select>
+                    onpick={(kind) => (audiobooks = withKind(audiobooks, path, kind))}
+                  />
                 </label>
               {/if}
               {#if p?.warnings.length || (mount && (mount.network || !mount.read_only))}

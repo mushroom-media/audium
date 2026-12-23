@@ -8,7 +8,8 @@
   import { fmtDate, type Job } from "./common";
   import { locale, t, tn } from "../../lib/i18n.svelte";
   import { readLast, writeLast } from "../../lib/lastKnown";
-  import { asKind, type RootKind } from "../../lib/rootKind";
+  import RootKindSelect from "../../lib/components/RootKindSelect.svelte";
+  import type { RootKind } from "../../lib/rootKind";
 
   interface Root {
     id: number;
@@ -336,15 +337,11 @@
           <button class="btn small ghost" title={t("Nur diesen Ordner scannen")} onclick={() => scan({ root_ids: [r.id] }, t("Scan gestartet"))}>
             {t("Scannen")}
           </button>
-          <select
-            class="kind"
-            aria-label={t("Inhalt von {path}", { path: r.path })}
+          <RootKindSelect
+            label={t("Inhalt von {path}", { path: r.path })}
             value={r.kind}
-            onchange={(e) => guard(() => patch(`/admin/roots/${r.id}`, { kind: asKind(e.currentTarget.value) }), t("Gespeichert"))}
-          >
-            <option value="music">{t("Musik")}</option>
-            <option value="audiobook">{t("Hörbücher")}</option>
-          </select>
+            onpick={(kind) => guard(() => patch(`/admin/roots/${r.id}`, { kind }), t("Gespeichert"))}
+          />
           <label class="switch">
             <input
               type="checkbox"
@@ -399,10 +396,7 @@
     </ul>
     <label class="kind-pick">
       <span>{t("Dieser Ordner enthält")}</span>
-      <select bind:value={newKind}>
-        <option value="music">{t("Musik")}</option>
-        <option value="audiobook">{t("Hörbücher")}</option>
-      </select>
+      <RootKindSelect value={newKind} onpick={(kind) => (newKind = kind)} />
     </label>
     <div class="modal-buttons">
       <button class="btn ghost" onclick={() => (browsing = null)}>{t("Abbrechen")}</button>
