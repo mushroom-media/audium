@@ -145,7 +145,7 @@ Layout: `src/lib/` holds the API client, router, player and pure logic (`queue.t
 | `CardGrid` | the grid under a `Section`, for cards and tiles alike: `min` is the narrowest column (160 cards, 200 tiles), two columns on a phone. `sideways` is one row that scrolls (`"phone"`: only on a phone, `scrollKey` remembers where), `start` lets cards of different height keep their own, `wide` makes a broad genre's tile span two columns. No page has its own `.grid`. |
 | `Card` | the base of a cover card: link, cover (`art` snippet), title, line below, optional buttons; the play button follows the pointer or focus (`onpeek`). `AutoCard` and the cards of "Wieder reinhören" are this card; a new kind of card passes in what differs and does not repeat the CSS. |
 | `CategoryTile` | a tile with a name on a picture or a gradient (a genre, a country, a decade); `GenreTile` is it for an auto-playlist. |
-| `FeatureCard` | the one highlighted card of a section ("Diese Woche"; later "Mix der Woche"). |
+| `FeatureCard` | the one highlighted card of a section ("Noch nie gehört" under "Für dich erstellt"; later "Mix der Woche"). |
 
 Each block has a test next to it (`*.test.ts`). The start bundle is gated (see [quality.md](quality.md)): the start page imports these blocks, so what is rarely needed (a dialog) loads when it opens (`dialogs.svelte.ts`).
 

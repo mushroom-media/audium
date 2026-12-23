@@ -104,6 +104,83 @@ describe("the year's Rewind", () => {
     expect(html).toContain("Hits");
   });
 
+  it("orders Entdecken: Gerade passend, Für dich erstellt, then the overviews with at most six entries", () => {
+    const auto = (id: number, key: string, name: string, more: object = {}) => ({
+      id,
+      key,
+      name,
+      origin: "lists",
+      generator: "chart",
+      status: "published",
+      track_count: 40,
+      duration_ms: 1,
+      cover: null,
+      ...more,
+    });
+    const charts = Array.from({ length: 7 }, (_, i) => auto(10 + i, `chart:grammy-${i}`, `Preis ${i}`));
+    const countries = ["de", "se", "fr", "it", "es", "nl", "no"].map((c, i) =>
+      auto(30 + i, `country:${c}`, `Land ${c}`, { generator: "country", origin: "tags" }),
+    );
+    entry.values = {
+      "discover:never-heard": { theme: { key: "genre:rock", kind: "genre", name: "Rock" }, name: "Diese Woche Rock", cover: null, tracks: [{}] },
+      "discover:rediscover": [],
+      "discover:genres": { families: [], others: [] },
+      "discover:lists": [auto(1, "chart:xmas", "Weihnachtslied", { in_season: true }), ...charts, ...countries],
+    };
+    const html = render(Discover).body;
+    expect(html.indexOf("Gerade passend")).toBeGreaterThan(-1);
+    expect(html.indexOf("Gerade passend")).toBeLessThan(html.indexOf("Für dich erstellt"));
+    expect(html.indexOf("Für dich erstellt")).toBeLessThan(html.indexOf("Charts"));
+    expect(html).not.toContain("Diese Woche</h2>");
+    // Seven charts: six shown, a link to the rest.
+    expect(html).toContain("Preis 5");
+    expect(html).not.toContain("Preis 6");
+    expect(html).toContain("Alle anzeigen (7)");
+    expect(html).toContain("/discover/group/charts");
+  });
+
+  it("shows no Alle anzeigen link for six entries or fewer", () => {
+    const auto = (id: number) => ({
+      id,
+      key: `chart:grammy-${id}`,
+      name: `Preis ${id}`,
+      origin: "lists",
+      generator: "chart",
+      status: "published",
+      track_count: 40,
+      duration_ms: 1,
+      cover: null,
+    });
+    entry.values = {
+      "discover:never-heard": { theme: null, name: "", cover: null, tracks: [] },
+      "discover:rediscover": [],
+      "discover:genres": { families: [], others: [] },
+      "discover:lists": [1, 2, 3, 4, 5, 6].map(auto),
+    };
+    const html = render(Discover).body;
+    expect(html).toContain("Preis 6");
+    expect(html).not.toContain("Alle anzeigen");
+  });
+
+  it("lists all countries on the page behind Alle anzeigen", () => {
+    const country = (id: number, c: string) => ({
+      id,
+      key: `country:${c}`,
+      name: `Musik aus ${c}`,
+      origin: "tags",
+      generator: "country",
+      status: "published",
+      track_count: 40,
+      duration_ms: 1,
+      cover: null,
+    });
+    entry.values = { "discover:lists": ["de", "se", "fr", "it", "es", "nl", "no"].map((c, i) => country(i + 1, c)) };
+    const html = render(DiscoverBrowse, { props: { kind: "all", value: "country" } }).body;
+    expect(html).toContain("Länder");
+    expect(html).toContain("/discover/country/no");
+    expect(html).toContain("/discover/country/de");
+  });
+
   it("shows placeholders on the overview pages and Alle Genres until their lists are in", () => {
     entry.values = {};
     const browse = render(DiscoverBrowse, { props: { kind: "group", value: "charts" } }).body;

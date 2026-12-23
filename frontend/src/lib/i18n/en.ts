@@ -431,7 +431,6 @@ export const en: Record<string, string> = {
   "Verwalten": "Manage",
   "Wieder reinhören": "Listen again",
   "Gerade passend": "Right for now",
-  "Diese Woche": "This week",
   "Jeden Montag neu": "New every Monday",
   "{n} Titel, die du noch nie gehört hast": "{n} tracks you have never played",
   "Gerade gibt es kein Thema mit genug Titeln, die du noch nie gehört hast. Schau nächste Woche wieder rein.":
@@ -454,6 +453,9 @@ export const en: Record<string, string> = {
   "Die {d}": "The {d}",
   "{n} Playlist": "{n} playlist",
   "{n} Playlists": "{n} playlists",
+  "{n} Eintrag": "{n} entry",
+  "{n} Einträge": "{n} entries",
+  "Für dich erstellt": "Made for you",
   "Hier gibt es gerade keine Playlists.": "There are no playlists here right now.",
   "Zu Entdecken": "Go to Discover",
   "Herkunft": "Source",

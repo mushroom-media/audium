@@ -1,10 +1,10 @@
 <script lang="ts">
-  // Entdecken: what to listen to. "Noch nie gehört" (this week's theme), "Wieder reinhören" (only
-  // when there is something), "Gerade passend" (lists in their season, e.g. Christmas songs; out
-  // of it they are left out here, search finds them all year), then tiles for the broad genres
-  // (all of them under "Alle Genres"), the countries and the decades, each opening its overview
-  // page, then the published auto-playlists by kind (Charts, Stimmungen, Mixe, …): a few of each,
-  // the rest on a page of its own. Every overview page is DiscoverBrowse.svelte. The admin manages
+  // Entdecken: what to listen to. From the top: "Gerade passend" (lists in their season, e.g.
+  // Christmas songs; out of it they are left out here, search finds them all year), "Für dich
+  // erstellt" (this week's "Noch nie gehört" and, when there is something, "Wieder reinhören"), then
+  // the overviews: tiles for the broad genres, the countries and the decades and the published
+  // auto-playlists by kind (Charts, Stimmungen, Mixe, …). Each shows at most SECTION_LIMIT entries and
+  // links to a page with all of them. Every overview page is DiscoverBrowse.svelte. The admin manages
   // the suggestions in Einstellungen > Auto-Playlists.
   import { coverUrl, flagUrl, get, type AutoPlaylist, type GenreOverview, type NeverHeard, type Rediscover } from "../lib/api";
   import Card from "../lib/components/Card.svelte";
@@ -21,15 +21,13 @@
   import { featuredRewind } from "../lib/rewindFeature";
   import Icon from "../lib/components/Icon.svelte";
   import { ago } from "../lib/format";
-  import { GROUPS, SECTION_LIMIT, SECTION_LIMIT_PHONE, facets, familySlug, fitsHour, inSeason, isGenre, suggested } from "../lib/discoverGroups";
+  import { GROUPS, SECTION_LIMIT, facets, familySlug, fitsHour, inSeason, isGenre, suggested } from "../lib/discoverGroups";
   import { ORIGINS } from "../lib/origin";
   import { keepScroll } from "../lib/keepScroll";
   import { href, recallEntry, rememberEntry } from "../lib/router.svelte";
   import { session } from "../lib/session.svelte";
   import { locale, msg, t, tn } from "../lib/i18n.svelte";
 
-  const MAX_GENRE_TILES = 10;
-  const MAX_GENRE_TILES_PHONE = 6; // three rows of two; the rest under "Alle Genres"
   const isAdmin = $derived(session.user?.role === "admin");
 
   let neverHeard = $state<NeverHeard | null>(recallEntry("discover:never-heard") ?? null);
@@ -105,18 +103,8 @@
     { kind: "decade", title: msg("Jahrzehnte"), image: (_value: string, cover: string | null) => coverUrl(cover, 256) },
   ] as const;
 
-  // The app's phone layout (see App.svelte).
-  const phoneQuery = typeof matchMedia === "function" ? matchMedia("(max-width: 860px)") : null;
-  let phone = $state(phoneQuery?.matches ?? false);
-  $effect(() => {
-    if (!phoneQuery) return;
-    const update = () => (phone = phoneQuery.matches);
-    phoneQuery.addEventListener("change", update);
-    return () => phoneQuery.removeEventListener("change", update);
-  });
-
-  const tiles = $derived(genres?.families.slice(0, phone ? MAX_GENRE_TILES_PHONE : MAX_GENRE_TILES) ?? []);
-  const limit = $derived(phone ? SECTION_LIMIT_PHONE : SECTION_LIMIT);
+  const limit = SECTION_LIMIT;
+  const tiles = $derived(genres?.families.slice(0, limit) ?? []);
   const allGenres = $derived((genres?.families.length ?? 0) + (genres?.others.length ?? 0));
 </script>
 
@@ -141,42 +129,42 @@
   {#if !ready}
     <DiscoverSkeleton full />
   {:else}
-    {#if neverHeard?.theme}
-      <Section title={t("Diese Woche")}>
-        <FeatureCard
-          href={href("/discover/never-heard")}
-          name={neverHeard.name}
-          kicker={t("Jeden Montag neu")}
-          icon="spark"
-          sub={t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}
-        >
-          {#snippet art()}<Cover hash={neverHeard!.cover} size={256} />{/snippet}
-        </FeatureCard>
-      </Section>
-    {/if}
-
-    {#if rediscover.length}
-      <Section title={t("Wieder reinhören")}>
-        <CardGrid sideways min={160} scrollKey="rediscover">
-          {#each rediscover as r (`${r.type}:${r.id}`)}
-            <Card
-              href={href(r.type === "album" ? `/albums/${r.id}` : `/artists/${r.id}`)}
-              title={r.name}
-              sub={`${r.type === "album" ? r.subtitle : t("Künstler|einzeln")} · ${t("zuletzt {when}", { when: ago(r.last_played) })}`}
-            >
-              {#snippet art()}<Cover hash={r.cover} size={256} round={r.type === "artist"} />{/snippet}
-            </Card>
-          {/each}
-        </CardGrid>
-      </Section>
-    {/if}
-
     {#if now.length || rewind}
       <Section title={t("Gerade passend")}>
         <CardGrid>
           {#if rewind}<RewindCard playlist={rewind} />{/if}
           {#each now as a (a.id)}<AutoCard playlist={a} />{/each}
         </CardGrid>
+      </Section>
+    {/if}
+
+    {#if neverHeard?.theme || rediscover.length}
+      <Section title={t("Für dich erstellt")}>
+        {#if neverHeard?.theme}
+          <FeatureCard
+            href={href("/discover/never-heard")}
+            name={neverHeard.name}
+            kicker={t("Jeden Montag neu")}
+            icon="spark"
+            sub={t("{n} Titel, die du noch nie gehört hast", { n: neverHeard.tracks.length })}
+          >
+            {#snippet art()}<Cover hash={neverHeard!.cover} size={256} />{/snippet}
+          </FeatureCard>
+        {/if}
+        {#if rediscover.length}
+          <h3 class:spaced={!!neverHeard?.theme}>{t("Wieder reinhören")}</h3>
+          <CardGrid sideways min={160} scrollKey="rediscover">
+            {#each rediscover as r (`${r.type}:${r.id}`)}
+              <Card
+                href={href(r.type === "album" ? `/albums/${r.id}` : `/artists/${r.id}`)}
+                title={r.name}
+                sub={`${r.type === "album" ? r.subtitle : t("Künstler|einzeln")} · ${t("zuletzt {when}", { when: ago(r.last_played) })}`}
+              >
+                {#snippet art()}<Cover hash={r.cover} size={256} round={r.type === "artist"} />{/snippet}
+              </Card>
+            {/each}
+          </CardGrid>
+        {/if}
       </Section>
     {/if}
 
@@ -194,9 +182,14 @@
     {#if ways}
       {#each WAYS as w (w.kind)}
         {#if ways[w.kind].length}
-          <Section title={t(w.title)}>
+          <Section
+            title={t(w.title)}
+            all={ways[w.kind].length > limit
+              ? { href: href(`/discover/all/${w.kind}`), label: t("Alle anzeigen ({n})", { n: ways[w.kind].length }) }
+              : undefined}
+          >
             <CardGrid min={200} gap={14} phoneGap={10}>
-              {#each ways[w.kind] as f (f.value)}
+              {#each ways[w.kind].slice(0, limit) as f (f.value)}
                 <CategoryTile
                   href={href(`/discover/${w.kind}/${f.value}`)}
                   label={f.label}
@@ -262,6 +255,18 @@
       background: var(--surface-1);
       color: var(--text-muted);
       text-decoration: none;
+    }
+  }
+  h3 {
+    margin: 0 24px 10px;
+    font-size: 1rem;
+  }
+  h3.spaced {
+    margin-top: 20px;
+  }
+  @media (max-width: 560px) {
+    h3 {
+      margin-inline: 16px;
     }
   }
   .toolbar .btn {
