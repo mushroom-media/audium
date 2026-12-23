@@ -154,7 +154,7 @@
         {#if rediscover.length}
           <h3 class:spaced={!!neverHeard?.theme}>{t("Wieder reinhören")}</h3>
           <CardGrid sideways min={160} scrollKey="rediscover">
-            {#each rediscover as r (`${r.type}:${r.id}`)}
+            {#each rediscover.slice(0, limit) as r (`${r.type}:${r.id}`)}
               <Card
                 href={href(r.type === "album" ? `/albums/${r.id}` : `/artists/${r.id}`)}
                 title={r.name}

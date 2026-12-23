@@ -131,6 +131,7 @@ describe("the year's Rewind", () => {
     expect(html.indexOf("Gerade passend")).toBeGreaterThan(-1);
     expect(html.indexOf("Gerade passend")).toBeLessThan(html.indexOf("Für dich erstellt"));
     expect(html.indexOf("Für dich erstellt")).toBeLessThan(html.indexOf("Charts"));
+    expect(html).toMatch(/<h2[^>]*>Für dich erstellt<\/h2>/);
     expect(html).not.toContain("Diese Woche</h2>");
     // Seven charts: six shown, a link to the rest.
     expect(html).toContain("Preis 5");
@@ -160,6 +161,33 @@ describe("the year's Rewind", () => {
     const html = render(Discover).body;
     expect(html).toContain("Preis 6");
     expect(html).not.toContain("Alle anzeigen");
+  });
+
+  it("shows at most six of Wieder reinhören, under Für dich erstellt without a theme", () => {
+    const album = (id: number) => ({ type: "album", id, name: `Album ${id}`, subtitle: "Band", cover: null, last_played: 0 });
+    entry.values = {
+      "discover:never-heard": { theme: null, name: "", cover: null, tracks: [] },
+      "discover:rediscover": [1, 2, 3, 4, 5, 6, 7, 8].map(album),
+      "discover:genres": { families: [], others: [] },
+      "discover:lists": [],
+    };
+    const html = render(Discover).body;
+    expect(html).toMatch(/<h2[^>]*>Für dich erstellt<\/h2>/);
+    expect(html).toContain("Wieder reinhören");
+    expect(html).toContain("Album 6");
+    expect(html).not.toContain("Album 7");
+  });
+
+  it("lists all decades and rejects an unknown kind of all-page", () => {
+    entry.values = {
+      "discover:lists": [
+        { id: 1, key: "decade:1980", name: "Die 80er", origin: "tags", generator: "tag", status: "published", track_count: 40, duration_ms: 1, cover: null },
+      ],
+    };
+    const decades = render(DiscoverBrowse, { props: { kind: "all", value: "decade" } }).body;
+    expect(decades).toContain("Jahrzehnte");
+    expect(decades).toContain("/discover/decade/1980");
+    expect(render(DiscoverBrowse, { props: { kind: "all", value: "foo" } }).body).toContain("Diese Seite gibt es nicht");
   });
 
   it("lists all countries on the page behind Alle anzeigen", () => {
