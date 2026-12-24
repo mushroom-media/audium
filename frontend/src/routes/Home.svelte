@@ -75,12 +75,17 @@
   }
 
   // The newest albums, of what the chips choose.
+  // Only once the books are known, and again only when the choice changes (not for each answer).
+  const booksReady = $derived(books.ready);
+  const wantKind = $derived(books.kind);
   $effect(() => {
+    if (!booksReady) return;
+    const kind = wantKind;
     const ctrl = new AbortController();
-    get<Page<Album>>("/albums", { sort: "added", limit: 12, ...kindQuery(books.kind) }, ctrl.signal)
+    get<Page<Album>>("/albums", { sort: "added", limit: 12, ...kindQuery(kind) }, ctrl.signal)
       .then((p) => {
         recent = p.items;
-        if (books.kind === "all") rememberEntry("home:recent", p.items);
+        if (kind === "all") rememberEntry("home:recent", p.items);
       })
       .catch(() => {});
     return () => ctrl.abort();

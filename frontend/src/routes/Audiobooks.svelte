@@ -1,5 +1,6 @@
 <script lang="ts">
   // Hörbücher: the books that were started (continue where you left off) and all of them.
+  import { untrack } from "svelte";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import CardGrid from "../lib/components/CardGrid.svelte";
   import ContinueCard from "../lib/components/ContinueCard.svelte";
@@ -10,10 +11,13 @@
 
   const books = new Books();
 
+  // Once: loadMore reads the list it extends, which must not make the effect run again.
   $effect(() => {
     const ctrl = new AbortController();
-    void books.loadStarted(ctrl.signal);
-    void books.loadMore(ctrl.signal);
+    untrack(() => {
+      void books.loadStarted(ctrl.signal);
+      void books.loadMore(ctrl.signal);
+    });
     return () => ctrl.abort();
   });
 </script>

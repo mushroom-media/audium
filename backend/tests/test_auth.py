@@ -435,6 +435,8 @@ def test_user_settings_are_per_user(make_client, admin, db):
         "artist_images": "server",
         "artist_images_default": "on",
         "subsonic_api": "on",
+        "audiobooks": "on",
+        "home_kind": "all",
         "demo": False,
     }
     assert a.get("/api/v1/auth/me/settings").json() == defaults
