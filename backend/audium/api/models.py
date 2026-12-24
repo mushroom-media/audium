@@ -194,6 +194,8 @@ class UserSettings(BaseModel):
     album_sort: Literal["title", "artist", "year", "added"]
     artist_role: Literal["album", "all"]
     artist_images: Literal["server", "on", "off"]
+    audiobooks: Literal["on", "off"] = Field(description="Show the Hörbücher menu item and the start page section")
+    home_kind: Literal["all", "music", "audiobook"] = Field(description="What the start page shows")
     artist_images_default: Literal["on", "off"] = Field(description="What artist_images 'server' means (read-only)")
     subsonic_api: Literal["on", "off"] = Field("on", description="The Subsonic API is on (read-only)")
     demo: bool = Field(False, description="Demo mode: nothing can be changed (read-only)")
@@ -215,6 +217,8 @@ class UserSettingsUpdate(BaseModel):
     album_sort: Literal["title", "artist", "year", "added"] | None = None
     artist_role: Literal["album", "all"] | None = None
     artist_images: Literal["server", "on", "off"] | None = None
+    audiobooks: Literal["on", "off"] | None = None
+    home_kind: Literal["all", "music", "audiobook"] | None = None
 
 
 class ServerSettings(BaseModel):

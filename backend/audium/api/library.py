@@ -157,6 +157,7 @@ def list_albums(
     appears_on: int | None = Query(None, description="Albums of other artists with tracks by this artist"),
     year_from: int | None = Query(None, ge=0, le=3000),
     year_to: int | None = Query(None, ge=0, le=3000),
+    kind: Literal["music", "audiobook"] | None = Query(None, description="Only music or only audiobooks"),
     q: str | None = FILTER,
     _user: User = Depends(current_user),
     db: Database = Depends(get_db),
@@ -174,6 +175,7 @@ def list_albums(
             appears_on=appears_on,
             year_from=year_from,
             year_to=year_to,
+            kind=kind,
             q=q,
         )
     return {"items": items, "next_cursor": next_cursor, "total": total}

@@ -36,6 +36,10 @@ OPTIONS: dict[str, tuple[str, ...]] = {
     # Artists without their own picture: the newest album cover, or a placeholder. "server" follows
     # the admin's choice (server setting artist_album_covers).
     "artist_images": ("server", "on", "off"),
+    # Audiobooks: the menu item and the start page section (off hides them), and which of the two the
+    # start page shows (the chips Alles | Musik | Hörbücher).
+    "audiobooks": ("on", "off"),
+    "home_kind": ("all", "music", "audiobook"),
 }
 
 # key -> (min, max, default) for whole-number settings
