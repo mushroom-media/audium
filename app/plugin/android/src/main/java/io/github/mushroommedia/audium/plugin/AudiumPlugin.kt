@@ -50,6 +50,7 @@ class LoadArgs {
 @InvokeArg
 class UpcomingArgs {
     var current: Long = 0
+    var previous: Track? = null
     var tracks: List<Track> = emptyList()
     var repeatOne: Boolean = false
 }
@@ -320,7 +321,8 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
     }
 
     /** What follows the current track (after the queue changed or the track did): replaces what
-     * the service had after it, and drops what played more than one track ago. Not if the service
+     * the service had after it, and keeps just the one track before it (PreviousSlot), which the
+     * "previous" of a Bluetooth button or the notification goes back to. Not if the service
      * plays another track by now: the frontend sends again once it has followed. */
     @Command
     fun setUpcoming(invoke: Invoke) {
@@ -330,7 +332,15 @@ class AudiumPlugin(private val activity: Activity) : Plugin(activity) {
             c.repeatMode = if (args.repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             val cur = c.currentMediaItemIndex
             c.replaceMediaItems(cur + 1, c.mediaItemCount, args.tracks.map(Track::toMediaItem))
-            if (cur > 1) c.removeMediaItems(0, cur - 1)
+            val before = (0 until cur).map { c.getMediaItemAt(it).mediaId }
+            val edit = PreviousSlot.plan(before, args.previous?.id?.toString())
+            val item = args.previous?.toMediaItem()
+            when (edit.slot) {
+                PreviousSlot.Slot.INSERT -> c.addMediaItem(0, item!!)
+                PreviousSlot.Slot.REPLACE -> c.replaceMediaItems(cur - 1, cur, listOf(item!!))
+                else -> Unit
+            }
+            if (edit.drop > 0) c.removeMediaItems(0, edit.drop)
         }
     }
 

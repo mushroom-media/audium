@@ -22,6 +22,7 @@
   import ChapterMarks from "./ChapterMarks.svelte";
   import SkipButton from "./SkipButton.svelte";
   import Icon from "./Icon.svelte";
+  import { whenLoaded } from "../preload";
   import { t } from "../i18n.svelte";
 
   const CLOSE_SWIPE_PX = 110;
@@ -31,7 +32,18 @@
   const shown = $derived(dragging ?? player.position);
   const max = $derived(Math.max(1, player.duration));
   const progress = $derived(Math.min(100, (shown / max) * 100));
-  const backdrop = $derived(coverUrl(track?.cover ?? null, 256));
+  const wanted = $derived(coverUrl(track?.cover ?? null, 256));
+  // The backdrop swaps once the next cover has loaded: until then the one before stays, so skipping
+  // quickly never shows empty layers fading in and out. A track without a cover has none.
+  let backdrop = $state<string | null>(null);
+  $effect(() => {
+    const url = wanted;
+    if (!url) {
+      backdrop = null;
+      return;
+    }
+    return whenLoaded(url, () => (backdrop = url));
+  });
   // The backdrop's pace (a user setting): 0 stands still, 50 twice the base pace, 100 four times.
   const motion = $derived(session.settings.backdrop_motion / 25);
 

@@ -201,6 +201,25 @@ describe("the Android app plays through the native service", () => {
     expect((up.tracks as { id: number }[]).map((t) => t.id)).toEqual([102, 103, 104, 105, 106, 107, 108, 109, 110, 111]);
   });
 
+  it('keeps the track before the current one in the service, so a second "previous" goes back too', async () => {
+    // The Bluetooth button and the notification step back inside the service: with no track before
+    // the current one there, "previous" can only restart it.
+    player.playTracks([track(51), track(52), track(53), track(54)], 2, false, null);
+    await vi.advanceTimersByTimeAsync(1500);
+    expect((last("load")!.args!.tracks as { id: number }[]).map((t) => t.id)[0]).toBe(52);
+    calls.length = 0;
+    state("advanced", { id: 52, auto: false }); // one step back: the service now stands on 52, first in its list
+    await vi.advanceTimersByTimeAsync(1500);
+    const up = last("set_upcoming")!.args!;
+    expect(up.current).toBe(52);
+    expect((up.previous as { id: number } | null)?.id).toBe(51);
+    // At the very start of the queue there is nothing to go back to.
+    calls.length = 0;
+    state("advanced", { id: 51, auto: false });
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(last("set_upcoming")!.args!.previous).toBeNull();
+  });
+
   it("skipping in the notification counts as a skip, not as a play", async () => {
     player.playTracks([track(21), track(22)], 0, false, null);
     await vi.advanceTimersByTimeAsync(0);

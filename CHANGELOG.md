@@ -22,6 +22,10 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Wide screens: in the sidebar the playlist that is playing is bold and in the highlight colour.
 - Apps: the ring of the download symbol is thicker, so the progress can be seen, and keeps its width when the download is through.
 
+### Fixed
+- Android app: "previous" on a Bluetooth device or in the notification goes back through the queue. It restarted the current track every time after a step back, because the playback service kept no track before the one it stood on.
+- Now playing: when you skip quickly, the backdrop changes only once the next cover has loaded, instead of fading empty layers in and out. The rest of the screen does not wait for any cover.
+
 ## [0.2.14] - 2026-12-23
 
 ### Updating from 0.2.13
