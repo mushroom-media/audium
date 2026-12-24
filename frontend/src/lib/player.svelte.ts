@@ -119,6 +119,8 @@ export interface QueueSource {
   path?: string;
   /** Stored with each play so "recently played" shows the source, e.g. "album:3" (see RecentItem). */
   ref?: string;
+  /** An audiobook: the player offers ±30 s, chapters and a sleep timer, and remembers the place. */
+  audiobook?: boolean;
 }
 
 class Player {
@@ -182,6 +184,11 @@ class Player {
   current = $derived(Q.current(this.queue));
   /** The current track's place in the list the queue was started from (Q.create keeps that
    * order in queue.tracks); null when a pool fills the queue bit by bit. */
+  /** Whether what plays is an audiobook (see QueueSource.audiobook). */
+  get audiobook(): boolean {
+    return !!this.source?.audiobook;
+  }
+
   get currentIndex(): number | null {
     if (this.#pool || this.queue.pos < 0) return null;
     const i = this.queue.order[this.queue.pos];

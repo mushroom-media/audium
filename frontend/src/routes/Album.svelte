@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { get, type AlbumDetail } from "../lib/api";
+  import { albumSource } from "../lib/audiobook";
   import Cover from "../lib/components/Cover.svelte";
   import Heart from "../lib/components/Heart.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -37,7 +38,7 @@
   const discTitles = $derived(new Map((album?.discs ?? []).map((d) => [d.disc_no, d.title])));
 
   function play(index: number | null = 0, shuffle = false) {
-    if (album) player.playTracks(album.tracks, index, shuffle, { kind: "Album", name: album.title, path: `/albums/${album.id}`, ref: `album:${album.id}` });
+    if (album) player.playTracks(album.tracks, index, shuffle, albumSource(album));
   }
 </script>
 

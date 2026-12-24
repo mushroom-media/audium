@@ -70,6 +70,8 @@ export const session = $state({
     artist_role: "album",
     artist_images: "server",
     artist_images_default: "on",
+    audiobooks: "on",
+    home_kind: "all",
     subsonic_api: "on",
   } as UserSettings,
 });

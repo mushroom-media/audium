@@ -62,6 +62,7 @@ export const PAGES: AppPage[] = [
   { name: "search", path: () => "search?q=Heavy", ready: "a[href*='albums/']" },
   { name: "discover", path: () => "discover", ready: "h1" },
   { name: "genres", path: () => "genres", ready: "h1" },
+  { name: "audiobooks", path: () => "audiobooks", ready: "h1" },
   { name: "never-heard", path: () => "discover/never-heard", ready: "main .row .title" },
   { name: "discover-decade", path: () => "discover/decade/1980", ready: "main a.card" },
   { name: "discover-group", path: () => "discover/group/genre-decades", ready: "main a.card" },
