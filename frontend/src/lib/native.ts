@@ -79,8 +79,10 @@ export const nativeConnect = (server: string | null, token: string | null) => {
 export const native = {
   load: (tracks: NativeTrack[], index: number, positionMs: number, play: boolean, repeatOne: boolean) =>
     quiet(call("load", { tracks, index, positionMs: Math.round(positionMs), play, repeatOne })),
-  /** What follows `current`; the service ignores it once it plays another track. */
-  setUpcoming: (current: number, tracks: NativeTrack[], repeatOne: boolean) => quiet(call("set_upcoming", { current, tracks, repeatOne })),
+  /** What follows `current` and the one track before it (null: none); the service ignores it once
+   * it plays another track. */
+  setUpcoming: (current: number, previous: NativeTrack | null, tracks: NativeTrack[], repeatOne: boolean) =>
+    quiet(call("set_upcoming", { current, previous, tracks, repeatOne })),
   play: () => call("play"),
   pause: () => quiet(call("pause")),
   seek: (positionMs: number) => quiet(call("seek", { positionMs: Math.round(positionMs) })),
