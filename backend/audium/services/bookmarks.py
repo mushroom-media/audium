@@ -4,7 +4,7 @@ createBookmark / getBookmarks / deleteBookmark). One per user and track; saving 
 from sqlalchemy import Connection, delete, select
 
 from audium.db.dialect import insert_for
-from audium.db.schema import bookmarks, tracks
+from audium.db.schema import albums, bookmarks, tracks
 from audium.errors import NotFound
 from audium.util import now_ms
 
@@ -26,3 +26,27 @@ def listing(conn: Connection, user_id: int) -> list:
 def delete_one(conn: Connection, user_id: int, track_id: int) -> None:
     """A bookmark that is not there is already gone: no error."""
     conn.execute(delete(bookmarks).where(bookmarks.c.user_id == user_id, bookmarks.c.track_id == track_id))
+
+
+def continue_listening(conn: Connection, user_id: int, limit: int = 12) -> list[dict]:
+    """The audiobooks a user has started, the one listened to last first: per book the place of its
+    newest bookmark. Books whose track is gone from the library are left out."""
+    query = (
+        select(bookmarks.c.track_id, bookmarks.c.position_ms, bookmarks.c.updated_at, tracks.c.album_id)
+        .join(tracks, tracks.c.id == bookmarks.c.track_id)
+        .join(albums, albums.c.id == tracks.c.album_id)
+        .where(bookmarks.c.user_id == user_id, albums.c.kind == "audiobook", tracks.c.missing_since.is_(None))
+        .order_by(bookmarks.c.updated_at.desc())
+    )
+    seen: set[int] = set()
+    out = []
+    for r in conn.execute(query):
+        if r.album_id in seen:
+            continue
+        seen.add(r.album_id)
+        out.append(
+            {"album_id": r.album_id, "track_id": r.track_id, "position_ms": r.position_ms, "updated_at": r.updated_at}
+        )
+        if len(out) >= limit:
+            break
+    return out

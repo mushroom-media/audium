@@ -251,6 +251,8 @@ export interface Album {
   compilation: boolean;
   added_at: number;
   cover: string | null;
+  /** Music or audiobook; missing from sources that know no audiobooks. */
+  kind?: "music" | "audiobook";
   /** The app offline only (offlineSource.ts): just some of its tracks are downloaded, `have` of
    * `of` (null: not known). Never from the server. */
   partial?: { have: number; of: number | null };
@@ -433,6 +435,12 @@ export interface UserSettings {
   artist_images: "server" | "on" | "off";
   /** What "server" means right now (read-only). */
   artist_images_default: "on" | "off";
+  /** Show the Hörbücher menu item and the start page section. */
+  audiobooks: "on" | "off";
+  /** The library has an audiobook (read-only): the menu item and the chips show only then. */
+  has_audiobooks: boolean;
+  /** What the start page shows (the chips Alles | Musik | Hörbücher). */
+  home_kind: "all" | "music" | "audiobook";
   /** The admin left the Subsonic API on (read-only). */
   subsonic_api: "on" | "off";
   /** Demo mode: nothing can be changed; settings stay in this browser tab. */

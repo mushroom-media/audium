@@ -15,6 +15,7 @@
   import WindowFrame, { frameKind, ownFrame } from "./lib/components/WindowFrame.svelte";
   import { devices } from "./lib/devices.svelte";
   import { startTabs } from "./lib/tabs.svelte";
+  import { startBook } from "./lib/book.svelte";
   import { discoverActive, searchBack, tabsFor } from "./lib/phoneTabs";
   import { localPlayer, player } from "./lib/player.svelte";
   import { followWidgets, native, nativePlayback } from "./lib/native";
@@ -52,6 +53,7 @@
   import { DOWNLOAD_COLUMN } from "./lib/trackColumns";
 
   const pages = {
+    audiobooks: lazyRoute(() => import("./routes/Audiobooks.svelte")),
     album: lazyRoute(() => import("./routes/Album.svelte")),
     artist: lazyRoute(() => import("./routes/Artist.svelte")),
     auto: lazyRoute(() => import("./routes/AutoPlaylist.svelte")),
@@ -87,6 +89,7 @@
     home: "/",
     library: "/library",
     albums: "/albums",
+    audiobooks: "/audiobooks",
     album: "/albums/:id",
     artists: "/artists",
     artist: "/artists/:id",
@@ -121,6 +124,8 @@
   ];
   // Discover needs a server (auto-playlists, mixes); the device's own music has none.
   const nav = $derived(NAV.filter((n) => n.name !== "discover" || can("discover")));
+  const booksShown = $derived(can("discover") && session.settings.audiobooks === "on" && session.settings.has_audiobooks);
+  $effect(() => startBook());
   const PUBLIC = new Set(["login", "setup", "invite"]);
 
   let searchInput: HTMLInputElement | undefined = $state();
@@ -393,6 +398,7 @@
     library: msg("Bibliothek"),
     search: msg("Suche"),
     discover: msg("Entdecken"),
+    audiobooks: msg("Hörbücher"),
     profile: msg("Profil"),
   };
   $effect(() => {
@@ -515,6 +521,13 @@
           <Icon name={n.icon} /> <span>{t(n.label)}</span>
         </a>
       {/each}
+
+      <!-- Audiobooks: with a server, unless the user hid them (Einstellungen > Wiedergabe). -->
+      {#if booksShown}
+        <a href={href("/audiobooks")} class:active={active("audiobooks")} aria-current={active("audiobooks") ? "page" : undefined}>
+          <Icon name="book" /> <span>{t("Hörbücher")}</span>
+        </a>
+      {/if}
 
       <!-- Own playlists and favorites: with a server, or once the device keeps them. -->
       {#if can("playlists")}
@@ -715,6 +728,7 @@
       <!-- Pages other than the start page show once their file is there (usually already preloaded). -->
       {#key router.route.name + (router.route.params.kind ?? "") + (router.route.params.id ?? "") + (router.route.params.value ?? "") + link.epoch}
         {#if router.route.name === "home"}<Home />
+        {:else if router.route.name === "audiobooks"}{@const Audiobooks = pages.audiobooks.component}{#if Audiobooks}<Audiobooks />{/if}
         {:else if router.route.name === "library"}{@const Library = pages.library.component}{#if Library}<Library />{/if}
         {:else if router.route.name === "album"}{@const Album = pages.album.component}{#if Album}<Album id={router.route.params.id} />{/if}
         {:else if router.route.name === "artist"}{@const Artist = pages.artist.component}{#if Artist}<Artist id={router.route.params.id} />{/if}

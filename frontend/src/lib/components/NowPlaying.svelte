@@ -18,6 +18,9 @@
   import ArtistLinks from "./ArtistLinks.svelte";
   import Cover from "./Cover.svelte";
   import Heart from "./Heart.svelte";
+  import BookTools from "./BookTools.svelte";
+  import ChapterMarks from "./ChapterMarks.svelte";
+  import SkipButton from "./SkipButton.svelte";
   import Icon from "./Icon.svelte";
   import { t } from "../i18n.svelte";
 
@@ -270,7 +273,7 @@
           <a class="album" href={href(`/albums/${track.album_id}`)}>{track.album}</a>
           {#if lossless}<span class="lossless">{t("Lossless")}</span>{/if}
         </div>
-        <Heart {track} size={22} />
+        {#if !player.audiobook}<Heart {track} size={22} />{/if}
         <button
           class="icon-btn"
           aria-label={t("Mehr zu {title}", { title: track.title })}
@@ -285,52 +288,55 @@
 
       <div class="transport">
         <div class="seek">
-          <input
-            type="range"
-            min="0"
-            {max}
-            step="0.1"
-            value={shown}
-            style:--p="{progress}%"
-            aria-label={t("Position")}
-            aria-valuetext={t("{pos} von {total}", { pos: duration(shown * 1000), total: duration(player.duration * 1000) })}
-            oninput={(e) => (dragging = Number(e.currentTarget.value))}
-            onchange={(e) => {
-              player.seek(Number(e.currentTarget.value));
-              dragging = null;
-            }}
-          />
+          <div class="seekbar">
+            <input
+              type="range"
+              min="0"
+              {max}
+              step="0.1"
+              value={shown}
+              style:--p="{progress}%"
+              aria-label={t("Position")}
+              aria-valuetext={t("{pos} von {total}", { pos: duration(shown * 1000), total: duration(player.duration * 1000) })}
+              oninput={(e) => (dragging = Number(e.currentTarget.value))}
+              onchange={(e) => {
+                player.seek(Number(e.currentTarget.value));
+                dragging = null;
+              }}
+            />
+            {#if player.audiobook}<ChapterMarks />{/if}
+          </div>
           <div class="times"><span>{duration(shown * 1000)}</span><span>{duration(player.duration * 1000)}</span></div>
         </div>
 
         <div class="controls">
-          <button
-            class="icon-btn"
-            class:on={player.queue.shuffle}
-            onclick={() => player.toggleShuffle()}
-            disabled={player.radio}
-            title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe")}
-            aria-pressed={player.queue.shuffle}
-            aria-label={t("Zufallswiedergabe")}
-          >
-            <Icon name="shuffle" size={22} />
-          </button>
+          {#if player.audiobook}<SkipButton back size={22} />{:else}<button
+              class="icon-btn"
+              class:on={player.queue.shuffle}
+              onclick={() => player.toggleShuffle()}
+              disabled={player.radio}
+              title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe")}
+              aria-pressed={player.queue.shuffle}
+              aria-label={t("Zufallswiedergabe")}
+            >
+              <Icon name="shuffle" size={22} />
+            </button>{/if}
           <button class="icon-btn big" onclick={() => player.prev()} aria-label={t("Zurück")}><Icon name="prev" size={28} /></button>
           <button class="playpause" onclick={() => player.toggle()} aria-label={player.playing ? t("Pause") : t("Abspielen")}>
             {#if player.buffering && player.playing}<span class="spin" aria-hidden="true"></span>{/if}
             <Icon name={player.playing ? "pause" : "play"} size={30} />
           </button>
           <button class="icon-btn big" onclick={() => player.next()} aria-label={t("Weiter")}><Icon name="next" size={28} /></button>
-          <button
-            class="icon-btn repeat"
-            class:on={player.queue.repeat !== "off"}
-            onclick={() => player.cycleRepeat()}
-            aria-label={t(REPEAT_LABELS[player.queue.repeat])}
-            title={t("Wiederholen")}
-          >
-            <Icon name="repeat" size={22} />
-            {#if player.queue.repeat === "one"}<span class="one">1</span>{/if}
-          </button>
+          {#if player.audiobook}<SkipButton size={22} />{:else}<button
+              class="icon-btn repeat"
+              class:on={player.queue.repeat !== "off"}
+              onclick={() => player.cycleRepeat()}
+              aria-label={t(REPEAT_LABELS[player.queue.repeat])}
+              title={t("Wiederholen")}
+            >
+              <Icon name="repeat" size={22} />
+              {#if player.queue.repeat === "one"}<span class="one">1</span>{/if}
+            </button>{/if}
         </div>
 
         <div class="volume" class:remote={!!devices.target}>
@@ -350,6 +356,7 @@
           />
         </div>
       </div>
+      {#if player.audiobook}<BookTools />{/if}
       {#if player.error}<p class="error" role="status">{player.error}</p>{/if}
     </div>
   {:else}
@@ -566,6 +573,9 @@
     font-weight: 600;
     line-height: 18px;
     letter-spacing: 0.04em;
+  }
+  .seekbar {
+    position: relative;
   }
   .seek input {
     width: 100%;
