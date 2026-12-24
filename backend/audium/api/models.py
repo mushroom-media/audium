@@ -195,6 +195,7 @@ class UserSettings(BaseModel):
     artist_role: Literal["album", "all"]
     artist_images: Literal["server", "on", "off"]
     audiobooks: Literal["on", "off"] = Field(description="Show the Hörbücher menu item and the start page section")
+    has_audiobooks: bool = Field(False, description="The library has an audiobook (read-only)")
     home_kind: Literal["all", "music", "audiobook"] = Field(description="What the start page shows")
     artist_images_default: Literal["on", "off"] = Field(description="What artist_images 'server' means (read-only)")
     subsonic_api: Literal["on", "off"] = Field("on", description="The Subsonic API is on (read-only)")

@@ -124,7 +124,7 @@
   ];
   // Discover needs a server (auto-playlists, mixes); the device's own music has none.
   const nav = $derived(NAV.filter((n) => n.name !== "discover" || can("discover")));
-  const booksShown = $derived(can("discover") && session.settings.audiobooks === "on");
+  const booksShown = $derived(can("discover") && session.settings.audiobooks === "on" && session.settings.has_audiobooks);
   $effect(() => startBook());
   const PUBLIC = new Set(["login", "setup", "invite"]);
 

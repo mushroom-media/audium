@@ -71,6 +71,7 @@ export const session = $state({
     artist_images: "server",
     artist_images_default: "on",
     audiobooks: "on",
+    has_audiobooks: false,
     home_kind: "all",
     subsonic_api: "on",
   } as UserSettings,

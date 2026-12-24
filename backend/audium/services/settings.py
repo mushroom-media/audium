@@ -5,7 +5,7 @@ import json
 from sqlalchemy import Connection, select
 
 from audium.db.dialect import insert_for
-from audium.db.schema import user_settings
+from audium.db.schema import albums, user_settings
 from audium.errors import BadRequest
 from audium.util import now_ms
 
@@ -82,3 +82,8 @@ def update_settings(conn: Connection, user_id: int, changes: dict) -> dict:
         )
     )
     return merged
+
+
+def has_audiobooks(conn: Connection) -> bool:
+    """Whether the library has an audiobook: the web UI shows the menu item and the chips only then."""
+    return conn.execute(select(albums.c.id).where(albums.c.kind == "audiobook").limit(1)).first() is not None

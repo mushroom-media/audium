@@ -437,6 +437,8 @@ export interface UserSettings {
   artist_images_default: "on" | "off";
   /** Show the Hörbücher menu item and the start page section. */
   audiobooks: "on" | "off";
+  /** The library has an audiobook (read-only): the menu item and the chips show only then. */
+  has_audiobooks: boolean;
   /** What the start page shows (the chips Alles | Musik | Hörbücher). */
   home_kind: "all" | "music" | "audiobook";
   /** The admin left the Subsonic API on (read-only). */

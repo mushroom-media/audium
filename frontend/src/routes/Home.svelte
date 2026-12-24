@@ -37,7 +37,8 @@
   let waited = $state(false);
   // The books: how many there are and which were started; null while loading (see homeBooks.ts).
   let bookInfo = $state<BookInfo | null>(null);
-  const books = $derived(homeBooks(can("discover") && session.settings.audiobooks === "on", session.settings.home_kind, bookInfo, waited));
+  const booksOn = $derived(can("discover") && session.settings.audiobooks === "on" && session.settings.has_audiobooks);
+  const books = $derived(homeBooks(booksOn, session.settings.home_kind, bookInfo, waited));
   // Sections top to bottom, each once the ones above have their data (no layout shift, see there).
   const show = $derived(homeSections({ played, radios, playlistsLoaded: mine.playlistsLoaded, waited }));
   const placeholders = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -56,7 +57,7 @@
       })
       // Failed: no section, and the ones below still show.
       .catch(() => (radios ??= []));
-    if (can("discover") && session.settings.audiobooks === "on") void loadBooks(ctrl.signal);
+    if (booksOn) void loadBooks(ctrl.signal);
     get<RecentItem[]>("/history/recent", { limit: 6 }, ctrl.signal)
       .then((r) => {
         played = r;
@@ -66,12 +67,10 @@
     return () => ctrl.abort();
   });
 
+  // Only a library that has audiobooks asks for them (the settings say so): no request otherwise.
   async function loadBooks(signal: AbortSignal) {
-    const [total, started] = await Promise.all([
-      get<Page<Album>>("/albums", { kind: "audiobook", limit: 1 }, signal).then((p) => p.total ?? p.items.length),
-      get<ContinueItem[]>("/audiobooks/continue", undefined, signal),
-    ]).catch(() => [0, []] as [number, ContinueItem[]]);
-    bookInfo = { total, started };
+    const started = await get<ContinueItem[]>("/audiobooks/continue", undefined, signal).catch(() => []);
+    bookInfo = { total: 1, started };
   }
 
   // The newest albums, of what the chips choose.
