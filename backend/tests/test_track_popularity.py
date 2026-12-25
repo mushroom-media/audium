@@ -336,3 +336,37 @@ def test_after_a_failed_request_the_next_step_waits_long(lib, db, settings, monk
         )
     assert len(waiting) == 1 and waiting[0] >= before + 300_000
     assert rows(db) == {}
+
+
+def alpha_id(db) -> int:
+    with db.read() as conn:
+        return conn.execute(select(artists.c.id).where(artists.c.name == "Alpha")).scalar_one()
+
+
+def test_top_tracks_are_the_most_played_ones_that_are_in_the_library(lib, db, admin_client):
+    on(db)
+    pop.run_batch(db, lambda ids: {rec(1): (5_000_000, 90), rec(2): (50_000, 9)}, lambda m: [])
+    got = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json()
+    assert [t["title"] for t in got] == ["Hit", "Deep Cut"]  # "Song" and "Other" have no value
+    one = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks", params={"limit": 1}).json()
+    assert [t["title"] for t in one] == ["Hit"]
+
+
+def test_an_artist_without_values_has_no_top_tracks(lib, db, admin_client):
+    assert admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json() == []
+    assert admin_client.get("/api/v1/artists/99999/top-tracks").json() == []
+
+
+def test_a_song_on_several_releases_comes_once_and_missing_tracks_are_left_out(lib, db, admin_client):
+    lib.add("Alpha/best-of.mp3", tags("Hit (Remastered)", artist="Alpha", album="Best of", track=1))
+    lib.scan()
+    with db.write() as conn:
+        conn.execute(update(tracks).where(tracks.c.title == "Hit (Remastered)").values(mb_recording_id=rec(3)))
+    on(db)
+    pop.run_batch(db, lambda ids: {rec(1): (5_000_000, 90), rec(2): (50_000, 9), rec(3): (4_000_000, 80)}, lambda m: [])
+    got = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json()
+    assert [t["title"] for t in got] == ["Hit", "Deep Cut"]
+    with db.write() as conn:
+        conn.execute(update(tracks).where(tracks.c.title == "Hit").values(missing_since=now_ms()))
+    got = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json()
+    assert [t["title"] for t in got] == ["Hit (Remastered)", "Deep Cut"]

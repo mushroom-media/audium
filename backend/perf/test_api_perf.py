@@ -90,6 +90,7 @@ API = "/api/v1"
 SCENARIOS = {
     # artist page (Artist.svelte): the artist, its albums, the albums it appears on
     "artist": (150, lambda i: (f"{API}/artists/{i['artist']}", {})),
+    "artist-top-tracks": (150, lambda i: (f"{API}/artists/{i['artist']}/top-tracks", {"limit": 10})),
     "artist-albums": (250, lambda i: (f"{API}/albums", {"artist_id": i["artist"], "sort": "year", "limit": 500})),
     "artist-appears-on": (
         250,

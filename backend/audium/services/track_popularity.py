@@ -31,7 +31,14 @@ from sqlalchemy import Connection, func, or_, select, update
 from audium.analysis import sources
 from audium.analysis.charts import norm_title
 from audium.db.engine import Database
-from audium.db.schema import artist_musicbrainz, artist_similar_status, artists, track_popularity, tracks
+from audium.db.schema import (
+    artist_musicbrainz,
+    artist_similar_status,
+    artists,
+    track_artists,
+    track_popularity,
+    tracks,
+)
 from audium.jobs import queue as jobq
 from audium.logging import get_logger
 from audium.services.similar_artists import USER_AGENT, mbid_of
@@ -392,3 +399,36 @@ def for_tracks(conn: Connection, track_ids: list[int]) -> dict[int, Popularity]:
         )
         for r in rows
     }
+
+
+def top_track_ids(conn: Connection, artist_id: int, limit: int) -> list[int]:
+    """The artist's tracks in the library, most played at ListenBrainz first. Only tracks with a
+    value count, so an artist without any gets an empty list (the page then shows no section).
+    The same song on several releases (album, single, compilation) comes once, as its best-played copy."""
+    p = track_popularity.c
+    rows = conn.execute(
+        select(tracks.c.id, tracks.c.title)
+        .select_from(
+            tracks.join(track_popularity, p.track_id == tracks.c.id).join(
+                track_artists, track_artists.c.track_id == tracks.c.id
+            )
+        )
+        .where(
+            track_artists.c.artist_id == artist_id,
+            tracks.c.missing_since.is_(None),
+            p.listen_count > 0,
+        )
+        .order_by(p.listen_count.desc(), tracks.c.id)
+        .limit(limit * 4)
+    ).all()
+    seen: set[str] = set()
+    out: list[int] = []
+    for r in rows:
+        key = norm_title(r.title)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(r.id)
+        if len(out) >= limit:
+            break
+    return out
