@@ -31,7 +31,8 @@ const catalog = {
     { kind: "favorites", ref: "tracks", meta: null, tracks: [3] },
     { kind: "auto", ref: "5", meta: { name: "Mix" }, tracks: [2] },
   ],
-  covers: ["c7"],
+  covers: ["c7", "a1"],
+  artist_covers: { "1": "a1", "2": "gone" },
   covers_dir: "C:/Data/downloads/ab/covers",
   tracks: [track(1, 7, "Beta", "Rine", 2), track(2, 7, "Alpha", "Rine", 1), track(3, 8, "Zeta", "Ixto")],
 };
@@ -155,6 +156,14 @@ describe("the library's albums offline: whole ones first", () => {
     const found = O.answer("GET", "/search", { q: "album 9" }) as { albums: { id: number; partial?: unknown }[] };
     expect(found.albums).toEqual([expect.objectContaining({ id: 9, partial: { have: 1, of: 3 } })]);
     O.useCatalog(catalog as never);
+  });
+
+  it("shows an artist's own picture when it was downloaded, else the newest cover", () => {
+    const rine = O.answer("GET", "/artists/1", undefined) as { cover: string | null; fallback_cover: string | null };
+    expect(rine.cover).toBe("a1");
+    expect(O.offlineSource.mediaUrl!("/covers/a1/256")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Data/downloads/ab/covers/a1.jpg")}`);
+    const ixto = O.answer("GET", "/artists/2", undefined) as { cover: string | null; fallback_cover: string | null };
+    expect([ixto.cover, ixto.fallback_cover]).toEqual([null, "c8"]);
   });
 
   it("leaves artists, tracks and playlists as they were", () => {

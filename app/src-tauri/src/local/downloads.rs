@@ -568,6 +568,7 @@ impl Downloads {
         );
         let client = client();
         let mut no_cover = std::collections::HashSet::new();
+        let mut no_artist = std::collections::HashSet::new();
         while !self.stopped.load(Ordering::SeqCst) {
             if self.paused.load(Ordering::SeqCst) {
                 self.sleep(self.pause * 2);
@@ -586,6 +587,19 @@ impl Downloads {
                     }
                     if !load_cover(&client, &self.dir, &server, &tokens[&server], &hash) {
                         no_cover.insert(hash);
+                    }
+                }
+                // The artists' pictures too, for the artist pages offline.
+                for (server, artist) in
+                    missing_artist_covers(&conn, &self.dir, &servers, &no_artist)
+                {
+                    if self.stopped.load(Ordering::SeqCst)
+                        || matches!(next(&conn, &servers), Ok(Some(_)))
+                    {
+                        break;
+                    }
+                    if !load_artist_cover(&client, &self.dir, &server, &tokens[&server], artist) {
+                        no_artist.insert((server, artist));
                     }
                 }
                 self.sleep(self.pause * 2);
@@ -618,6 +632,13 @@ impl Downloads {
                         .flatten();
                     if let Some(hash) = cover {
                         load_cover(&client, &self.dir, &server, &tokens[&server], &hash);
+                    }
+                    let artist: Option<i64> = conn
+                        .query_row("SELECT json_extract(track, '$.artist_id') FROM downloads WHERE server = ?1 AND track_id = ?2", params![server, id], |r| r.get(0))
+                        .ok()
+                        .flatten();
+                    if let Some(artist) = artist {
+                        load_artist_cover(&client, &self.dir, &server, &tokens[&server], artist);
                     }
                 }
                 Outcome::Retry => {
@@ -752,6 +773,7 @@ pub fn catalog(conn: &Connection, dir: &Path, server: &str) -> Result<Value, Str
         })
         .unwrap_or_default();
     Ok(json!({ "sets": sets, "tracks": tracks, "covers": covers,
+        "artist_covers": read_artist_covers(dir, server),
         "covers_dir": covers_dir.to_string_lossy().replace('\\', "/") }))
 }
 
@@ -825,6 +847,94 @@ pub fn missing_covers(
             .exists();
         if !there && servers.contains(&server) && !skip.contains(&hash) {
             out.push((server, hash));
+            if out.len() >= 20 {
+                break;
+            }
+        }
+    }
+    out
+}
+
+/// Which cover shows which artist (`artist id -> hash`), as the server named it when the artist's
+/// picture was loaded: the artist pages offline show it from the covers folder.
+fn artist_covers_file(dir: &Path, server: &str) -> PathBuf {
+    server_dir(dir, server).join("artist_covers.json")
+}
+
+fn read_artist_covers(dir: &Path, server: &str) -> serde_json::Map<String, Value> {
+    fs::read_to_string(artist_covers_file(dir, server))
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default()
+}
+
+/// The picture of an artist of the server into the covers folder, and which artist it belongs to.
+/// An artist without a picture is noted too (an empty hash), so it is not asked for again.
+pub fn load_artist_cover(
+    client: &reqwest::blocking::Client,
+    dir: &Path,
+    server: &str,
+    token: &str,
+    artist: i64,
+) -> bool {
+    let Ok(response) = client
+        .get(format!(
+            "{}/api/v1/artists/{artist}",
+            server.trim_end_matches('/')
+        ))
+        .bearer_auth(token)
+        .timeout(Duration::from_secs(20))
+        .send()
+    else {
+        return false;
+    };
+    if !response.status().is_success() {
+        return false;
+    }
+    let Ok(body) = response.json::<Value>() else {
+        return false;
+    };
+    let hash = body["cover"].as_str().unwrap_or("");
+    if !hash.is_empty() && !load_cover(client, dir, server, token, hash) {
+        return false;
+    }
+    let mut map = read_artist_covers(dir, server);
+    map.insert(artist.to_string(), Value::String(hash.to_string()));
+    let file = artist_covers_file(dir, server);
+    if fs::create_dir_all(server_dir(dir, server)).is_err() {
+        return false;
+    }
+    let part = file.with_extension("part");
+    fs::write(&part, Value::Object(map).to_string()).is_ok() && fs::rename(&part, &file).is_ok()
+}
+
+/// Artists of done tracks whose picture is not loaded yet (at most 20 at a time).
+pub fn missing_artist_covers(
+    conn: &Connection,
+    dir: &Path,
+    servers: &[String],
+    skip: &std::collections::HashSet<(String, i64)>,
+) -> Vec<(String, i64)> {
+    let mut out = vec![];
+    let Ok(mut stmt) = conn.prepare(
+        "SELECT DISTINCT server, json_extract(track, '$.artist_id') FROM downloads WHERE state = 'done' AND json_extract(track, '$.artist_id') IS NOT NULL",
+    ) else {
+        return out;
+    };
+    let Ok(rows) = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?))) else {
+        return out;
+    };
+    let mut known: HashMap<String, serde_json::Map<String, Value>> = HashMap::new();
+    for (server, artist) in rows.flatten() {
+        if !servers.contains(&server) || skip.contains(&(server.clone(), artist)) {
+            continue;
+        }
+        let map = known
+            .entry(server.clone())
+            .or_insert_with(|| read_artist_covers(dir, &server));
+        if !map.contains_key(&artist.to_string()) {
+            out.push((server, artist));
             if out.len() >= 20 {
                 break;
             }

@@ -24,11 +24,14 @@ export interface Catalog {
   /** Hashes of the covers downloaded, and their folder (`<hash>.jpg`). */
   covers?: string[];
   covers_dir?: string;
+  /** The picture of each artist downloaded (artist id -> cover hash; "" when it has none). */
+  artist_covers?: Record<string, string>;
 }
 
 let catalog: Catalog = { sets: [], tracks: [] };
 let byId = new Map<number, Item>();
 let covers = new Set<string>();
+let artistCovers: Record<string, string> = {};
 /** The albums downloaded as albums: their tracks then, by album id. */
 let albumSets = new Map<string, number[]>();
 
@@ -38,6 +41,7 @@ export function useCatalog(c: Catalog) {
   byId = new Map(c.tracks.map((t) => [t.id, t]));
   albumSets = new Map(c.sets.filter((s) => s.kind === "album").map((s) => [s.ref, s.tracks]));
   covers = new Set(c.covers ?? []);
+  artistCovers = c.artist_covers ?? {};
   // Downloaded tracks play from their files whichever source is active (api.ts, streamUrl).
   downloaded.file = byId.size ? (id) => (byId.has(id) ? fileUrl(id) : undefined) : null;
   downloaded.rev++;
@@ -110,11 +114,24 @@ function albums(): Album[] {
   });
 }
 
+/** The artist's own picture, if it was downloaded (else the pages show the newest album's cover). */
+function artistCover(id: number): string | null {
+  const hash = artistCovers[String(id)];
+  return hash && covers.has(hash) ? hash : null;
+}
+
 function artists() {
   const out = new Map<number, { id: number; name: string; album_count: number; track_count: number; cover: string | null; fallback_cover: string | null }>();
   const albumsOf = new Map<number, Set<number>>();
   for (const t of catalog.tracks) {
-    const a = out.get(t.artist_id) ?? { id: t.artist_id, name: t.artist, album_count: 0, track_count: 0, cover: null, fallback_cover: t.cover ?? null };
+    const a = out.get(t.artist_id) ?? {
+      id: t.artist_id,
+      name: t.artist,
+      album_count: 0,
+      track_count: 0,
+      cover: artistCover(t.artist_id),
+      fallback_cover: t.cover ?? null,
+    };
     a.track_count++;
     out.set(t.artist_id, a);
     albumsOf.set(t.artist_id, (albumsOf.get(t.artist_id) ?? new Set()).add(t.album_id));
