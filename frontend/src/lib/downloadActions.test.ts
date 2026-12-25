@@ -64,6 +64,17 @@ beforeEach(() => {
 const album = { kind: "album" as const, album: { id: 7, title: "Seven" } as never };
 
 describe("downloading from menus and pages", () => {
+  it("keeps who a playlist is by, to say it offline", () => {
+    expect(A.ownerOf({ owner: { display_name: "Anna", username: "anna" }, role: "viewer", kind: "manual" })).toEqual({
+      owner: "Anna",
+      role: "viewer",
+      playlistKind: "manual",
+    });
+    // Without a display name the user name stands in; without an owner nothing is kept.
+    expect(A.ownerOf({ owner: { display_name: "", username: "anna" } }).owner).toBe("anna");
+    expect(A.ownerOf({}).owner).toBeUndefined();
+  });
+
   it("downloads an album, a playlist or one track; not an artist or several tracks", () => {
     expect(A.setOf(album)).toEqual({ kind: "album", ref: "7", name: "Seven" });
     expect(A.setOf({ kind: "playlist", playlist: { id: 3, name: "Mix" } as never })).toEqual({ kind: "playlist", ref: "3", name: "Mix" });

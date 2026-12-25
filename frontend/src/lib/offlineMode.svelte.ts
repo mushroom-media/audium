@@ -5,6 +5,7 @@
 // Started with the downloads (downloads.svelte.ts), so only the app loads it.
 
 import { currentConnection } from "./api";
+import { readTotals, learnTotals, unknownAlbums } from "./albumTotals";
 import { dl } from "./downloads.svelte";
 import { link } from "./link.svelte";
 import { hasDownloads, offlineSource, useCatalog, type Catalog } from "./offlineSource";
@@ -29,7 +30,22 @@ export async function refreshCatalog() {
   const server = currentConnection()?.server;
   if (!server) return;
   const catalog = await dl<Catalog>("catalog", { server });
+  catalog.album_totals = readTotals(server);
   if (server === currentConnection()?.server) useCatalog(catalog);
+  void learnSizes(server, catalog);
+}
+
+/** Online, with downloaded tracks of albums whose size is not known: asks for it, in the background. */
+async function learnSizes(server: string, catalog: Catalog) {
+  if (activeSource().kind !== "server") return;
+  const known = new Set(catalog.sets.filter((s) => s.kind === "album").map((s) => s.ref));
+  const todo = unknownAlbums(
+    catalog.tracks.map((t) => t.album_id),
+    catalog.album_totals ?? {},
+    known,
+  );
+  if (!todo.length || !(await learnTotals(server, todo))) return;
+  if (server === currentConnection()?.server) useCatalog({ ...catalog, album_totals: readTotals(server) });
 }
 
 /** Offline now: the downloads of the server answer, if there are any. */

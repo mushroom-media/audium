@@ -10,7 +10,7 @@ import { activeSource } from "./source.svelte";
 import { downloads } from "./downloadState.svelte";
 import { msg, t } from "./i18n.svelte";
 import { tracksOf } from "./menuTracks";
-import type { PlaylistItem } from "./api";
+import type { Playlist, PlaylistItem } from "./api";
 import { toast, type MenuSubject } from "./ui.svelte";
 
 export type SetKind = "album" | "playlist" | "track" | "favorites" | "auto" | "autodl";
@@ -25,14 +25,27 @@ export function setOf(s: MenuSubject): { kind: SetKind; ref: string; name: strin
 }
 
 /** Hands a set with its tracks to the worker; again later, it follows what the set holds then. */
-export async function downloadSet(kind: SetKind, ref: string, name: string, tracks: Track[]) {
+/** What the app keeps of a playlist besides its name, to say who it is by when the server is away. */
+export interface SetOwner {
+  owner?: string;
+  role?: string;
+  playlistKind?: string;
+}
+
+export const ownerOf = (p: { owner?: { display_name: string; username: string }; role?: string; kind?: string }): SetOwner => ({
+  owner: p.owner ? p.owner.display_name || p.owner.username : undefined,
+  role: p.role,
+  playlistKind: p.kind,
+});
+
+export async function downloadSet(kind: SetKind, ref: string, name: string, tracks: Track[], who: SetOwner = {}) {
   const server = currentConnection()?.server;
   if (!server) return;
   // Per track: an original the app cannot play comes converted (streamFor).
   const quality = downloadSettings().quality;
   const canPlay = browserCanPlay();
   const each = tracks.map((t) => ({ ...t, stream: streamFor(quality, canPlay, t) }));
-  await dl("add", { server, kind, reference: ref, meta: { name }, tracks: each, stream: streamFor(quality, canPlay) });
+  await dl("add", { server, kind, reference: ref, meta: { name, ...who }, tracks: each, stream: streamFor(quality, canPlay) });
   await refreshDownloads();
 }
 
@@ -57,7 +70,9 @@ export async function startDownload(s: MenuSubject) {
     // Nothing there to download (a playlist of tracks the server no longer has): no empty set
     // that would look downloaded.
     if (!tracks.length) return toast(t("Hier gibt es nichts herunterzuladen."));
-    await downloadSet(set.kind, set.ref, set.name, tracks);
+    // A playlist: who it is by, for the line under its name offline.
+    const who = s.kind === "playlist" ? ownerOf(await get<Playlist>(`/playlists/${s.playlist.id}`).catch(() => ({}))) : {};
+    await downloadSet(set.kind, set.ref, set.name, tracks, who);
     toast(t("„{name}“ wird heruntergeladen", { name: set.name }));
   } catch {
     toast(t(msg("Der Download ließ sich nicht starten.")));
@@ -117,8 +132,8 @@ export async function syncSets() {
     const [kind, ref] = key.split(":");
     try {
       if (kind === "playlist") {
-        const meta = await get<{ name: string }>(`/playlists/${ref}`);
-        await downloadSet("playlist", ref, meta.name, await playlistTracks(Number(ref)));
+        const meta = await get<Playlist>(`/playlists/${ref}`);
+        await downloadSet("playlist", ref, meta.name, await playlistTracks(Number(ref)), ownerOf(meta));
       } else if (kind === "auto") {
         const [auto, items] = await Promise.all([
           get<{ name: string }>(`/autoplaylists/${ref}`),
