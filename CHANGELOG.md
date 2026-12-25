@@ -16,6 +16,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Bookmarks in the Subsonic API (`createBookmark`, `getBookmarks`, `deleteBookmark`): apps can save the place in an audiobook and continue from it on another device. One bookmark per user and track.
 
 ### Changed
+- App: the download symbol in track lists is the same one as in the header of an album or playlist. On a phone it stands before the artist instead of in a column of its own.
 - Audiobooks stay out of the music features: mixes (Mix der Woche, Noch nie gehört), radio suggestions, "Wieder reinhören", auto-playlists, charts and their matching, listening statistics, Rewind, the Subsonic album lists "recent" and "frequent", and what audium learns about your taste. They are no longer analysed (tempo, mood, sound fingerprint), and analysis the book already has is no longer used. No database change.
 - Settings > Bibliothek: each library folder has a choice "Musik" or "Hörbücher", when you add it and afterwards. The welcome assistant offers it for every folder it adds (`audiobooks` on `POST /admin/setup/complete`). No database change.
 - "Mix der Woche" is called just that, with a general description ("Jede Woche ein neuer Mix nach deinem Geschmack"), no longer with its genre. The mix is on Entdecken first and joins the playlist list only when you tap its heart (tap again to take it out). The mixes that exist now were hidden from the list by the update; heart them to bring them back.

@@ -11,6 +11,8 @@
   import Heart from "./Heart.svelte";
   import Icon from "./Icon.svelte";
   import { downloadColumnShown, downloads } from "../downloadState.svelte";
+  import { downloadColumnOn, narrowList } from "../narrowList.svelte";
+  import DownloadIconImpl from "./DownloadIcon.svelte";
   import { locale, t } from "../i18n.svelte";
 
   let {
@@ -63,7 +65,11 @@
     rowPlaying({ current: player.current, sourceRef: player.source?.ref ?? player.source?.path, index: player.currentIndex }, track?.id, source, index),
   );
   const active = $derived(playing === "here");
-  const downloadColumn = $derived(downloadColumnShown());
+  // Downloads are the app's: the constant leaves the symbol out of the web build.
+  const DownloadIcon = import.meta.env.VITE_AUDIUM_APP === "1" ? DownloadIconImpl : null;
+  const downloadColumn = $derived(downloadColumnOn(downloadColumnShown()));
+  // Phone layout: no column, the symbol stands before the artist.
+  const downloadBeforeArtist = $derived(downloadColumnShown() && narrowList.on && downloads.tracks[track?.id ?? -1] === "done");
   const touch = typeof matchMedia !== "undefined" && matchMedia("(hover: none)").matches;
 
   // Desktop: double-click plays (single click selects nothing, like other players).
@@ -167,7 +173,14 @@
             </span>{/if}
         </div>
         <div class="artist">
-          <ArtistLinks {track} link={!touch} />{#if unavailable}<span class="gone">{t("Datei fehlt")}</span>{/if}
+          {#if downloadBeforeArtist}<span
+              title={t("Heruntergeladen")}
+              aria-label={t("Heruntergeladen")}
+              role="img"
+              style="display: inline-block; vertical-align: -3px; margin-right: 4px"
+            >
+              {#if DownloadIcon}<DownloadIcon phase="done" size={16} />{/if}
+            </span>{/if}<ArtistLinks {track} link={!touch} />{#if unavailable}<span class="gone">{t("Datei fehlt")}</span>{/if}
         </div>
       </div>
       {#if showAlbum}
@@ -181,7 +194,7 @@
            album or playlist downloaded it. Styled inline: only the apps have it. -->
         <div style="display: grid; place-items: center; color: var(--text-muted)">
           {#if downloads.tracks[track.id] === "done"}<span title={t("Heruntergeladen")} aria-label={t("Heruntergeladen")} role="img" style="display: grid">
-              <Icon name="download" size={14} />
+              {#if DownloadIcon}<DownloadIcon phase="done" size={16} />{/if}
             </span>{/if}
         </div>
       {/if}
