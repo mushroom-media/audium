@@ -9,13 +9,14 @@ import { ApiError, downloaded, type Params, type Track } from "./api";
 import { msg, t } from "./i18n.svelte";
 import { nativePlayback } from "./native";
 import { keepListened, keepPlay } from "./offlinePlays";
+import { AUDIUM } from "./owner";
 import type { Source } from "./source.svelte";
 
 type Item = Track & { path: string; added_at?: number; disc_no?: number | null; track_no?: number | null; year?: number | null };
 interface CatalogSet {
   kind: string;
   ref: string;
-  meta: { name?: string } | null;
+  meta: { name?: string; owner?: string; role?: string; playlistKind?: string } | null;
   tracks: number[];
 }
 export interface Catalog {
@@ -26,6 +27,8 @@ export interface Catalog {
   covers_dir?: string;
   /** The picture of each artist downloaded (artist id -> cover hash; "" when it has none). */
   artist_covers?: Record<string, string>;
+  /** How many tracks albums have (album id -> count), as learnt while online (albumTotals.ts). */
+  album_totals?: Record<string, number>;
 }
 
 let catalog: Catalog = { sets: [], tracks: [] };
@@ -34,6 +37,7 @@ let covers = new Set<string>();
 let artistCovers: Record<string, string> = {};
 /** The albums downloaded as albums: their tracks then, by album id. */
 let albumSets = new Map<string, number[]>();
+let albumTotals: Record<string, number> = {};
 
 /** The downloads to answer from (again after more came). */
 export function useCatalog(c: Catalog) {
@@ -42,6 +46,7 @@ export function useCatalog(c: Catalog) {
   albumSets = new Map(c.sets.filter((s) => s.kind === "album").map((s) => [s.ref, s.tracks]));
   covers = new Set(c.covers ?? []);
   artistCovers = c.artist_covers ?? {};
+  albumTotals = c.album_totals ?? {};
   // Downloaded tracks play from their files whichever source is active (api.ts, streamUrl).
   downloaded.file = byId.size ? (id) => (byId.has(id) ? fileUrl(id) : undefined) : null;
   downloaded.rev++;
@@ -80,12 +85,15 @@ interface Album {
   partial?: { have: number; of: number | null };
 }
 
-/** All tracks of an album are there only if it was downloaded as an album and each track it had
- * then is done. Tracks downloaded alone or with a playlist say nothing about the rest of it. */
+/** An album is whole when all the tracks it has are there: downloaded as an album with each track
+ * done, or (its size learnt while online) all of them one by one, with playlists and the like.
+ * Of an album whose size is not known, nothing says that the rest is not there. */
 function partOf(a: Album): Album["partial"] {
   const set = albumSets.get(String(a.id));
   if (set && set.every((id) => byId.has(id))) return undefined;
-  return { have: a.track_count, of: set ? set.length : null };
+  const total = Math.max(set?.length ?? 0, albumTotals[String(a.id)] ?? 0) || null;
+  if (total !== null && a.track_count >= total) return undefined;
+  return { have: a.track_count, of: total };
 }
 
 function albums(): Album[] {
@@ -235,11 +243,12 @@ function playlists() {
         id: s.kind === "auto" ? -Number(s.ref) : Number(s.ref),
         name: s.meta?.name ?? "",
         description: null,
-        kind: "manual",
+        kind: s.kind === "playlist" ? (s.meta?.playlistKind ?? "manual") : "manual",
         rule: null,
         fill_rule: null,
-        role: "viewer",
-        owner: { id: 0, username: "", display_name: "" },
+        // Who it is by (the line under its name): as it was when it was downloaded; mixes are audium's.
+        role: s.kind === "playlist" ? (s.meta?.role ?? "viewer") : "viewer",
+        owner: { id: 0, username: "", display_name: s.kind === "auto" ? AUDIUM : (s.meta?.owner ?? "") },
         visibility: "private",
         item_count: tracks.length,
         duration_ms: tracks.reduce((n, t) => n + t.duration_ms, 0),
