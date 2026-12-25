@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { get, type Album, type AlbumDetail, type Artist, type Page } from "../lib/api";
+  import { get, type Album, type AlbumDetail, type Artist, type Page, type Track } from "../lib/api";
   import AlbumCard from "../lib/components/AlbumCard.svelte";
   import ArtistCredit from "../lib/components/ArtistCredit.svelte";
   import ArtistGenres from "../lib/components/ArtistGenres.svelte";
@@ -26,13 +26,19 @@
   ];
   const DETAIL_CONCURRENCY = 4;
   const ROW_H = 52; // .row-h
+  const TOP_SHOWN = 5;
+  const TOP_MAX = 10;
 
   let { id }: { id: string } = $props();
-  const kept = untrack(() => recallEntry<{ artist: Artist; albums: Album[]; appears: Album[] }>(`artist:${id}`));
+  const kept = untrack(() => recallEntry<{ artist: Artist; albums: Album[]; appears: Album[]; top?: Track[] }>(`artist:${id}`));
   let artist = $state<Artist | null>(kept?.artist ?? null);
   let albums = $state<Album[]>(kept?.albums ?? []);
   // Albums of other artists with tracks by this one: features, compilations
   let appears = $state<Album[]>(kept?.appears ?? []);
+  // The most played tracks of the artist that are in the library (ListenBrainz), shown above the albums
+  let top = $state<Track[]>(kept?.top ?? []);
+  let topAll = $state(false);
+  const topShown = $derived(topAll ? top : top.slice(0, TOP_SHOWN));
   // Track lists of the own albums, fetched in the track view as they come near the screen
   let details = $state<Record<string, AlbumDetail>>(untrack(() => recallEntry(`artist:${id}:details`)) ?? {});
   let error = $state<string | null>(null);
@@ -63,12 +69,18 @@
       get<Artist>(`/artists/${id}`, undefined, ctrl.signal),
       get<Page<Album>>("/albums", { artist_id: id, sort: "year", limit: 500 }, ctrl.signal),
       get<Page<Album>>("/albums", { appears_on: id, sort: "year", order: "desc", limit: 200 }, ctrl.signal),
+      // Nothing to show is no error: an artist without values, or offline
+      get<Track[]>(`/artists/${id}/top-tracks`, { limit: TOP_MAX }, ctrl.signal).catch((e) => {
+        if (e.name === "AbortError") throw e;
+        return [] as Track[];
+      }),
     ])
-      .then(([a, own, other]) => {
+      .then(([a, own, other, popular]) => {
         artist = a;
         albums = own.items;
         appears = other.items;
-        rememberEntry(`artist:${id}`, { artist: a, albums: own.items, appears: other.items });
+        top = popular;
+        rememberEntry(`artist:${id}`, { artist: a, albums: own.items, appears: other.items, top: popular });
       })
       .catch((e) => e.name !== "AbortError" && (error = e.message));
     return () => ctrl.abort();
@@ -80,7 +92,7 @@
     untrack(() =>
       get<Artist>(`/artists/${id}`).then((a) => {
         artist = a;
-        rememberEntry(`artist:${id}`, { artist: a, albums, appears });
+        rememberEntry(`artist:${id}`, { artist: a, albums, appears, top });
       }),
     );
   });
@@ -143,6 +155,10 @@
     player.playPool({ artist_id: id, sort: "year", order: "asc" }, null, shuffle, source);
   }
 
+  function playTop(index: number) {
+    player.playTracks(top, index, false, source);
+  }
+
   function playAlbum(d: AlbumDetail, index: number) {
     player.playTracks(d.tracks, index, false, { kind: "Album", name: d.title, path: `/albums/${d.id}`, ref: `album:${d.id}` });
   }
@@ -180,6 +196,21 @@
         </div>
       </div>
     </header>
+    {#if top.length}
+      <section class="top" aria-labelledby="top-heading">
+        <h2 class="section" id="top-heading">{t("Beliebte Titel")}</h2>
+        {#each topShown as track, i (track.id)}
+          <div class="row-h">
+            <TrackRow {track} source="artist-top:{id}" index={i} number={i + 1} showAlbum={false} onplay={() => playTop(i)} />
+          </div>
+        {/each}
+        {#if top.length > TOP_SHOWN}
+          <button class="btn more" aria-expanded={topAll} onclick={() => (topAll = !topAll)}>
+            {topAll ? t("Weniger anzeigen") : t("Mehr anzeigen")}
+          </button>
+        {/if}
+      </section>
+    {/if}
     {#if albums.length}
       <div class="section-bar">
         <h2 class="section">{t("Alben")}</h2>
@@ -304,6 +335,15 @@
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+  }
+  .top {
+    margin: 24px 16px 0;
+  }
+  .top .section {
+    margin: 0 8px 8px;
+  }
+  .top .more {
+    margin: 8px 8px 0;
   }
   .section-bar {
     display: flex;

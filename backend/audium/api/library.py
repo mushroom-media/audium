@@ -25,7 +25,7 @@ from audium.config import Settings
 from audium.db.engine import Database
 from audium.errors import BadRequest, NotFound
 from audium.scanner.covers import SIZES, CoverStore
-from audium.services import artist_musicbrainz
+from audium.services import artist_musicbrainz, track_popularity
 from audium.services import library as lib
 from audium.services.track_info import track_info
 from audium.services.users import User
@@ -245,6 +245,21 @@ def artist_letters(
 def get_artist(artist_id: int, _user: User = Depends(viewer), db: Database = Depends(get_db)):
     with db.read() as conn:
         return lib.get_artist(conn, artist_id)
+
+
+@router.get(
+    "/artists/{artist_id}/top-tracks",
+    response_model=list[TrackOut],
+    summary="The artist's most played tracks in the library (ListenBrainz); empty without data",
+)
+def get_artist_top_tracks(
+    artist_id: int,
+    limit: int = Query(5, ge=1, le=20),
+    _user: User = Depends(current_user),
+    db: Database = Depends(get_db),
+):
+    with db.read() as conn:
+        return lib.tracks_by_ids(conn, track_popularity.top_track_ids(conn, artist_id, limit))
 
 
 @router.get("/artists/{artist_id}/info", response_model=ArtistInfoOut, summary="Country and genres of an artist")
