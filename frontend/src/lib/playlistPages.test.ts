@@ -128,7 +128,7 @@ describe("the menu of a page's … button", () => {
   };
 
   it("adds the page's own entries to a playlist's", () => {
-    const html = open({ kind: "playlist", playlist, actions });
+    const html = open({ kind: "playlist", playlist: playlist as never, actions });
     expect(html).toContain("<hr");
     expect(html).toContain("Löschen");
     expect(html).toContain("Abspielen");
