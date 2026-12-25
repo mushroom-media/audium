@@ -459,7 +459,7 @@
   "kind": "perf",
   "ms": 318,
   "budget_ms": 1500,
-  "requests": 9,
+  "requests": 10,
   "covers": 32,
   "dom_nodes": 2723
  },

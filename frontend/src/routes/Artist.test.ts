@@ -19,8 +19,21 @@ vi.mock("../lib/router.svelte", () => ({
 const { default: Artist } = await import("./Artist.svelte");
 
 const artist = { id: 7, name: "Band", album_count: 1, track_count: 3, cover: null };
-const page = (extra: object) => {
-  kept.set("artist:7", { artist: { ...artist, ...extra }, albums: [], appears: [] });
+const song = (id: number) => ({
+  id,
+  title: `Hit ${id}`,
+  artist_id: 7,
+  artist_name: "Band",
+  artists: [{ id: 7, name: "Band" }],
+  album_id: 1,
+  album_title: "Album",
+  duration_ms: 180000,
+  track_no: id,
+  disc_no: 1,
+  cover: null,
+});
+const page = (extra: object, top: object[] = []) => {
+  kept.set("artist:7", { artist: { ...artist, ...extra }, albums: [], appears: [], top });
   return render(Artist, { props: { id: "7" } }).body;
 };
 
@@ -55,5 +68,20 @@ describe("artist page", () => {
   it("has no genre list for an artist without genres or from a source that gives none", () => {
     expect(page({ genres: [] })).not.toContain('class="genres');
     expect(page({})).not.toContain('class="genres');
+  });
+
+  it("shows the most played tracks above the albums, five at first", () => {
+    const body = page({}, [1, 2, 3, 4, 5, 6, 7].map(song));
+    expect(body).toContain("Beliebte Titel");
+    expect(body).toContain("Hit 5");
+    expect(body).not.toContain("Hit 6");
+    expect(body).toContain("Mehr anzeigen");
+  });
+
+  it("has no extra button for up to five tracks and no section without any", () => {
+    const five = page({}, [1, 2, 3, 4, 5].map(song));
+    expect(five).toContain("Hit 5");
+    expect(five).not.toContain("Mehr anzeigen");
+    expect(page({})).not.toContain("Beliebte Titel");
   });
 });
