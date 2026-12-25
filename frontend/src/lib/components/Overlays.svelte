@@ -5,7 +5,7 @@
   import { toast, ui } from "../ui.svelte";
   import Icon from "./Icon.svelte";
   import Modal from "./Modal.svelte";
-  import { albumCoverDialog, artistInfoDialog, confirmModal, newPlaylistDialog, trackInfoDialog } from "../dialogs.svelte";
+  import { albumCoverDialog, artistInfoDialog, confirmModal, newPlaylistDialog, objectInfoDialog, trackInfoDialog } from "../dialogs.svelte";
   // Their styles now, their code when opened (see dialogs.css).
   import "./dialogs.css";
   import ContextMenu from "./ContextMenu.svelte";
@@ -40,6 +40,11 @@
       ui.info = null;
       toast(t("Die Infos konnten nicht geladen werden."));
       trackInfoDialog.retry();
+    }
+    if (ui.objectInfo && objectInfoDialog.failed) {
+      ui.objectInfo = null;
+      toast(t("Die Infos konnten nicht geladen werden."));
+      objectInfoDialog.retry();
     }
     if (ui.newPlaylist && newPlaylistDialog.failed) {
       const p = ui.newPlaylist;
@@ -116,6 +121,11 @@
 
 <ContextMenu />
 {#if ui.info}{@const TrackInfo = trackInfoDialog.component}{#if TrackInfo}<TrackInfo trackId={ui.info.trackId} onclose={() => (ui.info = null)} />{/if}{/if}
+
+{#if ui.objectInfo}{@const ObjectInfo = objectInfoDialog.component}{#if ObjectInfo}<ObjectInfo
+      subject={ui.objectInfo}
+      onclose={() => (ui.objectInfo = null)}
+    />{/if}{/if}
 
 {#if ui.artistInfo}{@const ArtistInfo = artistInfoDialog.component}{#if ArtistInfo}<ArtistInfo
       artist={ui.artistInfo}

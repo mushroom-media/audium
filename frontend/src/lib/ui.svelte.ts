@@ -26,7 +26,12 @@ export type MenuSubject =
     }
   | { kind: "album"; album: Album }
   | { kind: "artist"; artist: Artist }
-  | { kind: "playlist"; playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset">; actions?: MenuAction[] };
+  | {
+      kind: "playlist";
+      playlist: Pick<Playlist, "id" | "name" | "cover" | "cover_preset"> &
+        Partial<Pick<Playlist, "owner" | "visibility" | "description" | "item_count" | "duration_ms" | "created_at">>;
+      actions?: MenuAction[];
+    };
 
 export interface Menu {
   anchor: Anchor;
@@ -56,6 +61,8 @@ export const ui = $state({
   share: null as null | { playlistId: number },
   /** The "Info" dialog of a track is open. */
   info: null as null | { trackId: number },
+  /** The "Info" dialog of an album, a playlist or an artist (ObjectInfo.svelte). */
+  objectInfo: null as null | Extract<MenuSubject, { kind: "album" | "playlist" | "artist" }>,
   /** The "new playlist" dialog is open; it resolves with the created playlist (or null). */
   newPlaylist: null as null | { resolve: (p: Playlist | null) => void },
   /** An admin changes this album's cover (AlbumCover.svelte). */

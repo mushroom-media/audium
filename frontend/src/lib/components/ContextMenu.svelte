@@ -302,6 +302,19 @@
   }
 </script>
 
+{#snippet infoEntry(s: Extract<MenuSubject, { kind: "album" | "playlist" | "artist" }>, size: number)}
+  <button
+    role="menuitem"
+    onclick={async () => {
+      await done();
+      ui.objectInfo = s;
+    }}
+  >
+    <Icon name="info" {size} />
+    {t("Info")}
+  </button>
+{/snippet}
+
 {#snippet downloadEntry(size: number, key: string)}
   {#if DownloadEntry}<DownloadEntry subject={menu!.subject} {key} {size} done={() => void done()} />{/if}
 {/snippet}
@@ -457,6 +470,7 @@
       {t("Zum Künstler / zur Künstlerin")}
     </button>
     {@render downloadEntry(size, `album:${album.id}`)}
+    {@render infoEntry(s, size)}
     {#if !isDemo()}
       <button
         role="menuitem"
@@ -518,11 +532,15 @@
           {t("Künstlerbild")}
         </button>
       {/if}
+    {:else}
+      <!-- Without the server's data (offline, own music) only what the app has itself. -->
+      {@render infoEntry(s, size)}
     {/if}
   {:else if s.kind === "playlist"}
     <button role="menuitem" onclick={() => play(s)}><Icon name="play" {size} /> {t("Abspielen")}</button>
     {@render queueEntries(size)}
     {@render downloadEntry(size, `playlist:${s.playlist.id}`)}
+    {@render infoEntry(s, size)}
     {@render actionEntries(s.actions, size)}
   {/if}
 {/snippet}
