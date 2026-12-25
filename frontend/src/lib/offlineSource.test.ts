@@ -119,6 +119,8 @@ describe("an artist's page offline", () => {
   });
 });
 
+const libraryAlbumParamsComplete = () => ({ sort: "title", q: "", complete: 1 });
+
 describe("the library's albums offline: whole ones first", () => {
   // Album 7 downloaded whole (its set: tracks 1, 2); album 9 as an album, but only 1 of its 3
   // tracks done yet; album 8 with a single track downloaded alone (how many it has: not known).
@@ -151,6 +153,25 @@ describe("the library's albums offline: whole ones first", () => {
     O.useCatalog(catalog as never);
   });
 
+  it("counts an album as whole when all its tracks came one by one, once its size is known", () => {
+    // Album 8 has one track in all: it was downloaded alone, with a playlist. Album 9 has three, one is there.
+    O.useCatalog({ ...withParts, album_totals: { "8": 1, "9": 3 } } as never);
+    const all = list({ sort: "title", q: "album" }).items.map((a) => [a.id, a.partial]);
+    expect(all).toEqual([
+      [7, undefined],
+      [8, undefined],
+      [9, { have: 1, of: 3 }],
+    ]);
+    expect(list(libraryAlbumParamsComplete()).items.map((a) => a.id)).toEqual([7, 8]);
+    O.useCatalog(catalog as never);
+  });
+
+  it("says how many of an album are there when its size is known and it is not all", () => {
+    O.useCatalog({ ...withParts, album_totals: { "8": 12 } } as never);
+    expect(list({ sort: "title", q: "album" }).items.find((a) => a.id === 8)?.partial).toEqual({ have: 1, of: 12 });
+    O.useCatalog(catalog as never);
+  });
+
   it("with a search too", () => {
     O.useCatalog(withParts as never);
     const found = O.answer("GET", "/search", { q: "album 9" }) as { albums: { id: number; partial?: unknown }[] };
@@ -164,6 +185,21 @@ describe("the library's albums offline: whole ones first", () => {
     expect(O.offlineSource.mediaUrl!("/covers/a1/256")).toBe(`http://asset.localhost/${encodeURIComponent("C:/Data/downloads/ab/covers/a1.jpg")}`);
     const ixto = O.answer("GET", "/artists/2", undefined) as { cover: string | null; fallback_cover: string | null };
     expect([ixto.cover, ixto.fallback_cover]).toEqual([null, "c8"]);
+  });
+
+  it("tells who a downloaded playlist is by, mixes are audium's", async () => {
+    const byLine = async (set: object) => {
+      O.useCatalog({ ...catalog, sets: [set] } as never);
+      const [p] = O.answer("GET", "/playlists", undefined) as { role: string; kind: string; owner: { display_name: string } }[];
+      return (await import("./owner")).byLine(p);
+    };
+    expect(await byLine({ kind: "playlist", ref: "3", meta: { name: "Ost", owner: "Anna", role: "viewer" }, tracks: [3] })).toBe("von Anna");
+    expect(await byLine({ kind: "playlist", ref: "3", meta: { name: "Ost", owner: "Jo", role: "owner" }, tracks: [3] })).toBe("von dir");
+    expect(
+      await byLine({ kind: "playlist", ref: "3", meta: { name: "Mix der Woche", owner: "Jo", role: "owner", playlistKind: "weekly_mix" }, tracks: [3] }),
+    ).toBe("von audium");
+    expect(await byLine({ kind: "auto", ref: "5", meta: { name: "Mix" }, tracks: [2] })).toBe("von audium");
+    O.useCatalog(catalog as never);
   });
 
   it("leaves artists, tracks and playlists as they were", () => {
