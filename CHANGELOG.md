@@ -25,6 +25,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - Apps: the pictures of the artists of downloaded tracks are downloaded too (in the background, with the covers), so the artist pages show them offline. An artist without a picture of its own keeps showing the newest album cover. No server change.
 
 ### Fixed
+- Closing the menu of a track (the three dots) on a phone by tapping next to it no longer also plays the track under your finger.
 - Android app: "previous" on a Bluetooth device or in the notification goes back through the queue. It restarted the current track every time after a step back, because the playback service kept no track before the one it stood on.
 - Now playing: when you skip quickly, the backdrop changes only once the next cover has loaded, instead of fading empty layers in and out. The rest of the screen does not wait for any cover.
 
