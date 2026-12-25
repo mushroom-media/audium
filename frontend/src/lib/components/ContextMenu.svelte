@@ -12,6 +12,7 @@
   import type { Track } from "../api";
   import { moveFocus, placeMenu } from "../contextMenu";
   import { inModal } from "../modalFocus";
+  import { swallowNextClick } from "../swallowClick";
   import { tracksOf } from "../menuTracks";
   import { addToPlaylistAndSay, createPlaylist, editable, mine, toggleFavorite, toggleFavoriteOf } from "../mine.svelte";
   import { isDemo, session } from "../session.svelte";
@@ -122,6 +123,8 @@
     const close = (e: Event) => {
       if (el && e.target instanceof Node && el.contains(e.target)) return;
       clickedAway = true;
+      // The tap that closes the sheet is not a press on what is behind it (a track would start playing).
+      if (sheet) swallowNextClick();
       ui.menu = null;
     };
     // Escape goes back from the list of playlists first, then closes.
