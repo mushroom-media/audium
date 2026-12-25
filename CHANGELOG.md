@@ -10,6 +10,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 - `docker compose pull && docker compose up -d` as usual. Database migrations: 0036 adds the column `saved` to playlists and renames existing Mix der Woche playlists, 0037 adds the table `bookmarks`; audium saves a copy of the database in `data/backups/` first.
 
 ### Added
+- A scroll handle on long lists on phones and tablets (playlists, albums, the library, favorites and more): it appears while you scroll and can be dragged to run through the list fast.
 - Audiobooks in the web player: the menu item **Hörbücher** with all books and **Weiterhören** (the books you started, continuing where you left off), the start page chips **Alles | Musik | Hörbücher** (remembered per user), and book covers shown in portrait with a "Hörbuch · Autor" line in mixed lists. A book plays with 30 seconds back and forward instead of shuffle and repeat (no heart), chapter marks on the seek bar and a chapter list, a sleep timer (minutes, or until the end of the chapter), and audium remembers the place (shared with the Subsonic bookmarks). Einstellungen > Wiedergabe: **Hörbücher anzeigen** hides the menu item and the start page section.
 - Bookmarks in the Subsonic API (`createBookmark`, `getBookmarks`, `deleteBookmark`): apps can save the place in an audiobook and continue from it on another device. One bookmark per user and track.
 

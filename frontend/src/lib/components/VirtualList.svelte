@@ -5,6 +5,8 @@
   import type { Letter } from "../api";
   import { recallScroll, rememberScroll } from "../router.svelte";
   import LetterIndex from "./LetterIndex.svelte";
+  import ScrollHandle from "./ScrollHandle.svelte";
+  import { needsHandle } from "../scrollHandle";
 
   // Short lists scroll fine without an A-Z index.
   const MIN_INDEXED_ROWS = 100;
@@ -52,6 +54,8 @@
   const listTop = $derived(Math.max(0, scrollTop - headerHeight));
   const start = $derived(Math.max(0, Math.floor(listTop / rowHeight) - overscan));
   const end = $derived(Math.min(count, Math.ceil((listTop + viewport - columnsHeight) / rowHeight) + overscan));
+  const total = $derived(top + count * rowHeight);
+  const indexed = $derived(!!letters && letters.length > 1 && count >= MIN_INDEXED_ROWS);
   const indices = $derived(Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i));
 
   $effect(() => {
@@ -105,8 +109,11 @@
     </div>
     {#if footer}{@render footer()}{/if}
   </div>
-  {#if letters && letters.length > 1 && count >= MIN_INDEXED_ROWS}
+  {#if indexed && letters}
     <LetterIndex {letters} current={Math.floor(listTop / rowHeight)} onjump={scrollToIndex} />
+  {/if}
+  {#if needsHandle(total, viewport)}
+    <ScrollHandle {scrollTop} {total} {viewport} clear={indexed} onseek={(y) => (scroller.scrollTop = y)} />
   {/if}
 </div>
 
