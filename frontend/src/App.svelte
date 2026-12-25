@@ -51,6 +51,7 @@
   import { spaceBelongsToControl } from "./lib/spaceKey";
   import { downloadColumnShown } from "./lib/downloadState.svelte";
   import { DOWNLOAD_COLUMN } from "./lib/trackColumns";
+  import { downloadColumnOn } from "./lib/narrowList.svelte";
 
   const pages = {
     audiobooks: lazyRoute(() => import("./routes/Audiobooks.svelte")),
@@ -159,7 +160,8 @@
   });
   // The column "downloaded" of track lists (trackColumns.ts): one variable for every row and head.
   $effect(() => {
-    if (import.meta.env.VITE_AUDIUM_APP === "1") document.documentElement.style.setProperty("--dl", downloadColumnShown() ? DOWNLOAD_COLUMN : "");
+    if (import.meta.env.VITE_AUDIUM_APP === "1")
+      document.documentElement.style.setProperty("--dl", downloadColumnOn(downloadColumnShown()) ? DOWNLOAD_COLUMN : "");
   });
 
   onMount(() => {

@@ -5,11 +5,11 @@
   // apps have it, the web's stylesheet stays as it is. Reduced motion is handled in app.css.
   import { RING_LENGTH, RING_WIDTH, downloadIconPhase, type DownloadIconPhase } from "../downloadProgress";
 
-  let { phase, percent = 0 }: { phase: DownloadIconPhase; percent?: number } = $props();
+  let { phase, percent = 0, size = 24 }: { phase: DownloadIconPhase; percent?: number; size?: number } = $props();
   const view = $derived(downloadIconPhase(phase, percent));
 </script>
 
-<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="display: block; overflow: visible">
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="display: block; overflow: visible">
   <!-- One line width for the circle and the ring in every phase (RING_WIDTH): a thin ring hid the progress, and a circle that got thicker when through looked like a jump. While loading the circle is only the track the ring runs on. -->
   <circle
     cx="12"

@@ -46,7 +46,12 @@ describe("track row", () => {
 
   it("shows 'downloaded' in its own column, not in the title", () => {
     expect(title).not.toContain("download");
-    expect(row).toMatch(/\{#if downloadColumn\}[\s\S]*name="download"[\s\S]*<div class="dur">/);
+    expect(row).toMatch(/\{#if downloadColumn\}[\s\S]*<DownloadIcon phase="done"[\s\S]*<div class="dur">/);
+  });
+
+  it("shows the same symbol as the header, before the artist on a phone", () => {
+    expect(row).toMatch(/\{#if downloadBeforeArtist\}[\s\S]*<DownloadIcon phase="done"[\s\S]*<ArtistLinks/);
+    expect(row).not.toContain('name="download"');
   });
 });
 
