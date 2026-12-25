@@ -247,3 +247,51 @@ def test_library_folders_have_a_kind(library, db, admin_client, settings):
         assert (
             conn.execute(select(library_roots.c.kind).where(library_roots.c.id == root["id"])).scalar() == "audiobook"
         )
+
+
+def test_albums_can_be_listed_by_kind(library, db, admin_client):
+    library.add("A/1.mp3", tags("One", album="Book", genre="Audiobook"))
+    library.add("B/1.mp3", tags("Two", album="Songs"))
+    library.scan()
+    titles = lambda **q: [a["title"] for a in admin_client.get("/api/v1/albums", params=q).json()["items"]]  # noqa: E731
+    assert titles(kind="audiobook") == ["Book"]
+    assert titles(kind="music") == ["Songs"]
+    assert sorted(titles()) == ["Book", "Songs"]
+    assert admin_client.get("/api/v1/albums", params={"kind": "podcast"}).status_code == 422
+
+
+def test_continue_listening_lists_started_books_with_their_place(library, db, admin_client):
+    library.add("A/1.mp3", tags("One", album="Book", genre="Audiobook", track=1))
+    library.add("A/2.mp3", tags("Two", album="Book", genre="Audiobook", track=2))
+    library.add("B/1.mp3", tags("Song", album="Songs"))
+    library.scan()
+    with db.read() as conn:
+        ids = {r.rel_path: r.id for r in conn.execute(select(tracks.c.id, tracks.c.rel_path))}
+    api = "/api/v1"
+    assert admin_client.get(f"{api}/audiobooks/continue").json() == []
+    assert admin_client.put(f"{api}/tracks/{ids['A/1.mp3']}/progress", json={"position_ms": 4000}).status_code == 200
+    assert admin_client.put(f"{api}/tracks/{ids['A/2.mp3']}/progress", json={"position_ms": 9000}).status_code == 200
+    assert admin_client.put(f"{api}/tracks/{ids['B/1.mp3']}/progress", json={"position_ms": 1}).status_code == 200
+    got = admin_client.get(f"{api}/audiobooks/continue").json()
+    # One entry per book, the place of the newest bookmark; music has none.
+    assert [(g["album"]["title"], g["track_id"], g["position_ms"]) for g in got] == [("Book", ids["A/2.mp3"], 9000)]
+    assert admin_client.put(f"{api}/tracks/999/progress", json={"position_ms": 1}).status_code == 404
+    assert admin_client.put(f"{api}/tracks/1/progress", json={"position_ms": -1}).status_code == 422
+
+
+def test_the_settings_say_whether_the_library_has_audiobooks(library, db, admin_client):
+    library.add("B/1.mp3", tags("Two", album="Songs"))
+    library.scan()
+    assert admin_client.get("/api/v1/auth/me/settings").json()["has_audiobooks"] is False
+    library.add("A/1.mp3", tags("One", album="Book", genre="Audiobook"))
+    library.scan()
+    assert admin_client.get("/api/v1/auth/me/settings").json()["has_audiobooks"] is True
+
+
+def test_the_audiobook_settings_default_to_on_and_all(admin_client):
+    s = admin_client.get("/api/v1/auth/me/settings").json()
+    assert (s["audiobooks"], s["home_kind"]) == ("on", "all")
+    assert s["has_audiobooks"] is False
+    changed = admin_client.patch("/api/v1/auth/me/settings", json={"audiobooks": "off", "home_kind": "audiobook"})
+    assert (changed.json()["audiobooks"], changed.json()["home_kind"]) == ("off", "audiobook")
+    assert admin_client.patch("/api/v1/auth/me/settings", json={"home_kind": "x"}).status_code == 422

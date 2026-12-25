@@ -66,7 +66,7 @@ def complete(
     settings: Settings = Depends(get_settings),
 ):
     with db.write() as conn:
-        return SetupCompleted(job_id=setup_service.complete(conn, settings, body.roots))
+        return SetupCompleted(job_id=setup_service.complete(conn, settings, body.roots, body.audiobooks))
 
 
 @router.post("/reset", response_model=ResetOut, summary="Reset to factory settings; the first-run dialog opens again")

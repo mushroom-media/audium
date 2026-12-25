@@ -16,7 +16,17 @@ vi.stubGlobal("document", { documentElement: {} });
 const { default: Library } = await import("./Library.svelte");
 
 const html = () => render(Library).body;
-const root = { id: 1, path: "/music/main", enabled: true, status: "online", status_message: null, track_count: 120, last_scan_at: null, exclude_count: 0 };
+const root = {
+  id: 1,
+  path: "/music/main",
+  kind: "music",
+  enabled: true,
+  status: "online",
+  status_message: null,
+  track_count: 120,
+  last_scan_at: null,
+  exclude_count: 0,
+};
 
 beforeEach(() => store.clear());
 
@@ -46,5 +56,15 @@ describe("Musikordner", () => {
     const body = html();
     expect(body).toContain("Scan läuft");
     expect(body).toContain("5 Dateien geprüft");
+  });
+});
+
+describe("Musik oder Hörbücher pro Ordner", () => {
+  it("lets the admin choose what each folder holds, the folder's own choice selected", () => {
+    store.set("audium.last.library.roots", JSON.stringify([root, { ...root, id: 2, path: "/music/books", kind: "audiobook" }]));
+    const body = html();
+    expect(body).toContain('aria-label="Inhalt von /music/books"');
+    expect(body).toContain("Hörbücher");
+    expect(body.match(/<option value="audiobook" selected/g)?.length).toBe(1);
   });
 });

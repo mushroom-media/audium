@@ -119,6 +119,8 @@ export interface QueueSource {
   path?: string;
   /** Stored with each play so "recently played" shows the source, e.g. "album:3" (see RecentItem). */
   ref?: string;
+  /** An audiobook: the player offers ±30 s, chapters and a sleep timer, and remembers the place. */
+  audiobook?: boolean;
 }
 
 class Player {
@@ -182,6 +184,11 @@ class Player {
   current = $derived(Q.current(this.queue));
   /** The current track's place in the list the queue was started from (Q.create keeps that
    * order in queue.tracks); null when a pool fills the queue bit by bit. */
+  /** Whether what plays is an audiobook (see QueueSource.audiobook). */
+  get audiobook(): boolean {
+    return !!this.source?.audiobook;
+  }
+
   get currentIndex(): number | null {
     if (this.#pool || this.queue.pos < 0) return null;
     const i = this.queue.order[this.queue.pos];
@@ -1318,10 +1325,14 @@ class Player {
     const ahead = () => {
       const q = this.queue;
       const tracks = aheadOf(q.repeat === "one" ? { ...q, repeat: "off" } : q);
+      // The track before stays in the service too: its "previous" (Bluetooth, notification) only
+      // goes back as far as the service has tracks, else it restarts the current one.
+      const before = q.pos > 0 ? Q.current(Q.prev(q)) : null;
       // The source in the key: offline and back the same ids get other URLs (files, the server's).
       return {
         tracks,
-        key: `${activeSource().kind}:${downloaded.rev}:${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => `${t.id}/${t.cover}`).join()}`,
+        before,
+        key: `${activeSource().kind}:${downloaded.rev}:${before?.id}/${before?.cover}:${this.current?.id}:${q.repeat === "one"}:${tracks.map((t) => `${t.id}/${t.cover}`).join()}`,
       };
     };
     const toNative = (track: Track, url?: string): NativeTrack => {
@@ -1383,8 +1394,8 @@ class Player {
       load: (track, choice, startAt, autoplay) => {
         const url = choice.format === "raw" ? streamUrl(track.id, "raw") : streamUrl(track.id, choice.format, choice.kbps, startAt);
         this.#offset = choice.format === "raw" ? 0 : startAt;
-        const prev = this.queue.pos > 0 ? Q.current(Q.prev(this.queue)) : null;
         const next = ahead();
+        const prev = next.before;
         sent = next.key;
         const list = [...(prev ? [toNative(prev)] : []), toNative(track, url), ...next.tracks.map((t) => toNative(t)).filter((t) => t.url)];
         this.position = startAt;
@@ -1403,7 +1414,8 @@ class Player {
         sent = next.key;
         // Offline, only what is downloaded has a file; the service plays on with those.
         const upcoming = next.tracks.map((t) => toNative(t)).filter((t) => t.url);
-        native.setUpcoming(cur.id, upcoming, this.queue.repeat === "one");
+        const before = next.before ? toNative(next.before) : null;
+        native.setUpcoming(cur.id, before?.url ? before : null, upcoming, this.queue.repeat === "one");
       },
       // The app started (again) while the service still has a track: carry on with that one,
       // where it is. A queue the service started without the app (a widget) is taken over too.

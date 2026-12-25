@@ -327,6 +327,7 @@ def list_albums(
     year_from: int | None = None,
     year_to: int | None = None,
     q: str | None = None,
+    kind: str | None = None,
 ):
     s, desc = _pick_sort(ALBUM_SORTS, sort, order)
     text_conditions, text_key = _text_filter("album", albums.c.id, q)
@@ -346,11 +347,13 @@ def list_albums(
         )
     if year_from is not None:
         conditions.append(albums.c.year >= year_from)
+    if kind is not None:
+        conditions.append(albums.c.kind == kind)
     if year_to is not None:
         conditions.append(albums.c.year <= year_to)
     base = select(albums.c.id).where(*conditions)
     ids, next_cursor = page_ids(conn, base, s, desc, cursor, offset, limit)
-    total = counts.count(conn, f"albums:{artist_id}:{appears_on}:{year_from}:{year_to}:{text_key}", base)
+    total = counts.count(conn, f"albums:{artist_id}:{appears_on}:{year_from}:{year_to}:{kind}:{text_key}", base)
     return _ordered(conn, album_select(), albums.c.id, ids, album_item), next_cursor, total
 
 

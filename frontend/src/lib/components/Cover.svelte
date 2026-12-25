@@ -2,7 +2,13 @@
   import { coverUrl } from "../api";
   import { coversEager } from "./EagerCovers.svelte";
 
-  let { hash, size = 256, alt = "", round = false }: { hash: string | null | undefined; size?: 64 | 256 | 600; alt?: string; round?: boolean } = $props();
+  let {
+    hash,
+    size = 256,
+    alt = "",
+    round = false,
+    portrait = false,
+  }: { hash: string | null | undefined; size?: 64 | 256 | 600; alt?: string; round?: boolean; portrait?: boolean } = $props();
 
   const eager = coversEager();
   let failed = $state(false);
@@ -15,7 +21,7 @@
   });
 </script>
 
-<div class="cover" class:round>
+<div class="cover" class:round class:portrait>
   {#if src && !failed}
     <img
       {src}
@@ -47,6 +53,13 @@
   }
   .round {
     border-radius: 50%;
+  }
+  /* A book cover: portrait, as tall as the square it stands in (the cards keep one height). */
+  .portrait {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 2 / 3;
+    margin-inline: auto;
   }
   img {
     width: 100%;

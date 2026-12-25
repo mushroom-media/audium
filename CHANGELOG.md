@@ -7,15 +7,25 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 ## [Unreleased]
 
 ### Updating
-- `docker compose pull && docker compose up -d` as usual. A database migration (0036) adds the column `saved` to playlists and renames existing Mix der Woche playlists; audium saves a copy of the database in `data/backups/` first.
+- `docker compose pull && docker compose up -d` as usual. Database migrations: 0036 adds the column `saved` to playlists and renames existing Mix der Woche playlists, 0037 adds the table `bookmarks`; audium saves a copy of the database in `data/backups/` first.
+
+### Added
+- Audiobooks in the web player: the menu item **Hörbücher** with all books and **Weiterhören** (the books you started, continuing where you left off), the start page chips **Alles | Musik | Hörbücher** (remembered per user), and book covers shown in portrait with a "Hörbuch · Autor" line in mixed lists. A book plays with 30 seconds back and forward instead of shuffle and repeat (no heart), chapter marks on the seek bar and a chapter list, a sleep timer (minutes, or until the end of the chapter), and audium remembers the place (shared with the Subsonic bookmarks). Einstellungen > Wiedergabe: **Hörbücher anzeigen** hides the menu item and the start page section.
+- Bookmarks in the Subsonic API (`createBookmark`, `getBookmarks`, `deleteBookmark`): apps can save the place in an audiobook and continue from it on another device. One bookmark per user and track.
 
 ### Changed
+- Audiobooks stay out of the music features: mixes (Mix der Woche, Noch nie gehört), radio suggestions, "Wieder reinhören", auto-playlists, charts and their matching, listening statistics, Rewind, the Subsonic album lists "recent" and "frequent", and what audium learns about your taste. They are no longer analysed (tempo, mood, sound fingerprint), and analysis the book already has is no longer used. No database change.
+- Settings > Bibliothek: each library folder has a choice "Musik" or "Hörbücher", when you add it and afterwards. The welcome assistant offers it for every folder it adds (`audiobooks` on `POST /admin/setup/complete`). No database change.
 - "Mix der Woche" is called just that, with a general description ("Jede Woche ein neuer Mix nach deinem Geschmack"), no longer with its genre. The mix is on Entdecken first and joins the playlist list only when you tap its heart (tap again to take it out). The mixes that exist now were hidden from the list by the update; heart them to bring them back.
 - Playlists that audium makes for you (Rewind, Mix der Woche) say "von audium" instead of "von dir".
 - Adding tracks to a playlist: when some are in it already, audium asks whether to add them again anyway or to skip the duplicates. The API takes `duplicates: "skip"` on `POST /playlists/{id}/items` and answers `POST /playlists/{id}/items/duplicates`; without it nothing changes for apps.
 - Wide screens: in the sidebar the playlist that is playing is bold and in the highlight colour.
 - Apps: the ring of the download symbol is thicker, so the progress can be seen, and keeps its width when the download is through.
 - Apps: the pictures of the artists of downloaded tracks are downloaded too (in the background, with the covers), so the artist pages show them offline. An artist without a picture of its own keeps showing the newest album cover. No server change.
+
+### Fixed
+- Android app: "previous" on a Bluetooth device or in the notification goes back through the queue. It restarted the current track every time after a step back, because the playback service kept no track before the one it stood on.
+- Now playing: when you skip quickly, the backdrop changes only once the next cover has loaded, instead of fading empty layers in and out. The rest of the screen does not wait for any cover.
 
 ## [0.2.14] - 2026-12-23
 

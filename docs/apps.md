@@ -55,7 +55,7 @@ These are audium features the Subsonic protocol has no place for; use the web UI
 - sharing playlists with roles (apps only see whether a playlist is public);
 - library folders, scans (admins can start one), users and invites, audio analysis.
 
-Not supported at all: ratings (1–5 stars, use favorites), lyrics, podcasts, internet radio, video, chat, jukebox mode, public share links, bookmarks. Apps that ask get empty lists or a "not supported" message.
+Not supported at all: ratings (1–5 stars, use favorites), lyrics, podcasts, internet radio, video, chat, jukebox mode, public share links. Bookmarks (a place to continue from, used for audiobooks) are supported. Apps that ask get empty lists or a "not supported" message.
 
 ## Troubleshooting
 

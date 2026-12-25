@@ -6,6 +6,7 @@
   import { saveSettings, session } from "../../lib/session.svelte";
   import { msg, t } from "../../lib/i18n.svelte";
   import { can } from "../../lib/source.svelte";
+  import { booksToggle } from "../../lib/audiobookUi";
 
   const QUALITIES: Record<StreamQuality, string> = {
     auto: msg("Original (wenn möglich)"),
@@ -62,6 +63,17 @@
         onchange={(e) => saveSettings({ endless: e.currentTarget.checked ? "on" : "off" })}
       />
     </label>
+    {#if can("discover")}
+      <label class="set-row">
+        <span class="set-label">
+          <strong>{t("Hörbücher anzeigen")}</strong>
+          <small>
+            {t("Der Menüpunkt Hörbücher und der Bereich Weiterhören auf der Startseite. Aus: Sie sind ausgeblendet, die Hörbücher bleiben in der Bibliothek.")}
+          </small>
+        </span>
+        <input type="checkbox" class="toggle" checked={session.settings.audiobooks === "on"} onchange={booksToggle} />
+      </label>
+    {/if}
   </div>
   {#if can("transcode")}<p class="set-note">{t("Formate, die dein Browser nicht abspielen kann (z. B. WMA, APE), werden immer umgewandelt.")}</p>{/if}
 </section>

@@ -335,6 +335,8 @@ SUBSONIC_WRITES = [
     ("createPlaylist", [("name", "Mine")]),
     ("updatePlaylist", [("playlistId", "pl-1"), ("name", "x")]),
     ("deletePlaylist", [("id", "pl-1")]),
+    ("createBookmark", [("id", "tr-1"), ("position", "5")]),
+    ("deleteBookmark", [("id", "tr-1")]),
     ("startScan", []),
 ]
 

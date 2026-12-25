@@ -10,6 +10,7 @@
   import ArtistLinks from "./ArtistLinks.svelte";
   import Cover from "./Cover.svelte";
   import Heart from "./Heart.svelte";
+  import SkipButton from "./SkipButton.svelte";
   import Icon from "./Icon.svelte";
   import RemoteStrip from "./RemoteStrip.svelte";
   import { sideCover, toggleSideCover } from "../sideCover.svelte";
@@ -170,24 +171,24 @@
           {/each}
         </div>
       </div>
-      <Heart {track} />
+      {#if !player.audiobook}<Heart {track} />{/if}
     {:else}
       <div class="meta idle">{t("Nichts in der Warteschlange")}</div>
     {/if}
   </div>
 
   <div class="controls">
-    <button
-      class="icon-btn side"
-      class:on={player.queue.shuffle}
-      onclick={() => player.toggleShuffle()}
-      disabled={player.radio}
-      title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe (S)")}
-      aria-pressed={player.queue.shuffle}
-      aria-label={t("Zufallswiedergabe")}
-    >
-      <Icon name="shuffle" size={18} />
-    </button>
+    {#if player.audiobook}<SkipButton back />{:else}<button
+        class="icon-btn side"
+        class:on={player.queue.shuffle}
+        onclick={() => player.toggleShuffle()}
+        disabled={player.radio}
+        title={player.radio ? t("Radio hat schon eine eigene Reihenfolge") : t("Zufallswiedergabe (S)")}
+        aria-pressed={player.queue.shuffle}
+        aria-label={t("Zufallswiedergabe")}
+      >
+        <Icon name="shuffle" size={18} />
+      </button>{/if}
     <button class="icon-btn" onclick={() => player.prev()} title={t("Zurück (Shift+←)")} aria-label={t("Zurück")} disabled={!track}>
       <Icon name="prev" size={20} />
     </button>
@@ -204,16 +205,16 @@
     <button class="icon-btn" onclick={() => player.next()} title={t("Weiter (Shift+→)")} aria-label={t("Weiter")} disabled={!track}>
       <Icon name="next" size={20} />
     </button>
-    <button
-      class="icon-btn side repeat"
-      class:on={player.queue.repeat !== "off"}
-      onclick={() => player.cycleRepeat()}
-      title={t("Wiederholen (R)")}
-      aria-label={t(REPEAT_LABELS[player.queue.repeat])}
-    >
-      <Icon name="repeat" size={18} />
-      {#if player.queue.repeat === "one"}<span class="one">1</span>{/if}
-    </button>
+    {#if player.audiobook}<SkipButton />{:else}<button
+        class="icon-btn side repeat"
+        class:on={player.queue.repeat !== "off"}
+        onclick={() => player.cycleRepeat()}
+        title={t("Wiederholen (R)")}
+        aria-label={t(REPEAT_LABELS[player.queue.repeat])}
+      >
+        <Icon name="repeat" size={18} />
+        {#if player.queue.repeat === "one"}<span class="one">1</span>{/if}
+      </button>{/if}
   </div>
 
   <div class="right">

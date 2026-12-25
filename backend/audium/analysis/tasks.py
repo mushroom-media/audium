@@ -24,7 +24,16 @@ from audium.analysis.similarity import ANALYSIS_GENERATION
 from audium.config import Settings
 from audium.db.dialect import insert_for
 from audium.db.engine import Database
-from audium.db.schema import genres, library_roots, track_embeddings, track_features, track_genres, track_styles, tracks
+from audium.db.schema import (
+    genres,
+    library_roots,
+    not_audiobook,
+    track_embeddings,
+    track_features,
+    track_genres,
+    track_styles,
+    tracks,
+)
 from audium.db.state import RESET_STATE, bump_library_generation, get_state, set_state
 from audium.i18n import server_language, tr
 from audium.jobs import queue as jobq
@@ -75,7 +84,7 @@ def _pending_condition(effnet: bool):
     ]
     if effnet:  # analysed before the models were there (or with an older model)
         stale.append((f.c.status == "ok") & (e.c.model.is_(None) | (e.c.model != features.EMBEDDING_MODEL)))
-    return (tracks.c.missing_since.is_(None)) & (library_roots.c.enabled.is_(True)) & or_(*stale)
+    return (tracks.c.missing_since.is_(None)) & not_audiobook() & (library_roots.c.enabled.is_(True)) & or_(*stale)
 
 
 def _pending_base():
@@ -88,16 +97,16 @@ def _pending_base():
 
 def analysis_stats(conn: Connection) -> dict:
     f = track_features
-    present = select(func.count()).select_from(tracks).where(tracks.c.missing_since.is_(None))
+    present = select(func.count()).select_from(tracks).where(tracks.c.missing_since.is_(None), not_audiobook())
     ok = (
         select(func.count())
         .select_from(f.join(tracks, tracks.c.id == f.c.track_id))
-        .where(f.c.status == "ok", tracks.c.missing_since.is_(None))
+        .where(f.c.status == "ok", tracks.c.missing_since.is_(None), not_audiobook())
     )
     failed = (
         select(func.count())
         .select_from(f.join(tracks, tracks.c.id == f.c.track_id))
-        .where(f.c.status == "failed", tracks.c.missing_since.is_(None))
+        .where(f.c.status == "failed", tracks.c.missing_since.is_(None), not_audiobook())
     )
     pending = select(func.count()).select_from(_pending_base()).where(_pending_condition(_effnet_on(conn)))
     fingerprints = (
@@ -107,12 +116,13 @@ def analysis_stats(conn: Connection) -> dict:
             track_embeddings.c.model == features.EMBEDDING_MODEL,
             track_embeddings.c.vector.is_not(None),
             tracks.c.missing_since.is_(None),
+            not_audiobook(),
         )
     )
     with_styles = (
         select(func.count(func.distinct(track_styles.c.track_id)))
         .select_from(track_styles.join(tracks, tracks.c.id == track_styles.c.track_id))
-        .where(tracks.c.missing_since.is_(None))
+        .where(tracks.c.missing_since.is_(None), not_audiobook())
     )
     return {
         "waiting": analysis_blocked(conn),

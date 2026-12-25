@@ -11,7 +11,16 @@ from sqlalchemy import Connection, func, select
 
 from audium.analysis import genres as genre_norm
 from audium.db.pagination import fetch_ordered
-from audium.db.schema import albums, artists, genres, play_history, track_genres, tracks
+from audium.db.schema import (
+    albums,
+    artists,
+    genres,
+    not_audiobook,
+    play_history,
+    track_genres,
+    track_not_audiobook,
+    tracks,
+)
 from audium.services import auto as auto_service
 from audium.services.library import album_select, artist_select
 from audium.services.users import User
@@ -42,7 +51,11 @@ def family_lookup(conn: Connection) -> Callable[[str], str | None]:
 
 def family_plays(conn: Connection, user: User, since: int, until: int | None = None) -> Counter[str]:
     """A user's plays per broad genre in [since, until)."""
-    where = [play_history.c.user_id == user.id, play_history.c.played_at >= since]
+    where = [
+        play_history.c.user_id == user.id,
+        play_history.c.played_at >= since,
+        track_not_audiobook(play_history.c.track_id),
+    ]
     if until is not None:
         where.append(play_history.c.played_at < until)
     plays: Counter[str] = Counter()
@@ -103,7 +116,7 @@ def rediscover(conn: Connection, user: User, limit: int = 8, now: int | None = N
         select(play_history.c.played_at, tracks.c.album_id, tracks.c.artist_id, albums.c.album_artist_id)
         .join(tracks, tracks.c.id == play_history.c.track_id)
         .join(albums, albums.c.id == tracks.c.album_id)
-        .where(play_history.c.user_id == user.id, tracks.c.missing_since.is_(None))
+        .where(play_history.c.user_id == user.id, tracks.c.missing_since.is_(None), not_audiobook())
         .order_by(play_history.c.played_at.desc())
         .limit(SCAN)
     ).all()

@@ -295,6 +295,7 @@ def _settings_out(conn, settings: dict, demo: bool) -> dict:
         "language_default": server_setting(conn, "language"),
         "artist_images_default": server_setting(conn, "artist_album_covers"),
         "subsonic_api": server_setting(conn, "subsonic_api"),
+        "has_audiobooks": settings_service.has_audiobooks(conn),
     }
 
 

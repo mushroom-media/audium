@@ -42,6 +42,7 @@ beforeEach(() => {
   session.user = { id: 1, role: "user", display_name: "A", settings: {} } as unknown as typeof session.user;
   mine.playlists = [playlist(1), playlist(2, { name: "Rewind 2026", kind: "rewind", created_at: Date.now() })] as typeof mine.playlists;
   mine.playlistsLoaded = true;
+  session.settings.audiobooks = "off"; // with audiobooks the page waits for their answer (homeBooks.ts), which a render does not give
   entry.values = {};
 });
 

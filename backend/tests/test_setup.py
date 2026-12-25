@@ -228,3 +228,20 @@ def test_analysis_and_its_download_wait_for_the_dialog(client, admin, db, settin
     AnalysisScheduler(db, settings)()
     with db.read() as conn:
         assert conn.execute(select(func.count()).select_from(jobs)).scalar_one() > 0
+
+
+def test_a_folder_chosen_as_audiobooks_in_the_dialog_ends_up_as_audiobooks_after_the_scan(
+    admin_client, library, settings, db
+):
+    from audium.db.schema import albums
+
+    library.add("Book/1.mp3", tags("Chapter", album="Book"))
+    (settings.music_dir / "songs").mkdir()
+    books, songs = str(library.root), str(settings.music_dir / "songs")
+    r = admin_client.post("/api/v1/admin/setup/complete", json={"roots": [books, songs], "audiobooks": [books]})
+    assert r.status_code == 200, r.text
+    kinds = {x["path"]: x["kind"] for x in admin_client.get("/api/v1/admin/roots").json()}
+    assert kinds == {books: "audiobook", songs: "music"}
+    library.scan()
+    with db.read() as conn:
+        assert conn.execute(select(albums.c.kind).where(albums.c.title == "Book")).scalar_one() == "audiobook"

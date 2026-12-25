@@ -22,7 +22,7 @@ from collections import defaultdict
 from sqlalchemy import Connection, func, select
 
 from audium.db.pagination import fetch_ordered
-from audium.db.schema import albums, artists, favorites, play_history, tracks
+from audium.db.schema import albums, artists, favorites, not_audiobook, play_history, tracks
 from audium.db.state import LIBRARY_GENERATION, get_state
 from audium.services.library import album_select, artist_select, track_select
 from audium.services.users import User
@@ -62,7 +62,7 @@ def suggestions(conn: Connection, user: User, limit: int = 8, now: int | None = 
     rows = conn.execute(
         select(play_history.c.played_at, tracks.c.artist_id, tracks.c.album_id)
         .join(tracks, tracks.c.id == play_history.c.track_id)
-        .where(play_history.c.user_id == user.id, tracks.c.missing_since.is_(None))
+        .where(play_history.c.user_id == user.id, tracks.c.missing_since.is_(None), not_audiobook())
         .order_by(play_history.c.played_at.desc())
         .limit(SCAN)
     ).all()
@@ -120,6 +120,7 @@ def suggestions(conn: Connection, user: User, limit: int = 8, now: int | None = 
             favorites.c.user_id == user.id,
             favorites.c.item_type == "track",
             tracks.c.missing_since.is_(None),
+            not_audiobook(),
         )
         .order_by(favorites.c.created_at.desc())
         .limit(20)

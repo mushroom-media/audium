@@ -22,7 +22,9 @@ from sqlalchemy import (
     Table,
     Text,
     UniqueConstraint,
+    exists,
     false,
+    select,
 )
 
 metadata = MetaData(
@@ -669,6 +671,19 @@ play_queue = Table(
     Column("updated_at", BigInteger, nullable=False),
 )
 
+# A place a user wants to continue from in a track, mostly an audiobook (Subsonic bookmarks).
+# One per user and track; saving again moves it.
+bookmarks = Table(
+    "bookmarks",
+    metadata,
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("track_id", Integer, ForeignKey("tracks.id", ondelete="CASCADE"), primary_key=True),
+    Column("position_ms", BigInteger, nullable=False),
+    Column("comment", Text),
+    Column("created_at", BigInteger, nullable=False),
+    Column("updated_at", BigInteger, nullable=False),
+)
+
 # Artists whose fans also listen to an artist, from ListenBrainz (services/similar_artists.py),
 # only pairs where both are in the library. `score`: 0..1, 1 = the closest one of that artist.
 artist_similar = Table(
@@ -791,3 +806,19 @@ devices = Table(
     Column("last_seen", BigInteger, nullable=False),
     PrimaryKeyConstraint("user_id", "device_id"),
 )
+
+
+def not_audiobook():
+    """WHERE term for queries over `tracks`: the track's album is not an audiobook. Audiobooks stay
+    out of mixes, radio, auto-playlists, charts, statistics, rewind, taste and the audio analysis."""
+    return ~exists().where(albums.c.id == tracks.c.album_id, albums.c.kind == "audiobook").correlate(tracks)
+
+
+def track_not_audiobook(track_id):
+    """Like `not_audiobook`, for a query that has only a track id (a play, a favorite) and not `tracks`."""
+    book = (
+        select(tracks.c.id)
+        .join(albums, albums.c.id == tracks.c.album_id)
+        .where(tracks.c.id == track_id, albums.c.kind == "audiobook")
+    )
+    return ~exists(book)
