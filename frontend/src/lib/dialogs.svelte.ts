@@ -4,6 +4,7 @@
 import { lazyRoute } from "./lazyRoute.svelte";
 
 export const trackInfoDialog = lazyRoute(() => import("./components/TrackInfo.svelte"));
+export const objectInfoDialog = lazyRoute(() => import("./components/ObjectInfo.svelte"));
 export const newPlaylistDialog = lazyRoute(() => import("./components/NewPlaylist.svelte"));
 /** The question before something is removed: asked rarely. */
 export const confirmModal = lazyRoute(() => import("./components/ConfirmDialog.svelte"));

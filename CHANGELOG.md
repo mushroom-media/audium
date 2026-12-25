@@ -11,6 +11,7 @@ Images: `ghcr.io/mushroom-media/audium:<version>` for linux/amd64 and linux/arm6
 
 ### Added
 - A scroll handle on long lists on phones and tablets (playlists, albums, the library, favorites and more): it appears while you scroll and can be dragged to run through the list fast.
+- The menu of an album and of a playlist (the three dots) has an **Info** entry (artist, year, tracks and length; owner, visibility and description). An artist's menu has it too where the server's artist data is not available (offline, own music).
 - Audiobooks in the web player: the menu item **Hörbücher** with all books and **Weiterhören** (the books you started, continuing where you left off), the start page chips **Alles | Musik | Hörbücher** (remembered per user), and book covers shown in portrait with a "Hörbuch · Autor" line in mixed lists. A book plays with 30 seconds back and forward instead of shuffle and repeat (no heart), chapter marks on the seek bar and a chapter list, a sleep timer (minutes, or until the end of the chapter), and audium remembers the place (shared with the Subsonic bookmarks). Einstellungen > Wiedergabe: **Hörbücher anzeigen** hides the menu item and the start page section.
 - Bookmarks in the Subsonic API (`createBookmark`, `getBookmarks`, `deleteBookmark`): apps can save the place in an audiobook and continue from it on another device. One bookmark per user and track.
 
