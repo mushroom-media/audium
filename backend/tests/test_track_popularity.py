@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import delete, func, select, update
 
 from audium.analysis import sources
-from audium.db.schema import artists, jobs, track_popularity, tracks
+from audium.db.schema import artists, jobs, play_history, track_popularity, tracks, users
 from audium.jobs.worker import Worker
 from audium.scanner import tasks as scan_tasks
 from audium.services import track_popularity as pop
@@ -343,17 +343,57 @@ def alpha_id(db) -> int:
         return conn.execute(select(artists.c.id).where(artists.c.name == "Alpha")).scalar_one()
 
 
-def test_top_tracks_are_the_most_played_ones_that_are_in_the_library(lib, db, admin_client):
+def play(db, title: str, times: int = 1) -> None:
+    """`times` plays of the track by the first user (the admin of admin_client)."""
+    with db.write() as conn:
+        user = conn.execute(select(users.c.id)).scalars().first()
+        track = conn.execute(select(tracks.c.id).where(tracks.c.title == title)).scalar_one()
+        conn.execute(
+            play_history.insert(),
+            [{"user_id": user, "track_id": track, "played_at": now_ms() - n, "played_ms": 0} for n in range(times)],
+        )
+
+
+def top_titles(client, db, **params) -> list[str]:
+    return [t["title"] for t in client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks", params=params).json()]
+
+
+def test_top_tracks_are_the_most_played_at_listenbrainz_then_filled_up_with_server_plays(lib, db, admin_client):
     on(db)
     pop.run_batch(db, lambda ids: {rec(1): (5_000_000, 90), rec(2): (50_000, 9)}, lambda m: [])
-    got = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json()
-    assert [t["title"] for t in got] == ["Hit", "Deep Cut"]  # "Song" and "Other" have no value
-    one = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks", params={"limit": 1}).json()
-    assert [t["title"] for t in one] == ["Hit"]
+    # Two ListenBrainz hits alone are too few for a section
+    assert top_titles(admin_client, db) == []
+    play(db, "Other", 3)
+    play(db, "Song", 1)
+    play(db, "Hit", 9)  # already in the list: comes once, at its ListenBrainz place
+    assert top_titles(admin_client, db) == ["Hit", "Deep Cut", "Other", "Song"]
+    assert top_titles(admin_client, db, limit=3) == ["Hit", "Deep Cut", "Other"]
+    assert top_titles(admin_client, db, limit=1) == []  # a limit below 3 leaves no list
 
 
-def test_an_artist_without_values_has_no_top_tracks(lib, db, admin_client):
-    assert admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json() == []
+def test_without_listenbrainz_hits_the_list_is_only_server_plays(lib, db, admin_client):
+    on(db)
+    play(db, "Song", 2)
+    play(db, "Other", 5)
+    assert top_titles(admin_client, db) == []  # two titles: no section
+    play(db, "Deep Cut", 1)
+    assert top_titles(admin_client, db) == ["Other", "Song", "Deep Cut"]  # most played first
+
+
+def test_without_the_permission_listenbrainz_is_not_used(lib, db, admin_client):
+    on(db)
+    pop.run_batch(db, lambda ids: {rec(1): (5_000_000, 90), rec(2): (50_000, 9)}, lambda m: [])
+    with db.write() as conn:
+        sources.save(conn, {"artists": {"on": False}})
+    play(db, "Other", 2)
+    play(db, "Song", 1)
+    assert top_titles(admin_client, db) == []  # the values are still stored, but not shown
+    play(db, "Deep Cut", 1)
+    assert top_titles(admin_client, db) == ["Other", "Deep Cut", "Song"]  # equal plays: the older track first
+
+
+def test_an_artist_without_values_or_plays_has_no_top_tracks(lib, db, admin_client):
+    assert top_titles(admin_client, db) == []
     assert admin_client.get("/api/v1/artists/99999/top-tracks").json() == []
 
 
@@ -364,9 +404,9 @@ def test_a_song_on_several_releases_comes_once_and_missing_tracks_are_left_out(l
         conn.execute(update(tracks).where(tracks.c.title == "Hit (Remastered)").values(mb_recording_id=rec(3)))
     on(db)
     pop.run_batch(db, lambda ids: {rec(1): (5_000_000, 90), rec(2): (50_000, 9), rec(3): (4_000_000, 80)}, lambda m: [])
-    got = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json()
-    assert [t["title"] for t in got] == ["Hit", "Deep Cut"]
+    play(db, "Other", 1)
+    play(db, "Hit", 4)  # the same copy again from the server's plays
+    assert top_titles(admin_client, db) == ["Hit", "Deep Cut", "Other"]
     with db.write() as conn:
         conn.execute(update(tracks).where(tracks.c.title == "Hit").values(missing_since=now_ms()))
-    got = admin_client.get(f"/api/v1/artists/{alpha_id(db)}/top-tracks").json()
-    assert [t["title"] for t in got] == ["Hit (Remastered)", "Deep Cut"]
+    assert top_titles(admin_client, db) == ["Hit (Remastered)", "Deep Cut", "Other"]

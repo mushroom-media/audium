@@ -653,8 +653,11 @@ def test_now_playing_is_private(lib, app, alice_web, db):
 def test_top_and_similar_songs(lib):
     sub = lib["sub"]
     sub.get("scrobble", [("id", f"tr-{lib['t']['Something']}")] * 3)
-    top = sub.get("getTopSongs", {"artist": "the beatles", "count": 2})["topSongs"]["song"]
-    assert [s["title"] for s in top][0] == "Something" and len(top) == 2
+    assert sub.get("getTopSongs", {"artist": "the beatles"})["topSongs"] == {"song": []}  # one played title: too few
+    sub.get("scrobble", [("id", f"tr-{lib['t']['Help!']}")] * 2)
+    sub.get("scrobble", [("id", f"tr-{lib['t']['Come Together']}")])
+    top = sub.get("getTopSongs", {"artist": "the beatles", "count": 50})["topSongs"]["song"]
+    assert [s["title"] for s in top] == ["Something", "Help!", "Come Together"]  # the list of the artist page
     assert sub.get("getTopSongs", {"artist": "Nobody"})["topSongs"] == {"song": []}
     similar = sub.get("getSimilarSongs2", {"id": f"ar-{lib['ar']['The Beatles']}", "count": 10})["similarSongs2"]
     assert similar["song"]  # genre/year fallback without audio analysis
