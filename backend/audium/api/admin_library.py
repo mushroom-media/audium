@@ -18,6 +18,9 @@ from audium.api.library_models import (
     ScanRequest,
 )
 from audium.api.models import (
+    AlbumCoverMissing,
+    AlbumCoversMissing,
+    AlbumCoversState,
     ArtistImagesScan,
     ArtistImagesState,
     Interfaces,
@@ -34,7 +37,14 @@ from audium.db.state import bump_library_generation
 from audium.errors import BadRequest, NotFound
 from audium.jobs import queue as jobq
 from audium.scanner.tasks import enqueue_scan
-from audium.services import artist_country_lb, artist_images, artist_musicbrainz, audiobooks, library_stats
+from audium.services import (
+    album_cover_scan,
+    artist_country_lb,
+    artist_images,
+    artist_musicbrainz,
+    audiobooks,
+    library_stats,
+)
 from audium.services import roots as root_service
 from audium.services import server_settings as server_settings_service
 from audium.services.users import User
@@ -209,6 +219,11 @@ def update_server_settings(
             artist_musicbrainz.enqueue(conn)  # starts at once, also for the artists asked before the switch was off
         if "listenbrainz_country" in changed and artist_country_lb.enabled(conn):
             artist_country_lb.enqueue(conn)
+        if changed & {"album_covers_online", "album_covers_online_auto"}:
+            if not album_cover_scan.enabled(conn):
+                album_cover_scan.stop(conn)  # an old request of an admin must not start by itself later
+            elif album_cover_scan.active(conn):
+                album_cover_scan.enqueue(conn)
         if changed & {"musicbrainz_artists", "wikimedia_images", "wikimedia_images_auto"}:
             if not artist_images.enabled(conn):
                 artist_images.stop(conn)  # an old request of an admin must not start by itself later
@@ -244,6 +259,64 @@ def start_artist_images(body: ArtistImagesScan, _admin: User = Depends(require_a
             raise BadRequest("switch on the MusicBrainz and the Wikimedia connection first")
         artist_images.start(conn, body.full)
         return _artist_images_state(conn)
+
+
+def _album_covers_state(conn) -> AlbumCoversState:
+    return AlbumCoversState(
+        on=album_cover_scan.enabled(conn),
+        auto=album_cover_scan.auto_on(conn),
+        running=album_cover_scan.running(conn),
+        missing=album_cover_scan.count_missing(conn),
+        pending=album_cover_scan.count_pending(conn),
+        **album_cover_scan.progress(conn),
+    )
+
+
+@router.get("/album-covers", response_model=AlbumCoversState, summary="Fetching missing album covers")
+def album_covers_state(_admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.read() as conn:
+        return _album_covers_state(conn)
+
+
+@router.post(
+    "/album-covers/scan",
+    response_model=AlbumCoversState,
+    summary="Look for the missing album covers now (needs the connection)",
+)
+def start_album_covers(body: ArtistImagesScan, _admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        if not album_cover_scan.enabled(conn):
+            raise BadRequest("switch on the album cover connection first")
+        album_cover_scan.start(conn, body.full)
+        return _album_covers_state(conn)
+
+
+@router.post("/album-covers/cancel", response_model=AlbumCoversState, summary="Stop the run")
+def cancel_album_covers(_admin: User = Depends(require_admin), db: Database = Depends(get_db)):
+    with db.write() as conn:
+        album_cover_scan.stop(conn)
+    with db.read() as conn:
+        return _album_covers_state(conn)
+
+
+@router.get("/album-covers/missing", response_model=AlbumCoversMissing, summary="Albums without a cover")
+def album_covers_missing(
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    _admin: User = Depends(require_admin),
+    db: Database = Depends(get_db),
+):
+    with db.read() as conn:
+        total, rows = album_cover_scan.missing_list(conn, limit, offset)
+    return AlbumCoversMissing(
+        total=total,
+        items=[
+            AlbumCoverMissing(
+                id=r.id, title=r.title, artist=r.name or "", status=r.status, reason=r.reason, locked=bool(r.locked)
+            )
+            for r in rows
+        ],
+    )
 
 
 @router.get("/interfaces", response_model=Interfaces, summary="What the environment allows of the interfaces")

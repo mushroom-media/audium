@@ -775,6 +775,22 @@ artist_images = Table(
     Column("locked", Boolean, nullable=False, default=False, server_default=false()),
 )
 
+
+# A cover fetched for an album that has none (services/album_cover_scan.py). `status`: found | none |
+# error; `reason` says why none. `tags`: the tags the lookup was made for (changed tags: asked at once).
+# `locked`: an admin removed the fetched cover, so the scan leaves the album alone.
+album_online_covers = Table(
+    "album_online_covers",
+    metadata,
+    Column("album_id", Integer, ForeignKey("albums.id", ondelete="CASCADE"), primary_key=True),
+    Column("status", Text),
+    Column("reason", Text),
+    Column("tags", Text),
+    Column("mbid", Text),
+    Column("fetched_at", BigInteger, nullable=False, default=0, server_default="0"),
+    Column("cover_id", Integer, ForeignKey("covers.id", ondelete="SET NULL")),
+    Column("locked", Boolean, nullable=False, default=False, server_default=false()),
+)
 # Tracks a user skipped early in a radio station (analysis/taste.py): they rank lower in later
 # stations like that one. `station`: "track:3", "album:5" or "artist:2". Kept 180 days.
 # `disliked`: marked "Mag ich nicht", which also keeps it out of that station altogether.

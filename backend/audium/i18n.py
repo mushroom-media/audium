@@ -154,6 +154,7 @@ EN: dict[str, str] = {
     "Beliebtheit der Titel wird von ListenBrainz geholt": "Fetching the popularity of tracks from ListenBrainz",
     "Herkunftsländer werden von ListenBrainz geholt": "Fetching countries of origin from ListenBrainz",
     "Künstlerbilder werden gesucht": "Looking for artist pictures",
+    "Albumcover werden gesucht": "Looking for album covers",
     "Foto: {author}, {license}, Wikimedia Commons": "Photo: {author}, {license}, Wikimedia Commons",
     "Foto: {license}, Wikimedia Commons": "Photo: {license}, Wikimedia Commons",
     # the Mix der Woche (services/weekly_mix.py)

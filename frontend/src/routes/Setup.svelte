@@ -15,6 +15,7 @@
   import type { Job } from "./settings/common";
   import RootKindSelect from "../lib/components/RootKindSelect.svelte";
   import { setupBody, withKind } from "../lib/rootKind";
+  import "../lib/i18n/en.albumCovers";
   import { i18n, type Lang, LANGUAGES, msg, num, setLanguage, t, tn } from "../lib/i18n.svelte";
 
   interface Mount {
@@ -72,6 +73,7 @@
     subsonic_api: "on" | "off";
     app_access: "on" | "off";
     model_download: "on" | "off";
+    album_covers_online: "on" | "off";
   }
   interface Env {
     subsonic_available: boolean;
@@ -684,6 +686,22 @@
                 />
               </label>
             {/if}
+            <label class="set-row">
+              <span class="set-label">
+                <strong>{t("Fehlende Albumcover aus dem Netz holen")}</strong>
+                <small>
+                  {t(
+                    "Sucht für Alben ohne Cover eines bei MusicBrainz und im Cover Art Archive und nimmt nur sichere Treffer. Gesendet werden nur Albumtitel, Albumkünstler, Titelzahl und MusicBrainz-IDs, nichts über die Nutzer. Etwa eine Anfrage pro Sekunde. Ein Cover aus dem Musikordner oder ein hochgeladenes hat immer Vorrang; die Dateien im Musikordner werden nie verändert.",
+                  )}
+                </small>
+              </span>
+              <input
+                type="checkbox"
+                class="toggle"
+                checked={server.album_covers_online === "on"}
+                onchange={(e) => save({ album_covers_online: e.currentTarget.checked ? "on" : "off" })}
+              />
+            </label>
             <label class="set-row">
               <span class="set-label">
                 <strong>{t("Ähnliche Künstler von ListenBrainz")}</strong>

@@ -6,10 +6,20 @@
   import { session } from "../../lib/session.svelte";
   import { toast } from "../../lib/ui.svelte";
   import { t } from "../../lib/i18n.svelte";
+  import AlbumCovers from "./AlbumCovers.svelte";
   import ArtistImages from "./ArtistImages.svelte";
   import MusicBrainzArtists from "./MusicBrainzArtists.svelte";
 
-  type Key = "subsonic_api" | "app_access" | "model_download" | "musicbrainz_artists" | "listenbrainz_country" | "wikimedia_images" | "wikimedia_images_auto";
+  type Key =
+    | "subsonic_api"
+    | "app_access"
+    | "model_download"
+    | "musicbrainz_artists"
+    | "listenbrainz_country"
+    | "wikimedia_images"
+    | "wikimedia_images_auto"
+    | "album_covers_online"
+    | "album_covers_online_auto";
   type ServerSettings = Record<Key, "on" | "off">;
   interface Env {
     subsonic_available: boolean;
@@ -131,6 +141,7 @@
         musicbrainz={server.musicbrainz_artists === "on"}
         onchange={(key, on) => saveServer(key, on)}
       />
+      <AlbumCovers on={server.album_covers_online === "on"} auto={server.album_covers_online_auto === "on"} onchange={(key, on) => saveServer(key, on)} />
       <label class="set-row">
         <span class="set-label">
           <strong>{t("Modelle für die Audioanalyse laden")}</strong>
@@ -152,7 +163,7 @@
     </div>
     <p class="set-note">
       {t(
-        "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover kommen nur aus den Musikordnern, Künstlerbilder auf Wunsch auch von Wikimedia Commons.",
+        "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover kommen aus den Musikordnern, fehlende auf Wunsch aus dem Cover Art Archive; Künstlerbilder auf Wunsch von Wikimedia Commons.",
       )}
     </p>
   </section>

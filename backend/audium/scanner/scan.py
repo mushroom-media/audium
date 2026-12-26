@@ -216,14 +216,15 @@ _ALBUM_AGG = """
          ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1),
         (SELECT t.cover_id FROM tracks t
          WHERE t.album_id = albums.id AND t.cover_id IS NOT NULL AND t.missing_since IS NULL
-         ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1))
+         ORDER BY coalesce(t.disc_no, 0), coalesce(t.track_no, 0), t.id LIMIT 1),
+        (SELECT oc.cover_id FROM album_online_covers oc WHERE oc.album_id = albums.id AND NOT oc.locked))
 """
 
 
 def refresh_albums(conn: Connection, ids: set[int] | None = None) -> None:
     """Counts, year and cover of the albums (all with `ids` None). The cover: one an admin set
     (services/album_covers.py), else the folder image of the first track that has one, else the
-    first embedded cover."""
+    first embedded cover, else the one fetched online (services/album_cover_scan.py)."""
     if ids is None:
         conn.execute(text(_ALBUM_AGG))
         refresh_kinds(conn)
@@ -1151,6 +1152,7 @@ class Scanner:
                     " UNION SELECT image_id FROM artists WHERE image_id IS NOT NULL"
                     " UNION SELECT web_cover_id FROM artist_images WHERE web_cover_id IS NOT NULL"
                     " UNION SELECT upload_cover_id FROM artist_images WHERE upload_cover_id IS NOT NULL"
+                    " UNION SELECT cover_id FROM album_online_covers WHERE cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM playlists WHERE cover_id IS NOT NULL"
                     " UNION SELECT cover_id FROM auto_playlist_custom_covers)"
                 )

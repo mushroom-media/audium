@@ -240,6 +240,10 @@ class ServerSettings(BaseModel):
     )
     wikimedia_images: Literal["off", "on"] = Field(description="Fetch the pictures of artists from Wikimedia Commons")
     wikimedia_images_auto: Literal["off", "on"] = Field(description="Look up new artists by itself, not only by hand")
+    album_covers_online: Literal["off", "on"] = Field(
+        description="Fetch missing album covers from the Cover Art Archive"
+    )
+    album_covers_online_auto: Literal["off", "on"] = Field(description="Look up new albums by itself, not only by hand")
 
 
 class ServerSettingsUpdate(BaseModel):
@@ -258,6 +262,8 @@ class ServerSettingsUpdate(BaseModel):
     listenbrainz_country: Literal["off", "on"] | None = None
     wikimedia_images: Literal["off", "on"] | None = None
     wikimedia_images_auto: Literal["off", "on"] | None = None
+    album_covers_online: Literal["off", "on"] | None = None
+    album_covers_online_auto: Literal["off", "on"] | None = None
 
 
 class Interfaces(BaseModel):
@@ -291,3 +297,32 @@ class ArtistImagesState(BaseModel):
 
 class ArtistImagesScan(BaseModel):
     full: bool = Field(False, description="Ask again for the artists without a sure picture too")
+
+
+class AlbumCoversState(BaseModel):
+    """How far the fetching of missing album covers is (Einstellungen > Schnittstellen)."""
+
+    on: bool = Field(description="The connection is on")
+    auto: bool = Field(description="New albums are looked up by themselves")
+    running: bool = Field(description="A run is going on or waiting")
+    missing: int = Field(description="Albums without any cover now")
+    pending: int = Field(description="Albums still to look up")
+    total: int = Field(description="Albums the current run has to check; 0 without a run")
+    checked: int = Field(description="Albums the current run has checked")
+    found: int = Field(description="... of them with a cover found")
+    none: int = Field(description="... of them without a sure match")
+    error: int = Field(description="... of them whose request failed")
+
+
+class AlbumCoverMissing(BaseModel):
+    id: int
+    title: str
+    artist: str
+    status: str | None = Field(description="found | none | error; null: not looked up")
+    reason: str | None = Field(description="Why none: no_id | ambiguous | no_image | unusable")
+    locked: bool = Field(description="An admin removed the fetched cover: the scan leaves the album alone")
+
+
+class AlbumCoversMissing(BaseModel):
+    total: int
+    items: list[AlbumCoverMissing]

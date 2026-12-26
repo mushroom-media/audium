@@ -31,7 +31,7 @@
   const device = ownCovers();
 
   get<AlbumDetail>(`/albums/${id}`).then(
-    (a) => (custom = !!a.custom_cover),
+    (a) => (custom = !!a.custom_cover || a.cover_source === "online"),
     () => {},
   );
 

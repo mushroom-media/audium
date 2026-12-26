@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { get, type AlbumDetail } from "../lib/api";
+  import "../lib/i18n/en.albumCovers";
   import { albumSource } from "../lib/audiobook";
   import Cover from "../lib/components/Cover.svelte";
   import Heart from "../lib/components/Heart.svelte";
@@ -57,6 +58,7 @@
           {#if discCount > 1}<span> · {t("{n} CDs", { n: discCount })}</span>{/if}
           <span> · {plural(album.track_count, "Titel", "Titel")}, {longDuration(album.duration_ms)}</span>
         </p>
+        {#if album.cover_source === "online"}<p class="source">{t("Cover: Cover Art Archive")}</p>{/if}
         <HeaderActions
           ref="album:{album.id}"
           title={album.title}
@@ -142,6 +144,11 @@
     line-height: 1.1;
     margin: 6px 0 10px;
     letter-spacing: -0.02em;
+  }
+  .source {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
   }
   .by {
     color: var(--text-muted);

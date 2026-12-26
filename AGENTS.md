@@ -6,6 +6,7 @@ Guide for AI assistants. Someone pasted the link to this repository and wants he
 
 - A self-hosted music streaming server for the user's own music files, like a private Spotify for their own MP3/FLAC collection. One Docker container, web interface in the browser, built for large libraries (100,000+ tracks).
 - Runs on a home server, NAS, mini PC or Raspberry Pi (x86_64 or arm64). It works without the internet and sends no telemetry.
+  Optional connections to the outside, all off by default and switched on by an admin under Einstellungen > Schnittstellen: ListenBrainz and MusicBrainz, Wikimedia Commons (artist pictures) and the Cover Art Archive (missing album covers, only sure matches); see [docs/configuration.md](docs/configuration.md).
 - **It never changes the music files.** Music is mounted read-only. Everything audium creates (database, cover cache, backups) lives in one `data` folder.
 - Features: web player (installable as a PWA), playlists and sharing between users, smart and auto-playlists, radio, audio analysis (x86_64 only), English and German UI, and the (Open)Subsonic API, so phone apps like Symfonium (Android) or Amperfy (iOS) work with it.
 - License: server AGPL-3.0, web frontend MIT. Free, no account with anyone needed.

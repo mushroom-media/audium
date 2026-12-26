@@ -9,7 +9,17 @@ from sqlalchemy import Connection, exists, func, select
 from audium.db import search
 from audium.db.counts import CountCache
 from audium.db.pagination import Sort, fetch_ordered, page_ids
-from audium.db.schema import albums, artist_images, artists, covers, favorites, library_roots, track_artists, tracks
+from audium.db.schema import (
+    album_online_covers,
+    albums,
+    artist_images,
+    artists,
+    covers,
+    favorites,
+    library_roots,
+    track_artists,
+    tracks,
+)
 from audium.errors import BadRequest, NotFound
 from audium.scanner.fallback import disc_title, split_disc
 from audium.services import artist_images as pictures
@@ -73,8 +83,9 @@ def _artist_credits():
 
 
 # The cover a track shows: the one an admin set for its album comes before the track's own
-# (from the file or its folder). The query has to join `albums`.
-track_cover_id = func.coalesce(albums.c.custom_cover_id, tracks.c.cover_id)
+# (from the file or its folder); a track without one shows the album's (a fetched one, services/album_cover_scan.py).
+# The query has to join `albums`.
+track_cover_id = func.coalesce(albums.c.custom_cover_id, tracks.c.cover_id, albums.c.cover_id)
 
 
 def track_select():
@@ -357,10 +368,18 @@ def list_albums(
     return _ordered(conn, album_select(), albums.c.id, ids, album_item), next_cursor, total
 
 
+# The album shows the cover the scan fetched for it (services/album_cover_scan.py).
+_fetched = exists().where(
+    album_online_covers.c.album_id == albums.c.id, album_online_covers.c.cover_id == albums.c.cover_id
+)
+
+
 def get_album(conn: Connection, album_id: int) -> dict:
     row = conn.execute(
         album_select()
-        .add_columns(_album_cover.c.color.label("cover_color"), albums.c.custom_cover_id)
+        .add_columns(
+            _album_cover.c.color.label("cover_color"), albums.c.custom_cover_id, _fetched.label("fetched_cover")
+        )
         .where(albums.c.id == album_id, albums.c.track_count > 0)
     ).first()
     if row is None:
@@ -368,6 +387,7 @@ def get_album(conn: Connection, album_id: int) -> dict:
     item = album_item(row)
     item["cover_color"] = row.cover_color or None
     item["custom_cover"] = row.custom_cover_id is not None
+    item["cover_source"] = "online" if row.fetched_cover else None
     track_rows = conn.execute(
         track_select()
         .where(tracks.c.album_id == album_id, tracks.c.missing_since.is_(None))

@@ -76,6 +76,9 @@ class AlbumDetail(AlbumOut):
     custom_cover: bool = Field(
         False, description="An admin set the cover by hand (upload or online); removing it brings the scanned one back"
     )
+    cover_source: Literal["online"] | None = Field(
+        None, description="online: the cover was fetched from the Cover Art Archive by the scan"
+    )
     tracks: list[TrackOut]
     discs: list[DiscOut] = Field(description="Only for albums with more than one disc")
 
