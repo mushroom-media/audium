@@ -41,6 +41,7 @@ from audium.db.schema import (
 )
 from audium.jobs import queue as jobq
 from audium.logging import get_logger
+from audium.services import catalog
 from audium.services.similar_artists import USER_AGENT, mbid_of
 from audium.util import norm, now_ms
 
@@ -59,6 +60,7 @@ _PAUSE_S = 1.1  # ListenBrainz asks for at most one request per second
 _TIMEOUT_S = 30
 # The play count that counts as 100 on the global scale (a huge hit); the scale is logarithmic.
 TOP_LISTENS = 5_000_000
+MIN_TOP_TRACKS = 3  # a shorter list of popular tracks is not worth a section
 
 _NOT_ALNUM = re.compile(r"[\W_]+")
 # Words that name another recording of a song. A remaster is not one; feat. is no other recording either.
@@ -401,27 +403,8 @@ def for_tracks(conn: Connection, track_ids: list[int]) -> dict[int, Popularity]:
     }
 
 
-def top_track_ids(conn: Connection, artist_id: int, limit: int) -> list[int]:
-    """The artist's tracks in the library, most played at ListenBrainz first. Only tracks with a
-    value count, so an artist without any gets an empty list (the page then shows no section).
-    The same song on several releases (album, single, compilation) comes once, as its best-played copy."""
-    p = track_popularity.c
-    rows = conn.execute(
-        select(tracks.c.id, tracks.c.title)
-        .select_from(
-            tracks.join(track_popularity, p.track_id == tracks.c.id).join(
-                track_artists, track_artists.c.track_id == tracks.c.id
-            )
-        )
-        .where(
-            track_artists.c.artist_id == artist_id,
-            tracks.c.missing_since.is_(None),
-            p.listen_count > 0,
-        )
-        .order_by(p.listen_count.desc(), tracks.c.id)
-        .limit(limit * 4)
-    ).all()
-    seen: set[str] = set()
+def _distinct_songs(rows, limit: int, seen: set[str]) -> list[int]:
+    """The ids of the rows, one per song; `seen` holds the titles already taken."""
     out: list[int] = []
     for r in rows:
         key = norm_title(r.title)
@@ -432,3 +415,34 @@ def top_track_ids(conn: Connection, artist_id: int, limit: int) -> list[int]:
         if len(out) >= limit:
             break
     return out
+
+
+def top_track_ids(conn: Connection, artist_id: int, limit: int) -> list[int]:
+    """The artist's popular tracks in the library: first the ones most played at ListenBrainz
+    (only with the permission for it), then, up to the limit, the ones played most on this server
+    (at least one play). The same song on several releases comes once, as its best copy. A list
+    shorter than MIN_TOP_TRACKS is empty, so the page shows no section."""
+    p = track_popularity.c
+    seen: set[str] = set()
+    out: list[int] = []
+    if enabled(conn):
+        rows = conn.execute(
+            select(tracks.c.id, tracks.c.title)
+            .select_from(
+                tracks.join(track_popularity, p.track_id == tracks.c.id).join(
+                    track_artists, track_artists.c.track_id == tracks.c.id
+                )
+            )
+            .where(
+                track_artists.c.artist_id == artist_id,
+                tracks.c.missing_since.is_(None),
+                p.listen_count > 0,
+            )
+            .order_by(p.listen_count.desc(), tracks.c.id)
+            .limit(limit * 4)
+        ).all()
+        out = _distinct_songs(rows, limit, seen)
+    if len(out) < limit:
+        own = catalog.played_track_rows(conn, artist_id, limit * 4)
+        out += _distinct_songs(own, limit - len(out), seen)
+    return out if len(out) >= MIN_TOP_TRACKS else []

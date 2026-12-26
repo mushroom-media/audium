@@ -39,6 +39,11 @@
   "ms_measured": 24.7,
   "budget_ms": 250
  },
+ "artist-top-tracks": {
+  "statements": 5,
+  "ms_measured": 13.8,
+  "budget_ms": 150
+ },
  "artists-first": {
   "statements": 9,
   "ms_measured": 18.8,

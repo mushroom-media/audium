@@ -9,7 +9,7 @@ are one query per list, never one per item.
 import random
 from collections.abc import Iterable
 
-from sqlalchemy import Connection, and_, exists, func, literal, select
+from sqlalchemy import Connection, and_, exists, func, select
 
 from audium.analysis.genres import slug
 from audium.db.pagination import fetch_ordered
@@ -531,36 +531,18 @@ def track_ids_by_genre(conn: Connection, genre: str, count: int, offset: int, ro
 # --- popularity ----------------------------------------------------------------------------
 
 
-def top_track_ids(conn: Connection, artist_id: int, count: int) -> list[int]:
-    """The artist's most played tracks over all users; filled up with their other tracks
-    (newest albums first) when there is not enough history."""
+def played_track_rows(conn: Connection, artist_id: int, count: int):
+    """The artist's tracks (id, title) played at least once on this server, most played first."""
     plays = func.count(play_history.c.id)
-    played = [
-        r[0]
-        for r in conn.execute(
-            select(tracks.c.id)
-            .join(track_artists, track_artists.c.track_id == tracks.c.id)
-            .join(play_history, play_history.c.track_id == tracks.c.id)
-            .where(track_artists.c.artist_id == artist_id, tracks.c.missing_since.is_(None))
-            .group_by(tracks.c.id)
-            .order_by(plays.desc(), tracks.c.id)
-            .limit(count)
-        )
-    ]
-    if len(played) >= count:
-        return played
-    rest = conn.execute(
-        select(tracks.c.id)
+    return conn.execute(
+        select(tracks.c.id, tracks.c.title)
         .join(track_artists, track_artists.c.track_id == tracks.c.id)
-        .where(
-            track_artists.c.artist_id == artist_id,
-            tracks.c.missing_since.is_(None),
-            tracks.c.id.not_in(played) if played else literal(True),
-        )
-        .order_by(tracks.c.year.desc(), tracks.c.album_id, tracks.c.disc_no, tracks.c.track_no, tracks.c.id)
-        .limit(count - len(played))
-    )
-    return played + [r[0] for r in rest]
+        .join(play_history, play_history.c.track_id == tracks.c.id)
+        .where(track_artists.c.artist_id == artist_id, tracks.c.missing_since.is_(None))
+        .group_by(tracks.c.id)
+        .order_by(plays.desc(), tracks.c.id)
+        .limit(count)
+    ).all()
 
 
 # --- full listings (search3 with an empty query) --------------------------------------------

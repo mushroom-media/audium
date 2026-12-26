@@ -78,10 +78,12 @@ describe("artist page", () => {
     expect(body).toContain("Mehr anzeigen");
   });
 
-  it("has no extra button for up to five tracks and no section without any", () => {
+  it("has no section below three tracks, and no extra button for up to five", () => {
     const five = page({}, [1, 2, 3, 4, 5].map(song));
     expect(five).toContain("Hit 5");
     expect(five).not.toContain("Mehr anzeigen");
     expect(page({})).not.toContain("Beliebte Titel");
+    expect(page({}, [1, 2].map(song))).not.toContain("Beliebte Titel");
+    expect(page({}, [1, 2, 3].map(song))).toContain("Beliebte Titel");
   });
 });
