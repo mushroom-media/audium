@@ -56,6 +56,11 @@ OPTIONS: dict[str, tuple[str, ...]] = {
     # The "auto" switch lets it run for new artists by itself; otherwise an admin starts it by hand.
     "wikimedia_images": ("off", "on"),
     "wikimedia_images_auto": ("off", "on"),
+    # Outgoing: covers for albums that have none, from MusicBrainz and the Cover Art Archive
+    # (services/album_cover_scan.py). Off by default, apart from the other switches. Only album title, album
+    # artist, number of tracks and MusicBrainz ids go out. "auto" lets it run for new albums by itself.
+    "album_covers_online": ("off", "on"),
+    "album_covers_online_auto": ("off", "on"),
 }
 
 _PREFIX = "settings."

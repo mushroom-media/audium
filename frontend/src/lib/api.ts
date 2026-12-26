@@ -266,6 +266,8 @@ export interface AlbumDetail extends Album {
   discs: { disc_no: number; title: string | null }[];
   /** An admin set the cover by hand (upload or online); removing it brings the scanned one back. */
   custom_cover?: boolean;
+  /** "online": the scan fetched the cover from the Cover Art Archive. */
+  cover_source?: "online" | null;
 }
 
 /** POST/DELETE /albums/{id}/cover, PUT .../cover/online (admin). */
@@ -822,4 +824,31 @@ export interface AnalysisStatus {
   fingerprints: number;
   /** Tracks with at least one detected style. */
   styles: number;
+}
+
+/** How far the fetching of missing album covers is (GET /admin/album-covers). */
+export interface AlbumCoversProgress {
+  on: boolean;
+  auto: boolean;
+  running: boolean;
+  /** Albums without any cover now. */
+  missing: number;
+  /** Albums still to look up. */
+  pending: number;
+  /** The current run: albums to check, checked, and what came of them (all 0 without a run). */
+  total: number;
+  checked: number;
+  found: number;
+  none: number;
+  error: number;
+}
+
+/** One album of GET /admin/album-covers/missing. */
+export interface AlbumCoverMissing {
+  id: number;
+  title: string;
+  artist: string;
+  status: "found" | "none" | "error" | null;
+  reason: "no_id" | "ambiguous" | "no_image" | "unusable" | null;
+  locked: boolean;
 }

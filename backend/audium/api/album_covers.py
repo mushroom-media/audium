@@ -11,6 +11,7 @@ from audium.db.engine import Database
 from audium.db.schema import albums, covers
 from audium.errors import BadRequest, NotFound
 from audium.scanner.covers import CoverStore
+from audium.services import album_cover_scan as scan
 from audium.services import album_covers as svc
 from audium.services.users import User
 
@@ -140,7 +141,11 @@ def take_online_cover(
     return _store(album_id, found.image, "online", db, settings)
 
 
-@router.delete("/{album_id}/cover", response_model=AlbumCoverOut, summary="Remove the cover set by hand (admin)")
+@router.delete(
+    "/{album_id}/cover",
+    response_model=AlbumCoverOut,
+    summary="Remove the cover set by hand or fetched by the scan (admin)",
+)
 def remove_album_cover(
     album_id: int,
     _admin: User = Depends(require_admin),
@@ -148,6 +153,9 @@ def remove_album_cover(
     settings: Settings = Depends(get_settings),
 ):
     with db.write() as conn:
-        removed = svc.clear_custom_cover(conn, album_id)
+        if svc.album_row(conn, album_id).custom_cover_id is not None:
+            removed = svc.clear_custom_cover(conn, album_id)
+        else:  # no cover by hand: maybe the one the scan fetched (the album is then left alone by the scan)
+            removed = scan.remove_fetched(conn, album_id)
     svc.delete_files(CoverStore(settings.covers_dir), removed)
     return _out(db, album_id)

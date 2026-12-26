@@ -873,3 +873,33 @@ def test_bookmarks_table_from_empty_and_from_the_previous_version(tmp_path):
     engine.dispose()
     command.downgrade(alembic_config(url), "0036")
     assert "bookmarks" not in inspect(create_engine(url)).get_table_names()
+
+
+def test_album_online_covers_table_from_empty_and_from_the_previous_version(tmp_path):
+    """0038: a new table; users of the previous version stay untouched."""
+    from sqlalchemy import create_engine, text
+
+    fresh = f"sqlite:///{tmp_path / 'new.db'}"
+    migrate(fresh, tmp_path / "backups")
+    assert "album_online_covers" in inspect(create_engine(fresh)).get_table_names()
+
+    url = f"sqlite:///{tmp_path / 'live.db'}"
+    command.upgrade(alembic_config(url), "0037")
+    engine = create_engine(url)
+    assert "album_online_covers" not in inspect(engine).get_table_names()
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO users (id, username, display_name, password_hash, role, status, created_at, updated_at) "
+                "VALUES (1, 'u', 'U', 'x', 'user', 'active', 1, 1)"
+            )
+        )
+    engine.dispose()
+    migrate(url, tmp_path / "backups")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT username FROM users")).scalar() == "u"
+        assert conn.execute(text("SELECT count(*) FROM album_online_covers")).scalar() == 0
+    engine.dispose()
+    command.downgrade(alembic_config(url), "0037")
+    assert "album_online_covers" not in inspect(create_engine(url)).get_table_names()

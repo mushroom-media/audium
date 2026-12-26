@@ -4,8 +4,8 @@
 import { en } from "./en";
 
 export const enArtistImages: Record<string, string> = {
-  "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover kommen nur aus den Musikordnern, Künstlerbilder auf Wunsch auch von Wikimedia Commons.":
-    "Otherwise audium makes no outgoing connections: no telemetry, no update check. Covers come only from the music folders, artist pictures also from Wikimedia Commons if you want them.",
+  "Sonst nimmt audium keine Verbindung nach außen auf: keine Telemetrie, keine Update-Prüfung. Cover kommen aus den Musikordnern, fehlende auf Wunsch aus dem Cover Art Archive; Künstlerbilder auf Wunsch von Wikimedia Commons.":
+    "Otherwise audium makes no outgoing connections: no telemetry, no update check. Covers come from the music folders, missing ones from the Cover Art Archive if you want them; artist pictures from Wikimedia Commons if you want them.",
   "Künstlerbild: {name}": "Artist picture: {name}",
   "Entfernt: für diesen Künstler wird kein Bild mehr gesucht.": "Removed: no picture is looked up for this artist any more.",
   "Ein Bild, das ein Admin hochgeladen hat.": "A picture an admin uploaded.",

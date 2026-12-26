@@ -14,6 +14,7 @@ from audium.logging import get_logger
 from audium.scanner.covers import CoverStore
 from audium.scanner.scan import Scanner
 from audium.services import (
+    album_cover_scan,
     artist_country_lb,
     artist_images,
     artist_musicbrainz,
@@ -150,6 +151,22 @@ def make_handlers(db: Database, settings: Settings):
                     artist_images.enqueue(conn, delay_ms=1000, follow_up=True)
         return stats
 
+    def album_covers(ctx: JobContext, payload: dict) -> dict:
+        only = payload.get("only")
+        with db.read() as conn:
+            if not (album_cover_scan.enabled(conn) if only is not None else album_cover_scan.active(conn)):
+                return {"albums": 0}
+            lang = server_language(conn)
+        ctx.progress(0, 1, tr(lang, "Albumcover werden gesucht"))
+        stats = album_cover_scan.run_batch(db, cover_store, only=only)
+        if only is None:
+            with db.write() as conn:
+                if not stats["left"]:
+                    album_cover_scan.stop(conn)  # done; the scheduler goes on for new albums if automatic
+                elif album_cover_scan.active(conn):
+                    album_cover_scan.enqueue(conn, delay_ms=1000, follow_up=True)
+        return stats
+
     return {
         "scan": scan,
         similar_artists.JOB_TYPE: similar,
@@ -157,6 +174,7 @@ def make_handlers(db: Database, settings: Settings):
         artist_musicbrainz.JOB_TYPE: musicbrainz,
         artist_country_lb.JOB_TYPE: country_lb,
         artist_images.JOB_TYPE: images,
+        album_cover_scan.JOB_TYPE: album_covers,
     }
 
 
@@ -242,6 +260,12 @@ class ScanScheduler:
                 and artist_images.pending(conn, 1)
             ):
                 artist_images.enqueue(conn)  # new artists, "none" asked again after six months
+            if (
+                album_cover_scan.active(conn)
+                and not jobq.has_active(conn, SCAN_QUEUE, album_cover_scan.JOB_TYPE)
+                and album_cover_scan.pending(conn, 1)
+            ):
+                album_cover_scan.enqueue(conn)  # new albums, "none" asked again after six months
             last_maintenance = int(get_state(conn, _LAST_MAINTENANCE) or 0)
             if now - last_maintenance >= _DAY_MS:
                 auth_service.prune_sessions(conn)

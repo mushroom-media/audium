@@ -65,17 +65,22 @@ def http_get(url: str) -> bytes | None:
         raise
 
 
-def _mb_get(fetch: Fetch, params: dict) -> object:
+def mb_get_url(fetch: Fetch, url: str) -> object:
+    """A MusicBrainz request, paced to one per second whoever asks (manual search and the scan)."""
     global _mb_last
     with _mb_lock:
         wait = _mb_last + _MB_PAUSE_S - time.monotonic()
         if wait > 0:
             time.sleep(wait)
         try:
-            body = fetch(f"{MB_RELEASE_URL}?{urllib.parse.urlencode(params)}")
+            body = fetch(url)
         finally:
             _mb_last = time.monotonic()
     return json.loads(body) if body else {}
+
+
+def _mb_get(fetch: Fetch, params: dict) -> object:
+    return mb_get_url(fetch, f"{MB_RELEASE_URL}?{urllib.parse.urlencode(params)}")
 
 
 def _quote(value: str) -> str:
@@ -177,6 +182,7 @@ def drop_if_unused(conn: Connection, cover_id: int) -> str | None:
         text(
             "SELECT 1 FROM tracks WHERE cover_id = :id OR folder_cover_id = :id"
             " UNION ALL SELECT 1 FROM albums WHERE cover_id = :id OR custom_cover_id = :id"
+            " UNION ALL SELECT 1 FROM album_online_covers WHERE cover_id = :id"
             " UNION ALL SELECT 1 FROM artists WHERE cover_id = :id OR image_id = :id OR own_cover_id = :id"
             " UNION ALL SELECT 1 FROM artist_images WHERE web_cover_id = :id OR upload_cover_id = :id"
             " UNION ALL SELECT 1 FROM playlists WHERE cover_id = :id"
