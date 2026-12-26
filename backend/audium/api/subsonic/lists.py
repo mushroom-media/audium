@@ -7,10 +7,11 @@ from audium.analysis.similarity import group_radio, radio
 from audium.api.subsonic import ids, mapping
 from audium.api.subsonic.envelope import GENERIC, NOT_FOUND, SubsonicError
 from audium.api.subsonic.routing import Call, endpoint
-from audium.services import catalog, personal
+from audium.services import catalog, personal, track_popularity
 from audium.util import now_ms
 
 MAX_LIST = 500
+TOP_SONGS_MAX = 10  # getTopSongs gives the list of the artist page
 
 
 def _album_ids(call: Call, conn) -> list[int]:
@@ -131,7 +132,8 @@ def get_top_songs(call: Call) -> dict:
     count = call.int("count", 50, 1, MAX_LIST)
     with call.db.read() as conn:
         artist = catalog.find_artist_by_name(conn, name)
-        songs = mapping.songs(conn, call.user, catalog.top_track_ids(conn, artist.id, count)) if artist else []
+        ids_ = track_popularity.top_track_ids(conn, artist.id, min(count, TOP_SONGS_MAX)) if artist else []
+        songs = mapping.songs(conn, call.user, ids_)
     return {"topSongs": {"song": songs}}
 
 

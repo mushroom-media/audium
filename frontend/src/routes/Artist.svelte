@@ -28,6 +28,7 @@
   const ROW_H = 52; // .row-h
   const TOP_SHOWN = 5;
   const TOP_MAX = 10;
+  const TOP_MIN = 3; // a shorter list is not worth a section
 
   let { id }: { id: string } = $props();
   const kept = untrack(() => recallEntry<{ artist: Artist; albums: Album[]; appears: Album[]; top?: Track[] }>(`artist:${id}`));
@@ -196,7 +197,7 @@
         </div>
       </div>
     </header>
-    {#if top.length}
+    {#if top.length >= TOP_MIN}
       <section class="top" aria-labelledby="top-heading">
         <h2 class="section" id="top-heading">{t("Beliebte Titel")}</h2>
         {#each topShown as track, i (track.id)}
